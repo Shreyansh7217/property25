@@ -62,3 +62,5 @@ __pycache__/
 audit-reports/
 playwright-report/
 test-results/
+.vercel
+.env*
