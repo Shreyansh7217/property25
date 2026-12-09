@@ -1,0 +1,17 @@
+{
+  "id": "property-outage-message",
+  "title": "Property outage shows a safe retry message",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/property/4-bhk-contemporary-garden-villa-whitefield-bengaluru\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"This listing could not be loaded right now. Please retry or browse active properties.\" is visible and the \"Reload Listing\" button is visible. The page does not display \"MongoDB\" or \"IP whitelist\"."
+    }
+  ]
+}

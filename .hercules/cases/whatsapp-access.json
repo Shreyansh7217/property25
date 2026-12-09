@@ -1,0 +1,42 @@
+{
+  "id": "whatsapp-access",
+  "title": "whatsapp access",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/whatsapp/inbox\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/whatsapp/inbox",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/whatsapp/templates\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/whatsapp/templates",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/whatsapp/automations\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/whatsapp/automations",
+        "expect": {
+          "status": 401
+        }
+      }
+    }
+  ]
+}

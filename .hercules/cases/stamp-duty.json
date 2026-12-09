@@ -1,0 +1,17 @@
+{
+  "id": "stamp-duty",
+  "title": "Stamp duty default Karnataka estimate",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/resources/stamp-duty-calculator\""
+    },
+    {
+      "action": "verify",
+      "expected": "The amounts \"\u20b97,60,000\", \"\u20b95,60,000\", and \"\u20b92,00,000\" are visible."
+    }
+  ]
+}

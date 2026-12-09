@@ -1,0 +1,22 @@
+{
+  "id": "mobile-home",
+  "title": "Mobile homepage search",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium",
+    "browser_options": {
+      "is_mobile": true,
+      "has_touch": true
+    },
+    "viewport": "375x812"
+  },
+  "steps": [
+    {
+      "action": "Open \"/\""
+    },
+    {
+      "action": "verify",
+      "expected": "The heading \"Find a Space That Feels Right.\" is visible and a property search control is available. The page fits the 375 pixel viewport without horizontal overflow."
+    }
+  ]
+}

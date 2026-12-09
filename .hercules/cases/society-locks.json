@@ -1,0 +1,42 @@
+{
+  "id": "society-locks",
+  "title": "society locks",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/societies\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/societies",
+        "expect": {
+          "status": 403
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/societies/sample-community\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/societies/sample-community",
+        "expect": {
+          "status": 403
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/admin/societies\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/admin/societies",
+        "expect": {
+          "status": 401
+        }
+      }
+    }
+  ]
+}

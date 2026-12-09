@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 48" fill="none" role="img" aria-label="property25">
+  <title>property25</title>
+  <g transform="translate(2 4) scale(0.833333)">
+    <path
+      d="M6 9.5C6 7.567 7.567 6 9.5 6H14V34H42V38.5C42 40.433 40.433 42 38.5 42H9.5C7.567 42 6 40.433 6 38.5V9.5Z"
+      fill="#110D10"
+    />
+    <path
+      d="M18 6H38.5C40.433 6 42 7.567 42 9.5V30H34V14H18V6Z"
+      fill="#6B1D2F"
+    />
+    <path
+      d="M18 21C18 19.343 19.343 18 21 18H30V27C30 28.657 28.657 30 27 30H18V21Z"
+      fill="#D4AF37"
+    />
+  </g>
+  <text
+    x="48"
+    y="30"
+    font-family="'Manrope', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-size="21"
+    font-weight="800"
+    letter-spacing="-0.015em"
+    fill="#110D10"
+  >property<tspan fill="#6B1D2F">25</tspan></text>
+</svg>

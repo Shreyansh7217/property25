@@ -1,0 +1,25 @@
+{
+  "id": "map-draw",
+  "title": "Map polygon controls and return to list",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/properties?view=map\""
+    },
+    {
+      "action": "Click \"Draw search area on map\"",
+      "expected": "The text \"Tap map to add area points\" is visible."
+    },
+    {
+      "action": "Click \"Cancel\"",
+      "expected": "The text \"Tap map to add area points\" is no longer visible."
+    },
+    {
+      "action": "Click \"List View\"",
+      "expected": "The property list view is displayed."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "home-loan-locks",
+  "title": "home loan locks",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/home-loans\"",
+      "expected": "HTTP status is 404",
+      "api": {
+        "method": "GET",
+        "path": "/home-loans",
+        "expect": {
+          "status": 404
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/home-loans/products\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/home-loans/products",
+        "expect": {
+          "status": 403
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/home-loans/applications\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/home-loans/applications",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/admin/home-loans/partners\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/admin/home-loans/partners",
+        "expect": {
+          "status": 401
+        }
+      }
+    }
+  ]
+}

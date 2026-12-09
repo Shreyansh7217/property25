@@ -1,0 +1,23 @@
+{
+  "id": "search-to-property",
+  "title": "Search opens a published property",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/search?purpose=buy\""
+    },
+    {
+      "action": "Press \"PageDown\""
+    },
+    {
+      "action": "Click the first \"View Details\" link"
+    },
+    {
+      "action": "verify",
+      "expected": "The URL contains \"/property/\" and the text \"Lodha World Towers\" is shown."
+    }
+  ]
+}

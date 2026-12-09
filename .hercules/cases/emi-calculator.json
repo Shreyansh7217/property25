@@ -1,0 +1,17 @@
+{
+  "id": "emi-calculator",
+  "title": "EMI calculator renders",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/resources/emi-calculator\""
+    },
+    {
+      "action": "verify",
+      "expected": "The heading contains \"EMI\" and \"Monthly EMI\" is visible with a calculated rupee amount."
+    }
+  ]
+}

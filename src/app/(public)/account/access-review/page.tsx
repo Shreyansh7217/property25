@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Page(){return <section className="mx-auto my-12 max-w-lg space-y-5 rounded-2xl border p-8"><h1 className="text-2xl font-bold">Account access review</h1><p>Your existing account has conflicting listing roles. Your records remain preserved. An administrator must resolve the listing account type before you can create or pay for listings.</p><Link href="/support" className="underline">Contact support</Link></section>;}

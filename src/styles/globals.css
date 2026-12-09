@@ -1,0 +1,276 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+    /* ========================================================================
+     * property25 — Pitch Noir + Velvet Merlot + Champagne Gold + Silk Cream
+     * Light-Mode Luxury Editorial Indian Real Estate Palette
+     * Canvas: #FFFFFF | Silk Cream: #FAF6F0 | Warm Cream: #F3EADA
+     * Pitch Noir: #110D10 | Velvet Merlot: #6B1D2F | Champagne Gold: #D4AF37
+     * ======================================================================== */
+    --background: 0 0% 100%; /* #FFFFFF */
+    --section-bg: 36 45% 96%; /* #FAF6F0 Silk Cream */
+    --foreground: 315 13% 6%; /* #110D10 Pitch Noir */
+    --ink-slate: 342 15% 30%; /* #584148 */
+
+    --surface: 0 0% 100%; /* #FFFFFF */
+    --surface-muted: 36 45% 96%; /* #FAF6F0 Silk Cream */
+    --surface-warm: 38 44% 91%; /* #F3EADA Warm Silk Cream */
+    --surface-elevated: 0 0% 100%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 315 13% 6%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 315 13% 6%;
+
+    /* Pitch Noir (#110D10) & Velvet Merlot (#6B1D2F) + Champagne Gold (#D4AF37) */
+    --primary: 315 13% 6%; /* #110D10 Pitch Noir */
+    --primary-foreground: 36 45% 96%; /* #FAF6F0 */
+
+    --secondary: 38 44% 91%; /* #F3EADA Silk Cream */
+    --secondary-foreground: 315 13% 6%;
+
+    --accent: 346 57% 27%; /* #6B1D2F Velvet Merlot */
+    --accent-hover: 346 60% 21%; /* #541524 Deep Merlot */
+    --accent-foreground: 36 45% 96%;
+    --accent-subtle: 44 62% 92%; /* #F9F2D9 Soft Champagne */
+
+    --muted: 36 30% 94%;
+    --muted-foreground: 342 10% 44%; /* #7B656C */
+
+    /* Semantic Status Colors (WCAG AA Checked on Light Surfaces) */
+    --destructive: 0 72% 46%; /* #DC2626 / high-contrast red */
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 72% 29%; /* #15803D */
+    --success-foreground: 0 0% 100%;
+
+    --warning: 32 95% 40%; /* #B45309 / #D97706 high-contrast amber */
+    --warning-foreground: 0 0% 100%;
+
+    --info: 346 57% 27%; /* #6B1D2F Velvet Merlot */
+    --info-foreground: 0 0% 100%;
+
+    --border: 35 28% 86%; /* #E6DDD0 */
+    --input: 35 22% 78%; /* #D3C8B8 */
+    --ring: 346 57% 27%; /* #6B1D2F Velvet Merlot */
+
+    --radius: 0.625rem;
+
+    /* Restrained Architectural Motion Tokens */
+    --motion-fast: 140ms;
+    --motion-base: 200ms;
+    --motion-slow: 320ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* ========================================================================
+     * UI-16 Unified Overlay Z-Index & Mobile Safe-Area Architecture
+     * Prevents competing fixed bottom bars and arbitrary z-index overrides.
+     * ======================================================================== */
+    --z-sticky-bar: 20;
+    --z-header: 30;
+    --z-bottom-cta: 40;
+    --z-floating-tray: 45;
+    --z-drawer-modal: 50;
+    --z-lightbox: 60;
+    --z-toast: 100;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color-scheme: light;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans selection:bg-accent/15 selection:text-accent;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight text-primary;
+  }
+}
+
+@layer components {
+  /* ==========================================================================
+   * property25 — Architectural Clarity Typography Scale
+   * ========================================================================== */
+  .lsf-hero-display,
+  .lsf-display {
+    @apply font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[42px] lg:text-[52px] lg:leading-[1.06];
+  }
+
+  .lsf-hero-title {
+    @apply font-display text-[30px] font-extrabold leading-[1.12] tracking-[-0.028em] sm:text-[40px] lg:text-[48px] lg:leading-[1.08];
+  }
+
+  .lsf-page-display,
+  .lsf-h1 {
+    @apply font-display text-[26px] font-bold leading-[1.18] tracking-[-0.025em] text-primary sm:text-[32px] lg:text-[38px] lg:leading-[1.12];
+  }
+
+  .lsf-section-heading,
+  .lsf-h2 {
+    @apply font-display text-[22px] font-bold leading-[1.22] tracking-[-0.022em] text-primary sm:text-[26px] lg:text-[32px] lg:leading-[1.16];
+  }
+
+  .lsf-page-heading {
+    @apply font-display text-xl font-bold leading-[1.25] tracking-[-0.02em] text-primary sm:text-2xl;
+  }
+
+  .lsf-card-title,
+  .lsf-h3 {
+    @apply font-display text-base font-bold leading-[1.3] tracking-[-0.016em] text-primary sm:text-lg;
+  }
+
+  .lsf-subtitle,
+  .lsf-body-lg {
+    @apply text-sm leading-[1.65] text-ink-slate sm:text-base;
+  }
+
+  .lsf-body {
+    @apply text-sm leading-[1.68] text-ink-slate;
+  }
+
+  .lsf-body-sm,
+  .lsf-small {
+    @apply text-xs leading-[1.6] text-muted-foreground;
+  }
+
+  .lsf-ui-label,
+  .lsf-label {
+    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .lsf-metadata,
+  .lsf-meta {
+    @apply text-[11px] font-medium leading-normal text-muted-foreground;
+  }
+
+  .lsf-caption {
+    @apply text-[11px] leading-snug text-muted-foreground;
+  }
+
+  /* Tabular numerals for INR Crore/Lakh prices, area sq.ft., and admin KPIs */
+  .lsf-price-figure {
+    @apply font-display font-extrabold tracking-[-0.022em] text-primary tabular-nums;
+  }
+
+  .lsf-kpi-number {
+    @apply font-display text-2xl font-extrabold tracking-[-0.025em] text-primary tabular-nums sm:text-[26px];
+  }
+
+  /* Signature Architectural Eyebrow Rule */
+  .lsf-eyebrow-rule {
+    @apply inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-accent;
+  }
+
+  .lsf-eyebrow-rule::before {
+    content: "";
+    @apply inline-block h-[1.5px] w-5 shrink-0 rounded-full bg-accent/80;
+  }
+
+  /* ==========================================================================
+   * Section Rhythm, Architectural Surfaces & Editorial Reading Primitives
+   * ========================================================================== */
+  .lsf-section-white {
+    @apply border-b border-border/80 bg-background py-14 sm:py-16 lg:py-20;
+  }
+
+  .lsf-section-slate {
+    @apply border-b border-border/80 bg-section py-14 sm:py-16 lg:py-20;
+  }
+
+  .lsf-section-warm {
+    @apply border-b border-[#E7E2D8] bg-warm py-14 sm:py-16 lg:py-20;
+  }
+
+  .lsf-card {
+    @apply rounded-xl border border-border bg-surface shadow-subtle;
+  }
+
+  .lsf-surface-architectural {
+    @apply rounded-2xl border border-border bg-surface shadow-architectural;
+  }
+
+  .lsf-card-interactive {
+    @apply rounded-xl border border-border bg-surface shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  .lsf-dropdown-panel {
+    @apply rounded-xl border border-border bg-surface text-foreground shadow-dropdown;
+  }
+
+  .lsf-focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  /* Editorial Article Reading Measure & Typography */
+  .lsf-prose {
+    @apply max-w-[68ch] space-y-6 text-[15px] leading-[1.78] text-ink-slate sm:text-base;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* UI-16 Mobile Safe-Area, Dynamic Viewport & Touch Ergonomics Utilities */
+  .pb-safe {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .min-h-dvh-safe {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .overscroll-contain-safe {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

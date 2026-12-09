@@ -1,0 +1,29 @@
+import { NextResponse } from "next/server";
+import { assertSameOrigin } from "@/lib/auth/csrf";
+import { getCurrentActor } from "@/lib/auth/session";
+import { domainErrorResponse } from "@/lib/taxonomy/http";
+import { listOrCreateMediaTag } from "@/modules/media/service";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const actor = await getCurrentActor();
+    const data = await listOrCreateMediaTag(actor);
+    return NextResponse.json({ data }, { status: 200 });
+  } catch (error) {
+    return domainErrorResponse(error);
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    assertSameOrigin(request);
+    const actor = await getCurrentActor();
+    const body = await request.json().catch(() => null);
+    const data = await listOrCreateMediaTag(actor, body);
+    return NextResponse.json({ data }, { status: 201 });
+  } catch (error) {
+    return domainErrorResponse(error);
+  }
+}

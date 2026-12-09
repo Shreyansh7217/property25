@@ -1,0 +1,17 @@
+{
+  "id": "property-detail",
+  "title": "Published property detail and enquiry",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/property/lodha-world-towers-worli-mumbai\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Lodha World Towers\" is shown. The listing has a photograph and offers an enquiry or contact action."
+    }
+  ]
+}

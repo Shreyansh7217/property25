@@ -1,0 +1,43 @@
+{
+  "id": "search-outage-response",
+  "title": "Search reports a database outage honestly",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/search/properties\"",
+      "expected": "HTTP 503 with a safe search-unavailable error",
+      "api": {
+        "path": "/api/search/properties",
+        "expect": {
+          "status": 503,
+          "json_path": [
+            {
+              "path": "$.error",
+              "op": "eq",
+              "value": "PROPERTY_SEARCH_UNAVAILABLE"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/properties/search\"",
+      "expected": "HTTP 503 with a safe search-unavailable error",
+      "api": {
+        "path": "/api/properties/search",
+        "expect": {
+          "status": 503,
+          "json_path": [
+            {
+              "path": "$.error",
+              "op": "eq",
+              "value": "PROPERTY_SEARCH_UNAVAILABLE"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

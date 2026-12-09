@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://landspacefinder.in/schemas/curated-localities.schema.json",
+  "title": "Land Space Finder Curated Locality Source Batch",
+  "description": "Verified geographic source batch schema for BE-03 idempotent locality enrichment. Never include fabricated localities, coordinates, or PIN codes.",
+  "type": "object",
+  "required": ["batchMetadata", "records"],
+  "properties": {
+    "batchMetadata": {
+      "type": "object",
+      "required": ["batchName", "sourceName", "sourceUrl", "sourceVersion", "license", "preparedAt"],
+      "properties": {
+        "batchName": { "type": "string", "minLength": 3 },
+        "sourceName": { "type": "string", "minLength": 3 },
+        "sourceUrl": { "type": "string", "format": "uri" },
+        "sourceVersion": { "type": "string" },
+        "license": { "type": "string" },
+        "preparedAt": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sourceRecordId", "name", "classification", "sourceName", "sourceUrl"],
+        "properties": {
+          "sourceRecordId": { "type": "string", "minLength": 2 },
+          "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+          "originalDisplayName": { "type": ["string", "null"] },
+          "cityLgdCode": { "type": ["string", "null"] },
+          "citySlug": { "type": ["string", "null"] },
+          "cityName": { "type": ["string", "null"] },
+          "stateCode": { "type": ["string", "null"] },
+          "stateName": { "type": ["string", "null"] },
+          "districtName": { "type": ["string", "null"] },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "OFFICIAL_ADMIN_UNIT",
+              "RECOGNIZED_LOCALITY",
+              "SECTOR_COLONY",
+              "SUB_LOCALITY",
+              "VERIFIED_GEO_REF"
+            ]
+          },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "pincodes": {
+            "type": ["array", "null"],
+            "items": { "type": "string", "pattern": "^[1-9][0-9]{5}$" }
+          },
+          "latitude": { "type": ["number", "null"], "minimum": 6.0, "maximum": 38.5 },
+          "longitude": { "type": ["number", "null"], "minimum": 67.0, "maximum": 98.5 },
+          "coordinateType": {
+            "type": ["string", "null"],
+            "enum": ["VERIFIED_CENTROID", "APPROXIMATE_CENTER", "ACTUAL_POINT", "VERIFIED_BOUNDARY", null]
+          },
+          "coordinateSource": { "type": ["string", "null"] },
+          "sourceName": { "type": "string", "minLength": 2 },
+          "sourceUrl": { "type": "string", "minLength": 5 },
+          "sourceVersion": { "type": ["string", "null"] },
+          "license": { "type": ["string", "null"] },
+          "verificationStatus": {
+            "type": ["string", "null"],
+            "enum": ["VERIFIED", "PARTIALLY_VERIFIED", "NEEDS_REVIEW", "REJECTED", null]
+          },
+          "wave": { "type": "integer", "enum": [1, 2, 3] }
+        }
+      }
+    }
+  }
+}

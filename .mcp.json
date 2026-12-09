@@ -1,0 +1,14 @@
+{
+	"mcpServers": {
+		"hercules": {
+			"type": "stdio",
+			"command": "/Users/shauryapratapsingh/.local/bin/hercules",
+			"args": [
+				"mcp"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

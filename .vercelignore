@@ -1,0 +1,26 @@
+# Environment credentials are configured in the Vercel dashboard.
+.env
+.env.*
+!.env.example
+!.env.production.example
+!.env.staging.example
+
+# Local tooling, tests, recordings, and development data.
+.git
+.github
+.agents
+.hercules
+.local-mail
+storage
+mobile
+e2e
+tests
+audit-reports
+playwright-report
+test-results
+.next*
+node_modules
+coverage
+*.tsbuildinfo
+__pycache__
+.DS_Store

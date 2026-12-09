@@ -1,0 +1,94 @@
+name: Property25 CI & Safe Staging Verification
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-build:
+    name: Typecheck, Lint, Unit Tests & Production Build
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: test
+      NEXT_PUBLIC_APP_NAME: property25
+      NEXT_PUBLIC_APP_URL: https://staging.property25.in
+      NEXT_PUBLIC_APP_ENV: staging
+      PUBLIC_LAUNCH_MODE: "true"
+      NEXT_PUBLIC_PUBLIC_LAUNCH_MODE: "true"
+      MONGODB_URI: mongodb://127.0.0.1:27017/property25_ci?replicaSet=rs0&directConnection=true
+      MONGODB_DB_NAME: property25_ci
+      AUTH_SECRET: ci-only-ephemeral-verification-secret-key-minimum-32-chars
+      SESSION_COOKIE_NAME: bhumisetu_session
+      AUTH_TRUST_PROXY_HEADERS: "true"
+      ALLOW_DEV_SEED: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Validate environment contract (CI mode)
+        run: npm run env:validate -- --target=ci
+
+      - name: Start MongoDB replica set for transaction tests
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name property25-mongodb \
+            --publish 127.0.0.1:27017:27017 \
+            mongo:8.0 --replSet rs0 --bind_ip_all
+
+          for attempt in {1..30}; do
+            if docker exec property25-mongodb mongosh --quiet --eval '
+              try {
+                rs.status();
+              } catch (error) {
+                if (error.code !== 94) throw error;
+                rs.initiate({
+                  _id: "rs0",
+                  members: [{ _id: 0, host: "localhost:27017" }]
+                });
+              }
+              if (!db.hello().isWritablePrimary) quit(1);
+            '; then
+              echo "MongoDB replica set rs0 has an elected writable primary."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs property25-mongodb
+          echo "MongoDB replica set did not elect a writable primary in time." >&2
+          exit 1
+
+      - name: Prepare additive listing payment collections
+        run: node ./node_modules/tsx/dist/cli.mjs scripts/listing-payments/setup.ts
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run ESLint (zero warnings)
+        run: npm run lint
+
+      - name: Run Vitest unit & integration test suite
+        run: npm test
+
+      - name: Build production Next.js bundle
+        env:
+          NODE_ENV: production
+        run: npm run build

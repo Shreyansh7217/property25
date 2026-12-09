@@ -1,0 +1,42 @@
+{
+  "id": "market-locks",
+  "title": "market locks",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/market-intelligence/valuation\"",
+      "expected": "HTTP status is 404",
+      "api": {
+        "method": "GET",
+        "path": "/market-intelligence/valuation",
+        "expect": {
+          "status": 404
+        }
+      }
+    },
+    {
+      "action": "GET \"/market-intelligence/trends\"",
+      "expected": "HTTP status is 404",
+      "api": {
+        "method": "GET",
+        "path": "/market-intelligence/trends",
+        "expect": {
+          "status": 404
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/market-intelligence/trends?citySlug=bengaluru&localitySlug=whitefield\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/market-intelligence/trends?citySlug=bengaluru&localitySlug=whitefield",
+        "expect": {
+          "status": 403
+        }
+      }
+    }
+  ]
+}

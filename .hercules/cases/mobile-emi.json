@@ -1,0 +1,22 @@
+{
+  "id": "mobile-emi",
+  "title": "Mobile EMI calculator layout",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium",
+    "browser_options": {
+      "is_mobile": true,
+      "has_touch": true
+    },
+    "viewport": "375x812"
+  },
+  "steps": [
+    {
+      "action": "Open \"/resources/emi-calculator\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Monthly EMI\" is visible and the calculator fits the 375 pixel viewport without horizontal overflow."
+    }
+  ]
+}

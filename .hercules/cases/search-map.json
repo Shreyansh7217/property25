@@ -1,0 +1,23 @@
+{
+  "id": "search-map",
+  "title": "Search switches to real map",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/search?intent=buy\""
+    },
+    {
+      "action": "Press \"PageDown\""
+    },
+    {
+      "action": "Click the button labelled \"Map view\""
+    },
+    {
+      "action": "verify",
+      "expected": "The map renders geographic tiles and a published property preview. The text \"View Details\" is shown."
+    }
+  ]
+}

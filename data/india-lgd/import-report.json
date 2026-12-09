@@ -1,0 +1,384 @@
+{
+  "mode": "LIVE",
+  "datasetName": "LGD_INDIA_MINISTRY_OF_PANCHAYATI_RAJ",
+  "sourceVersion": "24Nov2026",
+  "sourceUrl": "https://github.com/ramSeraph/opendata/releases/tag/lgd-latest",
+  "startedAt": "2026-12-08T12:48:14.958Z",
+  "completedAt": "2026-12-08T12:48:35.665Z",
+  "durationMs": 20707,
+  "totals": {
+    "states": 28,
+    "unionTerritories": 8,
+    "totalStatesAndUts": 36,
+    "districts": 790,
+    "citiesAndTowns": 5055,
+    "localities": 0,
+    "aliases": 72,
+    "propertiesVerified": 5,
+    "brokenPropertyRefs": 0
+  },
+  "operations": {
+    "inserted": 5953,
+    "updated": 0,
+    "preserved": 0,
+    "mergedDuplicates": 4,
+    "breakdown": {
+      "states": {
+        "upsertedCount": 36,
+        "modifiedCount": 0,
+        "matchedCount": 0
+      },
+      "districts": {
+        "upsertedCount": 790,
+        "modifiedCount": 0,
+        "matchedCount": 0
+      },
+      "cities": {
+        "upsertedCount": 5055,
+        "modifiedCount": 0,
+        "matchedCount": 0
+      },
+      "aliases": {
+        "upsertedCount": 72,
+        "modifiedCount": 0,
+        "matchedCount": 0
+      }
+    }
+  },
+  "mergedDuplicates": [
+    {
+      "stateIsoCode": "AR",
+      "districtName": "Papum Pare",
+      "keptName": "Itanagar",
+      "keptLgdCode": "276621",
+      "keptSettlementType": "MUNICIPAL_CORPORATION",
+      "mergedLgdCode": "249701",
+      "mergedRawName": "Itanagar",
+      "mergedSettlementType": "TOWN_PANCHAYAT",
+      "reason": "Same state, district, and normalized name in LGD ULB dataset (administrative upgrade / duplicate ULB code)"
+    },
+    {
+      "stateIsoCode": "AR",
+      "districtName": "East Siang",
+      "keptName": "Pasighat",
+      "keptLgdCode": "276622",
+      "keptSettlementType": "MUNICIPALITY",
+      "mergedLgdCode": "249707",
+      "mergedRawName": "Pasighat",
+      "mergedSettlementType": "TOWN_PANCHAYAT",
+      "reason": "Same state, district, and normalized name in LGD ULB dataset (administrative upgrade / duplicate ULB code)"
+    },
+    {
+      "stateIsoCode": "AS",
+      "districtName": "Dhubri",
+      "keptName": "Chapar Tc",
+      "keptLgdCode": "300489",
+      "keptSettlementType": "TOWN_PANCHAYAT",
+      "mergedLgdCode": "300490",
+      "mergedRawName": "Chapar Tc",
+      "mergedSettlementType": "TOWN_PANCHAYAT",
+      "reason": "Same state, district, and normalized name in LGD ULB dataset (administrative upgrade / duplicate ULB code)"
+    },
+    {
+      "stateIsoCode": "AS",
+      "districtName": "Cachar",
+      "keptName": "Sonai",
+      "keptLgdCode": "289552",
+      "keptSettlementType": "MUNICIPALITY",
+      "mergedLgdCode": "277152",
+      "mergedRawName": "Sonai",
+      "mergedSettlementType": "TOWN_PANCHAYAT",
+      "reason": "Same state, district, and normalized name in LGD ULB dataset (administrative upgrade / duplicate ULB code)"
+    }
+  ],
+  "byState": [
+    {
+      "isoCode": "AN",
+      "lgdCode": "35",
+      "name": "Andaman and Nicobar Islands",
+      "type": "UNION_TERRITORY",
+      "districts": 3,
+      "citiesAndTowns": 1
+    },
+    {
+      "isoCode": "AP",
+      "lgdCode": "28",
+      "name": "Andhra Pradesh",
+      "type": "STATE",
+      "districts": 28,
+      "citiesAndTowns": 124
+    },
+    {
+      "isoCode": "AR",
+      "lgdCode": "12",
+      "name": "Arunachal Pradesh",
+      "type": "STATE",
+      "districts": 27,
+      "citiesAndTowns": 33
+    },
+    {
+      "isoCode": "AS",
+      "lgdCode": "18",
+      "name": "Assam",
+      "type": "STATE",
+      "districts": 35,
+      "citiesAndTowns": 113
+    },
+    {
+      "isoCode": "BR",
+      "lgdCode": "10",
+      "name": "Bihar",
+      "type": "STATE",
+      "districts": 38,
+      "citiesAndTowns": 264
+    },
+    {
+      "isoCode": "CH",
+      "lgdCode": "4",
+      "name": "Chandigarh",
+      "type": "UNION_TERRITORY",
+      "districts": 1,
+      "citiesAndTowns": 1
+    },
+    {
+      "isoCode": "CG",
+      "lgdCode": "22",
+      "name": "Chhattisgarh",
+      "type": "STATE",
+      "districts": 33,
+      "citiesAndTowns": 194
+    },
+    {
+      "isoCode": "DH",
+      "lgdCode": "38",
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "type": "UNION_TERRITORY",
+      "districts": 3,
+      "citiesAndTowns": 3
+    },
+    {
+      "isoCode": "DL",
+      "lgdCode": "7",
+      "name": "Delhi",
+      "type": "UNION_TERRITORY",
+      "districts": 13,
+      "citiesAndTowns": 5
+    },
+    {
+      "isoCode": "GA",
+      "lgdCode": "30",
+      "name": "Goa",
+      "type": "STATE",
+      "districts": 3,
+      "citiesAndTowns": 14
+    },
+    {
+      "isoCode": "GJ",
+      "lgdCode": "24",
+      "name": "Gujarat",
+      "type": "STATE",
+      "districts": 34,
+      "citiesAndTowns": 170
+    },
+    {
+      "isoCode": "HR",
+      "lgdCode": "6",
+      "name": "Haryana",
+      "type": "STATE",
+      "districts": 23,
+      "citiesAndTowns": 87
+    },
+    {
+      "isoCode": "HP",
+      "lgdCode": "2",
+      "name": "Himachal Pradesh",
+      "type": "STATE",
+      "districts": 12,
+      "citiesAndTowns": 76
+    },
+    {
+      "isoCode": "JK",
+      "lgdCode": "1",
+      "name": "Jammu and Kashmir",
+      "type": "UNION_TERRITORY",
+      "districts": 20,
+      "citiesAndTowns": 78
+    },
+    {
+      "isoCode": "JH",
+      "lgdCode": "20",
+      "name": "Jharkhand",
+      "type": "STATE",
+      "districts": 24,
+      "citiesAndTowns": 49
+    },
+    {
+      "isoCode": "KA",
+      "lgdCode": "29",
+      "name": "Karnataka",
+      "type": "STATE",
+      "districts": 31,
+      "citiesAndTowns": 331
+    },
+    {
+      "isoCode": "KL",
+      "lgdCode": "32",
+      "name": "Kerala",
+      "type": "STATE",
+      "districts": 14,
+      "citiesAndTowns": 93
+    },
+    {
+      "isoCode": "LA",
+      "lgdCode": "37",
+      "name": "Ladakh",
+      "type": "UNION_TERRITORY",
+      "districts": 8,
+      "citiesAndTowns": 2
+    },
+    {
+      "isoCode": "LD",
+      "lgdCode": "31",
+      "name": "Lakshadweep",
+      "type": "UNION_TERRITORY",
+      "districts": 1,
+      "citiesAndTowns": 6
+    },
+    {
+      "isoCode": "MP",
+      "lgdCode": "23",
+      "name": "Madhya Pradesh",
+      "type": "STATE",
+      "districts": 55,
+      "citiesAndTowns": 413
+    },
+    {
+      "isoCode": "MH",
+      "lgdCode": "27",
+      "name": "Maharashtra",
+      "type": "STATE",
+      "districts": 36,
+      "citiesAndTowns": 422
+    },
+    {
+      "isoCode": "MN",
+      "lgdCode": "14",
+      "name": "Manipur",
+      "type": "STATE",
+      "districts": 16,
+      "citiesAndTowns": 27
+    },
+    {
+      "isoCode": "ML",
+      "lgdCode": "17",
+      "name": "Meghalaya",
+      "type": "STATE",
+      "districts": 12,
+      "citiesAndTowns": 11
+    },
+    {
+      "isoCode": "MZ",
+      "lgdCode": "15",
+      "name": "Mizoram",
+      "type": "STATE",
+      "districts": 11,
+      "citiesAndTowns": 24
+    },
+    {
+      "isoCode": "NL",
+      "lgdCode": "13",
+      "name": "Nagaland",
+      "type": "STATE",
+      "districts": 17,
+      "citiesAndTowns": 39
+    },
+    {
+      "isoCode": "OD",
+      "lgdCode": "21",
+      "name": "Odisha",
+      "type": "STATE",
+      "districts": 30,
+      "citiesAndTowns": 143
+    },
+    {
+      "isoCode": "PY",
+      "lgdCode": "34",
+      "name": "Puducherry",
+      "type": "UNION_TERRITORY",
+      "districts": 2,
+      "citiesAndTowns": 5
+    },
+    {
+      "isoCode": "PB",
+      "lgdCode": "3",
+      "name": "Punjab",
+      "type": "STATE",
+      "districts": 23,
+      "citiesAndTowns": 166
+    },
+    {
+      "isoCode": "RJ",
+      "lgdCode": "8",
+      "name": "Rajasthan",
+      "type": "STATE",
+      "districts": 41,
+      "citiesAndTowns": 309
+    },
+    {
+      "isoCode": "SK",
+      "lgdCode": "11",
+      "name": "Sikkim",
+      "type": "STATE",
+      "districts": 6,
+      "citiesAndTowns": 9
+    },
+    {
+      "isoCode": "TN",
+      "lgdCode": "33",
+      "name": "Tamil Nadu",
+      "type": "STATE",
+      "districts": 38,
+      "citiesAndTowns": 650
+    },
+    {
+      "isoCode": "TG",
+      "lgdCode": "36",
+      "name": "Telangana",
+      "type": "STATE",
+      "districts": 33,
+      "citiesAndTowns": 161
+    },
+    {
+      "isoCode": "TR",
+      "lgdCode": "16",
+      "name": "Tripura",
+      "type": "STATE",
+      "districts": 8,
+      "citiesAndTowns": 26
+    },
+    {
+      "isoCode": "UP",
+      "lgdCode": "9",
+      "name": "Uttar Pradesh",
+      "type": "STATE",
+      "districts": 75,
+      "citiesAndTowns": 771
+    },
+    {
+      "isoCode": "UK",
+      "lgdCode": "5",
+      "name": "Uttarakhand",
+      "type": "STATE",
+      "districts": 13,
+      "citiesAndTowns": 107
+    },
+    {
+      "isoCode": "WB",
+      "lgdCode": "19",
+      "name": "West Bengal",
+      "type": "STATE",
+      "districts": 23,
+      "citiesAndTowns": 128
+    }
+  ]
+}

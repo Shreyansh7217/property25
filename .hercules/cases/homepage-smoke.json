@@ -1,0 +1,17 @@
+{
+  "id": "homepage-smoke",
+  "title": "Homepage displays property search",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/\""
+    },
+    {
+      "action": "verify",
+      "expected": "The heading \"Find a Space That Feels Right.\" is visible, the \"Search Properties\" button is visible, and the \"Buy\" and \"Rent\" tabs are visible."
+    }
+  ]
+}

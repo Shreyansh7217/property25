@@ -1,0 +1,40 @@
+{
+  "id": "viewer-sign-in",
+  "title": "Property viewer signs in and opens a listing",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "test_data": {
+    "email": {
+      "secret": "E2E_VIEWER_EMAIL"
+    },
+    "password": {
+      "secret": "E2E_VIEWER_PASSWORD"
+    },
+    "phone": {
+      "secret": "E2E_VIEWER_PHONE"
+    }
+  },
+  "steps": [
+    {
+      "action": "Open \"/login?intent=viewer&redirectTo=%2Fproperty%2Flodha-world-towers-worli-mumbai\""
+    },
+    {
+      "action": "Fill \"{{phone}}\" in \"Mobile number\""
+    },
+    {
+      "action": "Fill \"{{email}}\" in \"Email address\""
+    },
+    {
+      "action": "Fill \"{{password}}\" in \"Password\""
+    },
+    {
+      "action": "Click \"Sign in securely\""
+    },
+    {
+      "action": "verify",
+      "expected": "The URL contains \"/property/lodha-world-towers-worli-mumbai\" and the text \"Lodha World Towers\" is shown. The \"Sign In\" prompt to explore the complete property is absent."
+    }
+  ]
+}

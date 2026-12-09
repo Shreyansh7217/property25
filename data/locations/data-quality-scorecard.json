@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-11-25T07:33:58.168Z",
+  "mode": "READ_ONLY_AUDIT",
+  "databaseCounts": {
+    "statesAndUts": 36,
+    "districts": 790,
+    "citiesAndTowns": 5055,
+    "localities": 27,
+    "subLocalities": 9,
+    "locationAliases": 82,
+    "propertyCategories": 6,
+    "propertyTypes": 43,
+    "dynamicFieldDefinitions": 52,
+    "propertyTypeFieldBindings": 627,
+    "searchFilterConfigurations": 0
+  },
+  "locationScorecard": {
+    "totalLocalities": 27,
+    "validParentMappings": 27,
+    "orphanLocalities": 0,
+    "localitiesByCity": {
+      "Delhi": 3,
+      "Gurugram": 3,
+      "Noida": 2,
+      "Greater Noida": 2,
+      "Ghaziabad": 2,
+      "Faridabad": 1,
+      "Mumbai": 3,
+      "Pune": 2,
+      "Bengaluru": 3,
+      "Hyderabad": 2,
+      "Chennai": 2,
+      "Ahmedabad": 2
+    },
+    "coordinateCoverage": "0/27",
+    "pincodeCoverage": "0/27",
+    "sourceCoverage": "0/27",
+    "needsReviewRecords": 0
+  },
+  "propertyScorecard": {
+    "totalActiveNonDeleted": 8,
+    "publishedActiveCount": 7,
+    "pendingModerationCount": 1,
+    "draftCount": 0,
+    "byStatus": {
+      "ACTIVE": 7,
+      "PENDING_MODERATION": 1
+    },
+    "byCity": {
+      "Bengaluru": 4,
+      "Mumbai": 1,
+      "Gurugram": 2,
+      "Delhi": 1
+    },
+    "byCategory": {
+      "RESIDENTIAL": 5,
+      "COMMERCIAL": 1,
+      "PG_COLIVING": 1,
+      "PLOT_LAND": 1
+    },
+    "byPurpose": {
+      "BUY": 5,
+      "RENT": 2,
+      "LEASE": 1
+    },
+    "missingRequiredCoreFields": 0,
+    "propertyMediaCollectionRows": 0,
+    "mediaReferenceLinks": 39,
+    "listingsWithoutPropertyMediaRows": 8,
+    "locationAuditNotices": [
+      {
+        "propertyId": "cmwloaczj004rscr2jqjt2q47",
+        "slug": "3-bhk-luxury-builder-floor-greater-kailash-delhi",
+        "issue": "Bridge location slug \"greater-kailash-part-1-delhi\" displays locality \"Dwarka\" (data audit notice — untouched)."
+      }
+    ]
+  }
+}

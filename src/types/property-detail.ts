@@ -1,0 +1,142 @@
+import type { ListingStatusValue } from "@/validations/property";
+import type { PossessionStatusValue } from "@/validations/search";
+import type { PropertyMediaSummary, PropertySummary } from "@/types";
+import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
+
+export interface PropertyDetailMediaItem extends PropertyMediaSummary {
+  mediaType: string;
+  sortOrder: number;
+  width?: number | null;
+  height?: number | null;
+  mediaCategory?: string | null;
+  floorPlanTitle?: string | null;
+  floorPlanAreaSqft?: number | null;
+}
+
+export interface CategorizedPropertyMedia {
+  photos: PropertyDetailMediaItem[];
+  floorPlans: PropertyDetailMediaItem[];
+  videos: PropertyDetailMediaItem[];
+  virtualTours: PropertyDetailMediaItem[];
+  brochures: PropertyDetailMediaItem[];
+  photoCategories: string[];
+  totalCount: number;
+}
+
+export interface PropertyHighlightItem {
+  key: string;
+  label: string;
+  value: string;
+  iconKey:
+    | "bed"
+    | "bath"
+    | "area"
+    | "floor"
+    | "furnishing"
+    | "facing"
+    | "parking"
+    | "age"
+    | "possession"
+    | "shield"
+    | "plot"
+    | "office"
+    | "pg";
+}
+
+export interface PropertyDynamicSpecField {
+  key: string;
+  label: string;
+  displayValue: string;
+  unitType?: string | null;
+  helpText?: string | null;
+}
+
+export interface PropertyDynamicSpecSection {
+  sectionName: string;
+  fields: PropertyDynamicSpecField[];
+}
+
+export interface PropertyAmenityItem {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  iconName?: string | null;
+}
+
+export interface PropertyDetailLocation {
+  exactAddress?: string | null;
+  city: string;
+  citySlug?: string | null;
+  state: string;
+  locality: string;
+  localitySlug?: string | null;
+  subLocality?: string | null;
+  subLocalitySlug?: string | null;
+  pincode?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  hasCoordinates: boolean;
+}
+
+export interface PropertyProjectContext {
+  id: string;
+  slug: string;
+  name: string;
+  reraRegistrationNo?: string | null;
+  possessionStatus: PossessionStatusValue;
+  totalTowers?: number | null;
+  totalUnits?: number | null;
+  isVerified: boolean;
+}
+
+export interface PublicAdvertiserSummary {
+  roleType: "OWNER" | "BROKER" | "BUILDER";
+  roleLabel: string;
+  displayName: string;
+  organizationName?: string | null;
+  isBusinessVerified: boolean;
+  isOrganizationVerified: boolean;
+  verificationBadgeText?: string | null;
+  reraRegistrationNo?: string | null;
+  headquartersCity?: string | null;
+  establishedYear?: number | null;
+  activeListingsCount: number;
+  logoUrl?: string | null;
+}
+
+export interface PropertyBreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface PropertyDetailDto extends Omit<PropertySummary, "location"> {
+  requiresPhoneVerification?: boolean;
+  description: string;
+  status: ListingStatusValue;
+  categorySlug?: string | null;
+  propertyTypeSlug?: string | null;
+  balconies?: number | null;
+  fieldSchemaVersion?: number | null;
+  expiresAt?: string | null;
+  updatedAt: string;
+  isPreviewMode: boolean;
+  isDemoPreview: boolean;
+  location: PropertyDetailLocation;
+  project?: PropertyProjectContext | null;
+  categorizedMedia: CategorizedPropertyMedia;
+  highlights: PropertyHighlightItem[];
+  dynamicAttributeSections: PropertyDynamicSpecSection[];
+  amenities: PropertyAmenityItem[];
+  advertiser: PublicAdvertiserSummary;
+  breadcrumbs: PropertyBreadcrumbItem[];
+  initialIsSaved: boolean;
+}
+
+export interface PropertyDetailCmsBundle {
+  config: PropertyDetailConfigPayload;
+  faqs: Array<{ question: string; answer: string }>;
+  editorialTitle?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+}

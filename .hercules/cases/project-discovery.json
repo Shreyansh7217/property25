@@ -1,0 +1,24 @@
+{
+  "id": "project-discovery",
+  "title": "Public projects and developer discovery",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/projects\""
+    },
+    {
+      "action": "verify",
+      "expected": "A projects page heading is visible and the page does not display a server error."
+    },
+    {
+      "action": "Open \"/developers\""
+    },
+    {
+      "action": "verify",
+      "expected": "A developers page heading is visible and the page does not display a server error."
+    }
+  ]
+}

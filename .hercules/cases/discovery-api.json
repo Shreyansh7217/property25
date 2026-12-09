@@ -1,0 +1,53 @@
+{
+  "id": "discovery-api",
+  "title": "discovery api",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/search/properties?purpose=BUY&page=1&pageSize=6\"",
+      "expected": "HTTP 200 with a connected database and at least one published property",
+      "api": {
+        "method": "GET",
+        "path": "/api/search/properties?purpose=BUY&page=1&pageSize=6",
+        "expect": {
+          "status": 200,
+          "json_path": [
+            {
+              "path": "$.dbStatus",
+              "op": "eq",
+              "value": "connected"
+            },
+            {
+              "path": "$.items",
+              "op": "not_empty"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/locations/suggest?q=Gurgaon\"",
+      "expected": "HTTP status is 200",
+      "api": {
+        "method": "GET",
+        "path": "/api/locations/suggest?q=Gurgaon",
+        "expect": {
+          "status": 200
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/locations/localities?city=Bengaluru&q=Whitefield\"",
+      "expected": "HTTP status is 200",
+      "api": {
+        "method": "GET",
+        "path": "/api/locations/localities?city=Bengaluru&q=Whitefield",
+        "expect": {
+          "status": 200
+        }
+      }
+    }
+  ]
+}

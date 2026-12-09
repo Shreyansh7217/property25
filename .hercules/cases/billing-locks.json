@@ -1,0 +1,58 @@
+{
+  "id": "billing-locks",
+  "title": "Public listing pricing and protected legacy billing APIs",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/pricing\"",
+      "expected": "HTTP status is 200 and the public listing pricing is displayed",
+      "api": {
+        "method": "GET",
+        "path": "/pricing",
+        "expect": {
+          "status": 200,
+          "body_contains": [
+            "Simple property listing pricing",
+            "Self Owner",
+            "Broker"
+          ]
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/billing/plans\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/billing/plans",
+        "expect": {
+          "status": 403
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/billing/account\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/billing/account",
+        "expect": {
+          "status": 403
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/ads/eligible?slotCode=TEST\"",
+      "expected": "HTTP status is 403",
+      "api": {
+        "method": "GET",
+        "path": "/api/ads/eligible?slotCode=TEST",
+        "expect": {
+          "status": 403
+        }
+      }
+    }
+  ]
+}

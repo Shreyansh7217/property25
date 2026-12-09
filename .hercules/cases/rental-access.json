@@ -1,0 +1,42 @@
+{
+  "id": "rental-access",
+  "title": "rental access",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/rentals/tenancies\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/rentals/tenancies",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/rentals/managers\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/rentals/managers",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/admin/rentals/overview\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/admin/rentals/overview",
+        "expect": {
+          "status": 401
+        }
+      }
+    }
+  ]
+}

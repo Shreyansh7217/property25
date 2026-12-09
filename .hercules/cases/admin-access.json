@@ -1,0 +1,42 @@
+{
+  "id": "admin-access",
+  "title": "admin access",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/admin/projects\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/admin/projects",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/admin/developers\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/admin/developers",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/admin/security/mfa-status\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/admin/security/mfa-status",
+        "expect": {
+          "status": 401
+        }
+      }
+    }
+  ]
+}

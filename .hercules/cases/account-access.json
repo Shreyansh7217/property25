@@ -1,0 +1,67 @@
+{
+  "id": "account-access",
+  "title": "account access",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/dashboard/buyer\"",
+      "expected": "HTTP status is 307 and Location redirects to the login page",
+      "api": {
+        "method": "GET",
+        "path": "/dashboard/buyer",
+        "expect": {
+          "status": 307,
+          "headers": [
+            {
+              "name": "location",
+              "op": "contains",
+              "value": "/login?redirectTo="
+            }
+          ]
+        }
+      }
+    },
+    {
+      "action": "GET \"/dashboard/owner\"",
+      "expected": "Anonymous visitors are redirected to login with HTTP 307",
+      "api": {
+        "method": "GET",
+        "path": "/dashboard/owner",
+        "expect": {
+          "status": 307,
+          "headers": [
+            {
+              "name": "location",
+              "op": "contains",
+              "value": "/login?redirectTo="
+            }
+          ]
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/account/profile\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/account/profile",
+        "expect": {
+          "status": 401
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/account/saved-properties\"",
+      "expected": "HTTP status is 401",
+      "api": {
+        "method": "GET",
+        "path": "/api/account/saved-properties",
+        "expect": {
+          "status": 401
+        }
+      }
+    }
+  ]
+}

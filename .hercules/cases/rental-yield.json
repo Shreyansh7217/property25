@@ -1,0 +1,17 @@
+{
+  "id": "rental-yield",
+  "title": "Rental yield calculator renders",
+  "environment": {
+    "base_url": "http://localhost:3000",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/resources/rental-yield-calculator\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Gross Rental Yield\" is visible with a calculated result."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "stamp-duty-api",
+  "title": "stamp duty api",
+  "environment": {
+    "base_url": "http://localhost:3000"
+  },
+  "steps": [
+    {
+      "action": "GET \"/api/calculators/stamp-duty/estimate?stateCode=KA&subJurisdictionCode=URBAN_CORPORATION&transactionValueInr=10000000\"",
+      "expected": "HTTP status is 200",
+      "api": {
+        "method": "GET",
+        "path": "/api/calculators/stamp-duty/estimate?stateCode=KA&subJurisdictionCode=URBAN_CORPORATION&transactionValueInr=10000000",
+        "expect": {
+          "status": 200
+        }
+      }
+    },
+    {
+      "action": "GET \"/api/calculators/stamp-duty/estimate?stateCode=HR&transactionValueInr=10000000\"",
+      "expected": "HTTP status is 422",
+      "api": {
+        "method": "GET",
+        "path": "/api/calculators/stamp-duty/estimate?stateCode=HR&transactionValueInr=10000000",
+        "expect": {
+          "status": 422
+        }
+      }
+    }
+  ]
+}
