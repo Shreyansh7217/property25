@@ -1,0 +1,52 @@
+{
+  "id": "ui-prd-public-review",
+  "title": "Read-only review of public UI surfaces",
+  "environment": {
+    "base_url": "https://property25.vercel.app",
+    "browser": "chromium"
+  },
+  "steps": [
+    {
+      "action": "Open \"/\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Search Properties\" is shown."
+    },
+    {
+      "action": "Open \"/search?purpose=buy\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Residential Properties\" is shown."
+    },
+    {
+      "action": "Open \"/property/lodha-world-towers-worli-mumbai\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Lodha World Towers\" is shown."
+    },
+    {
+      "action": "Open \"/pricing\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Simple property listing pricing\" is shown."
+    },
+    {
+      "action": "Open \"/login?intent=viewer\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Mobile number\" is shown."
+    },
+    {
+      "action": "Open \"/register?intent=lister\""
+    },
+    {
+      "action": "verify",
+      "expected": "The text \"Property Lister\" is shown."
+    }
+  ]
+}
