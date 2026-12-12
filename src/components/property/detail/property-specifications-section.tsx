@@ -36,7 +36,7 @@ export function PropertySpecificationsSection({
   return (
     <Card id="specifications" className="scroll-mt-24 border-border bg-surface shadow-subtle">
       <CardHeader className="border-b border-border/70 pb-4">
-        <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+        <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
           <SlidersHorizontal className="h-5 w-5 text-accent" aria-hidden="true" />
           <span>{config.headings.specificationsHeading}</span>
         </CardTitle>
@@ -122,7 +122,7 @@ export function PropertyAmenitiesSection({
     <Card id="amenities" className="scroll-mt-24 border-border bg-surface shadow-subtle">
       <CardHeader className="border-b border-border/70 pb-4">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+          <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
             {config.headings.amenitiesHeading}
           </CardTitle>
           <Badge variant="secondary" className="text-xs font-semibold">
@@ -192,7 +192,7 @@ export function PropertyFloorPlansSection({
       <Card id="floor-plans" className="scroll-mt-24 border-border bg-surface shadow-subtle">
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+            <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
               <Layers className="h-5 w-5 text-accent" aria-hidden="true" />
               <span>{config.headings.floorPlansHeading}</span>
             </CardTitle>
@@ -324,7 +324,7 @@ export function PropertyFloorPlansSection({
         }}
       >
         <DialogContent className="max-w-4xl bg-surface p-4 sm:p-6">
-          <DialogTitle className="font-display text-base font-bold text-primary">
+          <DialogTitle className="font-display text-base font-bold text-foreground">
             {enlargedPlan?.floorPlanTitle || enlargedPlan?.caption || "Floor Plan Preview"}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">

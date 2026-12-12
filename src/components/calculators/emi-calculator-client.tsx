@@ -282,7 +282,7 @@ export function EmiCalculatorClient({
         <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-primary">Loan Parameters</h2>
+              <h2 className="font-display text-lg font-bold text-foreground">Loan Parameters</h2>
               <p className="text-xs text-muted-foreground">
                 Type exact figures or drag sliders for instant updates
               </p>
@@ -416,10 +416,10 @@ export function EmiCalculatorClient({
         emiResult ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
             {/* Primary EMI Hero Box */}
-            <div className="rounded-2xl bg-primary p-5 text-white shadow-subtle sm:p-6">
+            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                     Estimated Monthly EMI
                   </p>
                   <p
@@ -433,7 +433,7 @@ export function EmiCalculatorClient({
                     instalments) at {parsedRate.value}% p.a. fixed nominal rate
                   </p>
                 </div>
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-100">
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-inverse-foreground">
                   Monthly Reducing Balance
                 </span>
               </div>
@@ -534,7 +534,7 @@ export function EmiCalculatorClient({
               </p>
               <h2
                 id="prepayment-heading"
-                className="mt-1 font-display text-xl font-bold text-primary"
+                className="mt-1 font-display text-xl font-bold text-foreground"
               >
                 Evaluate Prepayment Interest Savings
               </h2>
@@ -777,7 +777,7 @@ export function EmiCalculatorClient({
             <div>
               <h2
                 id="amortization-heading"
-                className="font-display text-xl font-bold text-primary"
+                className="font-display text-xl font-bold text-foreground"
               >
                 Yearly &amp; Monthly Amortization Schedule
               </h2>

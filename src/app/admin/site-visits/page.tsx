@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminSiteVisitsPage() {
   const actor = await getCurrentActor();
   if (!actor.isAuthenticated || !actor.userId) {
-    redirect("/login?redirectTo=%2Fadmin%2Fsite-visits");
+    redirect("/admin/sign-in?redirectTo=%2Fadmin%2Fsite-visits");
   }
 
   try {

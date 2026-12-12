@@ -135,12 +135,12 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
     <>
       <aside
         aria-label="Property comparison tray"
-        className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[1160px] rounded-2xl border border-primary/15 bg-primary px-4 py-3 text-white shadow-modal sm:inset-x-6 sm:bottom-4"
+        className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[1160px] rounded-2xl border p25-inverse border-inverse bg-inverse px-4 py-3 text-inverse-foreground shadow-modal sm:inset-x-6 sm:bottom-4"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 pr-1">
-              <Scale className="h-4 w-4 shrink-0 text-blue-300" aria-hidden="true" />
+              <Scale className="h-4 w-4 shrink-0 text-inverse-foreground" aria-hidden="true" />
               <span className="font-display text-xs font-bold sm:text-sm">
                 Compare ({items.length}/{MAX_COMPARE_PROPERTIES})
               </span>
@@ -217,7 +217,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
         <DialogContent className="max-h-[88dvh] max-w-5xl overflow-y-auto">
           <DialogHeader>
             <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
-              <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold text-primary">
+              <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
                 <Scale className="h-5 w-5 text-accent" aria-hidden="true" />
                 <span>Side-by-Side Property Comparison</span>
                 <Badge variant="secondary" className="text-[11px]">

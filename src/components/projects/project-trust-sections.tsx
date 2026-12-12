@@ -69,7 +69,7 @@ export function ProjectSectionNav({
   return (
     <nav
       aria-label="Project page sections"
-      className="sticky top-[68px] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className="sticky top-[var(--public-header-offset,68px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
     >
       <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto py-2.5">
         {sections.map((section) => {
@@ -256,7 +256,7 @@ export function ProjectAmenitiesSection({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Documented Amenities &amp; Lifestyle Facilities
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -337,7 +337,7 @@ export function ProjectConstructionSection({
       <Card className="border-border bg-surface shadow-subtle">
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+            <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
               Construction Status &amp; Timeline
             </CardTitle>
             <Badge
@@ -487,7 +487,7 @@ export function ProjectReraSection({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" />
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 RERA &amp; Regulatory Information
               </CardTitle>
             </div>
@@ -627,7 +627,7 @@ export function ProjectDocumentsSection({
     <section id="documents" className="scroll-mt-32">
       <Card className="border-border bg-surface shadow-subtle">
         <CardHeader className="border-b border-border/70 pb-4">
-          <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+          <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
             Project Documents &amp; Brochures
           </CardTitle>
         </CardHeader>

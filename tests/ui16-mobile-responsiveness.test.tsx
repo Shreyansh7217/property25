@@ -50,6 +50,7 @@ describe("UI-16 — Mobile-First Transformation, Safe Areas, Touch Interactions 
   });
 
   it("provides direct 40px+ Search access, City Selector, and full mobile drawer links without exposing locked dashboards", () => {
+    mockMobileMatchMedia(false);
     render(
       <ResponsiveNavigation
         publicLaunchMode={true}
@@ -64,6 +65,7 @@ describe("UI-16 — Mobile-First Transformation, Safe Areas, Touch Interactions 
 
     const menuTrigger = screen.getByRole("button", { name: /Open main navigation menu/i });
     fireEvent.click(menuTrigger);
+    fireEvent.click(screen.getByRole("button", { name: "Explore" }));
 
     expect(screen.getByRole("link", { name: /Explore Cities & Localities/i })).toHaveAttribute(
       "href",

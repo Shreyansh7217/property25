@@ -549,7 +549,7 @@ export function PropertyMediaShowcase({
           if (!nextOpen) setLightboxZoomed(false);
         }}
       >
-        <DialogContent className="overscroll-contain-safe max-h-[92dvh] max-w-5xl overflow-y-auto border-slate-800 bg-[#0B1422] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white sm:p-6">
+        <DialogContent className="overscroll-contain-safe max-h-[92dvh] max-w-5xl overflow-y-auto border-inverse-foreground/15 bg-inverse p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white sm:p-6">
           <DialogTitle className="sr-only">{title} Photo Lightbox</DialogTitle>
           <DialogDescription className="sr-only">
             Use arrow keys, swipe gestures, or navigation buttons to browse property photographs.

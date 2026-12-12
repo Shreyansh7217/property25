@@ -340,8 +340,8 @@ export function CityCard({
           }
           className="transition-transform duration-500 group-hover:scale-[1.03]"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B172A]/85 via-[#0B172A]/35 to-transparent px-4 pb-3.5 pt-14">
-          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-overlay/85 via-overlay/35 to-transparent px-4 pb-3.5 pt-14">
+          <span className="inline-block text-[10px] font-bold uppercase tracking-[0.14em] text-inverse-foreground">
             {city.kind === "SEARCH_REGION"
               ? "Metro Region"
               : city.stateName ?? "India"}
@@ -671,7 +671,7 @@ export function LocalityCard({ locality }: { locality: DiscoveryLocalityItem }) 
             </span>
           ) : null}
         </div>
-        <h3 className="font-display text-base font-bold text-primary transition-colors group-hover:text-accent">
+        <h3 className="font-display text-base font-bold text-foreground transition-colors group-hover:text-accent">
           {locality.name}
         </h3>
         <p className="truncate text-xs text-muted-foreground">

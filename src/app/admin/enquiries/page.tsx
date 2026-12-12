@@ -13,7 +13,7 @@ export default async function AdminEnquiriesPage({
 }) {
   const actor = await getCurrentActor();
   if (!actor.isAuthenticated || !actor.userId) {
-    redirect("/login?redirectTo=%2Fadmin%2Fenquiries");
+    redirect("/admin/sign-in?redirectTo=%2Fadmin%2Fenquiries");
   }
 
   const sp = await searchParams;

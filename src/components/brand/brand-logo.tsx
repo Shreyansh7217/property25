@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  BRAND_ASSETS,
   BRAND_NAME,
   isOfficialBuiltInBrandAsset,
 } from "@/lib/constants/brand";
@@ -21,7 +22,7 @@ export type BrandLogoVariant =
 export interface BrandSymbolProps {
   className?: string;
   tone?: BrandTone;
-  /** Render inside a crisp deep-navy architectural tile (ideal for app badges & favicons) */
+  /** Render inside a soft-cream tile for clear separation on dark surfaces. */
   framed?: boolean;
   /** Optional custom logo URL published via CMS Branding Studio */
   customLogoUrl?: string | null;
@@ -29,9 +30,7 @@ export interface BrandSymbolProps {
 }
 
 /**
- * Original custom geometric architectural symbol for property25.
- * Combines a precision L-shaped land parcel boundary, interlocking spatial frame,
- * and inner focal space block — legible from 16px favicons to high-DPI hero headers.
+ * Shared property25 roof-and-25 mark used at every logo size and surface.
  */
 export function BrandSymbol({
   className,
@@ -64,32 +63,18 @@ export function BrandSymbol({
         aria-label={alt}
         className={cn("shrink-0", className ?? "h-9 w-9")}
       >
-        <rect width="64" height="64" rx="14" fill="#110D10" />
-        <g transform="translate(8 8)">
-          <path
-            d="M6 9.5C6 7.567 7.567 6 9.5 6H14V34H42V38.5C42 40.433 40.433 42 38.5 42H9.5C7.567 42 6 40.433 6 38.5V9.5Z"
-            fill="#FAF6F0"
-          />
-          <path
-            d="M18 6H38.5C40.433 6 42 7.567 42 9.5V30H34V14H18V6Z"
-            fill="#6B1D2F"
-          />
-          <path
-            d="M18 21C18 19.343 19.343 18 21 18H30V27C30 28.657 28.657 30 27 30H18V21Z"
-            fill="#D4AF37"
-          />
-        </g>
+        <rect width="64" height="64" rx="14" fill="#FAF6F0" />
+        <image
+          href={BRAND_ASSETS.symbolImage}
+          x="1"
+          y="1"
+          width="62"
+          height="62"
+          preserveAspectRatio="xMidYMid meet"
+        />
       </svg>
     );
   }
-
-  const lFill = tone === "white" ? "#FAF6F0" : "#110D10";
-  const frameFill =
-    tone === "white" ? "#D4AF37" : tone === "monochrome" ? "#110D10" : "#6B1D2F";
-  const frameOpacity = tone === "monochrome" ? 0.72 : 1;
-  const coreFill =
-    tone === "white" ? "#E6CC80" : tone === "monochrome" ? "#110D10" : "#D4AF37";
-  const coreOpacity = tone === "monochrome" ? 0.48 : 1;
 
   return (
     <svg
@@ -100,19 +85,15 @@ export function BrandSymbol({
       aria-label={alt}
       className={cn("shrink-0", className ?? "h-9 w-9")}
     >
-      <path
-        d="M6 9.5C6 7.567 7.567 6 9.5 6H14V34H42V38.5C42 40.433 40.433 42 38.5 42H9.5C7.567 42 6 40.433 6 38.5V9.5Z"
-        fill={lFill}
-      />
-      <path
-        d="M18 6H38.5C40.433 6 42 7.567 42 9.5V30H34V14H18V6Z"
-        fill={frameFill}
-        fillOpacity={frameOpacity}
-      />
-      <path
-        d="M18 21C18 19.343 19.343 18 21 18H30V27C30 28.657 28.657 30 27 30H18V21Z"
-        fill={coreFill}
-        fillOpacity={coreOpacity}
+      {tone === "white" ? <rect width="48" height="48" rx="10" fill="#FAF6F0" /> : null}
+      <image
+        href={BRAND_ASSETS.symbolImage}
+        x="0"
+        y="0"
+        width="48"
+        height="48"
+        preserveAspectRatio="xMidYMid meet"
+          style={{ filter: tone === "monochrome" ? "grayscale(1)" : undefined }}
       />
     </svg>
   );
@@ -128,8 +109,7 @@ export interface BrandWordmarkProps {
 
 /**
  * Typography wordmark for property25 using Manrope display font.
- * Highlights the "Finder" word in Brand Blue on default/white tones when using
- * the canonical "property25" name.
+ * Accents the "25" in the canonical wordmark and supports custom site names.
  */
 export function BrandWordmark({
   siteName = BRAND_NAME,

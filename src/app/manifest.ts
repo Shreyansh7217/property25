@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BRAND_ASSETS, BRAND_MONOGRAM, BRAND_NAME } from "@/lib/constants/brand";
+import { BRAND_PALETTE } from "@/lib/constants/design-tokens";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Discover residential and commercial properties with property25. Explore property listings, compare options and connect with advertisers.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAF6F0",
-    theme_color: "#110D10",
+    background_color: BRAND_PALETTE.background.hex,
+    theme_color: BRAND_PALETTE.background.hex,
     icons: [
       {
         src: "/icon.svg",

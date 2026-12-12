@@ -50,7 +50,7 @@ export function LocalityInventorySnapshot({
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">
                 Published Property Inventory
               </p>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 No published properties are currently available in this locality.
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -356,7 +356,7 @@ export function LocalityMarketInsightsSection({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-accent" aria-hidden="true" />
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Sale Asking Price Insights — {localityName}
               </CardTitle>
             </div>
@@ -503,7 +503,7 @@ export function LocalityMarketInsightsSection({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-accent" aria-hidden="true" />
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Rental Market Insights — {localityName}
               </CardTitle>
             </div>

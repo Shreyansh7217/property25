@@ -7,6 +7,7 @@ import {
   Check,
   Clock,
   Link2,
+  LockKeyhole,
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 export interface LocalSearchEntry {
   url: string;
@@ -87,6 +89,7 @@ export function SavedSearchAction({
   searchLabel,
   onRestoreUrl,
 }: SavedSearchActionProps) {
+  const publicReadOnly = usePublicReadOnly();
   const [copied, setCopied] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [bookmarks, setBookmarks] = React.useState<LocalSearchEntry[]>([]);
@@ -120,6 +123,7 @@ export function SavedSearchAction({
   };
 
   const handleToggleBookmark = () => {
+    if (publicReadOnly) return;
     if (isBookmarked) {
       const next = bookmarks.filter((b) => b.url !== currentUrl);
       writeEntries(BOOKMARKS_KEY, next);
@@ -135,11 +139,13 @@ export function SavedSearchAction({
   };
 
   const handleClearRecents = () => {
+    if (publicReadOnly) return;
     writeEntries(RECENT_SEARCHES_KEY, []);
     setRecents([]);
   };
 
   const handleClearBookmarks = () => {
+    if (publicReadOnly) return;
     writeEntries(BOOKMARKS_KEY, []);
     setBookmarks([]);
   };
@@ -192,7 +198,7 @@ export function SavedSearchAction({
         </DialogTrigger>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-base font-bold text-primary">
+            <DialogTitle className="font-display text-base font-bold text-foreground">
               Saved &amp; Recent Searches
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -215,9 +221,15 @@ export function SavedSearchAction({
                 variant={isBookmarked ? "outline" : "accent"}
                 size="sm"
                 onClick={handleToggleBookmark}
+                disabled={publicReadOnly}
                 className="h-8 shrink-0 gap-1.5 text-xs"
               >
-                {isBookmarked ? (
+                {publicReadOnly ? (
+                  <>
+                    <LockKeyhole className="h-3.5 w-3.5" />
+                    <span>Locked</span>
+                  </>
+                ) : isBookmarked ? (
                   <>
                     <BookmarkCheck className="h-3.5 w-3.5 text-accent" />
                     <span>Bookmarked</span>
@@ -240,7 +252,9 @@ export function SavedSearchAction({
                   <button
                     type="button"
                     onClick={handleClearBookmarks}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-destructive"
+                    disabled={publicReadOnly}
+                    aria-label="Clear saved searches in this browser"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Trash2 className="h-3 w-3" />
                     <span>Clear</span>
@@ -276,6 +290,7 @@ export function SavedSearchAction({
                   <button
                     type="button"
                     onClick={handleClearRecents}
+                    disabled={publicReadOnly}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3 w-3" />

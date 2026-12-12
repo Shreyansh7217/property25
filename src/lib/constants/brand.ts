@@ -30,6 +30,7 @@ export const BRAND_ASSETS = {
   symbol: "/branding/land-space-finder-symbol.svg",
   symbolWhite: "/branding/land-space-finder-symbol-white.svg",
   symbolMonochrome: "/branding/land-space-finder-symbol-monochrome.svg",
+  symbolImage: "/branding/property25-mark.png",
   faviconSvg: "/icon.svg?v=p25",
   faviconIco: "/favicon.ico?v=p25",
   favicon16: "/branding/favicon-16x16.png",
@@ -45,6 +46,7 @@ export function isOfficialBuiltInBrandAsset(url: string | null | undefined): boo
   if (!url) return true;
   const clean = url.trim();
   return (
+    clean.startsWith("/branding/property25-") ||
     clean.startsWith("/branding/land-space-finder-") ||
     clean.startsWith("/icon.svg") ||
     clean.startsWith("/images/brand/bhumisetu-icon.svg")

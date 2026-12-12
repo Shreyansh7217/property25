@@ -50,7 +50,7 @@ export function FeaturedPropertySpotlight({
       className="lsf-section-warm"
     >
       <div className="container">
-        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-surface shadow-architectural">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-architectural">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left: Large Architectural Photography Canvas */}
             <Link
@@ -83,13 +83,13 @@ export function FeaturedPropertySpotlight({
                 />
               )}
 
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0A1628]/70 via-[#0A1628]/20 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-overlay/70 via-overlay/20 to-transparent" />
 
               {/* Strictly truth-driven overlay signals */}
               <div className="absolute left-4 top-4 flex flex-wrap items-center gap-1.5">
                 {property.isFeatured ? (
                   <Badge className="bg-primary/95 text-[10px] font-semibold text-white shadow-subtle backdrop-blur-sm">
-                    <Sparkles className="h-3 w-3 text-[#D4AF37]" aria-hidden="true" />
+                    <Sparkles className="h-3 w-3 text-primary-foreground" aria-hidden="true" />
                     <span>Featured Listing</span>
                   </Badge>
                 ) : null}
@@ -126,7 +126,7 @@ export function FeaturedPropertySpotlight({
                   <p className="text-xs font-semibold text-accent">
                     {purposeLabel} · {typeLabel}
                   </p>
-                  <h2 className="font-display text-2xl font-extrabold leading-[1.18] tracking-[-0.022em] text-primary sm:text-[26px]">
+                  <h2 className="font-display text-2xl font-extrabold leading-[1.18] tracking-[-0.022em] text-foreground sm:text-[26px]">
                     <Link
                       href={detailHref}
                       className="transition-colors duration-fast hover:text-accent focus-visible:outline-none focus-visible:underline"

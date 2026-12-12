@@ -128,7 +128,7 @@ export async function AuthScreen({
     <div className="bg-background px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
       <div className="mx-auto grid max-w-6xl overflow-hidden rounded-2xl border border-border bg-surface shadow-elevated lg:grid-cols-[0.88fr_1.12fr]">
         {/* Desktop Split Architectural Panel */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-white lg:flex xl:p-12">
+        <aside className="p25-inverse relative hidden flex-col justify-between overflow-hidden bg-inverse p-10 text-inverse-foreground lg:flex xl:p-12">
           <Image
             src="/images/auth/auth-architecture.jpg"
             alt="Contemporary residential architecture at twilight"
@@ -139,7 +139,7 @@ export async function AuthScreen({
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-br from-[#110D10]/94 via-[#3B121D]/84 to-[#6B1D2F]/90"
+            className="absolute inset-0 bg-overlay/80"
           />
 
           <div className="relative space-y-6">
@@ -148,18 +148,18 @@ export async function AuthScreen({
             </div>
 
             <div className="space-y-4 pt-6">
-              <h2 className="font-display text-3xl font-bold leading-tight text-white xl:text-4xl">
+              <h2 className="font-display text-3xl font-bold leading-tight text-inverse-foreground xl:text-4xl">
                 A clearer way to discover spaces and manage property operations.
               </h2>
-              <p className="max-w-sm text-sm leading-7 text-slate-200">
+              <p className="max-w-sm text-sm leading-7 text-inverse-foreground/90">
                 Centralized publishing, verified property inventory, enquiry workflows, and brand controls powered by {BRAND_NAME}.
               </p>
             </div>
 
             {onboardingCopy ? (
               <div className="max-w-sm rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <p className="text-sm font-semibold text-white">{onboardingCopy.title}</p>
-                <p className="mt-1.5 text-xs leading-6 text-slate-200">{onboardingCopy.summary}</p>
+                <p className="text-sm font-semibold">{onboardingCopy.title}</p>
+                <p className="mt-1.5 text-xs leading-6 text-inverse-foreground/90">{onboardingCopy.summary}</p>
               </div>
             ) : null}
           </div>
@@ -170,12 +170,12 @@ export async function AuthScreen({
               "Real-time property inventory, enquiries, and CMS publishing",
               "Active sessions can be inspected and revoked at any time",
             ].map((item) => (
-              <div key={item} className="flex items-start gap-2.5 text-sm text-slate-100">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" aria-hidden="true" />
+              <div key={item} className="flex items-start gap-2.5 text-sm">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{item}</span>
               </div>
             ))}
-            <p className="border-t border-white/15 pt-4 text-xs leading-5 text-slate-300">
+            <p className="border-t border-inverse-foreground/20 pt-4 text-xs leading-5 text-inverse-foreground/90">
               Choose a Viewer account to find properties, or a Lister account to sell or rent property. Your existing account permissions protect access to each workspace.
             </p>
           </div>

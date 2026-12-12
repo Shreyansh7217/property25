@@ -213,7 +213,7 @@ export function AffordabilityCalculatorClient() {
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Income &amp; Comfort Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -402,8 +402,8 @@ export function AffordabilityCalculatorClient() {
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="rounded-2xl bg-primary p-5 text-white shadow-subtle sm:p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                 Indicative Property Budget (Educational Estimate)
               </p>
               <p
@@ -692,7 +692,7 @@ export function DownPaymentCalculatorClient({
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Purchase &amp; Equity Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -799,9 +799,9 @@ export function DownPaymentCalculatorClient({
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-primary p-5 text-white shadow-subtle sm:grid-cols-2 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                   Upfront Down Payment ({result.downPaymentPct}%)
                 </p>
                 <p
@@ -815,7 +815,7 @@ export function DownPaymentCalculatorClient({
                 </p>
               </div>
               <div className="border-t border-white/15 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                   Estimated Monthly EMI
                 </p>
                 <p className="mt-1.5 font-display text-3xl font-bold text-white">

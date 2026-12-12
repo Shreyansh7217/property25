@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OtpInput } from "@/components/ui/field";
 export function PhoneCompletion({
   name,
   email,
@@ -77,9 +78,7 @@ export function PhoneCompletion({
         <>
           <label className="block text-sm">
             Verification code
-            <Input
-              inputMode="numeric"
-              autoComplete="one-time-code"
+            <OtpInput
               value={code}
               onChange={(e) => setCode(e.target.value)}
               maxLength={10}

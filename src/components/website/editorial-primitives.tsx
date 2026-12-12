@@ -112,7 +112,7 @@ export function EditorialPageHero({
   return (
     <section
       className={cn(
-        "border-b border-[#E7E2D8] bg-gradient-to-b from-warm/75 via-surface to-surface",
+        "border-b border-border bg-warm",
         className
       )}
     >
@@ -423,7 +423,7 @@ export function ArticleTableOfContents({
       >
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <List className="h-4 w-4 text-accent" aria-hidden="true" />
-          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">
             {title}
           </h2>
         </div>
@@ -492,7 +492,7 @@ export function EditorialCTASection({
       className={cn(
         "rounded-2xl border p-6 sm:p-8 lg:p-10",
         isNavy
-          ? "border-primary bg-primary text-white shadow-card"
+          ? "p25-inverse border-inverse bg-inverse text-inverse-foreground shadow-card"
           : "border-border bg-surface text-foreground shadow-subtle",
         className
       )}
@@ -503,7 +503,7 @@ export function EditorialCTASection({
             <p
               className={cn(
                 "text-[11px] font-semibold uppercase tracking-[0.16em]",
-                isNavy ? "text-blue-300" : "text-accent"
+                isNavy ? "text-inverse-foreground/90" : "text-accent"
               )}
             >
               {eyebrow}
@@ -512,7 +512,7 @@ export function EditorialCTASection({
           <h2
             className={cn(
               "mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl",
-              isNavy ? "text-white" : "text-primary"
+              isNavy ? "text-inverse-foreground" : "text-foreground"
             )}
           >
             {title}
@@ -521,7 +521,7 @@ export function EditorialCTASection({
             <p
               className={cn(
                 "mt-2.5 text-sm leading-relaxed sm:text-base",
-                isNavy ? "text-slate-300" : "text-muted-foreground"
+                isNavy ? "text-inverse-foreground/85" : "text-muted-foreground"
               )}
             >
               {description}
@@ -536,7 +536,7 @@ export function EditorialCTASection({
               "inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isNavy
                 ? "bg-accent text-white hover:bg-accent-hover"
-                : "bg-primary text-white hover:bg-navy-deep"
+                : "bg-primary text-white hover:bg-primary-hover"
             )}
           >
             <span>{primaryAction.label}</span>
@@ -592,7 +592,7 @@ export function ContactInfoCard({
         className
       )}
     >
-      <h2 className="font-display text-base font-bold text-primary">{title}</h2>
+      <h2 className="font-display text-base font-bold text-foreground">{title}</h2>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
       <div className="mt-4 space-y-2.5">
         {safeEmail ? (
@@ -662,7 +662,7 @@ export function ContentEmptyState({
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-muted text-muted-foreground">
         {icon ?? <FileText className="h-6 w-6" aria-hidden="true" />}
       </div>
-      <h3 className="mt-4 font-display text-lg font-bold text-primary">{title}</h3>
+      <h3 className="mt-4 font-display text-lg font-bold text-foreground">{title}</h3>
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
@@ -717,14 +717,14 @@ export function ContentErrorState({
       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
         <AlertCircle className="h-5 w-5" aria-hidden="true" />
       </div>
-      <h2 className="mt-4 font-display text-lg font-bold text-primary">{title}</h2>
+      <h2 className="mt-4 font-display text-lg font-bold text-foreground">{title}</h2>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">{description}</p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         {onRetry ? (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-fast hover:bg-navy-deep"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-fast hover:bg-primary-hover"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Try Again</span>

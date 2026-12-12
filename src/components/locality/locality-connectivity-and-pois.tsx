@@ -89,7 +89,7 @@ export function LocalityConnectivitySection({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Connectivity &amp; Nearby Facilities — {localityName}
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">

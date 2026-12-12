@@ -118,7 +118,7 @@ export function HomeSearchExperience({
               className="flex h-[90dvh] flex-col rounded-t-2xl p-0"
             >
               <SheetHeader className="border-b border-border bg-surface px-4 py-3.5 text-left">
-                <SheetTitle className="font-display text-base font-bold text-primary">
+                <SheetTitle className="font-display text-base font-bold text-foreground">
                   Search Properties Across India
                 </SheetTitle>
                 <SheetDescription className="text-xs">

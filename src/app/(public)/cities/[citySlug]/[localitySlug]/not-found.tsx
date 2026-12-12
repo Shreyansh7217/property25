@@ -12,7 +12,7 @@ export default function LocalityNotFoundPage() {
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Locality Unavailable
         </p>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Locality not found
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">

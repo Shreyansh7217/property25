@@ -150,7 +150,7 @@ export default async function PublicDeveloperProfilePage({ params }: PageProps) 
                   </Badge>
                 </div>
 
-                <h1 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {developer.name}
                 </h1>
 
@@ -224,7 +224,7 @@ export default async function PublicDeveloperProfilePage({ params }: PageProps) 
           <div>
             <h2
               id="dev-projects-heading"
-              className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+              className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
             >
               Published Projects by {developer.name} ({projects.length})
             </h2>
@@ -259,7 +259,7 @@ export default async function PublicDeveloperProfilePage({ params }: PageProps) 
             <div>
               <h2
                 id="dev-listings-heading"
-                className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 Active Property Listings by {developer.name} ({activeListings.length})
               </h2>

@@ -257,7 +257,7 @@ export function LocalityInteractiveMap({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Compass className="h-5 w-5 text-accent" aria-hidden="true" />
-                <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+                <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                   Interactive Neighborhood Map — {localityName}
                 </CardTitle>
               </div>
@@ -414,7 +414,7 @@ export function LocalityInteractiveMap({
                       : "Price on Request"}
                   </span>
                 </div>
-                <h3 className="font-display text-sm font-bold text-primary">
+                <h3 className="font-display text-sm font-bold text-foreground">
                   {selectedProp.title}
                 </h3>
                 <p className="text-xs text-muted-foreground">

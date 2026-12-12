@@ -11,6 +11,7 @@ import {
   FileText,
   Landmark,
   Lock,
+  LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ import type {
   PreliminaryEligibilityResult,
   VerifiedLoanComparisonOutput,
 } from "@/modules/home-loans/eligibility-and-comparison";
+import { openLaunchRegistration, usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 function formatInr(val: number): string {
   return `₹${Math.round(val).toLocaleString("en-IN")}`;
@@ -309,6 +311,7 @@ export function HomeLoanApplicationForm({
   defaultPartnerId?: string | null;
   defaultProductId?: string | null;
 }) {
+  const publicReadOnly = usePublicReadOnly();
   const router = useRouter();
   const [fullName, setFullName] = React.useState(defaultName);
   const [email, setEmail] = React.useState(defaultEmail);
@@ -328,6 +331,25 @@ export function HomeLoanApplicationForm({
   );
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  if (publicReadOnly) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <section className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-9">
+          <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <LockKeyhole className="size-6" aria-hidden="true" />
+          </div>
+          <h1 className="mt-5 font-display text-2xl font-bold text-foreground">Applications locked for launch</h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Property and calculator information remains available to browse. Register for launch updates to hear when applications open.
+          </p>
+          <Button type="button" onClick={openLaunchRegistration} className="mt-6 gap-2">
+            <LockKeyhole className="size-4" aria-hidden="true" /> Register Now
+          </Button>
+        </section>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

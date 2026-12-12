@@ -10,6 +10,7 @@ import {
   Compass,
   List,
   Loader2,
+  LockKeyhole,
   Map as MapIcon,
   MapPin,
   Maximize2,
@@ -39,6 +40,7 @@ import type { ClusterablePin } from "@/lib/maps/clustering";
 import type { PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
 import {usePropertyLocations,PropertyMapAccessNotice} from "@/components/maps/use-property-locations";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 export interface MapGeoBounds {
   minLat: number;
@@ -140,6 +142,7 @@ export function PropertyMapPreview({
   onClose,
   onContactAdvertiser,
 }: PropertyMapPreviewProps) {
+  const publicReadOnly = usePublicReadOnly();
   const { purposeLabel, typeLabel } = resolveCardClassificationLabel(property);
   const specs = resolveCardSpecifications(property).slice(0, 3);
   const cover = property.media[0];
@@ -237,7 +240,19 @@ export function PropertyMapPreview({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-section/65 px-3 py-2">
-        {onContactAdvertiser && property.status === "ACTIVE" ? (
+        {publicReadOnly && property.status === "ACTIVE" ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled
+            title="Contact actions are locked during launch"
+            className="h-7 gap-1 border-border bg-section px-2.5 text-[11px] font-semibold text-muted-foreground"
+          >
+            <LockKeyhole className="h-3 w-3" aria-hidden="true" />
+            <span>Locked</span>
+          </Button>
+        ) : onContactAdvertiser && property.status === "ACTIVE" ? (
           <Button
             type="button"
             variant="outline"
@@ -380,7 +395,7 @@ export function SearchMapView({
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-accent/20 bg-accent-subtle text-accent">
             <MapIcon className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="font-display text-lg font-bold text-primary">
+          <h2 className="font-display text-lg font-bold text-foreground">
             {access==="allowed"?"Interactive Map View Is Currently Unavailable":"Property map access"}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">

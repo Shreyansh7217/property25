@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 export function BrokerApplicationForm({
   initialStatus,
 }: {
@@ -58,26 +61,19 @@ export function BrokerApplicationForm({
         ["businessPhone", "Business phone"],
         ["reraRegistrationNo", "RERA registration number (if applicable)"],
       ].map(([name, label]) => (
-        <label className="block text-sm" key={name}>
-          {label}
-          <input
+        <Field key={name}>
+          <Label htmlFor={`broker-application-${name}`}>{label}</Label>
+          <Input
+            id={`broker-application-${name}`}
             name={name}
             required={name !== "reraRegistrationNo"}
-            className="mt-2 block w-full rounded-xl border p-3"
           />
-        </label>
+        </Field>
       ))}
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
-      <button
-        disabled={busy}
-        className="w-full rounded-xl bg-[#6B1D2F] p-3 font-semibold text-white"
-      >
-        {busy ? "Submitting…" : "Activate broker access"}
-      </button>
+      {error && <FieldError>{error}</FieldError>}
+      <Button type="submit" fullWidth isLoading={busy} loadingText="Submitting…">
+        Activate broker access
+      </Button>
     </form>
   );
 }

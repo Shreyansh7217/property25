@@ -206,7 +206,7 @@ export function HomeLoanComparisonClient() {
         <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Your Entered Offers ({drafts.length}/4)
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -387,10 +387,10 @@ export function HomeLoanComparisonClient() {
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800">
+                <span className="inline-flex rounded-full border border-border bg-secondary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-supporting">
                   User-Entered Manual Comparison (Not Live Bank Quotes)
                 </span>
-                <h2 className="mt-2 font-display text-xl font-bold text-primary">
+                <h2 className="mt-2 font-display text-xl font-bold text-foreground">
                   Side-by-Side Offer Breakdown
                 </h2>
               </div>
@@ -439,7 +439,7 @@ export function HomeLoanComparisonClient() {
                       >
                         {formatInrExact(o.monthlyEmiInr)}
                         {o.id === result.lowestEmiOfferId ? (
-                          <span className="ml-1.5 inline-block rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+                          <span className="ml-1.5 inline-block rounded bg-secondary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-supporting">
                             Lowest EMI
                           </span>
                         ) : null}

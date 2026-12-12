@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLeadsPage() {
   const actor = await getCachedCurrentActor();
   if (!actor.isAuthenticated || !actor.userId) {
-    redirect("/login?redirectTo=%2Fadmin%2Fleads");
+    redirect("/admin/sign-in?redirectTo=%2Fadmin%2Fleads");
   }
 
   try {

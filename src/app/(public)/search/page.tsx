@@ -415,7 +415,7 @@ export default async function SearchResultsPage({
         <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="space-y-1">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 {headingTitle}
               </h1>
               <p className="text-sm text-muted-foreground">

@@ -59,7 +59,7 @@ export function PropertyHighlightsGrid({
       <div className="mb-4 flex items-center justify-between gap-2">
         <h2
           id="highlights-heading"
-          className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl"
+          className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl"
         >
           {heading}
         </h2>
@@ -111,7 +111,7 @@ export function PropertyOverviewSection({
   return (
     <Card id="overview" className="scroll-mt-24 border-border bg-surface shadow-subtle">
       <CardHeader className="border-b border-border/70 pb-4">
-        <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+        <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
           {config.headings.overviewHeading}
         </CardTitle>
       </CardHeader>

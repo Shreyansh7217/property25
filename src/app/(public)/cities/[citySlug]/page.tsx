@@ -139,7 +139,7 @@ export default async function CityLandingPage({ params }: PageProps) {
           <section aria-labelledby="city-types-heading" className="space-y-4">
             <h2
               id="city-types-heading"
-              className="font-display text-xl font-bold tracking-tight text-primary"
+              className="font-display text-xl font-bold tracking-tight text-foreground"
             >
               Available Property Types in {city.name}
             </h2>
@@ -169,7 +169,7 @@ export default async function CityLandingPage({ params }: PageProps) {
             <div>
               <h2
                 id="city-listings-heading"
-                className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 Active Properties in {city.name}
               </h2>
@@ -208,7 +208,7 @@ export default async function CityLandingPage({ params }: PageProps) {
             <div>
               <h2
                 id="city-localities-heading"
-                className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 <MapPin className="h-5 w-5 text-accent" aria-hidden="true" />
                 <span>Popular Localities in {city.name}</span>
@@ -228,7 +228,7 @@ export default async function CityLandingPage({ params }: PageProps) {
               <div>
                 <h2
                   id="city-projects-heading"
-                  className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                  className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
                 >
                   New Projects in {city.name}
                 </h2>
@@ -274,7 +274,7 @@ export default async function CityLandingPage({ params }: PageProps) {
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="city-guides-heading"
-                className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+                className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
               >
                 <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
                 <span>Property Buying &amp; Renting Guides</span>
@@ -287,7 +287,7 @@ export default async function CityLandingPage({ params }: PageProps) {
               {data.guides.map((guide) => (
                 <Card key={guide.id} className="border-border bg-surface shadow-subtle">
                   <CardContent className="p-5">
-                    <h3 className="font-display text-base font-bold text-primary">
+                    <h3 className="font-display text-base font-bold text-foreground">
                       <Link
                         href={`/guides/${encodeURIComponent(guide.slug)}`}
                         className="hover:text-accent"
@@ -312,7 +312,7 @@ export default async function CityLandingPage({ params }: PageProps) {
           <section aria-labelledby="city-faqs-heading" className="space-y-4">
             <h2
               id="city-faqs-heading"
-              className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+              className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
             >
               <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
               <span>Frequently Asked Questions</span>

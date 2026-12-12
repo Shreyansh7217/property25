@@ -77,7 +77,7 @@ export function renderBrandedEmailHtml(input: {
                     <img src="${escapeHtml(logoImgUrl)}" alt="${BRAND_NAME}" width="32" height="32" style="display:block;border-radius:7px;" />
                   </td>
                   <td style="vertical-align:middle;">
-                    <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">Land Space <span style="color:#60A5FA;">Finder</span></span>
+                    <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#FAF6F0;">property<span style="color:#E6CC80;">25</span></span>
                   </td>
                 </tr>
               </table>

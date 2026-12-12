@@ -16,6 +16,7 @@ import { getCurrentActor } from "@/lib/auth/session";
 import { getAccountDestination } from "@/modules/auth/destination";
 import { redirect } from "next/navigation";
 import { isAdminActor, isPublicLaunchMode } from "@/lib/config/launch-mode";
+import { isPublicWaitlistMode } from "@/lib/config/launch-mode";
 import { prisma } from "@/lib/db/client";
 import { getPropertyMediaStorageStatus } from "@/lib/property/media-storage";
 import { getPublishedPostPropertyCmsConfig } from "@/modules/cms/service";
@@ -139,7 +140,7 @@ export default async function PostPropertyPage() {
                 <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{cms.config.pageEyebrow}</span>
               </span>
-              <h1 className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
                 {cms.config.pageTitle}
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -171,7 +172,25 @@ export default async function PostPropertyPage() {
 
       {/* Main Content */}
       <section className="mx-auto mt-8 max-w-[1440px] space-y-10 px-4 sm:px-6 lg:px-8">
-        {isPublicLaunchMode() ? (
+        {isPublicWaitlistMode() && !isAdminActor(actor) ? (
+          <Card className="mx-auto max-w-3xl border-border bg-surface shadow-elevated">
+            <CardContent className="space-y-4 p-6 sm:p-8">
+              <Badge variant="warning" className="gap-2">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                Listing actions are locked
+              </Badge>
+              <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
+                You can view the marketplace while listings are paused.
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Property posting and listing requests are unavailable during the launch survey.
+              </p>
+              <Button asChild variant="accent" size="lg">
+                <Link href="/?register=1">Register for launch updates</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : isPublicLaunchMode() ? (
           <>
             {isAdminActor(actor) ? (
               <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent-subtle/60 px-5 py-4 text-xs">
@@ -288,7 +307,7 @@ export default async function PostPropertyPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
                 Submission Clarity
               </p>
-              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-primary">
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">
                 Property Listing &amp; Verification FAQs
               </h2>
             </div>

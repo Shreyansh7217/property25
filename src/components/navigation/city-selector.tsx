@@ -16,15 +16,9 @@ import {
   Search,
   X,
 } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { resolveCityImage } from "@/lib/constants/media-assets";
 import { INDIAN_METRO_MARKETS } from "@/lib/constants/marketplace";
 import { cn } from "@/lib/utils/cn";
@@ -58,7 +52,6 @@ export interface CitySelectorProps {
   selectedCity: string;
   onSelectCity: (nextCity: string) => void;
   initialCities?: readonly CitySelectorOption[];
-  variant?: "desktop" | "mobile";
   triggerAriaLabel?: string;
   className?: string;
 }
@@ -157,23 +150,15 @@ function matchesQuery(option: CitySelectorOption, query: string): boolean {
   return false;
 }
 
-/**
- * Premium property25 City Selector
- * - Desktop: viewport-safe floating white panel with live search, geolocation detection,
- *   recent picks, popular city photography tile grid, and alphabetical other-cities list.
- * - Mobile: full-height accessible bottom sheet keeping the search bar visible above keyboards.
- * - Backed by MongoDB Atlas location data via server props or single lazy fetch (zero loops).
- */
+/** Location discovery with the same search and recent selections in a responsive dialog. */
 export function CitySelector({
   selectedCity,
   onSelectCity,
   initialCities,
-  variant = "desktop",
   triggerAriaLabel = "Global City Selector",
   className,
 }: CitySelectorProps) {
   const panelId = React.useId();
-  const containerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const hasFetchedRef = React.useRef(false);
 
@@ -205,20 +190,13 @@ export function CitySelector({
     if (open) {
       setRecentCities(readRecentCities());
       setHighlightedIndex(-1);
-      // Focus search input after paint on desktop
-      if (variant === "desktop") {
-        const frame = window.requestAnimationFrame(() => {
-          inputRef.current?.focus();
-        });
-        return () => window.cancelAnimationFrame(frame);
-      }
     } else {
       setSearchQuery("");
       setSelectedStateId("");
       setRemoteMatches(null);
       setDetectState({ status: "idle", message: null });
     }
-  }, [open, variant]);
+  }, [open]);
 
   // Lazy-load the 28 States & 8 Union Territories once when selector opens
   React.useEffect(() => {
@@ -380,33 +358,6 @@ export function CitySelector({
     };
   }, [open]);
 
-  // Desktop click-outside & Escape handling
-  React.useEffect(() => {
-    if (variant !== "desktop" || !open) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, variant]);
-
   const filteredCities = React.useMemo(() => {
     if (remoteMatches !== null) return remoteMatches;
     return cities.filter((city) => matchesQuery(city, searchQuery));
@@ -558,9 +509,6 @@ export function CitySelector({
         event.preventDefault();
         handleChooseCity(target.name);
       }
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      setOpen(false);
     }
   };
 
@@ -568,7 +516,7 @@ export function CitySelector({
     !selectedCity || selectedCity === "ALL_INDIA" ? "All India" : selectedCity;
 
   const panelBody = (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* Search Bar */}
       <div className="border-b border-border bg-surface p-3.5 sm:p-4">
         <div className="relative flex items-center">
@@ -576,7 +524,7 @@ export function CitySelector({
             className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground"
             aria-hidden="true"
           />
-          <input
+          <Input
             ref={inputRef}
             type="text"
             value={searchQuery}
@@ -585,9 +533,9 @@ export function CitySelector({
               setHighlightedIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search any Indian city, town, district, or PIN (5,000+ places)..."
+            placeholder="Search city, town, district or PIN"
             aria-label="Search supported cities"
-            className="h-10 w-full rounded-lg border border-input bg-section/70 pl-9 pr-16 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="pl-9 pr-16"
           />
           <div className="absolute right-2.5 flex items-center gap-1">
             {isLoadingCities ? (
@@ -605,7 +553,7 @@ export function CitySelector({
                   inputRef.current?.focus();
                 }}
                 aria-label="Clear city search"
-                className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary-subtle hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -714,7 +662,7 @@ export function CitySelector({
       </div>
 
       {/* Scrollable Cities Content */}
-      <div className="flex-1 space-y-5 overflow-y-auto p-3.5 sm:p-4">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
         {/* Recent Picks */}
         {validRecentCities.length > 0 ? (
           <div className="space-y-2">
@@ -730,6 +678,7 @@ export function CitySelector({
                   <button
                     key={recent}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleChooseCity(recent)}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
@@ -752,6 +701,7 @@ export function CitySelector({
           <button
             type="button"
             onClick={() => handleChooseCity("ALL_INDIA")}
+            aria-pressed={selectedCity === "ALL_INDIA" || !selectedCity}
             className={cn(
               "flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors",
               !selectedCity || selectedCity === "ALL_INDIA"
@@ -795,6 +745,7 @@ export function CitySelector({
                   <button
                     key={city.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     onClick={() => handleChooseCity(city.name)}
                     className={cn(
@@ -880,6 +831,7 @@ export function CitySelector({
                   <button
                     key={city.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onMouseEnter={() => setHighlightedIndex(globalIndex)}
                     onClick={() => handleChooseCity(city.name)}
                     className={cn(
@@ -962,79 +914,39 @@ export function CitySelector({
     </div>
   );
 
-  if (variant === "mobile") {
-    return (
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <button
-            type="button"
-            aria-label={triggerAriaLabel}
-            className={cn(
-              "inline-flex h-8 max-w-[104px] items-center gap-1 rounded-lg border border-border bg-section px-2 text-[11px] font-semibold text-primary transition-colors duration-fast hover:border-slate-300 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-[375px]:h-9 min-[375px]:max-w-[132px] min-[375px]:gap-1.5 min-[375px]:px-2.5 min-[375px]:text-xs",
-              className
-            )}
-          >
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-            <span className="min-w-0 truncate">{displayLabel}</span>
-            <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground min-[375px]:h-3.5 min-[375px]:w-3.5" aria-hidden="true" />
-          </button>
-        </SheetTrigger>
-        <SheetContent
-          side="bottom"
-          className="flex h-[85dvh] flex-col rounded-t-2xl p-0"
-        >
-          <SheetHeader className="border-b border-border px-4 py-3.5 text-left">
-            <SheetTitle className="font-display text-base font-bold text-primary">
-              Select Your City
-            </SheetTitle>
-            <SheetDescription className="text-xs">
-              Filter properties across supported Indian markets.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-hidden">{panelBody}</div>
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
   return (
-    <div ref={containerRef} className={cn("relative", className)}>
-      <button
-        type="button"
-        role="combobox"
-        aria-label={triggerAriaLabel}
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-haspopup="dialog"
-        onClick={() => setOpen((prev) => !prev)}
-        className={cn(
-          "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:h-9 2xl:px-3",
-          open
-            ? "border-accent bg-accent-subtle/60 text-accent"
-            : "border-border bg-section/80 text-primary hover:border-slate-300 hover:bg-section"
-        )}
-      >
-        <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-        <span className="max-w-[110px] truncate">{displayLabel}</span>
-        <ChevronDown
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label={triggerAriaLabel}
+          aria-describedby={`${panelId}-current-city`}
           className={cn(
-            "h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150",
-            open && "rotate-180 text-accent"
+            "size-11 shrink-0 gap-1.5 border border-border bg-surface px-0 text-sm font-semibold min-[430px]:w-auto min-[430px]:max-w-[6.25rem] min-[430px]:px-2.5 sm:max-w-[8.5rem] sm:px-3 lg:max-w-[9.5rem]",
+            open && "border-primary bg-primary-subtle text-primary",
+            className,
           )}
-          aria-hidden="true"
-        />
-      </button>
-
-      {open ? (
-        <div
-          id={panelId}
-          role="dialog"
-          aria-label="City selection panel"
-          className="lsf-dropdown-panel absolute left-0 top-[calc(100%+10px)] z-50 w-[540px] max-w-[calc(100vw-2rem)] overflow-hidden"
         >
-          <div className="max-h-[min(78vh,560px)] overflow-y-auto">{panelBody}</div>
-        </div>
-      ) : null}
-    </div>
+          <MapPin size={16} className="shrink-0 text-supporting" aria-hidden="true" />
+          <span className="hidden min-w-0 truncate min-[430px]:inline">{displayLabel}</span>
+          <ChevronDown size={14} className="hidden shrink-0 text-supporting min-[430px]:inline" aria-hidden="true" />
+        </Button>
+      </DialogTrigger>
+      <span id={`${panelId}-current-city`} className="sr-only">Current location {displayLabel}</span>
+      <DialogContent
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          inputRef.current?.focus({ preventScroll: true });
+        }}
+        className="flex h-[min(40rem,var(--dialog-max-height,88dvh))] max-w-2xl flex-col gap-0 overflow-hidden p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-safe"
+      >
+        <DialogHeader className="shrink-0 border-b border-border bg-surface px-4 py-4 pr-14 text-left sm:px-5 sm:pr-14">
+          <DialogTitle>Select Your City</DialogTitle>
+          <DialogDescription>Choose the location for your property search.</DialogDescription>
+        </DialogHeader>
+        {panelBody}
+      </DialogContent>
+    </Dialog>
   );
 }

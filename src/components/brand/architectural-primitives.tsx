@@ -14,10 +14,10 @@ export interface ArchitecturalSectionProps
 }
 
 const SURFACE_CLASSES: Record<ArchitecturalSurface, string> = {
-  white: "bg-background text-foreground border-border/80",
-  slate: "bg-section text-foreground border-border/80",
-  warm: "bg-warm text-foreground border-[#E7E2D8]",
-  navy: "bg-primary text-white border-white/10",
+  white: "bg-surface text-foreground border-border/80",
+  slate: "bg-surface-muted text-foreground border-border/80",
+  warm: "bg-warm text-foreground border-border",
+  navy: "p25-inverse bg-inverse text-inverse-foreground border-inverse-foreground/15",
 };
 
 const SPACING_CLASSES = {
@@ -29,7 +29,7 @@ const SPACING_CLASSES = {
 /**
  * ArchitecturalSection (UI-09 / UI-10 Ready)
  * Disciplined full-width section wrapper establishing alternating white, soft slate,
- * warm stone (#F5F3EF), and deep navy (#101F34) rhythm with architectural hairlines.
+ * Ivory Creme and Deep Slate surfaces.
  */
 export function ArchitecturalSection({
   surface = "white",
@@ -75,7 +75,7 @@ export function ArchitecturalEyebrow({
       className={cn(
         "inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em]",
         tone === "inverse"
-          ? "text-blue-200"
+          ? "text-inverse-foreground/90"
           : tone === "muted"
             ? "text-muted-foreground"
             : "text-accent",
@@ -87,7 +87,7 @@ export function ArchitecturalEyebrow({
         className={cn(
           "inline-block h-[1.5px] w-5 shrink-0 rounded-full",
           tone === "inverse"
-            ? "bg-blue-300/80"
+            ? "bg-inverse-foreground/80"
             : tone === "muted"
               ? "bg-slate-400"
               : "bg-accent/85"
@@ -189,7 +189,7 @@ export function ArchitecturalMetricStrip({
         surface === "navy"
           ? "divide-white/10 border-white/15 bg-white/5 text-white"
           : surface === "warm"
-            ? "divide-[#E7E2D8] border-[#E7E2D8] bg-warm"
+            ? "divide-border border-border bg-warm"
             : "divide-border border-border bg-surface shadow-subtle",
         className
       )}
@@ -256,8 +256,8 @@ export function ArchitecturalCtaBand({
       className={cn(
         "flex flex-col justify-between gap-6 rounded-2xl border p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10",
         isNavy
-          ? "border-primary bg-primary text-white shadow-elevated"
-          : "border-[#E7E2D8] bg-warm text-primary shadow-subtle",
+          ? "p25-inverse border-inverse bg-inverse text-inverse-foreground shadow-elevated"
+          : "border-border bg-warm text-foreground shadow-subtle",
         className
       )}
     >
@@ -270,7 +270,7 @@ export function ArchitecturalCtaBand({
         <h2
           className={cn(
             "font-display text-2xl font-bold tracking-tight sm:text-3xl",
-            isNavy ? "text-white" : "text-primary"
+            isNavy ? "text-inverse-foreground" : "text-foreground"
           )}
         >
           {title}

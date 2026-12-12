@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarClock,
   Lock,
+  LockKeyhole,
   MessageSquare,
   PhoneCall,
   ShieldCheck,
@@ -19,6 +20,7 @@ import {
   type ContactViewerPrefill,
 } from "@/components/property/detail/property-contact-modal";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
+import { openLaunchRegistration, usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { formatIndianPrice, formatPricePerSqft } from "@/lib/utils/format";
 import type { PropertyDetailDto } from "@/types/property-detail";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
@@ -51,6 +53,7 @@ export function PropertyAdvertiserSidebar({
   consentTextVersion = DEFAULT_CRM_PLATFORM_SETTINGS.consentTextVersion,
   consentTextBody = DEFAULT_CRM_PLATFORM_SETTINGS.consentTextBody,
 }: PropertyAdvertiserSidebarProps) {
+  const publicReadOnly = usePublicReadOnly();
   const [enquiryModalMode, setEnquiryModalMode] =
     React.useState<ContactModalTab | null>(null);
 
@@ -70,7 +73,7 @@ export function PropertyAdvertiserSidebar({
     <>
       <aside
         aria-label="Advertiser and Enquiry Panel"
-        className="space-y-4 lg:sticky lg:top-[84px]"
+        className="space-y-4 lg:sticky lg:top-[calc(var(--public-header-offset,68px)+1rem)]"
       >
         <Card className="overflow-hidden border-border bg-surface shadow-elevated">
           {/* Compact Listing Price & Reference Strip */}
@@ -109,7 +112,7 @@ export function PropertyAdvertiserSidebar({
                 {advertiser.displayName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <CardTitle className="truncate font-display text-lg font-bold text-primary">
+                <CardTitle className="truncate font-display text-lg font-bold text-foreground">
                   {advertiser.displayName}
                 </CardTitle>
                 <p className="mt-0.5 text-xs font-semibold text-accent">
@@ -169,13 +172,13 @@ export function PropertyAdvertiserSidebar({
                 type="button"
                 variant="accent"
                 size="lg"
-                disabled={isInactivePublicListing}
+                disabled={isInactivePublicListing || publicReadOnly}
                 className="w-full gap-2 font-semibold shadow-subtle"
                 onClick={() => setEnquiryModalMode("enquiry")}
               >
-                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                {publicReadOnly ? <LockKeyhole className="h-4 w-4" aria-hidden="true" /> : <MessageSquare className="h-4 w-4" aria-hidden="true" />}
                 <span>
-                  {isInactivePublicListing ? "Enquiries Closed" : config.labels.contactCtaLabel}
+                  {publicReadOnly ? "Locked for launch" : isInactivePublicListing ? "Enquiries Closed" : config.labels.contactCtaLabel}
                 </span>
               </Button>
 
@@ -184,28 +187,30 @@ export function PropertyAdvertiserSidebar({
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={isInactivePublicListing}
+                  disabled={isInactivePublicListing || publicReadOnly}
                   className="w-full gap-1.5 font-semibold"
                   onClick={() => setEnquiryModalMode("callback")}
                 >
-                  <PhoneCall className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>{contactCms.submitCallbackCtaLabel}</span>
+                  {publicReadOnly ? <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /> : <PhoneCall className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+                  <span>{publicReadOnly ? "Locked" : contactCms.submitCallbackCtaLabel}</span>
                 </Button>
 
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={isInactivePublicListing}
+                  disabled={isInactivePublicListing || publicReadOnly}
                   className="w-full gap-1.5 font-semibold"
                   onClick={() => setEnquiryModalMode("visit")}
                 >
-                  <CalendarClock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>{config.labels.siteVisitCtaLabel}</span>
+                  {publicReadOnly ? <LockKeyhole className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /> : <CalendarClock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+                  <span>{publicReadOnly ? "Locked" : config.labels.siteVisitCtaLabel}</span>
                 </Button>
               </div>
 
-              {!isInactivePublicListing ? (
+              {publicReadOnly ? (
+                <p className="text-center text-[11px] text-muted-foreground">Browsing is open. Contact actions unlock after launch.</p>
+              ) : !isInactivePublicListing ? (
                 <p className="text-center text-[11px] text-muted-foreground">
                   No sign-in required. Site visits are requests pending advertiser confirmation.
                 </p>
@@ -233,16 +238,21 @@ export function PropertyAdvertiserSidebar({
                   {launchMode ? "Have a property to list?" : "Own or represent a property?"}
                 </p>
                 <p className="leading-relaxed text-muted-foreground">
-                  {launchMode
+                  {publicReadOnly
+                    ? "Join the launch list to hear when property listings open."
+                    : launchMode
                     ? "Submit your residential, commercial, or plot details for review and publication on property25."
                     : "Register as Broker or Self Owner to list properties on property25."}
                 </p>
-                <Link
-                  href={launchMode ? "/post-property" : "/register"}
-                  className="inline-block pt-0.5 font-semibold text-accent hover:underline"
-                >
-                  {launchMode ? "Submit Property Details →" : "Register Now →"}
-                </Link>
+                {publicReadOnly ? (
+                  <button type="button" onClick={openLaunchRegistration} className="inline-flex items-center gap-1 pt-0.5 font-semibold text-accent hover:underline">
+                    <LockKeyhole className="size-3.5" aria-hidden="true" /> Register Now →
+                  </button>
+                ) : (
+                  <Link href={launchMode ? "/post-property" : "/register"} className="inline-block pt-0.5 font-semibold text-accent hover:underline">
+                    {launchMode ? "Submit Property Details →" : "Register Now →"}
+                  </Link>
+                )}
               </div>
             </div>
           </Card>
@@ -270,24 +280,24 @@ export function PropertyAdvertiserSidebar({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={isInactivePublicListing}
+                disabled={isInactivePublicListing || publicReadOnly}
                 aria-label="Request Callback"
                 onClick={() => setEnquiryModalMode("callback")}
                 className="h-11 w-11 shrink-0 p-0"
               >
-                <PhoneCall className="h-4 w-4 text-accent" aria-hidden="true" />
+                {publicReadOnly ? <LockKeyhole className="h-4 w-4" aria-hidden="true" /> : <PhoneCall className="h-4 w-4 text-accent" aria-hidden="true" />}
               </Button>
               <Button
                 type="button"
                 variant="accent"
                 size="sm"
-                disabled={isInactivePublicListing}
+                disabled={isInactivePublicListing || publicReadOnly}
                 onClick={() => setEnquiryModalMode("enquiry")}
                 className="h-11 shrink-0 gap-1.5 px-4 font-semibold"
               >
-                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                {publicReadOnly ? <LockKeyhole className="h-4 w-4" aria-hidden="true" /> : <MessageSquare className="h-4 w-4" aria-hidden="true" />}
                 <span>
-                  {isInactivePublicListing ? "Closed" : config.labels.contactCtaLabel}
+                  {publicReadOnly ? "Locked" : isInactivePublicListing ? "Closed" : config.labels.contactCtaLabel}
                 </span>
               </Button>
             </div>

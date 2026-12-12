@@ -13,6 +13,7 @@ import {
   Compass,
   Info,
   LifeBuoy,
+  LockKeyhole,
   Newspaper,
   Search,
   ThumbsDown,
@@ -35,6 +36,7 @@ import {
   EditorialPageHero,
   type BreadcrumbItem,
 } from "@/components/website/editorial-primitives";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 const ARTICLES_PER_PAGE = 9;
 
@@ -345,7 +347,7 @@ export function BlogLandingView({
                       {formatEditorialDate(featuredArticle.publishedAt)}
                     </span>
                   </div>
-                  <h2 className="mt-4 font-display text-2xl font-bold leading-snug tracking-tight text-primary sm:text-3xl">
+                  <h2 className="mt-4 font-display text-2xl font-bold leading-snug tracking-tight text-foreground sm:text-3xl">
                     <Link
                       href={getArticleHref(featuredArticle)}
                       className="transition-colors hover:text-accent"
@@ -414,7 +416,7 @@ export function BlogLandingView({
                         <span>•</span>
                         <span>{formatEditorialDate(article.publishedAt)}</span>
                       </div>
-                      <h3 className="mt-2 font-display text-lg font-bold leading-snug text-primary">
+                      <h3 className="mt-2 font-display text-lg font-bold leading-snug text-foreground">
                         <Link
                           href={getArticleHref(article)}
                           className="transition-colors hover:text-accent"
@@ -652,7 +654,7 @@ export function GuidesLandingView({
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{guide.readingTimeMinutes} min step-by-step playbook</span>
                       </span>
-                      <h2 className="mt-2 font-display text-xl font-bold leading-snug text-primary">
+                      <h2 className="mt-2 font-display text-xl font-bold leading-snug text-foreground">
                         <Link
                           href={`/guides/${guide.slug}`}
                           className="transition-colors hover:text-accent"
@@ -781,7 +783,7 @@ export function HelpCenterLandingView({
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-xl font-bold text-primary">
+              <h2 className="font-display text-xl font-bold text-foreground">
                 Browse Help Categories
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -821,7 +823,7 @@ export function HelpCenterLandingView({
                         <span className="text-xs font-bold text-accent">Active Filter</span>
                       ) : null}
                     </div>
-                    <h3 className="mt-3 font-display text-base font-bold text-primary">
+                    <h3 className="mt-3 font-display text-base font-bold text-foreground">
                       {cat.name}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -836,7 +838,7 @@ export function HelpCenterLandingView({
 
         {/* Help Articles List */}
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-primary">
+          <h2 className="font-display text-xl font-bold text-foreground">
             {selectedCategory === "ALL" ? "Help Articles & Workflows" : "Filtered Help Articles"} (
             {filteredArticles.length})
           </h2>
@@ -863,7 +865,7 @@ export function HelpCenterLandingView({
                       <span>•</span>
                       <span>{art.readingTimeMinutes} min read</span>
                     </div>
-                    <h3 className="mt-2 font-display text-base font-bold text-primary group-hover:text-accent">
+                    <h3 className="mt-2 font-display text-base font-bold text-foreground group-hover:text-accent">
                       {art.title}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{art.excerpt}</p>
@@ -886,7 +888,7 @@ export function HelpCenterLandingView({
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
                   Quick Answers
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-bold text-primary">
+                <h2 className="mt-1 font-display text-2xl font-bold text-foreground">
                   Frequently Asked Questions
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -933,6 +935,7 @@ export function EditorialArticleDetailView({
 }: {
   article: PublicEditorialArticleDetail;
 }) {
+  const publicReadOnly = usePublicReadOnly();
   const toc = useMemo(
     () => extractArticleTableOfContents(article.structuredBlocks),
     [article.structuredBlocks]
@@ -949,7 +952,7 @@ export function EditorialArticleDetailView({
   });
 
   async function handleHelpfulVote(helpful: boolean) {
-    if (feedbackState.submitted) return;
+    if (publicReadOnly || feedbackState.submitted) return;
     setFeedbackState((prev) => ({
       submitted: true,
       helpfulCount: helpful ? prev.helpfulCount + 1 : prev.helpfulCount,
@@ -1090,14 +1093,18 @@ export function EditorialArticleDetailView({
             <div className="rounded-2xl border border-border bg-section p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h3 className="font-display text-sm font-bold text-primary">
+                  <h3 className="font-display text-sm font-bold text-foreground">
                     Was this guide helpful?
                   </h3>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {feedbackState.helpfulCount} readers found this article useful.
                   </p>
                 </div>
-                {feedbackState.submitted ? (
+                {publicReadOnly ? (
+                  <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-muted-foreground">
+                    <LockKeyhole className="size-3.5" aria-hidden="true" /> Feedback locked during launch
+                  </span>
+                ) : feedbackState.submitted ? (
                   <span className="rounded-xl bg-emerald-100 px-3.5 py-2 text-xs font-semibold text-emerald-800">
                     Thank you for your feedback!
                   </span>
@@ -1136,7 +1143,7 @@ export function EditorialArticleDetailView({
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
               <div className="flex items-center gap-2">
                 <Calculator className="h-4 w-4 text-accent" aria-hidden="true" />
-                <h2 className="font-display text-base font-bold text-primary">
+                <h2 className="font-display text-base font-bold text-foreground">
                   Property Planning Tools
                 </h2>
               </div>
@@ -1168,8 +1175,8 @@ export function EditorialArticleDetailView({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-primary bg-primary p-6 text-white shadow-card">
-              <div className="flex items-center gap-2 text-blue-300">
+            <div className="rounded-2xl border p25-inverse border-inverse bg-inverse p-6 text-inverse-foreground shadow-card">
+              <div className="flex items-center gap-2 text-inverse-foreground">
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 <span className="text-[11px] font-semibold uppercase tracking-[0.14em]">
                   property25
@@ -1202,7 +1209,7 @@ export function EditorialArticleDetailView({
         {/* Related Reading */}
         {article.relatedArticles.length > 0 ? (
           <section className="space-y-4 pt-2">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-primary">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
               Related Reading
             </h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1216,7 +1223,7 @@ export function EditorialArticleDetailView({
                     <span className="text-xs font-semibold text-accent">
                       {rel.category.name} • {rel.readingTimeMinutes} min read
                     </span>
-                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-primary group-hover:text-accent">
+                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-foreground group-hover:text-accent">
                       {rel.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">

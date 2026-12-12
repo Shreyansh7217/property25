@@ -169,7 +169,7 @@ export function AreaConverterClient({
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Measurement Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -270,7 +270,7 @@ export function AreaConverterClient({
           {/* Integrated Price-per-Area Inputs */}
           <div className="space-y-4 border-t border-border pt-5">
             <div>
-              <h3 className="font-display text-sm font-bold text-primary">
+              <h3 className="font-display text-sm font-bold text-foreground">
                 Price per Area Calculator
               </h3>
               <p className="text-[11px] text-muted-foreground">
@@ -329,10 +329,10 @@ export function AreaConverterClient({
         conversionResult ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
             {/* Primary Conversion Result */}
-            <div className="rounded-2xl bg-primary p-5 text-white shadow-subtle sm:p-6">
+            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                     Converted Area Result
                   </p>
                   <p
@@ -340,7 +340,7 @@ export function AreaConverterClient({
                     className="mt-1.5 font-display text-3xl font-bold text-white sm:text-4xl"
                   >
                     {formatIndianNumber(conversionResult.convertedValue, true)}{" "}
-                    <span className="text-xl font-semibold text-blue-200">
+                    <span className="text-xl font-semibold text-inverse-foreground/90">
                       {conversionResult.toUnit.shortLabel}
                     </span>
                   </p>
@@ -416,7 +416,7 @@ export function AreaConverterClient({
             {pricePerAreaResult ? (
               <div className="space-y-3 rounded-xl border border-border bg-section/60 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-primary">
+                  <h3 className="font-display text-base font-bold text-foreground">
                     Comparable Price per Unit ({pricePerAreaResult.areaTypeLabel})
                   </h3>
                   <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-accent">
@@ -671,7 +671,7 @@ export function RentalYieldCalculatorClient({
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Property &amp; Rental Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -797,9 +797,9 @@ export function RentalYieldCalculatorClient({
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-primary p-5 text-white shadow-subtle sm:grid-cols-2 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                   Gross Rental Yield
                 </p>
                 <p
@@ -813,7 +813,7 @@ export function RentalYieldCalculatorClient({
                 </p>
               </div>
               <div className="border-t border-white/15 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
                   Illustrative Net Rental Yield
                 </p>
                 <p

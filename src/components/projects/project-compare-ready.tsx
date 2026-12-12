@@ -33,7 +33,7 @@ export function ProjectComparisonTable({
   return (
     <Card className="border-border bg-surface shadow-subtle">
       <CardHeader className="border-b border-border/70 pb-4">
-        <CardTitle className="font-display text-lg font-bold text-primary">
+        <CardTitle className="font-display text-lg font-bold text-foreground">
           Side-by-Side Project Comparison
         </CardTitle>
       </CardHeader>
@@ -150,7 +150,7 @@ export function SocietyProfileSummary({
             <Badge variant="outline" className="mb-2 text-[10px] font-semibold">
               Housing Society
             </Badge>
-            <h2 className="font-display text-lg font-bold text-primary">
+            <h2 className="font-display text-lg font-bold text-foreground">
               {society.name}
             </h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">

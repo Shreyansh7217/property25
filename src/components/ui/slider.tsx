@@ -1,0 +1,34 @@
+"use client";
+
+import * as React from "react";
+import * as SliderPrimitive from "@radix-ui/react-slider";
+import { cn } from "@/lib/utils/cn";
+
+interface SliderProps extends Omit<React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>, "orientation"> {
+  thumbLabels: readonly [string] | readonly [string, string];
+}
+
+export const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
+  ({ className, thumbLabels, min = 0, max = 100, defaultValue, ...props }, ref) => (
+    <SliderPrimitive.Root
+      {...props}
+      ref={ref}
+      min={min}
+      max={max}
+      defaultValue={defaultValue ?? (thumbLabels.length === 2 ? [min, max] : [min])}
+      className={cn("relative flex min-h-11 touch-none select-none items-center data-[disabled]:opacity-60", className)}
+    >
+      <SliderPrimitive.Track className="relative h-1.5 w-full grow rounded-full bg-surface-muted outline outline-1 outline-input">
+        <SliderPrimitive.Range className="absolute h-full rounded-full bg-accent" />
+      </SliderPrimitive.Track>
+      {thumbLabels.map((label) => (
+        <SliderPrimitive.Thumb
+          key={label}
+          aria-label={label}
+          className="block size-6 cursor-grab rounded-full border-2 border-accent bg-surface shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:cursor-grabbing disabled:cursor-not-allowed"
+        />
+      ))}
+    </SliderPrimitive.Root>
+  )
+);
+Slider.displayName = "Slider";

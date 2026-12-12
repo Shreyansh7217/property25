@@ -309,7 +309,7 @@ describe("Pan-India CitySelector UI — States/UTs Filter & Disambiguated Remote
       />
     );
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Global City Selector" }));
+    fireEvent.click(screen.getByRole("button", { name: "Global City Selector" }));
 
     await waitFor(() => {
       expect(

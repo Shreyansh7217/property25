@@ -33,7 +33,7 @@ export function PropertyRelatedSection({
         <div>
           <h2
             id="related-heading"
-            className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+            className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
           >
             {config.headings.relatedHeading}
           </h2>
@@ -120,7 +120,7 @@ export function PropertyFaqsAndCompliance({
       {showFaqs ? (
         <Card className="border-border bg-surface shadow-subtle">
           <CardHeader className="border-b border-border/70 pb-4">
-            <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+            <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
               <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
               <span>Frequently Asked Questions</span>
             </CardTitle>

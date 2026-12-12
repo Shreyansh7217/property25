@@ -8,6 +8,7 @@ export interface SectionHeadingProps
   description?: string;
   actions?: React.ReactNode;
   align?: "left" | "center";
+  as?: "h1" | "h2";
 }
 
 /**
@@ -20,6 +21,7 @@ export function SectionHeading({
   description,
   actions,
   align = "left",
+  as: Heading = "h2",
   className,
   ...props
 }: SectionHeadingProps) {
@@ -43,7 +45,7 @@ export function SectionHeading({
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="lsf-section-heading">{title}</h2>
+        <Heading className={Heading === "h1" ? "type-page-heading" : "lsf-section-heading"}>{title}</Heading>
         {description ? (
           <p
             className={cn(

@@ -237,7 +237,7 @@ export default async function ProjectsDirectoryPage({ searchParams }: PageProps)
                 <div className="flex items-center justify-between gap-2">
                   <h2
                     id="project-guides-heading"
-                    className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+                    className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
                   >
                     <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
                     <span>New Project &amp; RERA Guides</span>
@@ -250,7 +250,7 @@ export default async function ProjectsDirectoryPage({ searchParams }: PageProps)
                   {data.guides.map((guide) => (
                     <Card key={guide.id} className="border-border bg-surface shadow-subtle">
                       <CardContent className="p-5">
-                        <h3 className="font-display text-base font-bold text-primary">
+                        <h3 className="font-display text-base font-bold text-foreground">
                           <Link
                             href={`/guides/${encodeURIComponent(guide.slug)}`}
                             className="hover:text-accent"

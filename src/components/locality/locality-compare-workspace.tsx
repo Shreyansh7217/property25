@@ -125,7 +125,7 @@ export function LocalityCompareWorkspace({
                 <Scale className="h-3 w-3" aria-hidden="true" />
                 <span>Locality Intelligence Comparison</span>
               </Badge>
-              <CardTitle className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+              <CardTitle className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 Compare Localities Side by Side
               </CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -419,7 +419,7 @@ export function LocalityCompareWorkspace({
             {groupedSections.map((sec) => (
               <Card key={sec.key} className="overflow-hidden border-border bg-surface shadow-subtle">
                 <CardHeader className="border-b border-border bg-section px-4 py-2.5">
-                  <CardTitle className="font-display text-xs font-bold uppercase tracking-wider text-primary">
+                  <CardTitle className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
                     {sec.title}
                   </CardTitle>
                 </CardHeader>
@@ -475,7 +475,7 @@ export function LocalityCompareWorkspace({
           <CardContent className="space-y-4 p-8 text-center">
             <Scale className="mx-auto h-8 w-8 text-accent" aria-hidden="true" />
             <div className="space-y-1">
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Select Two Localities to Compare
               </h2>
               <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground">

@@ -93,7 +93,8 @@ describe("Public Launch Mode (Two-Surface Public Website + Super Admin Panel)", 
     expect(screen.getAllByText("List Your Property").length).toBeGreaterThan(0);
     unmount();
 
-    render(<SiteHeader publicLaunchMode={true} isAdmin={true} isAuthenticated={true} />);
+    render(<SiteHeader publicLaunchMode={true} isAdmin={true} isAuthenticated={true} dashboardHref="/admin" />);
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
     expect(screen.getAllByRole("link", { name: /Admin Console/i })[0]).toHaveAttribute(
       "href",
       "/admin"

@@ -117,7 +117,7 @@ export function DiscoveryPageHeader({
               </div>
             ) : null}
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl lg:text-[2.25rem] lg:leading-[1.15]">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-[2.25rem] lg:leading-[1.15]">
               {title}
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">

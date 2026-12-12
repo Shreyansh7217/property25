@@ -77,7 +77,7 @@ export function CompareLocationMap({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Compass className="h-5 w-5 text-accent" aria-hidden="true" />
-            <CardTitle className="font-display text-lg font-bold text-primary">
+            <CardTitle className="font-display text-lg font-bold text-foreground">
               Geographic &amp; Locality Comparison
             </CardTitle>
           </div>

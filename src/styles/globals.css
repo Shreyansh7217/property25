@@ -7,16 +7,12 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-    /* ========================================================================
-     * property25 — Pitch Noir + Velvet Merlot + Champagne Gold + Silk Cream
-     * Light-Mode Luxury Editorial Indian Real Estate Palette
-     * Canvas: #FFFFFF | Silk Cream: #FAF6F0 | Warm Cream: #F3EADA
-     * Pitch Noir: #110D10 | Velvet Merlot: #6B1D2F | Champagne Gold: #D4AF37
-     * ======================================================================== */
+    /* Compatibility theme for private app surfaces pending migration. */
     --background: 0 0% 100%; /* #FFFFFF */
     --section-bg: 36 45% 96%; /* #FAF6F0 Silk Cream */
     --foreground: 315 13% 6%; /* #110D10 Pitch Noir */
     --ink-slate: 342 15% 30%; /* #584148 */
+    --supporting: var(--ink-slate);
 
     --surface: 0 0% 100%; /* #FFFFFF */
     --surface-muted: 36 45% 96%; /* #FAF6F0 Silk Cream */
@@ -62,6 +58,19 @@
     --ring: 346 57% 27%; /* #6B1D2F Velvet Merlot */
 
     --radius: 0.625rem;
+    --control-height: 2.5rem;
+    --primary-hover: 320 17.65% 3.33%;
+    --primary-active: var(--primary-hover);
+    --primary-subtle: var(--accent-subtle);
+    --secondary-hover: 214 31.82% 91.37%;
+    --secondary-active: var(--muted);
+    --secondary-subtle: var(--section-bg);
+    --border-strong: 215 20.22% 82.55%;
+    --overlay: var(--foreground);
+    --inverse: var(--primary);
+    --inverse-foreground: var(--primary-foreground);
+    --disabled: var(--muted);
+    --disabled-foreground: var(--muted-foreground);
 
     /* Restrained Architectural Motion Tokens */
     --motion-fast: 140ms;
@@ -84,6 +93,99 @@
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  /* The public shell and its body-level Radix portals share this theme. */
+  :is(.property25-theme, body:has(.property25-theme)) {
+    --background: var(--brand-background-hsl);
+    --foreground: var(--brand-dark-hsl);
+    --ink-slate: var(--muted-foreground);
+    --surface: 0 0% 100%;
+    --surface-elevated: var(--surface);
+    --surface-muted: 210 15.3846% 94.902%; /* #F0F2F4 */
+    --section-bg: var(--background);
+    --surface-warm: var(--background);
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+    --popover: var(--surface-elevated);
+    --popover-foreground: var(--foreground);
+
+    --primary: var(--brand-primary-hsl);
+    --primary-hover: 342.973 75.5102% 19.2157%; /* #560C21 */
+    --primary-active: 344.2105 74.026% 15.098%; /* #430A19 */
+    --primary-subtle: 341.5385 33.3333% 92.3529%; /* #F2E5E9 */
+    --primary-foreground: var(--surface);
+    --secondary: var(--brand-secondary-hsl);
+    --supporting: var(--secondary);
+    --secondary-foreground: var(--surface);
+    --secondary-hover: 209.3023 36.1345% 23.3333%; /* #263C51 */
+    --secondary-active: 209.2683 42.268% 19.0196%; /* #1C3145 */
+    --secondary-subtle: 207.2727 31.4286% 93.1373%; /* #E8EEF3 */
+    --accent: var(--primary);
+    --accent-hover: var(--primary-hover);
+    --accent-foreground: var(--primary-foreground);
+    --accent-subtle: var(--primary-subtle);
+    --muted: var(--surface-muted);
+    --muted-foreground: 210 17.2043% 36.4706%; /* #4D5D6D */
+    --border: var(--brand-neutral-hsl);
+    --border-strong: 211.0345 11.8367% 51.9608%; /* #768493 */
+    --input: var(--border-strong);
+    --ring: var(--primary);
+    --overlay: var(--foreground);
+    --inverse: var(--foreground);
+    --inverse-foreground: var(--background);
+    --disabled: var(--border);
+    --disabled-foreground: var(--foreground);
+
+    --success: 153.4 66.9% 28.43%; /* #18794E */
+    --warning: 34.69 100% 28.82%; /* #935500 */
+    --destructive: 4.23 76.47% 40%; /* #B42318 */
+    --info: var(--secondary);
+
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius: 0.75rem;
+    --radius-xl: 1rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.25rem;
+    --control-height: 2.75rem;
+    --public-header-height: 4rem;
+    --public-header-offset: calc(var(--public-header-height) + var(--safe-top) + 1px);
+    --z-header: 40;
+    --dialog-width: calc(100% - max(1rem, var(--safe-left)) - max(1rem, var(--safe-right)));
+    --dialog-max-height: calc(100dvh - 2rem - var(--safe-top) - var(--safe-bottom));
+    --shadow-subtle: 0 1px 2px hsl(var(--brand-dark-hsl) / 0.05);
+    --shadow-card: 0 2px 8px hsl(var(--brand-dark-hsl) / 0.06);
+    --shadow-architectural: 0 3px 12px hsl(var(--brand-dark-hsl) / 0.08);
+    --shadow-elevated: 0 8px 28px hsl(var(--brand-dark-hsl) / 0.12);
+    --shadow-dropdown: 0 8px 22px hsl(var(--brand-dark-hsl) / 0.12);
+    --shadow-floating: 0 12px 36px hsl(var(--brand-dark-hsl) / 0.15);
+    --shadow-modal: 0 16px 48px hsl(var(--brand-dark-hsl) / 0.18);
+    --shadow-focus-brand: 0 0 0 3px hsl(var(--ring) / 0.24);
+    --motion-fast: 140ms;
+    --motion-base: 180ms;
+    --motion-slow: 240ms;
+  }
+
+  :where(.property25-theme, body:has(.property25-theme)) :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  :where(.property25-theme) [id] {
+    scroll-margin-block-start: calc(var(--public-header-offset) + 1rem);
+  }
+
+  @screen sm {
+    :is(.property25-theme, body:has(.property25-theme)) {
+      --public-header-height: 4.5rem;
+    }
+  }
+
+  @screen xl {
+    :is(.property25-theme, body:has(.property25-theme)) {
+      --public-header-height: 4.75rem;
+    }
   }
 }
 
@@ -112,9 +214,49 @@
   h4 {
     @apply tracking-tight text-primary;
   }
+
+  :where(.property25-theme, body:has(.property25-theme)) :is(h1, h2, h3, h4) {
+    @apply font-display text-foreground;
+  }
 }
 
 @layer components {
+  .p25-container {
+    --page-gutter: 1rem;
+    box-sizing: content-box;
+    width: min(var(--content-width, 80rem), calc(100% - 2 * var(--page-gutter)));
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  @media (min-width: 480px) {
+    .p25-container { --page-gutter: 1.25rem; }
+  }
+
+  @screen md {
+    .p25-container { --page-gutter: 1.5rem; }
+  }
+
+  @screen lg {
+    .p25-container { --page-gutter: 2rem; }
+  }
+
+  @screen xl {
+    .p25-container { --page-gutter: 2.5rem; }
+  }
+
+  @screen 2xl {
+    .p25-container { --page-gutter: 3rem; }
+  }
+
+  .p25-inverse {
+    --ring: var(--inverse-foreground);
+  }
+
+  :where(.property25-theme, body:has(.property25-theme)) .p25-button:disabled {
+    @apply border-border bg-disabled text-disabled-foreground opacity-100;
+  }
+
   /* ==========================================================================
    * property25 — Architectural Clarity Typography Scale
    * ========================================================================== */
@@ -231,6 +373,72 @@
   /* Editorial Article Reading Measure & Typography */
   .lsf-prose {
     @apply max-w-[68ch] space-y-6 text-[15px] leading-[1.78] text-ink-slate sm:text-base;
+  }
+
+  .type-display,
+  :where(.property25-theme) :is(.lsf-display, .lsf-hero-display) {
+    @apply font-display font-bold leading-[1.1] tracking-tight;
+    font-size: clamp(2rem, 1.52rem + 2.15vw, 3.5rem);
+  }
+
+  .type-page-heading,
+  :where(.property25-theme) :is(.lsf-page-display, .lsf-h1) {
+    @apply font-display font-bold leading-[1.14] tracking-tight text-foreground;
+    font-size: clamp(1.875rem, 1.58rem + 1.42vw, 2.75rem);
+  }
+
+  .type-section-heading,
+  :where(.property25-theme) :is(.lsf-section-heading, .lsf-h2) {
+    @apply font-display font-bold leading-[1.2] tracking-tight text-foreground;
+    font-size: clamp(1.5rem, 1.31rem + 0.85vw, 2.125rem);
+  }
+
+  .type-subsection-heading,
+  :where(.property25-theme) .lsf-page-heading {
+    @apply font-display font-semibold leading-snug tracking-tight text-foreground;
+    font-size: clamp(1.25rem, 1.12rem + 0.59vw, 1.625rem);
+  }
+
+  .type-card-heading,
+  :where(.property25-theme) :is(.lsf-card-title, .lsf-h3) {
+    @apply font-display text-base font-semibold leading-snug text-foreground sm:text-lg;
+  }
+
+  .type-body-large,
+  :where(.property25-theme) :is(.lsf-subtitle, .lsf-body-lg) {
+    @apply text-base leading-relaxed text-ink-slate sm:text-lg;
+  }
+
+  .type-body,
+  :where(.property25-theme) .lsf-body {
+    @apply text-base leading-relaxed text-ink-slate;
+  }
+
+  .type-label,
+  :where(.property25-theme) :is(.lsf-ui-label, .lsf-label, .lsf-metadata, .lsf-meta) {
+    @apply text-sm font-medium normal-case leading-normal tracking-normal;
+  }
+
+  .type-caption,
+  :where(.property25-theme) .lsf-caption {
+    @apply text-xs leading-normal text-muted-foreground;
+  }
+
+  .type-price,
+  :where(.property25-theme) .lsf-price-figure {
+    @apply font-sans font-bold leading-tight tracking-tight text-foreground tabular-nums;
+  }
+
+  :where(.property25-theme) .lsf-section-white {
+    @apply bg-surface;
+  }
+
+  :where(.property25-theme) .lsf-section-warm {
+    @apply border-border;
+  }
+
+  :where(.property25-theme) .lsf-card-interactive {
+    @apply transition-[border-color,box-shadow,transform] hover:border-border-strong motion-reduce:hover:translate-y-0;
   }
 }
 

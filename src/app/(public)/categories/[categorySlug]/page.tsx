@@ -112,7 +112,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
           <section aria-labelledby="cat-subtypes-heading" className="space-y-3">
             <h2
               id="cat-subtypes-heading"
-              className="font-display text-lg font-bold tracking-tight text-primary"
+              className="font-display text-lg font-bold tracking-tight text-foreground"
             >
               Browse {category.name} Subtypes
             </h2>
@@ -136,7 +136,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
             <div>
               <h2
                 id="cat-listings-heading"
-                className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 Featured {category.name} Listings
               </h2>
@@ -171,7 +171,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
           <section aria-labelledby="cat-cities-heading" className="space-y-3">
             <h2
               id="cat-cities-heading"
-              className="font-display text-lg font-bold tracking-tight text-primary"
+              className="font-display text-lg font-bold tracking-tight text-foreground"
             >
               Explore {category.name} by City
             </h2>
@@ -211,7 +211,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
           <section aria-labelledby="cat-faqs-heading" className="space-y-4">
             <h2
               id="cat-faqs-heading"
-              className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+              className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
             >
               <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
               <span>Frequently Asked Questions</span>

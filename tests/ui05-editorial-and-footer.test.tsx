@@ -373,7 +373,7 @@ describe("UI-05 Corporate, Editorial, Calculator & Footer Experience", () => {
   it("renders the deep-navy SiteFooter with all 5 headings, legal links, and public-launch filtering", () => {
     const { container } = render(<SiteFooter publicLaunchMode={true} />);
     const footerEl = container.querySelector("footer");
-    expect(footerEl).toHaveClass("bg-primary");
+    expect(footerEl).toHaveClass("bg-inverse");
 
     for (const heading of ["Explore", "Company", "Services", "Help", "Legal"]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();

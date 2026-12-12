@@ -71,6 +71,7 @@ import {
 import type { MapGeoBounds } from "@/components/search/search-map-view";
 import { FAQAccordion } from "@/components/home/faq-accordion";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { DemoListingPreviewPanel } from "@/components/property/demo-listing-preview";
 import { PropertyCard } from "@/components/property/property-card";
 import { PropertyCardSkeleton } from "@/components/ui/skeleton-patterns";
@@ -170,7 +171,7 @@ const RESULTS_VIEW_STORAGE_KEY = "bhumisetu_results_view";
 
 /**
  * property25 — UI-11 Ultimate Property Search & Discovery Workspace
- * - Architectural Clarity design system (`#101F34` / `#2563EB` / `#F8FAFC` / `#E2E8F0`).
+ * - Shared public theme for surfaces, interactive states and inline feedback.
  * - Desktop: unified top search bar + sticky 288px contextual filter sidebar + List/Grid/Map views.
  * - Mobile-first: compact mobile search bar + Mobile Search Sheet + sticky Filters/Sort/View/Map toolbar
  *   + staged Apply/Cancel Mobile Filter Drawer with zero horizontal overflow.
@@ -189,6 +190,7 @@ export function AdvancedSearchWorkspace({
   initialSavedIds = [],
   initialUrlWarnings = [],
 }: AdvancedSearchWorkspaceProps) {
+  const publicReadOnly = usePublicReadOnly();
   const router = useRouter();
   const resultsTopRef = React.useRef<HTMLDivElement>(null);
 
@@ -661,10 +663,10 @@ export function AdvancedSearchWorkspace({
   }, [selectedCityOrRegionLabel, filters.bhk, filters.purpose]);
 
   React.useEffect(() => {
-    if (activeChips.length > 0) {
+    if (activeChips.length > 0 && !publicReadOnly) {
       recordRecentSearchEntry(currentUrl, searchSummaryLabel);
     }
-  }, [currentUrl, searchSummaryLabel, activeChips.length]);
+  }, [currentUrl, searchSummaryLabel, activeChips.length, publicReadOnly]);
 
   const dynamicIntroText = React.useMemo(() => {
     const cityKey = (
@@ -1285,7 +1287,7 @@ export function AdvancedSearchWorkspace({
                   className="max-h-[90dvh] overflow-y-auto rounded-b-2xl bg-surface px-4 pb-6 pt-5"
                 >
                   <SheetHeader className="mb-4 text-left">
-                    <SheetTitle className="font-display text-base font-bold text-primary">
+                    <SheetTitle className="font-display text-base font-bold text-foreground">
                       Search Location &amp; Property Type
                     </SheetTitle>
                     <SheetDescription className="text-xs">
@@ -1470,7 +1472,7 @@ export function AdvancedSearchWorkspace({
                   ) : null}
                 </div>
 
-                <h1 className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl lg:text-3xl">
+                <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
                   {dynamicHeading}
                 </h1>
                 <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
@@ -1491,7 +1493,7 @@ export function AdvancedSearchWorkspace({
         ) : null}
 
         {/* Mobile Sticky Filter, Sort & Map Toolbar (< lg) */}
-        <div className="sticky top-[68px] z-30 flex items-center justify-between gap-2 rounded-xl border border-border bg-surface/95 p-2 shadow-card backdrop-blur-md lg:hidden">
+        <div className="sticky top-[var(--public-header-offset,68px)] z-30 flex items-center justify-between gap-2 rounded-xl border border-border bg-surface/95 p-2 shadow-card backdrop-blur-md lg:hidden">
           <Sheet open={mobileSheetOpen} onOpenChange={handleOpenMobileDrawer}>
             <SheetTrigger asChild>
               <Button
@@ -1519,7 +1521,7 @@ export function AdvancedSearchWorkspace({
             >
               <SheetHeader className="border-b border-border px-5 py-4 text-left">
                 <div className="flex items-center justify-between pr-8">
-                  <SheetTitle className="font-display text-base font-bold text-primary">
+                  <SheetTitle className="font-display text-base font-bold text-foreground">
                     Filter {activeCategoryObj?.name ?? "Properties"}
                   </SheetTitle>
                   {mobileDraftCount > 0 ? (
@@ -1618,7 +1620,7 @@ export function AdvancedSearchWorkspace({
         >
           {/* Desktop Sticky Filter Sidebar */}
           <aside aria-label="Property filters" className="hidden lg:block">
-            <div className="sticky top-[84px] max-h-[calc(100vh-6rem)] space-y-3 overflow-y-auto pr-1">
+            <div className="sticky top-[calc(var(--public-header-offset,68px)+1rem)] max-h-[calc(100dvh-var(--public-header-offset,68px)-1.75rem)] space-y-3 overflow-y-auto pr-1">
               <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 shadow-subtle">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal
@@ -1848,7 +1850,7 @@ export function AdvancedSearchWorkspace({
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-accent/20 bg-accent-subtle text-accent">
                       <MapIcon className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <h2 className="font-display text-lg font-bold text-primary">
+                    <h2 className="font-display text-lg font-bold text-foreground">
                       Interactive Map View Is Currently Unavailable
                     </h2>
                     <p className="text-sm leading-relaxed text-muted-foreground">
@@ -2137,7 +2139,7 @@ export function AdvancedSearchWorkspace({
             (cmsContent.faqs?.length || cmsContent.helpBody) ? (
               <Card className="border-border bg-surface shadow-subtle">
                 <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 font-display text-base font-bold text-primary">
+                  <CardTitle className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                     <HelpCircle
                       className="h-4 w-4 text-accent"
                       aria-hidden="true"

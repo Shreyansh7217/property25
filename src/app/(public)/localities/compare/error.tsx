@@ -17,7 +17,7 @@ export default function LocalitiesCompareError({
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h1 className="font-display text-xl font-bold text-primary">
+        <h1 className="font-display text-xl font-bold text-foreground">
           Unable to load Locality Comparison
         </h1>
         <p className="text-xs leading-relaxed text-muted-foreground">

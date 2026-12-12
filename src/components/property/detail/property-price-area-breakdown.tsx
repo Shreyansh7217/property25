@@ -93,7 +93,7 @@ export function PropertyPriceAreaBreakdown({
   return (
     <Card id="pricing" className="scroll-mt-24 border-border bg-surface shadow-subtle">
       <CardHeader className="border-b border-border/70 pb-4">
-        <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+        <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
           {config.headings.priceBreakdownHeading}
         </CardTitle>
       </CardHeader>

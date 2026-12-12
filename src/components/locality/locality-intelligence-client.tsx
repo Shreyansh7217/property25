@@ -78,7 +78,7 @@ export function LocalityIntelligenceClient({
       {/* Sticky Section Navigation */}
       <nav
         aria-label="Locality intelligence sections"
-        className="sticky top-[68px] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+        className="sticky top-[var(--public-header-offset,68px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
       >
         <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto py-2.5">
           {navSections.map((sec) => (
@@ -111,7 +111,7 @@ export function LocalityIntelligenceClient({
           <div>
             <h2
               id="locality-listings-heading"
-              className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+              className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
             >
               Available Properties in {locality.name}
             </h2>
@@ -182,7 +182,7 @@ export function LocalityIntelligenceClient({
             <div>
               <h2
                 id="locality-projects-heading"
-                className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 Published Projects in {locality.name}
               </h2>
@@ -216,7 +216,7 @@ export function LocalityIntelligenceClient({
             <div>
               <h2
                 id="nearby-localities-heading"
-                className="font-display text-xl font-bold tracking-tight text-primary"
+                className="font-display text-xl font-bold tracking-tight text-foreground"
               >
                 Explore &amp; Compare Other Localities in {city.name}
               </h2>
@@ -294,7 +294,7 @@ export function LocalityIntelligenceClient({
           <div className="flex items-center justify-between gap-2">
             <h2
               id="locality-guides-heading"
-              className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+              className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
             >
               <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
               <span>Buying &amp; Neighborhood Guides</span>
@@ -307,7 +307,7 @@ export function LocalityIntelligenceClient({
             {guides.map((guide) => (
               <Card key={guide.id} className="border-border bg-surface shadow-subtle">
                 <CardContent className="p-5">
-                  <h3 className="font-display text-base font-bold text-primary">
+                  <h3 className="font-display text-base font-bold text-foreground">
                     <Link
                       href={`/guides/${encodeURIComponent(guide.slug)}`}
                       className="hover:text-accent"
@@ -332,7 +332,7 @@ export function LocalityIntelligenceClient({
         <section aria-labelledby="locality-faqs-heading" className="space-y-4">
           <h2
             id="locality-faqs-heading"
-            className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+            className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
           >
             <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
             <span>Frequently Asked Questions</span>
@@ -342,9 +342,9 @@ export function LocalityIntelligenceClient({
       ) : null}
 
       {/* Bottom CTA */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-primary px-6 py-6 text-white sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border p25-inverse border-inverse bg-inverse px-6 py-6 text-inverse-foreground sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-200">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-inverse-foreground/85">
             Explore {locality.name}, {city.name}
           </p>
           <h2 className="mt-1 font-display text-xl font-bold text-white">

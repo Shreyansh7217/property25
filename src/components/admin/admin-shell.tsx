@@ -182,6 +182,11 @@ const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         icon: ShieldCheck,
       },
       {
+        href: "/admin/leads/early-access",
+        label: "₹25 Early Access Leads",
+        icon: Sparkles,
+      },
+      {
         href: "/admin/settings/listing-pricing",
         label: "Broker Listing Pricing",
         icon: ShieldCheck,

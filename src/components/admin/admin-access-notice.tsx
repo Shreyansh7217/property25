@@ -17,7 +17,7 @@ export function AdminAccessNotice({ area }: { area: string }) {
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
           <p>Administrative changes are checked on the server and recorded in the audit log.</p>
         </div>
-        <Link href="/login?redirectTo=%2Fadmin" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
+        <Link href="/admin/sign-in?redirectTo=%2Fadmin" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Sign in as an administrator
         </Link>
       </div>

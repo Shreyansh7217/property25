@@ -63,13 +63,13 @@ export function ResidentialCommercialSection({
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover transition-transform duration-slow ease-architectural group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-[#091425]/25" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#091425]/95 via-[#0F1E34]/75 to-[#091425]/25" />
+              <div className="absolute inset-0 bg-overlay/25" />
+              <div className="absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/65 to-overlay/20" />
             </div>
 
             <div className="relative flex items-center justify-between p-6 sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#091425]/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
-                <Home className="h-3.5 w-3.5 text-[#E6CC80]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-inverse/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
+                <Home className="h-3.5 w-3.5 text-inverse-foreground" aria-hidden="true" />
                 <span>Residential Collection</span>
               </span>
             </div>
@@ -89,7 +89,7 @@ export function ResidentialCommercialSection({
                   <Link
                     key={item.label}
                     href={buildFilteredHref(item.href, selectedCity)}
-                    className="rounded-lg border border-white/25 bg-[#091425]/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors duration-fast hover:border-white/45 hover:bg-[#091425]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="rounded-lg border border-white/25 bg-inverse/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors duration-fast hover:border-white/45 hover:bg-inverse/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     {item.label}
                   </Link>
@@ -122,13 +122,13 @@ export function ResidentialCommercialSection({
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover transition-transform duration-slow ease-architectural group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-[#091425]/25" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#091425]/95 via-[#0F1E34]/75 to-[#091425]/25" />
+              <div className="absolute inset-0 bg-overlay/25" />
+              <div className="absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/65 to-overlay/20" />
             </div>
 
             <div className="relative flex items-center justify-between p-6 sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#091425]/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
-                <Building2 className="h-3.5 w-3.5 text-[#E6CC80]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-inverse/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
+                <Building2 className="h-3.5 w-3.5 text-inverse-foreground" aria-hidden="true" />
                 <span>Commercial &amp; Enterprise</span>
               </span>
             </div>
@@ -148,7 +148,7 @@ export function ResidentialCommercialSection({
                   <Link
                     key={item.label}
                     href={buildFilteredHref(item.href, selectedCity)}
-                    className="rounded-lg border border-white/25 bg-[#091425]/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors duration-fast hover:border-white/45 hover:bg-[#091425]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="rounded-lg border border-white/25 bg-inverse/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors duration-fast hover:border-white/45 hover:bg-inverse/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     {item.label}
                   </Link>

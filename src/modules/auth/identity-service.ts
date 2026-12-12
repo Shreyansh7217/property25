@@ -89,6 +89,13 @@ async function sendVerifyEmail(user: { id: string; email: string; fullName: stri
 }
 
 export async function registerAccount(input: RegistrationInput, options: { origin?: string; userAgent?: string | null } = {}) {
+  if (isPublicLaunchMode()) {
+    throw new AuthServiceError(
+      "PUBLIC_LAUNCH_ADMIN_ONLY",
+      "Public account registration is paused. Register for launch updates instead.",
+      403
+    );
+  }
   if (!(await isFeatureEnabledServer("public_account_registration"))) {
     throw new AuthServiceError(
       "PUBLIC_REGISTRATION_DISABLED",
@@ -344,7 +351,7 @@ export async function authenticateWithFirebaseGoogle(input: {
   });
 
   if (!user) {
-    if (!publicRegistrationEnabled) {
+    if (!publicRegistrationEnabled || isPublicLaunchMode()) {
       throw new AuthServiceError(
         "PUBLIC_LAUNCH_ADMIN_ONLY",
         "Public user accounts are not enabled in this release. Only authorized administrators may sign in.",

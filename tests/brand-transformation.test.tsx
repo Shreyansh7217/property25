@@ -165,9 +165,11 @@ describe("Complete Brand Transformation: BhumiSetu -> property25", () => {
       actionUrl: "http://localhost:3000/verify-email?token=demo",
       baseUrl: "http://localhost:3000",
     });
-    expect(authHtml).toContain("Land Space");
-    expect(authHtml).toContain("Finder");
+    expect(authHtml).toContain("property<span");
+    expect(authHtml).toContain(">25</span>");
     expect(authHtml).toContain("/branding/icon-192x192.png");
+    expect(authHtml.toLowerCase()).not.toContain("land space");
+    expect(authHtml.toLowerCase()).not.toContain("finder");
     expect(authHtml.toLowerCase()).not.toContain("bhumisetu");
 
     const notif = renderBrandedNotificationEmail({

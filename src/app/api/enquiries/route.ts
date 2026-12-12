@@ -6,6 +6,7 @@ import { readJsonBody } from "@/lib/auth/http";
 import { getCurrentActor } from "@/lib/auth/session";
 import { domainErrorResponse } from "@/lib/taxonomy/http";
 import { submitPropertyEnquiry } from "@/modules/crm/enquiry-service";
+import { rejectPublicWrite } from "@/lib/auth/public-read-only";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +19,15 @@ function extractClientIp(request: Request): string | null {
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
+    const actor = await getCurrentActor();
+    const readOnlyResponse = rejectPublicWrite(actor);
+    if (readOnlyResponse) return readOnlyResponse;
     const body = await readJsonBody(request, 24_000);
     const bodyObj = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
     const inferredSource =
       typeof bodyObj.projectId === "string" && !bodyObj.propertyId
         ? "PROJECT_DETAIL"
         : "PROPERTY_DETAIL";
-    const actor = await getCurrentActor();
     const result = await submitPropertyEnquiry(actor, body, {
       ipAddress: extractClientIp(request),
       source: inferredSource,

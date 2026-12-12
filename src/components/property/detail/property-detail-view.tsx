@@ -104,7 +104,7 @@ export function PropertyDetailView({
 
   return (
     <article className="min-h-screen min-h-[100dvh] bg-section pb-32 pt-5 sm:pb-16 sm:pt-7">
-      {property.requiresPhoneVerification && <section className="mx-4 mb-5 max-w-5xl rounded-2xl border border-[#6B1D2F]/20 bg-white p-6 lg:mx-auto"><h2 className="text-xl font-semibold">Explore the complete property</h2><p className="my-3 text-sm text-muted-foreground">Sign in and add your mobile number to view property photos and the exact location. Property Viewers do not need an OTP.</p><div className="flex flex-wrap gap-4">{viewerPrefill?.isAuthenticated ? <Link className="rounded-lg bg-[#6B1D2F] px-4 py-2 text-white" href={`/complete-profile?next=${encodeURIComponent(`/property/${property.slug}`)}`}>Complete mobile details</Link> : <><Link className="rounded-lg bg-[#6B1D2F] px-4 py-2 text-white" href={`/login?redirectTo=${encodeURIComponent(`/property/${property.slug}`)}`}>Sign In</Link><Link className="rounded-lg border px-4 py-2" href={`/register?redirectTo=${encodeURIComponent(`/property/${property.slug}`)}`}>Create Free Account</Link></>}</div></section>}
+      {property.requiresPhoneVerification && <section className="mx-4 mb-5 max-w-5xl rounded-2xl border border-primary/20 bg-surface p-6 lg:mx-auto"><h2 className="text-xl font-semibold">Explore the complete property</h2><p className="my-3 text-sm text-muted-foreground">Sign in and add your mobile number to view property photos and the exact location. Property Viewers do not need an OTP.</p><div className="flex flex-wrap gap-4">{viewerPrefill?.isAuthenticated ? <Link className="rounded-lg bg-primary px-4 py-2 text-white" href={`/complete-profile?next=${encodeURIComponent(`/property/${property.slug}`)}`}>Complete mobile details</Link> : <><Link className="rounded-lg bg-primary px-4 py-2 text-white" href={`/login?redirectTo=${encodeURIComponent(`/property/${property.slug}`)}`}>Sign In</Link><Link className="rounded-lg border px-4 py-2" href={`/register?redirectTo=${encodeURIComponent(`/property/${property.slug}`)}`}>Create Free Account</Link></>}</div></section>}
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <PropertyBreadcrumbs items={property.breadcrumbs} />
 
@@ -137,7 +137,7 @@ export function PropertyDetailView({
         {navLinks.length > 0 ? (
           <nav
             aria-label="Property sections"
-            className="no-scrollbar sticky top-[68px] z-20 -mx-4 mt-6 flex items-center gap-1 overflow-x-auto border-y border-border bg-surface/95 px-4 py-2 text-xs font-semibold text-ink-slate shadow-architectural backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:px-3"
+            className="no-scrollbar sticky top-[var(--public-header-offset,68px)] z-20 -mx-4 mt-6 flex items-center gap-1 overflow-x-auto border-y border-border bg-surface/95 px-4 py-2 text-xs font-semibold text-ink-slate shadow-architectural backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:px-3"
           >
             {navLinks.map((link) => (
               <a

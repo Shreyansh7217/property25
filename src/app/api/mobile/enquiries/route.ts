@@ -5,6 +5,7 @@ import { readJsonBody } from "@/lib/auth/http";
 import { domainErrorResponse } from "@/lib/taxonomy/http";
 import { consumeRateLimit } from "@/modules/auth/rate-limit";
 import { submitPropertyEnquiry } from "@/modules/crm/enquiry-service";
+import { rejectPublicWrite } from "@/lib/auth/public-read-only";
 import {
   isValidMobileNativeHeader,
   resolveMobileActorFromRequest,
@@ -53,6 +54,8 @@ export async function POST(request: Request) {
         : "PROPERTY_DETAIL";
 
     const { actor } = await resolveMobileActorFromRequest(request);
+    const readOnlyResponse = rejectPublicWrite(actor);
+    if (readOnlyResponse) return readOnlyResponse;
     const result = await submitPropertyEnquiry(actor, body, {
       ipAddress: clientIp,
       source: inferredSource,

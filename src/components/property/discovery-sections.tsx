@@ -183,20 +183,20 @@ export function ExploreByCategorySection({
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.03]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A1628]/90 via-[#0F1E34]/35 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/35 to-transparent" />
               </div>
 
               <div className="relative flex items-center justify-between p-5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-surface/95 text-accent shadow-subtle backdrop-blur-sm">
                   <TaxonomyIcon name={leadCategory.iconName} className="h-4 w-4" />
                 </span>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#091425]/65 text-white backdrop-blur-md transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-accent">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-inverse/75 text-white backdrop-blur-md transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-accent">
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
               <div className="relative space-y-2 p-5 sm:p-6">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-inverse-foreground/90">
                   Featured Asset Class
                 </span>
                 <h3 className="font-display text-2xl font-extrabold tracking-tight text-white">
@@ -234,7 +234,7 @@ export function ExploreByCategorySection({
                   <div className="flex flex-1 flex-col justify-between p-4">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-[15px] font-bold text-primary transition-colors duration-fast group-hover:text-accent">
+                        <h3 className="font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-accent">
                           {category.title}
                         </h3>
                         <ArrowUpRight
@@ -385,7 +385,7 @@ export function FindIdealPropertySection({
                 >
                   {shortcut.filterSummary}
                 </Badge>
-                <h3 className="font-display text-[15px] font-bold text-primary transition-colors duration-fast group-hover:text-accent">
+                <h3 className="font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-accent">
                   {shortcut.title}
                 </h3>
                 <p className="line-clamp-2 text-xs leading-relaxed text-ink-slate">
@@ -596,12 +596,12 @@ export function PopularLocalitiesSection({
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#091425]/90 via-[#0F1E34]/45 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/45 to-transparent" />
                 </div>
 
                 <div className="relative flex items-center justify-between p-5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#091425]/70 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
-                    <MapPin className="h-3 w-3 text-blue-300" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-inverse/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
+                    <MapPin className="h-3 w-3 text-inverse-foreground" aria-hidden="true" />
                     <span>{leadCity.subtitleTag}</span>
                   </span>
                   {leadCity.countBadge ? (
@@ -618,7 +618,7 @@ export function PopularLocalitiesSection({
                   <p className="line-clamp-2 text-xs leading-relaxed text-slate-200/95 sm:text-sm">
                     {leadCity.supportingText}
                   </p>
-                  <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-blue-200 transition-colors group-hover:text-white">
+                  <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-inverse-foreground/90 transition-colors group-hover:text-white">
                     <span>Explore {leadCity.title}</span>
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-0.5"
@@ -646,7 +646,7 @@ export function PopularLocalitiesSection({
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 22vw"
                         className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.04]"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A1628]/90 via-[#0F1E34]/30 to-transparent" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/30 to-transparent" />
                     </div>
 
                     <div className="relative flex justify-end p-3">
@@ -659,7 +659,7 @@ export function PopularLocalitiesSection({
 
                     <div className="relative flex items-end justify-between gap-2 p-4">
                       <div className="min-w-0">
-                        <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200">
+                        <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-inverse-foreground/90">
                           {item.subtitleTag}
                         </span>
                         <h3 className="truncate font-display text-lg font-bold text-white">
@@ -720,7 +720,7 @@ export function PopularLocalitiesSection({
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="font-display text-base font-bold text-primary group-hover:text-accent">
+                  <h3 className="font-display text-base font-bold text-foreground group-hover:text-accent">
                     {locality.locality}
                   </h3>
                   <LocationDisplay location={locality} compact />
@@ -793,7 +793,7 @@ export function WhyChoosePlatformSection() {
               description="property25 focuses on structured specifications, honest location hierarchies, and a calm browsing experience from initial discovery to direct enquiry."
             />
 
-            <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-surface shadow-architectural">
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-architectural">
               <MarketplaceImage
                 src="/images/hero/luxury-living-interior.jpg"
                 alt="Sunlit contemporary living interior representing property25 architectural clarity"
@@ -802,7 +802,7 @@ export function WhyChoosePlatformSection() {
                 aspectClassName="aspect-[16/10]"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
-              <div className="border-t border-[#E7E2D8] bg-surface px-5 py-3.5">
+              <div className="border-t border-border bg-surface px-5 py-3.5">
                 <p className="text-xs font-medium leading-relaxed text-ink-slate">
                   Every public listing displays structured Indian measurements, available RERA details, and direct advertiser context — never fabricated metrics.
                 </p>
@@ -811,7 +811,7 @@ export function WhyChoosePlatformSection() {
           </div>
 
           {/* Right: 01-04 Editorial Hairline Numbered Pillars */}
-          <div className="divide-y divide-[#DFD8CA] border-y border-[#DFD8CA] lg:col-span-7">
+          <div className="divide-y divide-border border-y border-border lg:col-span-7">
             {PLATFORM_BENEFITS.map((benefit) => {
               const Icon = benefit.icon;
               return (
@@ -823,13 +823,13 @@ export function WhyChoosePlatformSection() {
                     <span className="font-display text-xl font-extrabold tracking-tight text-accent tabular-nums">
                       {benefit.number}
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DACB] bg-surface text-primary shadow-subtle">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-primary shadow-subtle">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
-                    <h3 className="font-display text-lg font-bold tracking-[-0.015em] text-primary">
+                    <h3 className="font-display text-lg font-bold tracking-[-0.015em] text-foreground">
                       {benefit.title}
                     </h3>
                     <p className="text-sm leading-[1.7] text-ink-slate">
@@ -948,7 +948,7 @@ export function PropertyServicesSection({
                         aria-hidden="true"
                       />
                     </div>
-                    <h3 className="font-display text-base font-bold text-primary transition-colors duration-fast group-hover:text-accent sm:text-lg">
+                    <h3 className="font-display text-base font-bold text-foreground transition-colors duration-fast group-hover:text-accent sm:text-lg">
                       {tool.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-ink-slate sm:text-sm">
@@ -1065,7 +1065,7 @@ export function GuidesAndInsightsSection({
                     </span>
                   </div>
 
-                  <h3 className="font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-primary transition-colors duration-fast group-hover:text-accent sm:text-2xl">
+                  <h3 className="font-display text-xl font-extrabold leading-snug tracking-[-0.02em] text-foreground transition-colors duration-fast group-hover:text-accent sm:text-2xl">
                     <Link href={resolveArticleHref(leadArticle)}>
                       {leadArticle.title}
                     </Link>
@@ -1135,7 +1135,7 @@ export function GuidesAndInsightsSection({
                           <span>{article.readingTimeMinutes} min</span>
                         </div>
 
-                        <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-snug text-primary transition-colors duration-fast group-hover:text-accent">
+                        <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-snug text-foreground transition-colors duration-fast group-hover:text-accent">
                           <Link href={href}>{article.title}</Link>
                         </h3>
 

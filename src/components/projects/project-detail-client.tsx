@@ -9,6 +9,7 @@ import {
   Download,
   ExternalLink,
   HelpCircle,
+  LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -37,6 +38,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import type { PublicProjectDetailDto } from "@/modules/discovery/service";
 
 function formatProjectPriceRange(
@@ -57,6 +59,7 @@ export function ProjectDetailClient({
 }: {
   detail: PublicProjectDetailDto;
 }) {
+  const publicReadOnly = usePublicReadOnly();
   const {
     project,
     developer,
@@ -125,6 +128,7 @@ export function ProjectDetailClient({
   ]);
 
   const handleSelectConfig = (configLabel: string) => {
+    if (publicReadOnly) return;
     setSelectedConfigForEnquiry(configLabel);
     if (typeof window !== "undefined" && window.innerWidth >= 1024) {
       const target = document.getElementById("project-enquiry");
@@ -167,7 +171,7 @@ export function ProjectDetailClient({
               ) : null}
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl lg:text-4xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               {project.name}
             </h1>
 
@@ -198,12 +202,19 @@ export function ProjectDetailClient({
                   </a>
                 </Button>
               ) : null}
-              <Button asChild variant="accent" size="sm" className="gap-1.5 text-xs font-semibold">
-                <a href="#project-enquiry">
-                  <span>Request Details</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </Button>
+              {publicReadOnly ? (
+                <Button type="button" variant="outline" size="sm" disabled className="gap-1.5 text-xs font-semibold">
+                  <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Locked for launch</span>
+                </Button>
+              ) : (
+                <Button asChild variant="accent" size="sm" className="gap-1.5 text-xs font-semibold">
+                  <a href="#project-enquiry">
+                    <span>Request Details</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -235,7 +246,7 @@ export function ProjectDetailClient({
           <section id="overview" className="scroll-mt-32">
             <Card className="border-border bg-surface shadow-subtle">
               <CardHeader className="border-b border-border/70 pb-4">
-                <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+                <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                   About {project.name}
                 </CardTitle>
               </CardHeader>
@@ -331,7 +342,7 @@ export function ProjectDetailClient({
           <section id="developer" className="scroll-mt-32 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+                <h2 className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                   About the Developer
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -352,7 +363,7 @@ export function ProjectDetailClient({
 
             {developer.otherProjects.length > 0 ? (
               <div className="space-y-3 pt-2">
-                <h3 className="font-display text-base font-bold text-primary">
+                <h3 className="font-display text-base font-bold text-foreground">
                   Other Published Projects by {developer.name}
                 </h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -386,7 +397,7 @@ export function ProjectDetailClient({
         <section id="project-units" className="scroll-mt-32 space-y-5 pt-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl">
+              <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 Published Units &amp; Properties in {project.name}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -408,7 +419,7 @@ export function ProjectDetailClient({
         <section id="similar-projects" className="scroll-mt-32 space-y-4 pt-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-xl font-bold tracking-tight text-primary">
+              <h2 className="font-display text-xl font-bold tracking-tight text-foreground">
                 Similar Published Projects in {project.location.city}
               </h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
@@ -435,7 +446,7 @@ export function ProjectDetailClient({
         <section aria-labelledby="project-faq-heading" className="space-y-4 pt-4">
           <h2
             id="project-faq-heading"
-            className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+            className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
           >
             <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
             <span>Homebuyer &amp; Project Guidance</span>
@@ -444,7 +455,7 @@ export function ProjectDetailClient({
             {faqs.slice(0, 4).map((faq) => (
               <Card key={faq.id} className="border-border bg-surface shadow-subtle">
                 <CardContent className="space-y-1.5 p-4">
-                  <h3 className="font-display text-sm font-bold text-primary">
+                  <h3 className="font-display text-sm font-bold text-foreground">
                     {faq.question}
                   </h3>
                   <p className="text-xs leading-relaxed text-muted-foreground">
@@ -462,7 +473,7 @@ export function ProjectDetailClient({
           <div className="flex items-center justify-between gap-2">
             <h2
               id="project-detail-guides-heading"
-              className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary"
+              className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground"
             >
               <BookOpen className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>Related Buying &amp; RERA Guides</span>
@@ -475,7 +486,7 @@ export function ProjectDetailClient({
             {guides.map((guide) => (
               <Card key={guide.id} className="border-border bg-surface shadow-subtle">
                 <CardContent className="p-4">
-                  <h3 className="font-display text-sm font-bold text-primary">
+                  <h3 className="font-display text-sm font-bold text-foreground">
                     <Link
                       href={`/guides/${encodeURIComponent(guide.slug)}`}
                       className="hover:text-accent"

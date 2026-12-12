@@ -372,7 +372,7 @@ export function CategoryDiscoveryBrowser({
                 hoverZoom={false}
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-4 pb-3 pt-10 text-white">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-200">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-inverse-foreground">
                   {activeCategory?.name ?? "Category Showcase"}
                 </p>
                 <p className="truncate text-sm font-semibold">

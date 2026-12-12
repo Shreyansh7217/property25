@@ -115,7 +115,7 @@ export function ProjectCard({
           </div>
 
           <div className="space-y-1.5">
-            <CardTitle className="font-display text-xl font-bold text-primary sm:text-2xl">
+            <CardTitle className="font-display text-xl font-bold text-foreground sm:text-2xl">
               <Link
                 href={detailHref}
                 className="transition-colors hover:text-accent"
@@ -152,7 +152,7 @@ export function ProjectCard({
           ) : null}
         </CardHeader>
 
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E7E2D8] bg-warm/65 px-5 py-4 sm:px-6">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-warm/65 px-5 py-4 sm:px-6">
           <div>
             <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               Starting Price

@@ -16,6 +16,7 @@ import {
   Heart,
   Info,
   Loader2,
+  LockKeyhole,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -44,6 +45,7 @@ import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 import type { PropertyDetailDto } from "@/types/property-detail";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
 import { REPORT_REASON_VALUES } from "@/validations/property-detail";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 const REPORT_LABELS: Record<(typeof REPORT_REASON_VALUES)[number], string> = {
   INCORRECT_PRICE: "Incorrect or outdated price details",
@@ -88,6 +90,7 @@ export interface PropertyDetailHeroProps {
 export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps) {
   const router = useRouter();
   const compareCtx = useCompareOptional();
+  const publicReadOnly = usePublicReadOnly();
   const [isSaved, setIsSaved] = React.useState(property.initialIsSaved);
   const [saving, setSaving] = React.useState(false);
   const [saveNotice, setSaveNotice] = React.useState<string | null>(null);
@@ -116,6 +119,7 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
   };
 
   async function handleToggleSave() {
+    if (publicReadOnly) return;
     if (property.isDemoPreview) {
       setSaveNotice("Sample preview listings cannot be saved.");
       return;
@@ -346,7 +350,7 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
               </div>
             </div>
 
-            <h1 className="font-display text-2xl font-extrabold tracking-[-0.024em] text-primary sm:text-[1.95rem] sm:leading-[1.18]">
+            <h1 className="font-display text-2xl font-extrabold tracking-[-0.024em] text-foreground sm:text-[1.95rem] sm:leading-[1.18]">
               {property.title}
             </h1>
 
@@ -354,7 +358,7 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
               <LocationDisplay location={property.location} showPincode />
 
               {property.project ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E2D8] bg-warm/80 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-warm/80 px-2.5 py-0.5 text-xs font-semibold text-primary">
                   <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   <span>Project: {property.project.name}</span>
                 </span>
@@ -472,7 +476,7 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
                         </span>
                       </Button>
 
-                      {isPublicLaunchMode() ? (
+                      {isPublicLaunchMode() && !publicReadOnly ? (
                         <Button
                           type="button"
                           variant={
@@ -513,7 +517,12 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
                 })()
               ) : null}
 
-              {!isPublicLaunchMode() ? (
+              {publicReadOnly ? (
+                <Button type="button" variant="outline" size="sm" disabled title="Saving properties is locked during launch" className="gap-1.5">
+                  <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+                  <span>Locked</span>
+                </Button>
+              ) : !isPublicLaunchMode() ? (
                 <Button
                   type="button"
                   variant={isSaved ? "accent" : "outline"}
@@ -551,20 +560,27 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
                 )}
               </Button>
 
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setReportError(null);
-                  setReportSuccessRef(null);
-                  setReportOpen(true);
-                }}
-                className="gap-1.5 text-muted-foreground hover:text-foreground"
-              >
-                <Flag className="h-4 w-4" aria-hidden="true" />
-                <span>{config.labels.reportButtonLabel}</span>
-              </Button>
+              {publicReadOnly ? (
+                <Button type="button" variant="ghost" size="sm" disabled title="Listing reports are locked during launch" className="gap-1.5 text-muted-foreground">
+                  <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+                  <span>Locked</span>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setReportError(null);
+                    setReportSuccessRef(null);
+                    setReportOpen(true);
+                  }}
+                  className="gap-1.5 text-muted-foreground hover:text-foreground"
+                >
+                  <Flag className="h-4 w-4" aria-hidden="true" />
+                  <span>{config.labels.reportButtonLabel}</span>
+                </Button>
+              )}
             </div>
 
             {compareNotice || saveNotice || shareNotice ? (
@@ -580,7 +596,7 @@ export function PropertyDetailHero({ property, config }: PropertyDetailHeroProps
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg font-bold text-primary">
+            <DialogTitle className="font-display text-lg font-bold text-foreground">
               Report Listing Accuracy Issue
             </DialogTitle>
             <DialogDescription>

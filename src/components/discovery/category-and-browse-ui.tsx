@@ -80,7 +80,7 @@ export function PropertyCategoryCard({
 
         <div className="space-y-2 p-5 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-lg font-bold text-primary transition-colors group-hover:text-accent">
+            <h3 className="font-display text-lg font-bold text-foreground transition-colors group-hover:text-accent">
               {category.name}
             </h3>
             <ArrowUpRight
@@ -344,7 +344,7 @@ export function BrowseByIntent({
         <div>
           <h2
             id="browse-by-intent-heading"
-            className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl"
+            className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl"
           >
             Browse by Intent{cityName ? ` in ${cityName}` : ""}
           </h2>
@@ -423,7 +423,7 @@ export function BrowseByConfiguration({
         <div>
           <h2
             id="browse-by-config-heading"
-            className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary"
+            className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground"
           >
             <BedDouble className="h-5 w-5 text-accent" aria-hidden="true" />
             <span>
@@ -544,7 +544,7 @@ export function BrowseByBudget({
         <div>
           <h2
             id="browse-by-budget-heading"
-            className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary"
+            className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground"
           >
             <IndianRupee className="h-5 w-5 text-accent" aria-hidden="true" />
             <span>

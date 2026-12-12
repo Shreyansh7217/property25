@@ -9,6 +9,7 @@ import {
   Download,
   Expand,
   Layers,
+  LockKeyhole,
   MessageSquare,
   Ruler,
   X,
@@ -18,6 +19,7 @@ import {
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
 import type {
@@ -71,6 +73,7 @@ export function ProjectConfigurationsSection({
   linkedProperties: readonly PropertySummary[];
   onSelectConfigurationForEnquiry?: (configLabel: string) => void;
 }) {
+  const publicReadOnly = usePublicReadOnly();
   const rows: NormalizedConfigRow[] = React.useMemo(() => {
     const unitRows: NormalizedConfigRow[] = units.map((u) => {
       const areaParts: string[] = [];
@@ -187,7 +190,7 @@ export function ProjectConfigurationsSection({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Configurations &amp; Transparent Pricing
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -307,7 +310,12 @@ export function ProjectConfigurationsSection({
                             </Link>
                           </Button>
                         ) : null}
-                        {onSelectConfigurationForEnquiry ? (
+                        {publicReadOnly ? (
+                          <Button type="button" size="sm" variant="outline" disabled className="h-8 gap-1 text-xs">
+                            <LockKeyhole className="h-3 w-3" aria-hidden="true" />
+                            <span>Locked</span>
+                          </Button>
+                        ) : onSelectConfigurationForEnquiry ? (
                           <Button
                             type="button"
                             size="sm"
@@ -379,7 +387,11 @@ export function ProjectConfigurationsSection({
                       <Link href={row.propertyHref}>View Unit Details</Link>
                     </Button>
                   ) : null}
-                  {onSelectConfigurationForEnquiry ? (
+                  {publicReadOnly ? (
+                    <Button type="button" size="sm" variant="outline" disabled className="min-h-[40px] flex-1 gap-1 text-xs">
+                      <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" /> Locked
+                    </Button>
+                  ) : onSelectConfigurationForEnquiry ? (
                     <Button
                       type="button"
                       size="sm"
@@ -465,7 +477,7 @@ export function ProjectFloorPlansSection({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Floor Plans &amp; Unit Layouts
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -559,7 +571,7 @@ export function ProjectFloorPlansSection({
               <Badge variant="secondary" className="text-xs font-semibold">
                 {active.bhkLabel}
               </Badge>
-              <h3 className="font-display text-base font-bold text-primary">
+              <h3 className="font-display text-base font-bold text-foreground">
                 {active.label}
               </h3>
               {active.areaLabel ? (
@@ -658,7 +670,7 @@ export function ProjectTowersSection({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+              <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 Towers, Blocks &amp; Development Scale
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -689,7 +701,7 @@ export function ProjectTowersSection({
                           <Building2 className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div>
-                          <h3 className="font-display text-sm font-bold text-primary">
+                          <h3 className="font-display text-sm font-bold text-foreground">
                             {tower.name}
                           </h3>
                           <p className="text-xs text-muted-foreground">

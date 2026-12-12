@@ -102,7 +102,7 @@ export default async function ExploreCitiesPage() {
                   <div>
                     <h2
                       id="popular-cities-heading"
-                      className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                      className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
                     >
                       Popular Cities &amp; Key Urban Markets
                     </h2>
@@ -121,7 +121,7 @@ export default async function ExploreCitiesPage() {
                 <div>
                   <h2
                     id="metro-regions-heading"
-                    className="font-display text-xl font-bold tracking-tight text-primary"
+                    className="font-display text-xl font-bold tracking-tight text-foreground"
                   >
                     Metropolitan Search Regions
                   </h2>
@@ -143,7 +143,7 @@ export default async function ExploreCitiesPage() {
                 <div>
                   <h2
                     id="all-cities-heading"
-                    className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                    className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
                   >
                     Major Indian Markets ({data.allCities.length} Featured of{" "}
                     {data.totalCitiesCount.toLocaleString("en-IN")} Cities &amp; Towns)
@@ -176,7 +176,7 @@ export default async function ExploreCitiesPage() {
                   <div>
                     <h2
                       id="recent-city-listings-heading"
-                      className="font-display text-xl font-bold tracking-tight text-primary sm:text-2xl"
+                      className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
                     >
                       Recently Published Properties Across India
                     </h2>
@@ -202,7 +202,7 @@ export default async function ExploreCitiesPage() {
                   <div>
                     <h2
                       id="location-guides-heading"
-                      className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-primary"
+                      className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
                     >
                       <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
                       <span>Location &amp; Buyer Guides</span>
@@ -226,7 +226,7 @@ export default async function ExploreCitiesPage() {
                           <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
                             {guide.category?.name ?? "Guide"}
                           </span>
-                          <h3 className="font-display text-base font-bold text-primary">
+                          <h3 className="font-display text-base font-bold text-foreground">
                             <Link
                               href={`/guides/${encodeURIComponent(guide.slug)}`}
                               className="hover:text-accent"

@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle2,
   FileText,
+  LockKeyhole,
   Loader2,
   MessageSquare,
   PhoneCall,
@@ -14,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import {
   DEFAULT_CRM_PLATFORM_SETTINGS,
   VISIT_TIME_WINDOWS,
@@ -269,7 +271,7 @@ function ProjectContactFormBody({
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <h3 className="font-display text-sm font-bold text-primary">
+              <h3 className="font-display text-sm font-bold text-foreground">
                 {submitted.isVisit
                   ? "Site Visit Request Recorded"
                   : "Project Enquiry Received"}
@@ -558,17 +560,18 @@ export function ProjectContactPanel({
   brochureUrl,
   consentTextBody,
 }: ProjectContactPanelProps) {
+  const publicReadOnly = usePublicReadOnly();
   const [mode, setMode] = React.useState<ProjectContactMode>("enquiry");
   const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (selectedConfiguration) {
+    if (selectedConfiguration && !publicReadOnly) {
       setMode("enquiry");
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
         setMobileSheetOpen(true);
       }
     }
-  }, [selectedConfiguration]);
+  }, [selectedConfiguration, publicReadOnly]);
 
   React.useEffect(() => {
     if (!mobileSheetOpen) return;
@@ -584,6 +587,49 @@ export function ProjectContactPanel({
     };
   }, [mobileSheetOpen]);
 
+  if (publicReadOnly) {
+    return (
+      <Card id="project-enquiry" className="scroll-mt-32 border-border bg-surface shadow-card">
+        <CardHeader className="border-b border-border/80 p25-inverse bg-inverse px-5 py-4 text-inverse-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-inverse-foreground/85">
+            Project Information
+          </p>
+          <CardTitle className="mt-1 font-display text-lg font-bold text-white">
+            {projectName}
+          </CardTitle>
+          <p className="text-xs text-slate-200">{builderName} · {localityCity}</p>
+        </CardHeader>
+        <CardContent className="space-y-4 p-5">
+          <div className="flex items-center justify-between rounded-xl border border-border/80 bg-section/70 px-3.5 py-2.5">
+            <div>
+              <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Disclosed Price Range
+              </span>
+              <span className="font-display text-base font-bold text-primary">{priceDisplay}</span>
+            </div>
+            {hasBrochure && brochureUrl ? (
+              <Button asChild size="sm" variant="outline" className="h-8 gap-1 bg-surface text-xs">
+                <a href={brochureUrl} target="_blank" rel="noopener noreferrer">
+                  <FileText className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <span>Brochure</span>
+                </a>
+              </Button>
+            ) : null}
+          </div>
+          <div className="rounded-xl border border-border bg-section/70 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <LockKeyhole className="size-4 text-primary" aria-hidden="true" />
+              Enquiries locked for launch
+            </p>
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+              You can browse project details and documents. Enquiry and visit requests will open after launch.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <>
       {/* Desktop Sticky Right-Side Contact Panel */}
@@ -591,8 +637,8 @@ export function ProjectContactPanel({
         id="project-enquiry"
         className="scroll-mt-32 border-border bg-surface shadow-card lg:sticky lg:top-[128px]"
       >
-        <CardHeader className="border-b border-border/80 bg-primary px-5 py-4 text-white">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-200">
+        <CardHeader className="border-b border-border/80 p25-inverse bg-inverse px-5 py-4 text-inverse-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-inverse-foreground/85">
             Direct Project Enquiry
           </p>
           <CardTitle className="mt-1 font-display text-lg font-bold text-white">
@@ -691,12 +737,12 @@ export function ProjectContactPanel({
           }}
         >
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border-t border-border bg-surface shadow-modal">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-primary px-5 py-4 text-white">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border p25-inverse bg-inverse px-5 py-4 text-inverse-foreground">
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-bold text-white">
                   {projectName}
                 </p>
-                <p className="truncate text-xs text-blue-200">{builderName}</p>
+                <p className="truncate text-xs text-inverse-foreground/85">{builderName}</p>
               </div>
               <button
                 type="button"

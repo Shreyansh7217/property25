@@ -12,9 +12,9 @@ const badgeVariants = cva(
         accent:
           "border-accent/20 bg-accent-subtle text-accent",
         secondary:
-          "border-border/80 bg-secondary text-secondary-foreground",
+          "border-border bg-secondary-subtle text-foreground",
         warm:
-          "border-[#E2DACB] bg-warm text-primary",
+          "border-border bg-warm text-primary",
         outline:
           "border-border bg-surface text-foreground",
         success:
@@ -25,6 +25,12 @@ const badgeVariants = cva(
           "border-info/25 bg-info/10 text-info",
         destructive:
           "border-destructive/25 bg-destructive/10 text-destructive",
+        featured:
+          "border-primary/15 bg-accent-subtle text-primary",
+        availability:
+          "border-success/25 bg-success/10 text-success",
+        category:
+          "border-border bg-surface-muted text-foreground",
       },
     },
     defaultVariants: {

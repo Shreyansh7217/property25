@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminCrmSettingsPage() {
   const actor = await getCurrentActor();
   if (!actor.isAuthenticated || !actor.userId) {
-    redirect("/login?redirectTo=%2Fadmin%2Fcrm%2Fsettings");
+    redirect("/admin/sign-in?redirectTo=%2Fadmin%2Fcrm%2Fsettings");
   }
 
   try {

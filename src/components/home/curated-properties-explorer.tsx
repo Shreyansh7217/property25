@@ -83,7 +83,7 @@ export function CuratedPropertiesExplorer({
                   "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                   selectedCity === "ALL"
                     ? "bg-primary text-primary-foreground shadow-subtle"
-                    : "bg-surface text-ink-slate hover:bg-secondary"
+                    : "bg-surface text-ink-slate hover:bg-secondary-subtle"
                 )}
               >
                 All ({properties.length})
@@ -97,7 +97,7 @@ export function CuratedPropertiesExplorer({
                     "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                     selectedCity === city
                       ? "bg-primary text-primary-foreground shadow-subtle"
-                      : "bg-surface text-ink-slate hover:bg-secondary"
+                      : "bg-surface text-ink-slate hover:bg-secondary-subtle"
                   )}
                 >
                   {city}
@@ -119,7 +119,7 @@ export function CuratedPropertiesExplorer({
                     "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                     selectedBhk === bhk
                       ? "bg-accent text-accent-foreground shadow-subtle"
-                      : "bg-surface text-ink-slate hover:bg-secondary"
+                      : "bg-surface text-ink-slate hover:bg-secondary-subtle"
                   )}
                 >
                   {bhk === "ALL" ? "Any" : `${bhk} BHK`}

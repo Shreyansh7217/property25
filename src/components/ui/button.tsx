@@ -1,36 +1,40 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { Spinner } from "./spinner";
+
+const primaryButton =
+  "bg-primary text-primary-foreground shadow-subtle hover:bg-primary-hover active:bg-primary-active";
+const quietButton = "text-foreground hover:bg-secondary-subtle active:bg-muted";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold tracking-[-0.005em] transition-all duration-fast ease-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "p25-button inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors duration-fast ease-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-subtle hover:bg-navy-deep hover:shadow-card",
+        default: primaryButton,
+        primary: primaryButton,
         accent:
-          "bg-accent text-accent-foreground shadow-subtle hover:bg-accent-hover hover:shadow-card",
+          "bg-accent text-accent-foreground shadow-subtle hover:bg-accent-hover active:bg-primary-active",
         destructive:
           "bg-destructive text-destructive-foreground shadow-subtle hover:bg-destructive/90",
         outline:
-          "border border-border bg-surface text-primary shadow-subtle hover:border-slate-300 hover:bg-section",
+          "border border-primary bg-surface text-primary hover:bg-primary-subtle active:bg-muted",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-slate-200/80",
+          "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active",
         warm:
-          "border border-[#E7E2D8] bg-warm text-primary hover:border-[#D7CFC0] hover:bg-[#EFECE5]",
-        ghost:
-          "text-primary hover:bg-section",
+          "border border-border bg-warm text-primary hover:border-border-strong hover:bg-section",
+        ghost: quietButton,
+        icon: quietButton,
         link:
           "text-accent underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-lg px-3.5 text-xs",
-        lg: "h-11 rounded-xl px-6 text-sm",
-        icon: "h-10 w-10",
+        default: "h-[var(--control-height)] px-4 py-2",
+        sm: "h-9 px-3 text-xs",
+        lg: "h-11 px-6 py-2 text-sm",
+        icon: "size-[var(--control-height)] shrink-0",
       },
     },
     defaultVariants: {
@@ -48,6 +52,9 @@ export interface ButtonProps
   isLoading?: boolean;
   /** Optional replacement text while isLoading is true */
   loadingText?: string;
+  leadingIcon?: React.ReactNode;
+  trailingIcon?: React.ReactNode;
+  fullWidth?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -59,40 +66,57 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       asChild = false,
       isLoading = false,
       loadingText,
+      leadingIcon,
+      trailingIcon,
+      fullWidth = false,
       disabled,
       children,
       ...props
     },
     ref
   ) => {
-    if (asChild) {
+    const classes = cn(
+      buttonVariants({ variant, size: size ?? (variant === "icon" ? "icon" : undefined) }),
+      fullWidth && "w-full",
+      className
+    );
+    const leading = leadingIcon && <span className="inline-flex" aria-hidden="true">{leadingIcon}</span>;
+    const trailing = trailingIcon && <span className="inline-flex" aria-hidden="true">{trailingIcon}</span>;
+
+    if (asChild && !disabled && !isLoading) {
       return (
-        <Slot
-          className={cn(buttonVariants({ variant, size, className }))}
-          ref={ref}
-          {...props}
-        >
-          {children}
+        <Slot className={classes} ref={ref} {...props}>
+          {leading}
+          <Slottable>{children}</Slottable>
+          {trailing}
         </Slot>
       );
     }
 
+    const label = asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
+      ? children.props.children
+      : children;
+
     return (
       <button
-        className={cn(buttonVariants({ variant, size, className }))}
+        {...props}
+        className={classes}
         ref={ref}
         disabled={disabled || isLoading}
-        aria-busy={isLoading || undefined}
-        {...props}
+        aria-busy={isLoading || props["aria-busy"]}
       >
         {isLoading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>{loadingText ?? children}</span>
-          </>
+          <Spinner />
+        ) : leading}
+        {isLoading && loadingText ? (
+          <span className="inline-grid items-center">
+            <span className="invisible col-start-1 row-start-1" aria-hidden="true">{label}</span>
+            <span className="col-start-1 row-start-1">{loadingText}</span>
+          </span>
         ) : (
-          children
+          label
         )}
+        {trailing}
       </button>
     );
   }

@@ -10,6 +10,7 @@ import {
   HelpCircle,
   LifeBuoy,
   Loader2,
+  LockKeyhole,
   Send,
   ShieldCheck,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import type {
   SupportTicketPriorityValue,
   SupportTicketStatusValue,
 } from "@/validations/website-content";
+import { openLaunchRegistration, usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 const CATEGORY_OPTIONS: Array<{
   value: SupportTicketCategoryValue;
@@ -98,6 +100,7 @@ export function PublicContactSupportView({
   heading?: string;
   subheading?: string;
 }) {
+  const publicReadOnly = usePublicReadOnly();
   const [name, setName] = useState(defaultName);
   const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState("");
@@ -124,6 +127,7 @@ export function PublicContactSupportView({
   ];
 
   async function handleSubmit(e: React.FormEvent) {
+    if (publicReadOnly) return;
     e.preventDefault();
     setErrorMsg(null);
     setIsSubmitting(true);
@@ -158,6 +162,31 @@ export function PublicContactSupportView({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (publicReadOnly) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+        <section className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-9">
+          <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <LockKeyhole className="size-6" aria-hidden="true" />
+          </div>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">Public launch mode</p>
+          <h1 className="mt-2 font-display text-2xl font-bold text-foreground">Support requests are locked for launch</h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            You can browse the site and its property information. Register for launch updates to hear when enquiries and support requests open.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" onClick={openLaunchRegistration} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+              <LockKeyhole className="size-4" aria-hidden="true" /> Register Now
+            </button>
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-section">
+              Continue browsing
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
@@ -222,7 +251,7 @@ export function PublicContactSupportView({
                     Reference: {createdTicket.reference}
                   </span>
                 </div>
-                <h2 className="font-display text-xl font-bold text-primary sm:text-2xl">
+                <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
                   Your support request has been recorded with our team
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
@@ -255,7 +284,7 @@ export function PublicContactSupportView({
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="border-b border-border pb-4">
-                  <h2 className="font-display text-xl font-bold text-primary">
+                  <h2 className="font-display text-xl font-bold text-foreground">
                     {isReportMode
                       ? "Submit a Listing Moderation Report"
                       : "Submit a Support or Moderation Ticket"}
@@ -477,7 +506,7 @@ export function PublicContactSupportView({
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="font-display text-base font-bold text-primary">
+                  <h2 className="font-display text-base font-bold text-foreground">
                     How property25 Support Works
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -536,7 +565,7 @@ export function PublicContactSupportView({
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
               <div className="flex items-center gap-2">
                 <HelpCircle className="h-4 w-4 text-accent" aria-hidden="true" />
-                <h3 className="font-display text-base font-bold text-primary">
+                <h3 className="font-display text-base font-bold text-foreground">
                   Self-Service Resources
                 </h3>
               </div>
@@ -696,7 +725,7 @@ export function UserSupportTicketsView({
                   onClick={() => setSelectedId(t.id)}
                   className={`w-full rounded-2xl border p-4 text-left transition ${
                     isSelected
-                      ? "border-brand-primary bg-blue-50/40 shadow-sm"
+                      ? "border-primary bg-primary-subtle/60 shadow-sm"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
@@ -710,7 +739,7 @@ export function UserSupportTicketsView({
                           ? "bg-emerald-100 text-emerald-800"
                           : t.status === "WAITING_FOR_CUSTOMER"
                             ? "bg-amber-100 text-amber-800"
-                            : "bg-blue-100 text-blue-800"
+                            : "bg-secondary-subtle text-supporting"
                       }`}
                     >
                       {t.status.replaceAll("_", " ")}
@@ -740,7 +769,7 @@ export function UserSupportTicketsView({
                     <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">
                       Priority: {selectedTicket.priority}
                     </span>
-                    <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-bold text-brand-primary">
+                    <span className="rounded-full bg-primary-subtle px-2.5 py-0.5 font-bold text-primary">
                       {selectedTicket.status.replaceAll("_", " ")}
                     </span>
                   </div>
@@ -785,7 +814,7 @@ export function UserSupportTicketsView({
                       className={`rounded-2xl border p-4 ${
                         reply.authorRoleLabel === "Customer"
                           ? "border-slate-200 bg-white"
-                          : "border-blue-200 bg-blue-50/50"
+                          : "border-border bg-secondary-subtle/60"
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs">

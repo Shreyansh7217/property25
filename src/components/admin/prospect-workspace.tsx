@@ -11,6 +11,10 @@ type Lead = {
   accountType?: string;
   lastLogin?: string;
   registrationDate?: string;
+  preferredCity?: string;
+  launchWaitlistConsent?: boolean;
+  launchWaitlistConsentAt?: string;
+  launchWaitlistConsentText?: string;
   assignedToUserId?: string;
   provider?: string;
   viewedPropertyIds: string[];
@@ -117,13 +121,14 @@ export function ProspectWorkspace({
         .replace(/^[=+@-]/, "'$&")
         .replaceAll('"', '""')}"`;
     const csv = [
-      ["Name", "Email", "Verified phone", "Status", "Account"],
+      ["Name", "Email", "Phone", "Status", "Account", "Launch contact consent"],
       ...data.items.map((l) => [
         l.name,
         l.email,
         l.phone,
         l.status,
         l.accountType,
+        l.launchWaitlistConsent ? "Yes" : "No",
       ]),
     ]
       .map((r) => r.map(cell).join(","))
@@ -141,9 +146,8 @@ export function ProspectWorkspace({
         <div>
           <h1 className="text-2xl font-bold">Potential user leads</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Registered users and property interest. Qualification is an explicit
-            staff decision. Contact details are not shared with advertisers on
-            views.
+            Registered users, property interest and launch registrations.
+            Qualification is an explicit staff decision.
           </p>
         </div>
         <Link href="/admin/leads" className="underline">
@@ -159,7 +163,7 @@ export function ProspectWorkspace({
       >
         <input
           aria-label="Search leads"
-          placeholder="Name, email or verified phone"
+          placeholder="Name, email or phone"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           className="rounded-lg border p-2"
@@ -224,7 +228,7 @@ export function ProspectWorkspace({
               {[
                 "Name",
                 "Email",
-                "Verified phone",
+                "Phone",
                 "Account",
                 "Status",
                 "Interest",
@@ -244,8 +248,8 @@ export function ProspectWorkspace({
                   </button>
                 </td>
                 <td className="p-3">{l.email}</td>
-                <td className="p-3">{l.phone ?? "Not verified"}</td>
-                <td className="p-3">{l.accountType}</td>
+                <td className="p-3">{l.phone ?? "—"}</td>
+                <td className="p-3">{l.accountType === "WAITLIST" ? "Launch waitlist" : l.accountType}</td>
                 <td className="p-3">{l.status}</td>
                 <td className="p-3">{l.viewedPropertyIds.length} properties</td>
               </tr>
@@ -291,6 +295,16 @@ export function ProspectWorkspace({
               : "Not recorded"}{" "}
             · Provider: {detail.lead.provider ?? "Not recorded"}
           </p>
+          {detail.lead.accountType === "WAITLIST" && (
+            <div className="space-y-1 rounded-lg border border-border bg-section/60 p-3 text-sm">
+              <p><strong>Preferred city:</strong> {detail.lead.preferredCity || "Not provided"}</p>
+              <p><strong>Launch contact consent:</strong> {detail.lead.launchWaitlistConsent ? "Given" : "Not recorded"}</p>
+              <p><strong>Consent recorded:</strong> {detail.lead.launchWaitlistConsentAt ? new Date(detail.lead.launchWaitlistConsentAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "Not recorded"}</p>
+              {detail.lead.launchWaitlistConsentText ? (
+                <p className="pt-1 text-xs leading-5 text-muted-foreground">{detail.lead.launchWaitlistConsentText}</p>
+              ) : null}
+            </div>
+          )}
           {canManage && (
             <>
               <label>

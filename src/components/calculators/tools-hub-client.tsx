@@ -167,11 +167,11 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         {/* Featured Calculator Spotlight */}
         <section
           aria-labelledby="featured-tool-heading"
-          className="overflow-hidden rounded-2xl border border-border bg-primary p-6 text-white shadow-card sm:p-8"
+          className="overflow-hidden rounded-2xl border border-border p25-inverse bg-inverse p-6 text-inverse-foreground shadow-card sm:p-8"
         >
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-blue-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-inverse-foreground/90">
                 <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Featured Calculator</span>
               </span>
@@ -212,7 +212,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
               </p>
               <h2
                 id={group.id}
-                className="mt-1 font-display text-2xl font-bold tracking-tight text-primary"
+                className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground"
               >
                 {group.title}
               </h2>
@@ -236,7 +236,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                           {tool.badge}
                         </span>
                       </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-primary transition-colors group-hover:text-accent sm:text-xl">
+                      <h3 className="mt-4 font-display text-lg font-bold text-foreground transition-colors group-hover:text-accent sm:text-xl">
                         {tool.title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -266,7 +266,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
               </p>
               <h2
                 id="hub-guides-heading"
-                className="mt-1 font-display text-xl font-bold text-primary sm:text-2xl"
+                className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl"
               >
                 Editorial Checklists &amp; Platform Knowledge
               </h2>
@@ -292,7 +292,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{guide.category?.name ?? "Buying Guide"}</span>
                     </span>
-                    <h3 className="mt-2.5 font-display text-base font-bold text-primary group-hover:text-accent">
+                    <h3 className="mt-2.5 font-display text-base font-bold text-foreground group-hover:text-accent">
                       {guide.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
@@ -339,7 +339,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                       <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-section text-primary">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <h3 className="mt-3 font-display text-base font-bold text-primary group-hover:text-accent">
+                      <h3 className="mt-3 font-display text-base font-bold text-foreground group-hover:text-accent">
                         {item.title}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -361,7 +361,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         <section aria-labelledby="hub-faq-heading" className="space-y-4">
           <h2
             id="hub-faq-heading"
-            className="font-display text-xl font-bold text-primary"
+            className="font-display text-xl font-bold text-foreground"
           >
             Frequently Asked Questions
           </h2>

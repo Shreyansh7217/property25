@@ -10,6 +10,7 @@ import { consumeRateLimit } from "@/modules/auth/rate-limit";
 import { createUserNotification } from "@/modules/notifications/service";
 import { PropertyValidationError } from "@/modules/properties/errors";
 import { publicListingRequestCreateSchema } from "@/validations/crm";
+import { rejectPublicWrite } from "@/lib/auth/public-read-only";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,9 @@ function generateListingRequestRef(): string {
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
+    const actor = await getCurrentActor();
+    const readOnlyResponse = rejectPublicWrite(actor);
+    if (readOnlyResponse) return readOnlyResponse;
     if (!isDatabaseConfigured()) {
       throw new PropertyValidationError("Listing request submission requires PostgreSQL connectivity.");
     }
@@ -39,7 +43,6 @@ export async function POST(request: Request) {
       throw new PropertyValidationError("Automated spam submission rejected.");
     }
 
-    const actor = await getCurrentActor();
     const clientIp = extractClientIp(request);
     const rateKey = `${clientIp ?? "anon"}:${input.email.toLowerCase()}`;
 

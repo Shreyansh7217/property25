@@ -32,7 +32,7 @@ export function MediaFallbackSurface({
   return (
     <div
       className={cn(
-        "relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-section via-surface to-secondary p-4 text-center",
+        "relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-muted p-4 text-center",
         className
       )}
     >

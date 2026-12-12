@@ -123,7 +123,7 @@ export function AddReplacePropertyModal({
     >
       <div className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-modal">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-border bg-primary px-5 py-4 text-white">
+        <div className="flex items-start justify-between gap-3 border-b border-border p25-inverse bg-inverse px-5 py-4 text-inverse-foreground">
           <div className="min-w-0">
             <h2
               id="compare-picker-title"
@@ -133,7 +133,7 @@ export function AddReplacePropertyModal({
                 ? "Replace Compared Property"
                 : "Add Published Property to Comparison"}
             </h2>
-            <p className="mt-0.5 truncate text-xs text-blue-200">
+            <p className="mt-0.5 truncate text-xs text-inverse-foreground/85">
               {mode === "replace" && replacingTitle
                 ? `Replacing: ${replacingTitle}`
                 : "Select from live published listings across India."}

@@ -56,14 +56,14 @@ describe("UI-01 Homepage & Design System Components", () => {
       />
     );
 
-    const trigger = screen.getByRole("combobox", {
+    const trigger = screen.getByRole("button", {
       name: "Global City Selector",
     });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("dialog", { name: "City selection panel" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Select Your City" })).toBeInTheDocument();
 
     const searchInput = screen.getByLabelText("Search supported cities");
     fireEvent.change(searchInput, { target: { value: "Gurgaon" } });

@@ -9,6 +9,7 @@ import {
   Check,
   Eye,
   Heart,
+  LockKeyhole,
   MessageSquare,
   Share2,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import {
 } from "@/lib/property/card-specs";
 import type { PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 export interface PropertyCardProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "property"> {
@@ -92,6 +94,7 @@ export function PropertyCard({
   className,
   ...props
 }: PropertyCardProps) {
+  const publicReadOnly = usePublicReadOnly();
   const [localSaved, setLocalSaved] = React.useState(Boolean(controlledSaved));
   const [copied, setCopied] = React.useState(false);
   const [quickViewOpen, setQuickViewOpen] = React.useState(false);
@@ -234,16 +237,20 @@ export function PropertyCard({
             ) : null}
 
             {/* Saving is shown only when the caller supplies a real save handler */}
-            {onToggleSave && !isDemoPreview ? (
+            {(onToggleSave || publicReadOnly) && !isDemoPreview ? (
               <button
                 type="button"
-                onClick={handleSaveClick}
+                onClick={publicReadOnly ? undefined : handleSaveClick}
+                disabled={publicReadOnly}
                 aria-label={
-                  effectiveSaved
+                  publicReadOnly
+                    ? `Saving ${property.title} is locked during launch`
+                    : effectiveSaved
                     ? `Remove ${property.title} from saved properties`
                     : `Save ${property.title}`
                 }
                 aria-pressed={effectiveSaved}
+                title={publicReadOnly ? "Saving properties is locked during launch" : undefined}
                 className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-full border shadow-subtle backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   effectiveSaved
@@ -251,10 +258,11 @@ export function PropertyCard({
                     : "border-white/60 bg-surface/95 text-primary/80 hover:bg-surface hover:text-destructive"
                 )}
               >
-                <Heart
-                  className={cn("h-4 w-4", effectiveSaved && "fill-current")}
-                  aria-hidden="true"
-                />
+                {publicReadOnly ? (
+                  <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Heart className={cn("h-4 w-4", effectiveSaved && "fill-current")} aria-hidden="true" />
+                )}
               </button>
             ) : null}
           </div>
@@ -384,7 +392,7 @@ export function PropertyCard({
             className={cn(
               "flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 sm:px-5",
               isFeatured
-                ? "border-[#E7E2D8] bg-warm/70"
+                ? "border-border bg-warm/70"
                 : "border-border/80 bg-section/75"
             )}
           >
@@ -428,7 +436,19 @@ export function PropertyCard({
               </button>
             ) : (
               <div className="flex flex-wrap items-center gap-1.5">
-                {onContactAdvertiser && !availability.isUnavailable ? (
+                {publicReadOnly && !availability.isUnavailable ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled
+                    title="Contact actions are locked during launch"
+                    className="h-8 gap-1.5 border-border bg-section px-3 text-xs font-semibold text-muted-foreground"
+                  >
+                    <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Locked</span>
+                  </Button>
+                ) : onContactAdvertiser && !availability.isUnavailable ? (
                   <Button
                     type="button"
                     variant="outline"

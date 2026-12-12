@@ -159,7 +159,7 @@ export function NeighborhoodDiscoverySection({
                     </span>
                   ) : null}
                 </div>
-                <h3 className="truncate font-display text-[15px] font-bold text-primary transition-colors duration-fast group-hover:text-accent">
+                <h3 className="truncate font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-accent">
                   {loc.locality}
                 </h3>
                 <p className="truncate text-xs text-muted-foreground tabular-nums">
@@ -261,7 +261,7 @@ export function HowItWorksSection() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <h3 className="font-display text-base font-bold text-primary">
+                    <h3 className="font-display text-base font-bold text-foreground">
                       {item.title}
                     </h3>
                     <p className="text-sm leading-relaxed text-ink-slate">

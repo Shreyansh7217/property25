@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Mail, Phone, Shield } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
+import { Container } from "@/components/layout/primitives";
 import {
   BRAND_NAME,
   BRAND_TAGLINE,
@@ -10,13 +11,6 @@ import {
 import { FOOTER_COLUMNS } from "@/lib/constants/navigation";
 import type { CmsNavigationInput } from "@/validations/cms";
 
-/**
- * Premium Deep-Navy Architectural Marketplace Footer (MainFooter / SiteFooter — UI-05)
- * - Deep navy (#101F34) architectural surface matching property25 primary brand tone.
- * - Uses white brand wordmark natively for built-in mark and crisp light badge if a custom CMS logo is uploaded.
- * - Renders 5 structured columns (Explore, Company, Services, Help, Legal) with genuine active routes only.
- * - Displays verified contact details only when configured — never invents phone numbers, addresses, or social profiles.
- */
 type FooterColumns = Extract<CmsNavigationInput, { placement: "FOOTER" }>["columns"];
 
 export function SiteFooter({
@@ -69,7 +63,7 @@ export function SiteFooter({
         links: column.links.filter(
           (link) =>
             !link.href?.startsWith("/dashboard") &&
-            link.href !== "/register" &&
+            !/^\/(?:login|register|broker\/login|broker\/onboarding|post-property)(?:[/?#]|$)/i.test(link.href ?? "") &&
             link.href !== "/api/health"
         ),
       }))
@@ -82,17 +76,13 @@ export function SiteFooter({
   const hasContactPhone = Boolean(contactPhone && contactPhone.trim().length >= 7);
 
   return (
-    <footer className="relative border-t border-white/10 bg-primary text-slate-200">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/55 to-transparent"
-      />
-      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="p25-inverse border-t border-inverse-foreground/15 bg-inverse text-inverse-foreground">
+      <Container width="wide" className="py-12 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Brand Introduction & Verified Contact */}
           <div className="space-y-5 lg:col-span-4">
             {hasCustomLogo ? (
-              <div className="inline-flex rounded-xl bg-white px-3.5 py-2.5 shadow-subtle">
+              <div className="inline-flex rounded-lg bg-surface px-3.5 py-2.5 [--ring:var(--primary)]">
                 <BrandIdentity
                   href="/"
                   variant="footer"
@@ -111,18 +101,18 @@ export function SiteFooter({
               />
             )}
 
-            <p className="max-w-sm text-sm leading-relaxed text-slate-300">
+            <p className="max-w-sm text-sm leading-relaxed text-inverse-foreground/85">
               {description}
             </p>
 
             {hasSafeContactEmail || hasContactPhone ? (
-              <div className="space-y-2 pt-1 text-sm text-slate-300">
+              <div className="space-y-2 pt-1 text-sm">
                 {hasSafeContactEmail ? (
                   <p className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+                    <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <a
                       href={`mailto:${contactEmail}`}
-                      className="font-medium text-white transition-colors hover:text-[#E6CC80]"
+                      className="min-w-0 break-words font-medium underline-offset-4 hover:underline"
                     >
                       {contactEmail}
                     </a>
@@ -130,10 +120,10 @@ export function SiteFooter({
                 ) : null}
                 {hasContactPhone ? (
                   <p className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <a
                       href={`tel:${contactPhone?.replace(/\s+/g, "")}`}
-                      className="font-medium text-white transition-colors hover:text-[#E6CC80]"
+                      className="font-medium underline-offset-4 hover:underline"
                     >
                       {contactPhone}
                     </a>
@@ -142,8 +132,8 @@ export function SiteFooter({
               </div>
             ) : null}
 
-            <div className="inline-flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-xs leading-relaxed text-slate-300">
-              <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
+            <div className="inline-flex items-start gap-2.5 rounded-md border border-inverse-foreground/20 px-3.5 py-3 text-xs leading-relaxed text-inverse-foreground/85">
+              <Shield className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Listings display available RERA disclosures, verified location hierarchy, and structured area details.
               </span>
@@ -154,7 +144,7 @@ export function SiteFooter({
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-5">
             {columns.map((column) => (
               <div key={column.id} className="space-y-3.5">
-                <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-white">
+                <h3 className="font-display text-sm font-bold text-inverse-foreground">
                   {column.title}
                 </h3>
                 <ul className="space-y-2.5 text-[13px]">
@@ -164,7 +154,7 @@ export function SiteFooter({
                         <Link
                           href={item.href}
                           prefetch={false}
-                          className="text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:underline"
+                          className="text-inverse-foreground/85 underline-offset-4 transition-colors hover:text-inverse-foreground hover:underline"
                         >
                           {item.label}
                         </Link>
@@ -175,7 +165,7 @@ export function SiteFooter({
                               ? `Scheduled for ${item.plannedPhase}`
                               : "Scheduled for upcoming phase"
                           }
-                          className="inline-flex flex-wrap items-center gap-1.5 text-slate-400"
+                          className="inline-flex flex-wrap items-center gap-1.5 text-inverse-foreground/70"
                         >
                           <span>{item.label}</span>
                         </span>
@@ -189,29 +179,29 @@ export function SiteFooter({
         </div>
 
         {/* Bottom Copyright & Quick Legal Bar */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 md:flex-row md:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-inverse-foreground/15 pt-6 text-xs text-inverse-foreground/75 md:flex-row md:items-center">
           <div className="space-y-1">
-            <p className="font-medium text-slate-200">{copyrightSentence}</p>
-            <p className="text-[11px] text-slate-400">
+            <p className="font-medium text-inverse-foreground">{copyrightSentence}</p>
+            <p>
               Residential, Commercial, New Projects, PG &amp; Plotted Real Estate Across India
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-            <Link href="/privacy-policy" className="text-slate-300 hover:text-white">
+            <Link href="/privacy-policy" className="text-inverse-foreground/85 underline-offset-4 hover:underline">
               Privacy Policy
             </Link>
-            <Link href="/terms-and-conditions" className="text-slate-300 hover:text-white">
+            <Link href="/terms-and-conditions" className="text-inverse-foreground/85 underline-offset-4 hover:underline">
               Terms of Use
             </Link>
-            <Link href="/disclaimer" className="text-slate-300 hover:text-white">
+            <Link href="/disclaimer" className="text-inverse-foreground/85 underline-offset-4 hover:underline">
               Disclaimer
             </Link>
-            <Link href="/contact" className="text-slate-300 hover:text-white">
+            <Link href="/contact" className="text-inverse-foreground/85 underline-offset-4 hover:underline">
               Contact Us
             </Link>
           </div>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

@@ -12,8 +12,8 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ComboboxInput, ComboboxList, ComboboxOption } from "@/components/ui/combobox";
 import { STATIC_LOCATION_TAXONOMY } from "@/lib/constants/marketplace";
 import type { LocationSuggestionItem } from "@/types";
 import { cn } from "@/lib/utils/cn";
@@ -24,6 +24,7 @@ export interface LocationAutocompleteProps {
   onChange: (nextValue: string) => void;
   onSelectSuggestion?: (suggestion: LocationSuggestionItem) => void;
   placeholder?: string;
+  label?: string | null;
   id?: string;
   className?: string;
   inputClassName?: string;
@@ -219,7 +220,7 @@ export function LocationSuggestionGroup({
       <div className="bg-section/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
         {title}
       </div>
-      <ul className="divide-y divide-border/60">
+      <ul role="presentation" className="divide-y divide-border/60">
         {items.map((item, idx) => {
           const globalIndex = startIndex + idx;
           const isHighlighted = globalIndex === highlightedIndex;
@@ -227,27 +228,19 @@ export function LocationSuggestionGroup({
           const kindLabel = getKindBadgeLabel(item.kind);
 
           return (
-            <li
+            <ComboboxOption
               key={`${item.kind ?? "loc"}-${item.id}`}
               id={`${inputId}-option-${item.id}`}
-              role="option"
-              aria-selected={isHighlighted}
+              selected={isHighlighted}
               onMouseEnter={() => onHighlight(globalIndex)}
-              onMouseDown={(event) => {
-                event.preventDefault();
-                onSelect(item);
-              }}
-              className={cn(
-                "flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm transition-colors",
-                isHighlighted
-                  ? "bg-accent-subtle text-foreground"
-                  : "hover:bg-section/70"
-              )}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => onSelect(item)}
+              className="justify-between text-left"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 {item.kind === "SEARCH_REGION" || item.kind === "CITY" ? (
                   <Compass
-                    className="h-4 w-4 shrink-0 text-primary"
+                    className="h-4 w-4 shrink-0 text-supporting"
                     aria-hidden="true"
                   />
                 ) : item.kind === "PROJECT" ? (
@@ -268,7 +261,7 @@ export function LocationSuggestionGroup({
                 )}
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="truncate font-semibold text-primary">
+                    <p className="truncate font-semibold text-foreground">
                       {renderHighlightedText(item.locality, query)}
                     </p>
                     {item.matchedAlias ? (
@@ -307,7 +300,7 @@ export function LocationSuggestionGroup({
                   </span>
                 ) : null}
               </div>
-            </li>
+            </ComboboxOption>
           );
         })}
       </ul>
@@ -331,12 +324,16 @@ export function LocationAutocomplete({
   onChange,
   onSelectSuggestion,
   placeholder = "Search city, locality, sector, or project...",
-  id = "location-autocomplete-input",
+  label = "Search locality, project, or society",
+  id: inputId,
   className,
   inputClassName,
   showRecent = true,
 }: LocationAutocompleteProps) {
+  const generatedId = React.useId();
+  const id = inputId ?? `location-${generatedId}`;
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const listboxId = `${id}-listbox`;
 
   const [isOpen, setIsOpen] = React.useState(false);
@@ -471,6 +468,7 @@ export function LocationAutocomplete({
   }, []);
 
   const handleSelect = (item: LocationSuggestionItem) => {
+    inputRef.current?.focus();
     setSelectedItem(item);
     onChange(item.locality);
     onSelectSuggestion?.(item);
@@ -483,6 +481,7 @@ export function LocationAutocomplete({
   };
 
   const handleClear = () => {
+    inputRef.current?.focus();
     setSelectedItem(null);
     setRemoteSuggestions(null);
     onChange("");
@@ -494,6 +493,7 @@ export function LocationAutocomplete({
     event.stopPropagation();
     clearRecentSelections();
     setRecentItems([]);
+    inputRef.current?.focus();
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -540,6 +540,7 @@ export function LocationAutocomplete({
         handleSelect(target);
       }
     } else if (event.key === "Escape") {
+      if (isOpen) event.preventDefault();
       setIsOpen(false);
       setHighlightedIndex(-1);
     }
@@ -552,16 +553,29 @@ export function LocationAutocomplete({
       ? `${id}-option-${flatOrderedSuggestions[highlightedIndex].id}`
       : undefined;
 
+  React.useEffect(() => {
+    if (activeDescendantId) {
+      document.getElementById(activeDescendantId)?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [activeDescendantId]);
+
   const citiesStart = 0;
   const localitiesStart = groupedSuggestions.citiesAndRegions.length;
   const projectsStart = localitiesStart + groupedSuggestions.localities.length;
   const districtsStart = projectsStart + groupedSuggestions.projects.length;
 
   return (
-    <div ref={containerRef} className={cn("relative flex-1", className)}>
-      <label htmlFor={id} className="sr-only">
-        Search locality, project, or society
-      </label>
+    <div
+      ref={containerRef}
+      className={cn("relative min-w-0 flex-1", className)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+          setHighlightedIndex(-1);
+        }
+      }}
+    >
+      {label && <label htmlFor={id} className="sr-only">{label}</label>}
 
       <div className="relative flex items-center">
         <Search
@@ -569,18 +583,18 @@ export function LocationAutocomplete({
           aria-hidden="true"
         />
 
-        <Input
+        <ComboboxInput
           id={id}
+          ref={inputRef}
           type="text"
-          role="combobox"
-          aria-expanded={isOpen}
-          aria-controls={listboxId}
-          aria-autocomplete="list"
-          aria-activedescendant={activeDescendantId}
+          expanded={isOpen && flatOrderedSuggestions.length > 0}
+          listboxId={listboxId}
+          activeOptionId={activeDescendantId}
           value={value}
           onFocus={() => setIsOpen(true)}
           onChange={(event) => {
             setSelectedItem(null);
+            setRemoteSuggestions(null);
             onChange(event.target.value);
             setIsOpen(true);
             setHighlightedIndex(-1);
@@ -588,7 +602,12 @@ export function LocationAutocomplete({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           autoComplete="off"
-          className={cn("h-11 pl-10 pr-24 text-sm", inputClassName)}
+          className={cn(
+            "pl-10 pr-12",
+            isLoading && value.length > 0 && "pr-16",
+            selectedItem?.city && "sm:pr-40",
+            inputClassName
+          )}
         />
 
         <div className="absolute right-2.5 flex items-center gap-1.5">
@@ -614,7 +633,7 @@ export function LocationAutocomplete({
               type="button"
               onClick={handleClear}
               aria-label="Clear selected location"
-              className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-section hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -634,9 +653,6 @@ export function LocationAutocomplete({
       {/* Suggestions Dropdown */}
       {isOpen ? (
         <div
-          id={listboxId}
-          role="listbox"
-          aria-label="Location suggestions"
           className="lsf-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-w-[calc(100vw-2rem)] overflow-hidden"
         >
           <div className="flex items-center justify-between border-b border-border bg-section/75 px-3.5 py-2 text-[11px] text-muted-foreground">
@@ -645,7 +661,7 @@ export function LocationAutocomplete({
                 ? `Searching in ${city} & Across India`
                 : "Pan-India Cities, Localities & Projects"}
             </span>
-            <span className="shrink-0 font-semibold text-primary/70">
+            <span className="shrink-0 font-semibold text-muted-foreground">
               {flatOrderedSuggestions[0]?.source === "database"
                 ? "Verified Directory"
                 : "Quick Markets"}
@@ -661,7 +677,8 @@ export function LocationAutocomplete({
                 </div>
                 <button
                   type="button"
-                  onMouseDown={handleClearRecent}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={handleClearRecent}
                   aria-label="Clear recent location picks"
                   className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:bg-section hover:text-primary"
                 >
@@ -674,10 +691,8 @@ export function LocationAutocomplete({
                   <button
                     key={`recent-${recent.id}`}
                     type="button"
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                      handleSelect(recent);
-                    }}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => handleSelect(recent)}
                     className="inline-flex items-center gap-1 rounded-full border border-border bg-section/70 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:border-accent/40 hover:bg-accent-subtle hover:text-accent"
                   >
                     <span>{recent.locality}</span>
@@ -693,7 +708,7 @@ export function LocationAutocomplete({
           ) : null}
 
           {flatOrderedSuggestions.length > 0 ? (
-            <div className="max-h-80 overflow-y-auto">
+            <ComboboxList id={listboxId} aria-label="Location suggestions" aria-busy={isLoading}>
               <LocationSuggestionGroup
                 title="Cities & Search Regions"
                 items={groupedSuggestions.citiesAndRegions}
@@ -734,7 +749,7 @@ export function LocationAutocomplete({
                 onHighlight={setHighlightedIndex}
                 onSelect={handleSelect}
               />
-            </div>
+            </ComboboxList>
           ) : (
             <div className="px-4 py-6 text-center text-xs text-muted-foreground">
               {isLoading ? (

@@ -510,7 +510,7 @@ export function CompareWorkspace({
                 {items.length} of {MAX_COMPARE_PROPERTIES} Selected
               </Badge>
             </div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Compare Properties
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -775,7 +775,7 @@ export function CompareWorkspace({
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/20 bg-accent/5 text-accent">
               <GitCompareArrows className="h-7 w-7" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 font-display text-xl font-bold text-primary sm:text-2xl">
+            <h2 className="mt-4 font-display text-xl font-bold text-foreground sm:text-2xl">
               Start Comparing Properties
             </h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
@@ -815,7 +815,7 @@ export function CompareWorkspace({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-primary">
+                  <h2 className="font-display text-lg font-bold text-foreground">
                     Quick-Start Comparison from Live Listings
                   </h2>
                   <p className="text-xs text-muted-foreground">
@@ -850,7 +850,7 @@ export function CompareWorkspace({
                           <Badge variant="outline" className="text-[10px]">
                             {prop.transactionType}
                           </Badge>
-                          <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold text-primary">
+                          <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold text-foreground">
                             {prop.title}
                           </h3>
                           <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -921,7 +921,7 @@ export function CompareWorkspace({
                   </div>
                 )}
               </div>
-              <h2 className="font-display text-lg font-bold text-primary">
+              <h2 className="font-display text-lg font-bold text-foreground">
                 {items[0]!.title}
               </h2>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -945,7 +945,7 @@ export function CompareWorkspace({
           <Card className="border-dashed border-border bg-surface shadow-subtle lg:col-span-7">
             <CardContent className="flex h-full flex-col justify-between gap-5 p-6">
               <div className="space-y-2">
-                <h2 className="font-display text-xl font-bold text-primary">
+                <h2 className="font-display text-xl font-bold text-foreground">
                   Select at least 1 more property to compare
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
@@ -1031,7 +1031,7 @@ export function CompareWorkspace({
           {visibleSections.length > 1 ? (
             <nav
               aria-label="Comparison sections"
-              className="sticky top-[68px] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+              className="sticky top-[var(--public-header-offset,68px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
             >
               <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto py-2.5">
                 {visibleSections.map((section) => (
@@ -1234,7 +1234,7 @@ export function CompareWorkspace({
                               key={row.id}
                               className={cn(
                                 "border-b border-border/70 transition-colors hover:bg-section/40",
-                                isDiff && filterMode === "DIFFERENCES" && "bg-blue-50/35"
+                                isDiff && filterMode === "DIFFERENCES" && "bg-secondary-subtle/60"
                               )}
                             >
                               <th
@@ -1431,7 +1431,7 @@ export function CompareWorkspace({
                       className="overflow-hidden border-border bg-surface shadow-subtle"
                     >
                       <CardHeader className="border-b border-border bg-section px-4 py-3">
-                        <CardTitle className="font-display text-sm font-bold text-primary">
+                        <CardTitle className="font-display text-sm font-bold text-foreground">
                           {section.title}
                         </CardTitle>
                       </CardHeader>
@@ -1450,7 +1450,7 @@ export function CompareWorkspace({
                               key={row.id}
                               className={cn(
                                 "space-y-1.5 px-3.5 py-3",
-                                isDiff && filterMode === "DIFFERENCES" && "bg-blue-50/35"
+                                isDiff && filterMode === "DIFFERENCES" && "bg-secondary-subtle/60"
                               )}
                             >
                               <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
@@ -1491,7 +1491,7 @@ export function CompareWorkspace({
         <section aria-labelledby="compare-faq-heading" className="space-y-4 pt-2">
           <h2
             id="compare-faq-heading"
-            className="flex items-center gap-2 font-display text-lg font-bold text-primary"
+            className="flex items-center gap-2 font-display text-lg font-bold text-foreground"
           >
             <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
             <span>Property Comparison Guidance</span>
@@ -1500,7 +1500,7 @@ export function CompareWorkspace({
             {faqs.slice(0, 4).map((faq) => (
               <Card key={faq.id} className="border-border bg-surface shadow-subtle">
                 <CardContent className="space-y-1.5 p-4">
-                  <h3 className="font-display text-sm font-bold text-primary">
+                  <h3 className="font-display text-sm font-bold text-foreground">
                     {faq.question}
                   </h3>
                   <p className="text-xs leading-relaxed text-muted-foreground">

@@ -34,7 +34,7 @@ export function PropertyLocationSection({
     <Card id="location" className="scroll-mt-24 border-border bg-surface shadow-subtle">
       <CardHeader className="border-b border-border/70 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
             <MapPin className="h-5 w-5 text-accent" aria-hidden="true" />
             <span>{config.headings.locationHeading}</span>
           </CardTitle>

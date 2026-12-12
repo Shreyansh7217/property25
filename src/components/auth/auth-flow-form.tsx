@@ -13,6 +13,10 @@ import {
   KeyRound,
   ShieldCheck,
 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field as FieldGroup, InputGroup, Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 import {
   isFirebaseGoogleConfigured,
@@ -52,6 +56,7 @@ function Field({
   value,
   onChange,
   placeholder,
+  trailing,
 }: {
   label: string;
   name: string;
@@ -61,10 +66,25 @@ function Field({
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
+  trailing?: React.ReactNode;
 }) {
+  const id = React.useId();
+  const input = (
+    <Input
+      id={id}
+      name={name}
+      type={type}
+      required={required}
+      autoComplete={autoComplete}
+      value={value}
+      onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+      placeholder={placeholder}
+    />
+  );
+
   return (
-    <label className="block space-y-1.5 text-sm font-medium text-foreground">
-      <span>
+    <FieldGroup>
+      <Label htmlFor={id}>
         {label}
         {required ? (
           <span aria-hidden="true" className="text-destructive">
@@ -72,20 +92,9 @@ function Field({
             *
           </span>
         ) : null}
-      </span>
-      <input
-        className="h-11 w-full rounded-lg border border-input bg-surface px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-accent focus:ring-4 focus:ring-accent/15"
-        name={name}
-        type={type}
-        required={required}
-        autoComplete={autoComplete}
-        value={value}
-        onChange={
-          onChange ? (event) => onChange(event.target.value) : undefined
-        }
-        placeholder={placeholder}
-      />
-    </label>
+      </Label>
+      {trailing ? <InputGroup trailing={trailing}>{input}</InputGroup> : input}
+    </FieldGroup>
   );
 }
 
@@ -594,7 +603,6 @@ export function AuthFlowForm({
         )}
         {hasPassword && (
           <div className="space-y-3">
-            <div className="relative">
               <Field
                 label="Password"
                 name="password"
@@ -603,20 +611,18 @@ export function AuthFlowForm({
                 autoComplete={
                   mode === "login" ? "current-password" : "new-password"
                 }
+                trailing={
+                  <Button
+                    type="button"
+                    variant="icon"
+                    className="size-9"
+                    aria-label={passwordVisible ? "Hide password" : "Show password"}
+                    onClick={() => setPasswordVisible(!passwordVisible)}
+                  >
+                    {passwordVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </Button>
+                }
               />
-              <button
-                type="button"
-                aria-label={passwordVisible ? "Hide password" : "Show password"}
-                onClick={() => setPasswordVisible(!passwordVisible)}
-                className="absolute right-3 top-[35px] rounded-md p-1.5 text-muted-foreground hover:text-foreground"
-              >
-                {passwordVisible ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
             {(register || mode === "reset-password") && (
               <>
                 <p className="-mt-1 text-xs text-muted-foreground">
@@ -659,22 +665,8 @@ export function AuthFlowForm({
             </span>
           </label>
         )}
-        {error && (
-          <p
-            role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            {error}
-          </p>
-        )}
-        {message && (
-          <p
-            role="status"
-            className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success"
-          >
-            {message}
-          </p>
-        )}
+        {error && <Alert tone="error">{error}</Alert>}
+        {message && <Alert tone="success">{message}</Alert>}
         {register && (
           <p className="text-xs leading-5 text-muted-foreground">
             We use your account and property activity to help you discover
@@ -711,16 +703,17 @@ export function AuthFlowForm({
             ) : null}
           </p>
         )}
-        <button
+        <Button
           type="submit"
-          disabled={
-            working || googleWorking || (mode === "reset-password" && !token)
-          }
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+          variant="primary"
+          size="lg"
+          fullWidth
+          isLoading={working}
+          loadingText="Please wait…"
+          disabled={googleWorking || (mode === "reset-password" && !token)}
+          trailingIcon={!working && <ArrowRight />}
         >
-          {working
-            ? "Please wait…"
-            : mode === "login"
+          {mode === "login"
               ? "Sign in securely"
               : mode === "register"
                 ? "Create account"
@@ -731,8 +724,7 @@ export function AuthFlowForm({
                     : token
                       ? "Verify email address"
                       : "Send a new verification link"}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
+        </Button>
         {(mode === "login" || mode === "register") && (
           <div className="space-y-3 pt-1">
             <div className="relative flex items-center py-1">

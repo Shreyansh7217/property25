@@ -45,7 +45,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
                 <h2
                   key={key}
                   id={anchorId}
-                  className="scroll-mt-24 pt-4 font-display text-2xl font-bold tracking-[-0.02em] text-primary"
+                  className="scroll-mt-24 pt-4 font-display text-2xl font-bold tracking-[-0.02em] text-foreground"
                 >
                   {block.text}
                 </h2>
@@ -55,7 +55,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
               <h3
                 key={key}
                 id={anchorId}
-                className="scroll-mt-24 pt-2 font-display text-xl font-bold tracking-[-0.015em] text-primary"
+                className="scroll-mt-24 pt-2 font-display text-xl font-bold tracking-[-0.015em] text-foreground"
               >
                 {block.text}
               </h3>
@@ -104,7 +104,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
             return (
               <blockquote
                 key={key}
-                className="rounded-2xl border border-[#E7E2D8] border-l-4 border-l-accent bg-warm p-6 text-primary"
+                className="rounded-2xl border border-border border-l-4 border-l-accent bg-warm p-6 text-primary"
               >
                 <p className="font-display text-lg font-medium italic leading-relaxed">
                   &ldquo;{block.quote}&rdquo;
@@ -157,7 +157,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
                 className="rounded-2xl border border-border bg-section/60 p-6"
               >
                 {block.title ? (
-                  <h4 className="mb-3.5 font-display text-base font-bold text-primary">
+                  <h4 className="mb-3.5 font-display text-base font-bold text-foreground">
                     {block.title}
                   </h4>
                 ) : null}

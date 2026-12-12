@@ -34,6 +34,7 @@ vi.mock("@/modules/projects/service", () => ({
 import nextConfig from "../next.config";
 import manifest from "@/app/manifest";
 import { metadata as rootMetadata } from "@/app/layout";
+import { BRAND_PALETTE } from "@/lib/constants/design-tokens";
 import SearchResultsPage from "@/app/(public)/search/page";
 import { cmsSettingsSchema } from "@/validations/cms";
 
@@ -64,7 +65,8 @@ describe("Website Repair Verification: Dev/Prod Build Isolation, Favicon, Search
     const webManifest = manifest();
     expect(webManifest.name).toBe("property25");
     expect(webManifest.short_name).toBe("P25");
-    expect(webManifest.theme_color).toBe("#110D10");
+    expect(webManifest.theme_color).toBe(BRAND_PALETTE.background.hex);
+    expect(webManifest.background_color).toBe(BRAND_PALETTE.background.hex);
     expect(rootMetadata.icons).toBeTruthy();
   });
 

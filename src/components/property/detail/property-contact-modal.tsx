@@ -27,6 +27,7 @@ import {
 } from "@/validations/crm";
 import type { PropertyDetailDto } from "@/types/property-detail";
 import { trackAccountInterest } from "@/components/monitoring/account-interest-tracker";
+import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 export type ContactModalTab = "enquiry" | "callback" | "visit";
 
@@ -73,6 +74,7 @@ export function PropertyContactModal({
   consentTextVersion = DEFAULT_CRM_PLATFORM_SETTINGS.consentTextVersion,
   consentTextBody = DEFAULT_CRM_PLATFORM_SETTINGS.consentTextBody,
 }: PropertyContactModalProps) {
+  const publicReadOnly = usePublicReadOnly();
   const defaultEnquiryIntent: EnquiryIntentValue =
     property.transactionType === "RENT" || property.transactionType === "PG"
       ? "RENT_ENQUIRY"
@@ -153,6 +155,25 @@ export function PropertyContactModal({
   }, [open, onClose]);
 
   if (!open) return null;
+
+  if (publicReadOnly) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="property-contact-modal-title">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-modal">
+          <div className="flex items-center gap-2 text-primary">
+            <Lock className="size-5" aria-hidden="true" />
+            <h2 id="property-contact-modal-title" className="font-display text-lg font-bold">Contact locked for launch</h2>
+          </div>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            You can continue browsing property details. Enquiries and advertiser contact open after launch.
+          </p>
+          <Button type="button" variant="outline" size="sm" className="mt-5" onClick={onClose}>
+            Continue browsing
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const isNonInteractiveListing = property.isDemoPreview || property.status !== "ACTIVE";
   const isAuthenticated = Boolean(viewerPrefill?.isAuthenticated);
@@ -306,9 +327,9 @@ export function PropertyContactModal({
     >
       <div className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-surface shadow-modal">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-primary px-6 py-4 text-primary-foreground">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border p25-inverse bg-inverse px-6 py-4 text-inverse-foreground">
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-200">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-inverse-foreground/85">
               {property.referenceCode} • {property.location.locality}, {property.location.city}
             </p>
             <h2
@@ -421,7 +442,7 @@ export function PropertyContactModal({
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
                 <div>
-                  <h3 className="font-display text-base font-bold text-primary">
+                  <h3 className="font-display text-base font-bold text-foreground">
                     {submittedResult.isVisit
                       ? contactCms.visitSuccessHeading
                       : contactCms.successHeading}

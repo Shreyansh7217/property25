@@ -1,22 +1,26 @@
 import Link from "next/link";
 import { AuthFlowForm } from "@/components/auth/auth-flow-form";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { PageContainer } from "@/components/layout/primitives";
+import { Card } from "@/components/ui/card";
 import { getCurrentActor } from "@/lib/auth/session";
 import { getAccountDestination } from "@/modules/auth/destination";
 import { redirect } from "next/navigation";
+import { isPublicWaitlistMode } from "@/lib/config/launch-mode";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Broker Login | property25",
   robots: { index: false, follow: false },
 };
 export default async function BrokerLoginPage() {
+  if (isPublicWaitlistMode()) redirect("/?register=1");
   const actor = await getCurrentActor();
   if (actor.isAuthenticated) redirect(await getAccountDestination(actor));
   return (
-    <main className="min-h-screen bg-[#FAF6F0] px-4 py-12">
-      <section className="mx-auto max-w-lg space-y-6 rounded-3xl border bg-white p-6 shadow-sm sm:p-10">
+    <PageContainer width="reading">
+      <Card className="mx-auto max-w-lg space-y-6 p-6 sm:p-10">
         <BrandLogo variant="header" />
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#6B1D2F]">
+        <p className="type-label text-primary">
           Broker workspace
         </p>
         <AuthFlowForm
@@ -31,7 +35,7 @@ export default async function BrokerLoginPage() {
           <p>
             New broker?{" "}
             <Link
-              className="font-semibold text-[#6B1D2F] underline"
+              className="font-semibold text-primary underline"
               href="/register?accountType=BROKER"
             >
               Register as a broker
@@ -40,7 +44,7 @@ export default async function BrokerLoginPage() {
           <p>
             Already registered as a buyer?{" "}
             <Link
-              className="text-[#6B1D2F] underline"
+              className="text-supporting underline"
               href="/broker/onboarding"
             >
               Set up broker access with your existing account
@@ -50,7 +54,7 @@ export default async function BrokerLoginPage() {
             General account login
           </Link>
         </div>
-      </section>
-    </main>
+      </Card>
+    </PageContainer>
   );
 }

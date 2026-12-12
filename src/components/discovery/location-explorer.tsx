@@ -211,7 +211,7 @@ export function RelatedLocations({
 
   return (
     <section aria-label={heading} className="space-y-3">
-      <h2 className="font-display text-lg font-bold tracking-tight text-primary">
+      <h2 className="font-display text-lg font-bold tracking-tight text-foreground">
         {heading}
       </h2>
       <div className="flex flex-wrap gap-2">

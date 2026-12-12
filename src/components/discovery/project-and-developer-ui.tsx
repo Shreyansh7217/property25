@@ -87,7 +87,7 @@ export function SocietyCard({ society }: { society: SocietyCardItem }) {
       </div>
       <div className="space-y-2 p-4">
         <div>
-          <h3 className="font-display text-base font-bold text-primary group-hover:text-accent">
+          <h3 className="font-display text-base font-bold text-foreground group-hover:text-accent">
             {society.name}
           </h3>
           <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
@@ -215,7 +215,7 @@ export function ProjectListCard({
             ) : null}
           </div>
 
-          <h3 className="font-display text-xl font-bold tracking-tight text-primary">
+          <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
             <Link href={detailHref} className="transition-colors hover:text-accent">
               {project.name}
             </Link>
@@ -373,7 +373,7 @@ export function ProjectGridCard({
               <PropertyStatusBadge possessionStatus={project.possessionStatus} />
             ) : null}
           </div>
-          <h3 className="font-display text-lg font-bold text-primary">
+          <h3 className="font-display text-lg font-bold text-foreground">
             <Link href={detailHref} className="transition-colors hover:text-accent">
               {project.name}
             </Link>
@@ -502,7 +502,7 @@ export function ProjectConfigurationPreview({
     <Card className="border-border bg-surface shadow-subtle">
       <CardContent className="p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold tracking-tight text-primary sm:text-xl">
+          <h2 className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
             Available Configurations &amp; Published Units
           </h2>
           <Badge variant="secondary" className="text-xs font-semibold">
@@ -734,7 +734,7 @@ export function DeveloperCard({
               </div>
             )}
             <div className="min-w-0">
-              <h3 className="truncate font-display text-base font-bold text-primary">
+              <h3 className="truncate font-display text-base font-bold text-foreground">
                 {developer.slug ? (
                   <Link href={profileHref} className="transition-colors hover:text-accent">
                     {developer.name}
@@ -823,7 +823,7 @@ export function DeveloperDirectory({
         <div>
           <h2
             id="verified-developers-heading"
-            className="font-display text-xl font-bold tracking-tight text-primary"
+            className="font-display text-xl font-bold tracking-tight text-foreground"
           >
             Verified Builders &amp; Developers
           </h2>

@@ -3,20 +3,25 @@ import {capturePotentialLead} from "@/modules/accounts/leads";
 import { prisma } from "@/lib/db/client";
 import { getAccountDestination } from "@/modules/auth/destination";
 import * as React from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { LaunchWaitlistGate } from "@/components/auth/launch-waitlist-gate";
+import { PublicReadOnlyProvider } from "@/components/shared/public-read-only-context";
 import { CompareProvider } from "@/components/compare/compare-context";
 import { FloatingCompareTray } from "@/components/compare/floating-compare-tray";
 import { WebVitalsReporter } from "@/components/monitoring/web-vitals-reporter";
 import { getCachedCurrentActor } from "@/lib/auth/session";
-import { isAdminActor, isPublicLaunchMode } from "@/lib/config/launch-mode";
+import { isAdminActor, isPublicLaunchMode, isPublicWaitlistMode } from "@/lib/config/launch-mode";
+import { getEarlyAccessCampaignConfig } from "@/lib/config/early-access";
 import { BRAND_ASSETS, BRAND_NAME } from "@/lib/constants/brand";
+import { BRAND_PALETTE } from "@/lib/constants/design-tokens";
 import {
   getCachedPublishedNavigation,
   getCachedPublishedSiteSettings,
 } from "@/modules/cms/service";
 import { getCachedPublishedBrandingConfiguration } from "@/modules/media/service";
+import { isFeatureEnabledServer } from "@/modules/features/service";
 import { searchCities } from "@/modules/locations/service";
 import {
   getPublishedSeoGlobalConfig,
@@ -24,6 +29,8 @@ import {
 } from "@/modules/seo/service";
 
 export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = { themeColor: BRAND_PALETTE.background.hex };
 
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, globalSeo, branding] = await Promise.all([
@@ -119,6 +126,13 @@ export default async function PublicLayout({
   const dashboardHref = await getAccountDestination(actor);
   const launchMode = isPublicLaunchMode();
   const isAdmin = isAdminActor(actor);
+  const waitlistMode = isPublicWaitlistMode() && !isAdmin;
+  const earlyAccessCampaign = await getEarlyAccessCampaignConfig();
+  const canUseSavedProperties = actor.isAuthenticated && !dashboardHref.startsWith("/account/") && (!launchMode || isAdmin);
+  const showSavedProperties = canUseSavedProperties && (isAdmin || (await Promise.all([
+    isFeatureEnabledServer("buyer_dashboard"),
+    isFeatureEnabledServer("tenant_dashboard"),
+  ])).some(Boolean));
   const initialCities = supportedCities.items.map((city) => ({
     id: city.id,
     kind: city.kind,
@@ -130,7 +144,14 @@ export default async function PublicLayout({
   }));
   return (
     <CompareProvider>
-      <div className="flex min-h-screen flex-col">
+      <PublicReadOnlyProvider enabled={waitlistMode}>
+      <div className="property25-theme flex min-h-screen flex-col bg-background text-foreground">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground"
+        >
+          Skip to main content
+        </a>
         <WebVitalsReporter />
         <React.Suspense><AccountInterestTracker enabled={actor.isAuthenticated}/></React.Suspense>
         <SiteHeader
@@ -143,9 +164,20 @@ export default async function PublicLayout({
           dashboardHref={dashboardHref}
           isAuthenticated={actor.isAuthenticated}
           publicLaunchMode={launchMode}
+          publicWaitlistMode={waitlistMode}
           isAdmin={isAdmin}
+          showSavedProperties={showSavedProperties}
         />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1">
+          {children}
+        </main>
+        <React.Suspense fallback={null}>
+          <LaunchWaitlistGate
+            enabled={waitlistMode && earlyAccessCampaign.enabled}
+            config={earlyAccessCampaign}
+            cityOptions={[...new Set(initialCities.map((city) => city.name))]}
+          />
+        </React.Suspense>
         <FloatingCompareTray />
         <SiteFooter
           footerColumns={footerMenu?.placement === "FOOTER" ? footerMenu.columns : undefined}
@@ -154,11 +186,12 @@ export default async function PublicLayout({
           logoUrl={branding?.footerLogoUrl}
           description={siteSettings?.footerDescription}
           copyrightLabel={siteSettings?.copyrightLabel}
-          contactEmail={process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null}
-          contactPhone={process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? null}
+          contactEmail={waitlistMode ? null : process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null}
+          contactPhone={waitlistMode ? null : process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? null}
           publicLaunchMode={launchMode}
         />
       </div>
+      </PublicReadOnlyProvider>
     </CompareProvider>
   );
 }

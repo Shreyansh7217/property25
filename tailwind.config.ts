@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import tailwindcssAnimate from "tailwindcss-animate";
+import { BRAND_PALETTE, hexToHslChannels } from "./src/lib/constants/design-tokens";
 
 const config: Config = {
   darkMode: ["class"],
@@ -24,16 +26,23 @@ const config: Config = {
     extend: {
       colors: {
         border: "hsl(var(--border))",
+        "border-strong": "hsl(var(--border-strong))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        overlay: "hsl(var(--overlay))",
+        disabled: {
+          DEFAULT: "hsl(var(--disabled))",
+          foreground: "hsl(var(--disabled-foreground))",
+        },
         background: "hsl(var(--background))",
         section: "hsl(var(--section-bg))",
         warm: "hsl(var(--surface-warm))",
         foreground: "hsl(var(--foreground))",
+        supporting: "hsl(var(--supporting))",
         "ink-slate": "hsl(var(--ink-slate))",
-        navy: {
-          DEFAULT: "#110D10",
-          deep: "#0A0709",
+        inverse: {
+          DEFAULT: "hsl(var(--inverse))",
+          foreground: "hsl(var(--inverse-foreground))",
         },
         surface: {
           DEFAULT: "hsl(var(--surface))",
@@ -43,12 +52,6 @@ const config: Config = {
           elevated: "hsl(var(--surface-elevated))",
         },
         brand: {
-          navy: "#110D10",
-          "navy-deep": "#0A0709",
-          noir: "#110D10",
-          merlot: "#6B1D2F",
-          gold: "#D4AF37",
-          cream: "#FAF6F0",
           primary: "hsl(var(--accent))",
           "primary-hover": "hsl(var(--accent-hover))",
           deep: "hsl(var(--accent-hover))",
@@ -56,10 +59,16 @@ const config: Config = {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          hover: "hsl(var(--primary-hover))",
+          active: "hsl(var(--primary-active))",
+          subtle: "hsl(var(--primary-subtle))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
+          hover: "hsl(var(--secondary-hover))",
+          active: "hsl(var(--secondary-active))",
+          subtle: "hsl(var(--secondary-subtle))",
         },
         accent: {
           DEFAULT: "hsl(var(--accent))",
@@ -97,29 +106,31 @@ const config: Config = {
         },
       },
       borderRadius: {
-        xl: "calc(var(--radius) + 4px)",
+        "3xl": "var(--radius-3xl, 1.5rem)",
+        "2xl": "var(--radius-2xl, 1rem)",
+        xl: "var(--radius-xl, calc(var(--radius) + 4px))",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius-md, calc(var(--radius) - 2px))",
+        sm: "var(--radius-sm, calc(var(--radius) - 4px))",
       },
       boxShadow: {
-        subtle: "0 1px 2px 0 rgba(16, 31, 52, 0.04)",
-        card: "0 4px 14px -4px rgba(16, 31, 52, 0.07), 0 1px 3px -1px rgba(16, 31, 52, 0.04)",
+        subtle: "var(--shadow-subtle, 0 1px 2px 0 rgba(16, 31, 52, 0.04))",
+        card: "var(--shadow-card, 0 4px 14px -4px rgba(16, 31, 52, 0.07), 0 1px 3px -1px rgba(16, 31, 52, 0.04))",
         architectural:
-          "0 1px 2px 0 rgba(16, 31, 52, 0.04), 0 10px 26px -12px rgba(16, 31, 52, 0.09)",
-        elevated: "0 14px 32px -8px rgba(16, 31, 52, 0.11), 0 4px 12px -4px rgba(16, 31, 52, 0.05)",
-        dropdown: "0 18px 40px -10px rgba(16, 31, 52, 0.14), 0 6px 14px -6px rgba(16, 31, 52, 0.07)",
-        floating: "0 20px 48px -12px rgba(16, 31, 52, 0.22), 0 4px 14px -4px rgba(16, 31, 52, 0.08)",
-        modal: "0 24px 56px -12px rgba(16, 31, 52, 0.24), 0 8px 18px -6px rgba(16, 31, 52, 0.1)",
-        "focus-brand": "0 0 0 3px rgba(107, 29, 47, 0.22)",
+          "var(--shadow-architectural, 0 1px 2px 0 rgba(16, 31, 52, 0.04), 0 10px 26px -12px rgba(16, 31, 52, 0.09))",
+        elevated: "var(--shadow-elevated, 0 14px 32px -8px rgba(16, 31, 52, 0.11), 0 4px 12px -4px rgba(16, 31, 52, 0.05))",
+        dropdown: "var(--shadow-dropdown, 0 18px 40px -10px rgba(16, 31, 52, 0.14), 0 6px 14px -6px rgba(16, 31, 52, 0.07))",
+        floating: "var(--shadow-floating, 0 20px 48px -12px rgba(16, 31, 52, 0.22), 0 4px 14px -4px rgba(16, 31, 52, 0.08))",
+        modal: "var(--shadow-modal, 0 24px 56px -12px rgba(16, 31, 52, 0.24), 0 8px 18px -6px rgba(16, 31, 52, 0.1))",
+        "focus-brand": "var(--shadow-focus-brand, 0 0 0 3px rgba(107, 29, 47, 0.22))",
       },
       transitionTimingFunction: {
-        architectural: "cubic-bezier(0.22, 1, 0.36, 1)",
+        architectural: "var(--motion-ease)",
       },
       transitionDuration: {
-        fast: "140ms",
-        base: "200ms",
-        slow: "320ms",
+        fast: "var(--motion-fast)",
+        base: "var(--motion-base)",
+        slow: "var(--motion-slow)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
@@ -128,7 +139,16 @@ const config: Config = {
       },
     },
   },
-  plugins: [tailwindcssAnimate],
+  plugins: [
+    tailwindcssAnimate,
+    plugin(({ addBase }) => {
+      const brandVariables = Object.entries(BRAND_PALETTE).flatMap(([role, { hex }]) => [
+        [`--brand-${role}`, hex],
+        [`--brand-${role}-hsl`, hexToHslChannels(hex)],
+      ]);
+      addBase({ ":root": Object.fromEntries(brandVariables) });
+    }),
+  ],
 };
 
 export default config;
