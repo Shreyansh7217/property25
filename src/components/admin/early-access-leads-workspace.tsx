@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Download, ExternalLink, MessageCircle, Phone, Search, Users } from "lucide-react";
+import { Download, ExternalLink, MessageCircle, Phone, RefreshCw, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -17,12 +17,16 @@ interface EarlyAccessLeadRow {
   consentStatus: boolean;
   consentAt: string | Date | null;
   consentTextVersion: string | null;
+  consentText: string | null;
+  source: string;
   campaignId: string;
   landingPage: string;
   utmSource: string | null;
   utmMedium: string | null;
   utmCampaign: string | null;
   registeredAt: string | Date;
+  updatedAt?: string | Date;
+  submissionCount: number;
   leadStatus: "NEW" | "CONTACTED" | "INTERESTED" | "CONVERTED";
   followUpStatus: "NOT_SCHEDULED" | "SCHEDULED" | "COMPLETED";
   followUpAt: string | Date | null;
@@ -91,6 +95,7 @@ export function EarlyAccessLeadsWorkspace({
   const [busyExport, setBusyExport] = React.useState(false);
   const [notice, setNotice] = React.useState("");
   const initialRender = React.useRef(true);
+  const refreshRequest = React.useRef(0);
 
   const queryString = React.useMemo(() => {
     const params = new URLSearchParams();
@@ -102,17 +107,35 @@ export function EarlyAccessLeadsWorkspace({
   }, [campaign, page, query, status]);
 
   const refresh = React.useCallback(async (showLoading = false) => {
+    const requestId = ++refreshRequest.current;
     if (showLoading) setNotice("Refreshing leads…");
     try {
       const response = await fetch(`/api/admin/early-access-leads${queryString ? `?${queryString}` : ""}`, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message ?? "Could not load leads.");
+      if (requestId !== refreshRequest.current) return;
       setData(result as EarlyAccessDashboardData);
       setNotice("");
     } catch (error) {
+      if (requestId !== refreshRequest.current) return;
       setNotice(error instanceof Error ? error.message : "Could not load leads.");
     }
   }, [queryString]);
+
+  React.useEffect(() => {
+    const refreshVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    const interval = window.setInterval(refreshVisible, 15_000);
+    window.addEventListener("focus", refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
+      refreshRequest.current += 1;
+    };
+  }, [refresh]);
 
   React.useEffect(() => {
     if (initialRender.current) {
@@ -203,7 +226,7 @@ export function EarlyAccessLeadsWorkspace({
         <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="font-semibold text-foreground">Registrations</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{data.total.toLocaleString("en-IN")} matching leads · sorted newest first</p>
+            <p className="mt-1 text-xs text-muted-foreground">{data.total.toLocaleString("en-IN")} matching leads · sorted newest first · updates every 15 seconds</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <label className="relative min-w-52">
@@ -221,6 +244,9 @@ export function EarlyAccessLeadsWorkspace({
             <Button type="button" variant="outline" onClick={exportCsv} disabled={!canManage || busyExport}>
               <Download className="mr-2 size-4" aria-hidden="true" />
               {busyExport ? "Preparing…" : "Export CSV"}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => void refresh(true)}>
+              <RefreshCw className="mr-2 size-4" aria-hidden="true" /> Refresh
             </Button>
           </div>
         </div>
@@ -249,6 +275,25 @@ export function EarlyAccessLeadsWorkspace({
                     <td className="px-4 py-4">
                       <p className="font-semibold text-foreground">{lead.name}</p>
                       <p className="mt-1 text-muted-foreground">{lead.phone}</p>
+                      <details className="mt-2 text-xs">
+                        <summary className="cursor-pointer font-semibold text-primary">View submitted details</summary>
+                        <dl className="mt-2 max-w-xs space-y-2 break-words text-muted-foreground">
+                          {[
+                            ["Offer", `₹${lead.offerPrice.toLocaleString("en-IN")}`],
+                            ["Campaign", lead.campaignId],
+                            ["Source", lead.source],
+                            ["Landing page", lead.landingPage],
+                            ["UTM source", lead.utmSource || "—"],
+                            ["UTM medium", lead.utmMedium || "—"],
+                            ["UTM campaign", lead.utmCampaign || "—"],
+                            ["Submissions", String(lead.submissionCount ?? 1)],
+                            ["Last updated", displayDate(lead.updatedAt ?? lead.registeredAt)],
+                            ["Consent text", lead.consentText || "—"],
+                          ].map(([label, value]) => (
+                            <div key={label}><dt className="font-semibold text-foreground">{label}</dt><dd>{value}</dd></div>
+                          ))}
+                        </dl>
+                      </details>
                       <div className="mt-2 flex gap-3 text-xs">
                         <a className="inline-flex items-center gap-1 font-semibold text-primary hover:underline" href={`tel:${lead.phone}`}><Phone className="size-3.5" aria-hidden="true" /> Call</a>
                         <a className="inline-flex items-center gap-1 font-semibold text-primary hover:underline" href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer"><MessageCircle className="size-3.5" aria-hidden="true" /> WhatsApp <ExternalLink className="size-3" aria-hidden="true" /></a>

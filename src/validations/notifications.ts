@@ -239,7 +239,7 @@ export const notificationPlatformSettingsSchema = z
     enableEmail: z.boolean(),
     enableSms: z.boolean(),
     enableWhatsapp: z.boolean(),
-    activeEmailProvider: z.enum(["RESEND", "DEV_CAPTURE"]),
+    activeEmailProvider: z.enum(["BREVO", "RESEND", "DEV_CAPTURE"]),
     activeSmsProvider: z.enum(["MSG91", "TWILIO"]),
     activeWhatsappProvider: z.enum(["META_CLOUD"]),
     siteVisitReminderHoursBefore: z.coerce.number().int().min(1).max(72),

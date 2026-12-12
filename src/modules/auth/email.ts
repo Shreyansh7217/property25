@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { BRAND_ASSETS, BRAND_COLORS, BRAND_NAME } from "@/lib/constants/brand";
+import { deliverTransactionalEmail, getConfiguredEmailProvider } from "@/modules/auth/email-provider";
 
 export type EmailDeliveryStatus = "sent" | "dev_capture" | "not_configured" | "failed";
 export type CapturedAuthEmail = {
@@ -19,14 +20,11 @@ export function isDevMailCaptureEnabled() {
 }
 
 export function getEmailConfigurationStatus() {
-  const resendReady =
-    process.env.EMAIL_PROVIDER === "resend" &&
-    Boolean(process.env.RESEND_API_KEY?.trim()) &&
-    Boolean(process.env.EMAIL_FROM?.trim());
+  const provider = getConfiguredEmailProvider();
   const devCapture = isDevMailCaptureEnabled();
   return {
-    configured: resendReady || devCapture,
-    provider: devCapture ? "development-capture" : resendReady ? "resend" : null,
+    configured: Boolean(provider) || devCapture,
+    provider: devCapture ? "development-capture" : provider,
   };
 }
 
@@ -165,28 +163,7 @@ export async function deliverAuthEmail(input: {
     }
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim();
-  if (process.env.EMAIL_PROVIDER !== "resend" || !apiKey || !from) return "not_configured";
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [input.to],
-        subject: input.subject,
-        text,
-        html,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-    return response.ok ? "sent" : "failed";
-  } catch {
-    return "failed";
-  }
+  return (await deliverTransactionalEmail({ to: input.to, subject: input.subject, text, html })).status;
 }
 
 export async function deliverAgencyInvitationEmail(input: {
@@ -226,28 +203,7 @@ export async function deliverAgencyInvitationEmail(input: {
     }
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim();
-  if (process.env.EMAIL_PROVIDER !== "resend" || !apiKey || !from) return "not_configured";
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [input.to],
-        subject,
-        text,
-        html,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-    return response.ok ? "sent" : "failed";
-  } catch {
-    return "failed";
-  }
+  return (await deliverTransactionalEmail({ to: input.to, subject, text, html })).status;
 }
 
 export async function listCapturedAuthEmails(): Promise<CapturedAuthEmail[]> {
@@ -351,45 +307,5 @@ export async function deliverCrmNotificationEmail(input: {
     }
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim();
-  const replyTo = process.env.EMAIL_REPLY_TO?.trim();
-  if (process.env.EMAIL_PROVIDER !== "resend" || !apiKey || !from) {
-    return {
-      status: "not_configured",
-      providerMessageId: null,
-      error: "Email provider is not configured (set EMAIL_PROVIDER=resend, RESEND_API_KEY, EMAIL_FROM).",
-    };
-  }
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        ...(replyTo ? { reply_to: replyTo } : {}),
-        to: [input.to],
-        subject: input.subject,
-        text,
-        html,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text().catch(() => "Resend API rejected request");
-      return { status: "failed", providerMessageId: null, error: errText.slice(0, 300) };
-    }
-
-    const bodyJson = (await response.json().catch(() => ({}))) as { id?: string };
-    return { status: "sent", providerMessageId: bodyJson.id ?? null, error: null };
-  } catch (err) {
-    return {
-      status: "failed",
-      providerMessageId: null,
-      error: err instanceof Error ? err.message : "Resend network error",
-    };
-  }
+  return deliverTransactionalEmail({ to: input.to, subject: input.subject, text, html });
 }

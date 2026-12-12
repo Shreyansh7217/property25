@@ -1,4 +1,4 @@
-import { isDevMailCaptureEnabled } from "@/modules/auth/email";
+import { getEmailConfigurationStatus } from "@/modules/auth/email";
 import {
   getWhatsappConfigStatus,
   sendWhatsappTemplateMessage,
@@ -74,19 +74,18 @@ export function getNotificationProvidersHealth(): {
   sms: ProviderStatusSummary;
   whatsapp: ProviderStatusSummary;
 } {
-  const resendConfigured =
-    process.env.EMAIL_PROVIDER === "resend" &&
-    Boolean(process.env.RESEND_API_KEY?.trim()) &&
-    Boolean(process.env.EMAIL_FROM?.trim());
-  const devMail = isDevMailCaptureEnabled();
+  const emailConfiguration = getEmailConfigurationStatus();
+  const liveProvider = emailConfiguration.provider === "brevo" || emailConfiguration.provider === "resend"
+    ? emailConfiguration.provider : null;
+  const devMail = emailConfiguration.provider === "development-capture";
 
-  const email: ProviderStatusSummary = resendConfigured
+  const email: ProviderStatusSummary = liveProvider
     ? {
         channel: "EMAIL",
-        providerName: "Resend Transactional Email",
+        providerName: liveProvider === "brevo" ? "Brevo Transactional Email" : "Resend Transactional Email",
         status: "CONFIGURED",
         senderLabel: process.env.EMAIL_FROM?.trim() ?? null,
-        details: "Resend API key and verified sender address are configured.",
+        details: `${liveProvider === "brevo" ? "Brevo" : "Resend"} API key and sender address are configured.`,
       }
     : devMail
       ? {
@@ -95,15 +94,15 @@ export function getNotificationProvidersHealth(): {
           status: "DEV_CAPTURE",
           senderLabel: "noreply@landspacefinder.local",
           details:
-            "RESEND_API_KEY is not set; emails are captured locally in .local-mail for development inspection.",
+            "Emails are captured locally in .local-mail for development inspection.",
         }
       : {
           channel: "EMAIL",
-          providerName: "Resend (Not Configured)",
+          providerName: "Transactional Email (Not Configured)",
           status: "NOT_CONFIGURED",
           senderLabel: null,
           details:
-            "Set EMAIL_PROVIDER=resend, RESEND_API_KEY, and EMAIL_FROM in .env to enable live email delivery.",
+            "Set EMAIL_PROVIDER=brevo, BREVO_API_KEY, and a verified EMAIL_FROM in .env to enable live email delivery.",
         };
 
   const msg91Configured =

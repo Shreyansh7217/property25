@@ -231,7 +231,12 @@ if (hasCloudinary) {
   );
 }
 
-// 7. Transactional Email Provider (Resend or SMTP)
+// 7. Transactional Email Provider (Brevo or Resend)
+const hasBrevo = Boolean(
+  process.env.EMAIL_PROVIDER?.trim().toLowerCase() === "brevo" &&
+    process.env.BREVO_API_KEY?.trim() &&
+    process.env.EMAIL_FROM?.trim()
+);
 const hasResend = Boolean(
   process.env.EMAIL_PROVIDER?.trim() === "resend" &&
     process.env.RESEND_API_KEY?.trim() &&
@@ -242,7 +247,9 @@ const hasSmtp = Boolean(
     process.env.SMTP_USER?.trim() &&
     process.env.SMTP_PASSWORD?.trim()
 );
-if (hasResend) {
+if (hasBrevo) {
+  record("PASS", "EMAIL_PROVIDER", "Brevo API key and sender configured (provider access and sender verification must be checked separately).", "brevo");
+} else if (hasResend) {
   record("PASS", "EMAIL_PROVIDER", "Resend API key and verified sender configured.", "resend");
 } else if (hasSmtp) {
   record("PASS", "EMAIL_PROVIDER", "SMTP credentials configured.", "smtp");
@@ -250,14 +257,14 @@ if (hasResend) {
   record(
     "BLOCKED — REQUIRES CREDENTIALS",
     "EMAIL_PROVIDER",
-    "Set EMAIL_PROVIDER=resend, RESEND_API_KEY, and verified EMAIL_FROM before live email delivery.",
+    "Set EMAIL_PROVIDER=brevo, BREVO_API_KEY, and verified EMAIL_FROM before live email delivery.",
     "[UNSET]"
   );
 } else {
   record(
     "WARN",
     "EMAIL_PROVIDER",
-    "Unset locally (enquiries persist in MongoDB Atlas; live email BLOCKED until RESEND_API_KEY + EMAIL_FROM are configured).",
+    "Unset locally (enquiries persist in MongoDB Atlas; live email BLOCKED until BREVO_API_KEY + EMAIL_FROM are configured).",
     "[UNSET]"
   );
 }

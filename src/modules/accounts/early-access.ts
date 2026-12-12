@@ -1,9 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { connectToMongoDB } from "@/lib/db/mongodb";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { assertPermission, type AuthorizationActor } from "@/lib/auth/session";
 import { AuthServiceError } from "@/modules/auth/auth-errors";
 import { createUserNotification } from "@/modules/notifications/service";
-import { deliverCrmNotificationEmail, getEmailConfigurationStatus } from "@/modules/auth/email";
+import { enqueueOutboxEvents, processNotificationOutboxBatch } from "@/modules/crm/notifications-outbox";
 import { EarlyAccessCampaignSettings, EarlyAccessEvent, EarlyAccessLead } from "@/modules/accounts/models";
 import {
   EARLY_ACCESS_LEAD_SOURCE,
@@ -21,7 +22,10 @@ import {
 } from "@/validations/early-access";
 import { z } from "zod";
 
-export async function recordEarlyAccessRegistration(rawInput: unknown) {
+export async function recordEarlyAccessRegistration(
+  rawInput: unknown,
+  scheduleEmailDelivery?: (keys: string[]) => void,
+) {
   const config = await getEarlyAccessCampaignConfig();
   if (!config.enabled) throw new AuthServiceError("CAMPAIGN_CLOSED", "This campaign is not accepting registrations.", 410);
   const input = earlyAccessRegistrationSchema.parse(rawInput);
@@ -54,10 +58,11 @@ export async function recordEarlyAccessRegistration(rawInput: unknown) {
   let created = false;
   try {
     const result = await EarlyAccessLead.updateOne(
-      { _id: leadId },
+      { phone: input.phone },
       {
         $set: leadFields,
         $setOnInsert: {
+          _id: leadId,
           registeredAt: now,
           leadStatus: "NEW",
           followUpStatus: "NOT_SCHEDULED",
@@ -68,36 +73,52 @@ export async function recordEarlyAccessRegistration(rawInput: unknown) {
       },
       { upsert: true, setDefaultsOnInsert: false },
     );
+    if (!result.acknowledged || (!result.upsertedCount && !result.matchedCount)) {
+      throw new AuthServiceError("REGISTRATION_NOT_SAVED", "Registration could not be saved. Please try again.", 503);
+    }
     created = result.upsertedCount === 1;
   } catch (error) {
     const duplicate = typeof error === "object" && error !== null && "code" in error && error.code === 11000;
     if (!duplicate) throw error;
-    await EarlyAccessLead.updateOne(
-      { _id: leadId },
+    const result = await EarlyAccessLead.updateOne(
+      { phone: input.phone },
       { $set: leadFields, $addToSet: { registeredCampaignIds: config.campaignId }, $inc: { submissionCount: 1 } },
       { upsert: false },
     );
+    if (!result.acknowledged || !result.matchedCount) {
+      throw new AuthServiceError("REGISTRATION_NOT_SAVED", "Registration could not be saved. Please try again.", 503);
+    }
   }
 
-  if (created) {
-    await notifyEarlyAccessAdmins({
-      id: leadId,
-      name: input.name,
-      phone: input.phone,
-      propertiesCount: input.propertiesCount,
-      profession: input.profession ?? "—",
-      city: input.city ?? "—",
-      offerPrice: config.offerPrice,
-      consentStatus: true,
-      registeredAt: now,
-    }).catch(() => undefined);
-  }
+  await notifyEarlyAccessAdmins({
+    id: leadId,
+    submissionId: randomUUID(),
+    created,
+    name: input.name,
+    phone: input.phone,
+    propertiesCount: input.propertiesCount,
+    profession: input.profession ?? "—",
+    city: input.city ?? "—",
+    offerPrice: config.offerPrice,
+    consentStatus: true,
+    registeredAt: now,
+    campaignId: config.campaignId,
+    landingPage: input.landingPage,
+    utmSource: input.utmSource,
+    utmMedium: input.utmMedium,
+    utmCampaign: input.utmCampaign,
+  }, scheduleEmailDelivery).catch(() => {
+    // The claim remains saved and visible even if the notification store is unavailable.
+    console.error("Early access claim saved, but admin alerts could not be completed.");
+  });
 
   return { success: true as const, created };
 }
 
 async function notifyEarlyAccessAdmins(lead: {
   id: string;
+  submissionId: string;
+  created: boolean;
   name: string;
   phone: string;
   propertiesCount: string;
@@ -106,7 +127,12 @@ async function notifyEarlyAccessAdmins(lead: {
   offerPrice: number;
   consentStatus: boolean;
   registeredAt: Date;
-}) {
+  campaignId: string;
+  landingPage: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+}, scheduleEmailDelivery?: (keys: string[]) => void) {
   const admins = await prisma.user.findMany({
     where: {
       status: "ACTIVE",
@@ -120,8 +146,8 @@ async function notifyEarlyAccessAdmins(lead: {
     },
     select: { id: true, fullName: true, email: true },
   });
-  const emailEnabled = getEmailConfigurationStatus().configured;
   const registeredAt = lead.registeredAt.toISOString();
+  const title = `${lead.created ? "New" : "Updated"} Property25 ₹${lead.offerPrice} Offer Registration`;
   const body = [
     `Name: ${lead.name}`,
     `Mobile: ${lead.phone}`,
@@ -131,37 +157,55 @@ async function notifyEarlyAccessAdmins(lead: {
     `City: ${lead.city}`,
     `Consent: ${lead.consentStatus ? "Received" : "Not received"}`,
     `Registration Time: ${registeredAt}`,
+    `Campaign: ${lead.campaignId}`,
+    `Landing Page: ${lead.landingPage}`,
+    `UTM Source: ${lead.utmSource ?? "—"}`,
+    `UTM Medium: ${lead.utmMedium ?? "—"}`,
+    `UTM Campaign: ${lead.utmCampaign ?? "—"}`,
+    `Consent Text: ${getEarlyAccessConsentText(lead.offerPrice)}`,
   ].join("\n");
 
-  await Promise.allSettled(admins.flatMap((admin) => {
-    const deliveries: Promise<unknown>[] = [];
-    deliveries.push(createUserNotification({
+  // Queue email before attempting delivery so failures are retained for the existing retry worker.
+  const recipients = new Map<string, string | null>();
+  for (const admin of admins) {
+    if (admin.email) recipients.set(admin.email.trim().toLowerCase(), admin.id);
+  }
+  for (const email of (process.env.EARLY_ACCESS_NOTIFICATION_EMAILS ?? "").split(",")) {
+    const address = email.trim().toLowerCase();
+    if (z.string().email().safeParse(address).success && !recipients.has(address)) recipients.set(address, null);
+  }
+  const emailEvents = Array.from(recipients, ([email, userId]) => ({
+    idempotencyKey: `early-access-email:${lead.submissionId}:${email}`,
+    channel: "EMAIL" as const,
+    priority: "HIGH" as const,
+    eventType: "EARLY_ACCESS_LEAD_CREATED",
+    recipientEmail: email,
+    recipientUserId: userId,
+    entityType: "EarlyAccessLead",
+    entityId: lead.id,
+    payload: { subject: title, heading: title, body, actionPath: "/admin/leads/early-access", actionLabel: "Open Early Access Leads" },
+  }));
+  await enqueueOutboxEvents(emailEvents);
+
+  await Promise.allSettled(admins.map((admin) => createUserNotification({
       userId: admin.id,
       type: "SYSTEM_ANNOUNCEMENT",
       eventKey: "EARLY_ACCESS_LEAD_CREATED",
       category: "SYSTEM",
       priority: "HIGH",
-      title: `New Property25 ₹${lead.offerPrice} Offer Registration`,
+      title,
       body,
       actionUrl: "/admin/leads/early-access",
       relatedEntityType: "EarlyAccessLead",
       relatedEntityId: lead.id,
-      idempotencyKey: `early-access-lead:${lead.id}:${admin.id}`,
+      idempotencyKey: `early-access-lead:${lead.submissionId}:${admin.id}`,
       metadata: { leadId: lead.id, source: EARLY_ACCESS_LEAD_SOURCE },
-    }));
-    if (emailEnabled && admin.email) {
-      const adminUrl = new URL("/admin/leads/early-access", process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").toString();
-      deliveries.push(deliverCrmNotificationEmail({
-        to: admin.email,
-        subject: `New Property25 ₹${lead.offerPrice} Offer Registration`,
-        heading: `New Property25 ₹${lead.offerPrice} Offer Registration`,
-        body,
-        actionUrl: adminUrl,
-        actionLabel: "Open Early Access Leads",
-      }));
-    }
-    return deliveries;
-  }));
+    })));
+  if (emailEvents.length) {
+    const keys = emailEvents.map((event) => event.idempotencyKey);
+    if (scheduleEmailDelivery) scheduleEmailDelivery(keys);
+    else await processNotificationOutboxBatch(keys.length, { idempotencyKeys: keys });
+  }
 }
 
 const adminLeadQuerySchema = z.object({

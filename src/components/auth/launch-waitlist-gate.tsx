@@ -202,8 +202,8 @@ export function LaunchWaitlistGate({
           website: formData.get("website"),
         }),
       });
-      const result = (await response.json().catch(() => ({}))) as { message?: string };
-      if (!response.ok) {
+      const result = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string };
+      if (!response.ok || result.success !== true) {
         trackEarlyAccessEvent("registration_failed", config);
         setError(result.message ?? "Registration couldn’t be saved. Please check your details and try again.");
         return;

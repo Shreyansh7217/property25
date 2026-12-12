@@ -56,7 +56,7 @@ export const DEFAULT_NOTIFICATION_PLATFORM_SETTINGS: NotificationPlatformSetting
   enableEmail: true,
   enableSms: false,
   enableWhatsapp: false,
-  activeEmailProvider: "RESEND",
+  activeEmailProvider: "BREVO",
   activeSmsProvider: "MSG91",
   activeWhatsappProvider: "META_CLOUD",
   siteVisitReminderHoursBefore: 24,
@@ -93,7 +93,7 @@ export async function getNotificationPlatformSettings(): Promise<NotificationPla
       enableWhatsapp: row.enableWhatsapp,
       activeEmailProvider: (row.activeEmailProvider === "DEV_CAPTURE"
         ? "DEV_CAPTURE"
-        : "RESEND") as "RESEND" | "DEV_CAPTURE",
+        : row.activeEmailProvider === "RESEND" ? "RESEND" : "BREVO") as "BREVO" | "RESEND" | "DEV_CAPTURE",
       activeSmsProvider: (row.activeSmsProvider === "TWILIO"
         ? "TWILIO"
         : "MSG91") as "MSG91" | "TWILIO",

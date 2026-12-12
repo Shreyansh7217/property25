@@ -86,6 +86,8 @@ export async function processNotificationOutboxBatch(
   options?: {
     allowHistoricBacklog?: boolean;
     maxAgeHours?: number;
+    /** Restrict immediate delivery to the events just queued by the caller. */
+    idempotencyKeys?: readonly string[];
   }
 ): Promise<{
   processed: number;
@@ -136,6 +138,7 @@ export async function processNotificationOutboxBatch(
       status: { in: ["PENDING", "QUEUED", "FAILED", "RETRY_SCHEDULED"] },
       nextAttemptAt: { lte: now },
       attemptCount: { lt: 3 },
+      ...(options?.idempotencyKeys ? { idempotencyKey: { in: [...options.idempotencyKeys] } } : {}),
     },
     orderBy: [{ createdAt: "asc" }],
     take: limit,
@@ -270,7 +273,9 @@ export async function processNotificationOutboxBatch(
             typeof payload.actionLabel === "string" ? payload.actionLabel : "Open Dashboard",
         });
 
-        providerName = res.status === "dev_capture" ? "development-capture" : "resend";
+        const selectedProvider = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
+        providerName = res.status === "dev_capture" ? "development-capture"
+          : selectedProvider === "brevo" || selectedProvider === "resend" ? selectedProvider : "unconfigured";
         providerMessageId = res.providerMessageId;
         lastError = res.error;
         if (res.status === "sent") {

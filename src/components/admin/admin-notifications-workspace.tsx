@@ -164,7 +164,7 @@ export function AdminNotificationsWorkspace({
     enableEmail: true,
     enableSms: false,
     enableWhatsapp: false,
-    activeEmailProvider: "RESEND",
+    activeEmailProvider: "BREVO",
     activeSmsProvider: "MSG91",
     activeWhatsappProvider: "META_CLOUD",
     siteVisitReminderHoursBefore: 24,

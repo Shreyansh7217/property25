@@ -1,0 +1,20 @@
+{
+  "id": "claim-offer-delivery",
+  "title": "Claim offer saves every field and delivers an admin email alert",
+  "environment": {
+    "base_url": "http://127.0.0.1:3100"
+  },
+  "steps": [
+    { "action": "Open \"/?register=1&utm_source=hercules&utm_medium=qa&utm_campaign=claim-delivery\"", "expected": "The form titled \"Claim Your ₹25 Offer\" is visible." },
+    { "action": "Fill \"Hercules Claim Tester\" in \"Full Name\"" },
+    { "action": "Fill \"9876543218\" in \"Mobile / WhatsApp Number\"" },
+    { "action": "Select \"6–10 Properties\" in \"Number of Properties You Want to List\"" },
+    { "action": "Select \"Builder / Developer\" in \"Your Profession\"" },
+    { "action": "Fill \"Bengaluru\" in \"City / Operating Location\"" },
+    { "action": "Check \"I agree to be contacted by Property25 via phone or WhatsApp regarding the ₹25 offer, property listings and registration.\"" },
+    { "action": "Click \"Claim My ₹25 Offer\"", "expected": "The confirmation \"You’re on the List!\" and \"Registration confirmed\" are shown." },
+    { "action": "Open \"/dev-mail\"", "expected": "The captured email inbox shows an email to \"claims@hercules.local\" with subject \"New Property25 ₹25 Offer Registration\"." },
+    { "action": "verify", "expected": "The captured claim email shows \"Hercules Claim Tester\", \"+919876543218\", \"6–10 Properties\", \"Builder / Developer\", and \"Bengaluru\"." },
+    { "action": "verify", "expected": "The captured claim email shows \"Consent: Received\" and \"UTM Campaign: claim-delivery\"." }
+  ]
+}

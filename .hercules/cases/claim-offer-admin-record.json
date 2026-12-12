@@ -1,0 +1,13 @@
+{
+  "id": "claim-offer-admin-record",
+  "title": "Admin receives every field of the previously submitted offer claim",
+  "environment": {
+    "base_url": "http://127.0.0.1:3100",
+    "browser_options": { "storage_state": ".hercules/cache/claim-admin-auth.json" }
+  },
+  "steps": [
+    { "action": "Open \"/admin/leads/early-access\"", "expected": "The Registrations table shows \"Hercules Claim Tester\", \"+919876543218\", \"6–10 Properties\", \"Builder / Developer\", \"Bengaluru\", and consent \"Received\"." },
+    { "action": "Expand \"View submitted details\" in the table row for \"+919876543218\"", "expected": "The row shows offer \"₹25\", UTM source \"hercules\", UTM medium \"qa\", UTM campaign \"claim-delivery\", and landing page \"/\"." },
+    { "action": "verify", "expected": "The expanded row shows the consent text \"I agree to be contacted by Property25 via phone or WhatsApp regarding the ₹25 offer, property listings and registration.\"" }
+  ]
+}
