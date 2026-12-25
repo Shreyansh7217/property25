@@ -15,6 +15,10 @@ import {
   Server,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import {
+  AdminGovernanceSubnav,
+  LockedSecurityGovernanceCard,
+} from "@/components/admin/security-governance-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -154,6 +158,7 @@ export function AdminPerformanceWorkspace() {
           <Button
             type="button"
             size="sm"
+            className="bg-burgundy-700 text-white hover:bg-burgundy-800"
             onClick={() => void handleRunProbe()}
             disabled={loading || probing}
           >
@@ -168,6 +173,8 @@ export function AdminPerformanceWorkspace() {
       }
     >
       <div className="space-y-6">
+        <AdminGovernanceSubnav active="health" />
+
         {error ? (
           <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-900">
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
@@ -462,6 +469,8 @@ export function AdminPerformanceWorkspace() {
                 </CardContent>
               </Card>
             </div>
+
+            <LockedSecurityGovernanceCard domain="settings-system" />
           </>
         ) : null}
       </div>

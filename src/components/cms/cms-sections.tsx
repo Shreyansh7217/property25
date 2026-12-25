@@ -103,10 +103,21 @@ const ABOUT_CAPABILITIES = [
   },
 ] as const;
 
+const LEGAL_POLICY_LINKS = [
+  { slug: "privacy-policy", label: "Privacy Policy" },
+  { slug: "terms-and-conditions", label: "Terms & Conditions" },
+  { slug: "cookie-policy", label: "Cookie Policy" },
+  { slug: "disclaimer", label: "Disclaimer" },
+  { slug: "listing-policy", label: "Listing & Moderation Policy" },
+  { slug: "grievance-redressal", label: "Grievance Redressal" },
+] as const;
+
 export function CmsDynamicPageRenderer({
   page,
+  supplementalNotice,
 }: {
   page: CmsPageInput & { isPreview?: boolean; updatedAt?: string };
+  supplementalNotice?: { heading: string; paragraphs: readonly string[] } | null;
 }) {
   const sorted = [...page.sections].sort((a, b) => a.sortOrder - b.sortOrder);
   const firstEnabled = sorted.find((s) => s.isEnabled);
@@ -124,12 +135,19 @@ export function CmsDynamicPageRenderer({
   const remainingSections = sorted.filter(
     (s) => s.isEnabled && (!hasTopHero || s.key !== firstEnabled?.key)
   );
+  const lastRemaining = remainingSections[remainingSections.length - 1];
+  const trailingAboutCta =
+    isAboutPage &&
+    lastRemaining &&
+    (lastRemaining.type === "CTA" || lastRemaining.type === "CONTACT_SUPPORT_CTA")
+      ? lastRemaining
+      : null;
 
   return (
     <article className="min-h-[60vh] bg-section pb-16">
       {page.isPreview ? (
         <div className="border-b border-amber-300 bg-amber-50 py-2.5 text-xs font-medium text-amber-950">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <span>
               CMS Draft Preview Mode — Viewing unpublished draft state for{" "}
               <strong className="font-mono">/{page.slug}</strong>
@@ -157,21 +175,92 @@ export function CmsDynamicPageRenderer({
       )}
 
       <div className="space-y-4 pt-6 sm:pt-8">
-        {remainingSections.map((section) => (
-          <CmsSectionView key={section.key} section={section} />
-        ))}
+        {supplementalNotice ? (
+          <section
+            aria-labelledby="supplemental-policy-notice-heading"
+            className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8"
+          >
+            <div className="rounded-2xl border border-border border-l-4 border-l-primary bg-surface p-6 shadow-subtle sm:p-8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                Platform Privacy Supplement
+              </p>
+              <h2
+                id="supplemental-policy-notice-heading"
+                className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+              >
+                {supplementalNotice.heading}
+              </h2>
+              <div className="mt-4 space-y-3.5 max-w-[72ch] text-sm leading-7 text-ink-slate sm:text-[15px]">
+                {supplementalNotice.paragraphs.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {remainingSections
+          .filter((section) => section !== trailingAboutCta)
+          .map((section) => (
+            <CmsSectionView key={section.key} section={section} />
+          ))}
+
+        {isLegalPage ? (
+          <section
+            aria-label="Related legal and policy documents"
+            className="mx-auto max-w-5xl px-4 pt-4 sm:px-6 lg:px-8"
+          >
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                    Platform Governance
+                  </p>
+                  <h2 className="mt-0.5 font-display text-base font-bold text-foreground">
+                    Related Property25 Policies &amp; Disclosures
+                  </h2>
+                </div>
+                <Link
+                  href="/contact"
+                  className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Contact Support or Grievance Desk →
+                </Link>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {LEGAL_POLICY_LINKS.map((policy) => {
+                  const isCurrent = policy.slug === page.slug;
+                  return (
+                    <Link
+                      key={policy.slug}
+                      href={`/${policy.slug}`}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className={
+                        isCurrent
+                          ? "rounded-lg border border-primary bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary"
+                          : "rounded-lg border border-border bg-warm/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                      }
+                    >
+                      {policy.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {isAboutPage ? (
-          <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+          <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:p-10">
               <div className="max-w-2xl">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
                   Platform Ecosystem
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                   Built for Transparent Property Discovery
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-sm leading-relaxed text-ink-slate">
                   Navigate active public tools, location directories, and support workflows available across property25 today.
                 </p>
               </div>
@@ -182,20 +271,20 @@ export function CmsDynamicPageRenderer({
                     <Link
                       key={cap.href}
                       href={cap.href}
-                      className="group flex flex-col justify-between rounded-2xl border border-border bg-section/60 p-5 transition-all hover:border-accent/40 hover:bg-surface hover:shadow-subtle"
+                      className="group flex flex-col justify-between rounded-2xl border border-border bg-warm/50 p-5 transition-all hover:border-primary/40 hover:bg-surface hover:shadow-subtle"
                     >
                       <div>
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle text-primary">
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </span>
-                        <h3 className="mt-4 font-display text-base font-bold text-primary group-hover:text-accent">
+                        <h3 className="mt-4 font-display text-base font-bold text-foreground group-hover:text-primary">
                           {cap.title}
                         </h3>
                         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                           {cap.description}
                         </p>
                       </div>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
                         <span>{cap.cta}</span>
                         <ArrowRight
                           className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -209,6 +298,8 @@ export function CmsDynamicPageRenderer({
             </div>
           </section>
         ) : null}
+
+        {trailingAboutCta ? <CmsSectionView section={trailingAboutCta} /> : null}
       </div>
     </article>
   );
@@ -247,23 +338,23 @@ export function CmsSectionView({
             style={{ backgroundImage: safeBackground(section.payload.imageUrl) }}
           />
         ) : null}
-        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
           {breadcrumbs ? <EditorialBreadcrumbs items={breadcrumbs} className="mb-5" /> : null}
           {section.payload.eyebrow ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
               {section.payload.eyebrow}
             </span>
           ) : null}
-          <h1 className="mt-3 max-w-4xl font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
+          <h1 className="mt-3 max-w-4xl font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
             {section.payload.heading}
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-slate sm:text-lg">
             {section.payload.description}
           </p>
           {section.payload.buttonLabel && section.payload.buttonHref ? (
             <div className="mt-7">
-              <Button asChild size="lg" variant="accent" className="gap-2 font-semibold">
+              <Button asChild size="lg" variant="primary" className="gap-2 font-semibold">
                 <Link href={section.payload.buttonHref}>
                   <span>{section.payload.buttonLabel}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -280,24 +371,24 @@ export function CmsSectionView({
     const isLeftImage = section.payload.imagePosition === "left";
     return (
       <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
-          {breadcrumbs ? <EditorialBreadcrumbs items={breadcrumbs} className="mb-6" /> : null}
+        <div className="mx-auto max-w-[1280px] px-4 py-9 sm:px-6 sm:py-11 lg:px-8 lg:py-14">
+          {breadcrumbs ? <EditorialBreadcrumbs items={breadcrumbs} className="mb-5" /> : null}
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div
-              className={`space-y-5 lg:col-span-7 ${
+              className={`space-y-4 lg:col-span-7 ${
                 isLeftImage ? "lg:order-2" : "lg:order-1"
               }`}
             >
               {section.payload.eyebrow ? (
-                <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {section.payload.eyebrow}
                 </span>
               ) : null}
-              <h1 className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
                 {section.payload.heading}
               </h1>
-              <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="max-w-2xl text-base leading-relaxed text-ink-slate sm:text-lg">
                 {section.payload.description}
               </p>
               {section.payload.badges && section.payload.badges.length > 0 ? (
@@ -305,9 +396,9 @@ export function CmsSectionView({
                   {section.payload.badges.map((b) => (
                     <span
                       key={b}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-section px-3 py-1 text-xs font-medium text-primary"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-warm/70 px-3 py-1 text-xs font-medium text-foreground"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       {b}
                     </span>
                   ))}
@@ -315,7 +406,7 @@ export function CmsSectionView({
               ) : null}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 {section.payload.primaryButtonLabel && section.payload.primaryButtonHref ? (
-                  <Button asChild size="lg" variant="accent" className="gap-2 font-semibold">
+                  <Button asChild size="lg" variant="primary" className="gap-2 font-semibold shadow-subtle">
                     <Link href={section.payload.primaryButtonHref}>
                       <span>{section.payload.primaryButtonLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -354,14 +445,14 @@ export function CmsSectionView({
 
   if (section.type === "TEXT") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-5 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:p-10">
           {section.heading ? (
-            <h2 className="mb-3 font-display text-2xl font-bold tracking-tight text-primary">
+            <h2 className="mb-3 font-display text-2xl font-bold tracking-tight text-foreground">
               {section.heading}
             </h2>
           ) : null}
-          <p className="max-w-[72ch] whitespace-pre-wrap text-sm leading-7 text-muted-foreground sm:text-base">
+          <p className="max-w-[72ch] whitespace-pre-wrap text-sm leading-7 text-ink-slate sm:text-base">
             {section.payload.body}
           </p>
         </div>
@@ -372,7 +463,7 @@ export function CmsSectionView({
   if (section.type === "TEXT_IMAGE") {
     const isLeftImage = section.payload.imagePosition === "left";
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
           <div
             className={`space-y-4 lg:col-span-7 ${
@@ -380,24 +471,24 @@ export function CmsSectionView({
             }`}
           >
             {section.payload.eyebrow ? (
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
                 {section.payload.eyebrow}
               </p>
             ) : null}
             {section.heading ? (
-              <h2 className="font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                 {section.heading}
               </h2>
             ) : null}
-            <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-7 text-muted-foreground sm:text-base">
+            <p className="max-w-[68ch] whitespace-pre-wrap text-sm leading-7 text-ink-slate sm:text-base">
               {section.payload.body}
             </p>
             {section.payload.bulletPoints && section.payload.bulletPoints.length > 0 ? (
-              <ul className="space-y-2.5 pt-2 text-sm text-primary">
+              <ul className="space-y-2.5 pt-2 text-sm text-foreground">
                 {section.payload.bulletPoints.map((pt) => (
                   <li key={pt} className="flex items-start gap-2.5">
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                       aria-hidden="true"
                     />
                     <span>{pt}</span>
@@ -441,9 +532,9 @@ export function CmsSectionView({
 
   if (section.type === "FEATURE_GRID") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         {section.heading ? (
-          <h2 className="mb-5 font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+          <h2 className="mb-5 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             {section.heading}
           </h2>
         ) : null}
@@ -451,12 +542,12 @@ export function CmsSectionView({
           {section.payload.items.map((item) => (
             <article
               key={item.title}
-              className="rounded-2xl border border-border bg-surface p-6 shadow-subtle transition-colors hover:border-accent/40"
+              className="rounded-2xl border border-border bg-surface p-6 shadow-subtle transition-colors hover:border-primary/35"
             >
-              <div className="mb-3.5 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+              <div className="mb-3.5 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle text-primary">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               </div>
-              <h3 className="font-display text-base font-bold text-primary">{item.title}</h3>
+              <h3 className="font-display text-base font-bold text-foreground">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
             </article>
           ))}
@@ -467,15 +558,15 @@ export function CmsSectionView({
 
   if (section.type === "PROCESS_STEPS") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:p-10">
           {section.payload.eyebrow ? (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
               {section.payload.eyebrow}
             </p>
           ) : null}
           {section.heading ? (
-            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               {section.heading}
             </h2>
           ) : null}
@@ -489,7 +580,7 @@ export function CmsSectionView({
             {section.payload.steps.map((st) => (
               <div
                 key={st.stepNumber}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-section/60 p-5"
+                className="flex flex-col justify-between rounded-2xl border border-border bg-warm/50 p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -502,7 +593,7 @@ export function CmsSectionView({
                       </Badge>
                     ) : null}
                   </div>
-                  <h3 className="mt-3.5 font-display text-base font-bold text-primary">
+                  <h3 className="mt-3.5 font-display text-base font-bold text-foreground">
                     {st.title}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -513,7 +604,7 @@ export function CmsSectionView({
                   <div className="mt-4 pt-2">
                     <Link
                       href={st.ctaHref}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                     >
                       <span>{st.ctaLabel}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -530,14 +621,14 @@ export function CmsSectionView({
 
   if (section.type === "ROLE_ECOSYSTEM") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         {section.payload.eyebrow ? (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {section.payload.eyebrow}
           </p>
         ) : null}
         {section.heading ? (
-          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             {section.heading}
           </h2>
         ) : null}
@@ -551,7 +642,7 @@ export function CmsSectionView({
           {section.payload.roles.map((r) => (
             <div
               key={r.roleKey}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-colors hover:border-accent/40"
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-colors hover:border-primary/40"
             >
               <div>
                 {r.imageUrl ? (
@@ -564,25 +655,25 @@ export function CmsSectionView({
                 ) : null}
                 <div className="p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="outline" className="bg-warm/60 text-[10px] font-bold text-slate-blue-700">
                       {r.roleKey}
                     </Badge>
                     {r.subtitle ? (
                       <span className="text-[11px] text-muted-foreground">{r.subtitle}</span>
                     ) : null}
                   </div>
-                  <h3 className="mt-2.5 font-display text-lg font-bold text-primary">
+                  <h3 className="mt-2.5 font-display text-lg font-bold text-foreground">
                     {r.title}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     {r.description}
                   </p>
                   {r.highlights.length > 0 ? (
-                    <ul className="mt-3.5 space-y-2 text-xs text-primary">
+                    <ul className="mt-3.5 space-y-2 text-xs text-ink-slate">
                       {r.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2">
                           <CheckCircle2
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
                             aria-hidden="true"
                           />
                           <span>{h}</span>
@@ -592,10 +683,10 @@ export function CmsSectionView({
                   ) : null}
                 </div>
               </div>
-              <div className="border-t border-border bg-section/60 px-6 py-3.5">
+              <div className="border-t border-border bg-warm/40 px-6 py-3.5">
                 <Link
                   href={r.ctaHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
                 >
                   <span>{r.ctaLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -614,26 +705,26 @@ export function CmsSectionView({
         ? "border-amber-200 bg-amber-50/70"
         : section.payload.tone === "compliance"
           ? "border-emerald-200 bg-emerald-50/70"
-          : "border-accent/25 bg-accent-subtle/40";
+          : "border-primary/20 bg-warm/70";
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-5 sm:px-6 lg:px-8">
         <div className={`rounded-2xl border p-6 shadow-subtle ${toneCls}`}>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
                 {section.payload.badgeLabel ? (
-                  <Badge variant="outline" className="bg-surface text-[11px]">
+                  <Badge variant="outline" className="bg-surface text-[11px] text-foreground">
                     {section.payload.badgeLabel}
                   </Badge>
                 ) : null}
                 {section.heading ? (
-                  <h2 className="font-display text-lg font-bold text-primary">
+                  <h2 className="font-display text-lg font-bold text-foreground">
                     {section.heading}
                   </h2>
                 ) : null}
               </div>
-              <p className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
+              <p className="max-w-4xl text-sm leading-relaxed text-ink-slate">
                 {section.payload.body}
               </p>
             </div>
@@ -650,9 +741,9 @@ export function CmsSectionView({
 
   if (section.type === "IMAGE_GALLERY") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         {section.heading ? (
-          <h2 className="mb-2 font-display text-2xl font-bold tracking-tight text-primary">
+          <h2 className="mb-2 font-display text-2xl font-extrabold tracking-tight text-foreground">
             {section.heading}
           </h2>
         ) : null}
@@ -685,10 +776,10 @@ export function CmsSectionView({
 
   if (section.type === "VIDEO_SECTION") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8">
           {section.heading ? (
-            <h2 className="font-display text-2xl font-bold text-primary">{section.heading}</h2>
+            <h2 className="font-display text-2xl font-extrabold text-foreground">{section.heading}</h2>
           ) : null}
           {section.payload.description ? (
             <p className="mt-1.5 text-sm text-muted-foreground">{section.payload.description}</p>
@@ -718,15 +809,15 @@ export function CmsSectionView({
           ? "/help"
           : "/blog");
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:flex-row sm:items-center sm:p-8">
           <div>
             {section.payload.eyebrow ? (
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
                 {section.payload.eyebrow}
               </p>
             ) : null}
-            <h2 className="mt-1.5 font-display text-xl font-bold text-primary sm:text-2xl">
+            <h2 className="mt-1.5 font-display text-xl font-extrabold text-foreground sm:text-2xl">
               {section.heading ?? "Explore Real Estate Insights & Guides"}
             </h2>
             {section.payload.description ? (
@@ -747,29 +838,29 @@ export function CmsSectionView({
 
   if (section.type === "CONTACT_SUPPORT_CTA") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="rounded-2xl bg-primary p-7 text-white shadow-card sm:p-10">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="p25-inverse rounded-2xl border border-inverse bg-inverse p-7 text-inverse-foreground shadow-card sm:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="space-y-2">
               {section.payload.eyebrow ? (
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-300">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-warm">
                   {section.payload.eyebrow}
                 </p>
               ) : null}
               {section.heading ? (
-                <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
+                <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
                   {section.heading}
                 </h2>
               ) : null}
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
+              <p className="max-w-2xl text-sm leading-relaxed text-inverse-foreground/85">
                 {section.payload.description}
               </p>
               {section.payload.supportNote ? (
-                <p className="pt-1 text-xs text-blue-200">{section.payload.supportNote}</p>
+                <p className="pt-1 text-xs text-warm/90">{section.payload.supportNote}</p>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Button asChild variant="accent" size="lg" className="font-semibold">
+              <Button asChild variant="primary" size="lg" className="font-semibold shadow-subtle">
                 <Link href={section.payload.primaryHref}>{section.payload.primaryLabel}</Link>
               </Button>
               {section.payload.secondaryLabel && section.payload.secondaryHref ? (
@@ -777,7 +868,7 @@ export function CmsSectionView({
                   asChild
                   variant="outline"
                   size="lg"
-                  className="border-white/25 bg-white/10 text-white hover:bg-white/20"
+                  className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                 >
                   <Link href={section.payload.secondaryHref}>
                     {section.payload.secondaryLabel}
@@ -812,9 +903,9 @@ export function CmsSectionView({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 text-sm font-bold">
                 {isDraftReview ? (
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
                 ) : (
-                  <FileCheck2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <FileCheck2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 )}
                 <span>
                   {isDraftReview
@@ -823,13 +914,13 @@ export function CmsSectionView({
                 </span>
               </span>
               <div className="flex flex-wrap gap-2 text-[11px]">
-                <Badge variant="outline" className="bg-surface text-primary">
+                <Badge variant="outline" className="bg-surface font-mono text-foreground">
                   Version: {section.payload.documentVersion}
                 </Badge>
-                <Badge variant="outline" className="bg-surface text-primary">
+                <Badge variant="outline" className="bg-surface font-mono text-foreground">
                   Effective: {section.payload.effectiveDate}
                 </Badge>
-                <Badge variant="outline" className="bg-surface text-primary">
+                <Badge variant="outline" className="bg-surface font-mono text-foreground">
                   Updated: {section.payload.lastUpdatedDate}
                 </Badge>
               </div>
@@ -857,7 +948,7 @@ export function CmsSectionView({
               }`}
             >
               {section.heading ? (
-                <h2 className="border-b border-border pb-4 font-display text-2xl font-bold tracking-tight text-primary">
+                <h2 className="border-b border-border pb-4 font-display text-2xl font-extrabold tracking-tight text-foreground">
                   {section.heading}
                 </h2>
               ) : null}
@@ -868,10 +959,10 @@ export function CmsSectionView({
                     id={`clause-${clause.id}`}
                     className="scroll-mt-24 py-6 first:pt-4 last:pb-0"
                   >
-                    <h3 className="font-display text-base font-bold text-primary sm:text-lg">
+                    <h3 className="font-display text-base font-bold text-foreground sm:text-lg">
                       {clause.title}
                     </h3>
-                    <p className="mt-2.5 max-w-[68ch] whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+                    <p className="mt-2.5 max-w-[68ch] whitespace-pre-wrap text-[15px] leading-[1.75] text-ink-slate">
                       {clause.body}
                     </p>
                   </div>
@@ -892,7 +983,7 @@ export function CmsSectionView({
           ? "py-2"
           : "py-5";
     return (
-      <div className={`mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 ${padCls}`} aria-hidden="true">
+      <div className={`mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 ${padCls}`} aria-hidden="true">
         {section.payload.showLine ? <hr className="border-border" /> : null}
       </div>
     );
@@ -900,19 +991,19 @@ export function CmsSectionView({
 
   if (section.type === "CTA") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 rounded-2xl bg-primary p-7 text-white shadow-card sm:flex-row sm:items-center sm:p-10">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+        <div className="p25-inverse flex flex-col justify-between gap-6 rounded-2xl border border-inverse bg-inverse p-7 text-inverse-foreground shadow-card sm:flex-row sm:items-center sm:p-10">
           <div>
             {section.heading ? (
-              <h2 className="font-display text-2xl font-bold text-white">{section.heading}</h2>
+              <h2 className="font-display text-2xl font-extrabold text-white">{section.heading}</h2>
             ) : null}
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-inverse-foreground/85">
               {section.payload.description}
             </p>
           </div>
           <Link
             href={section.payload.buttonHref}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-primary-hover"
           >
             <span>{section.payload.buttonLabel}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -930,10 +1021,10 @@ export function CmsSectionView({
     }));
 
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="max-w-4xl">
           {section.heading ? (
-            <h2 className="mb-5 font-display text-2xl font-bold tracking-tight text-primary">
+            <h2 className="mb-5 font-display text-2xl font-extrabold tracking-tight text-foreground">
               {section.heading}
             </h2>
           ) : null}
@@ -945,7 +1036,7 @@ export function CmsSectionView({
 
   if (section.type === "IMAGE") {
     return (
-      <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 py-5 sm:px-6 lg:px-8">
         <figure className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
           <div
             role="img"
@@ -964,9 +1055,9 @@ export function CmsSectionView({
   }
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1280px] px-4 py-4 sm:px-6 lg:px-8">
       <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted p-4 text-xs text-muted-foreground">
-        <Info className="h-4 w-4 text-accent" aria-hidden="true" />
+        <Info className="h-4 w-4 text-primary" aria-hidden="true" />
         <span>Configuration section ({section.type})</span>
       </div>
     </section>

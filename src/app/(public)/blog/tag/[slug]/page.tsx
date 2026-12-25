@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   return {
-    title: `#${slug} Articles | property25 Real Estate Blog`,
+    title: { absolute: `#${slug} Articles | property25 Real Estate Blog` },
     description: `Browse property25 real estate blog articles tagged with #${slug}.`,
     alternates: { canonical: `/blog/tag/${slug}` },
   };

@@ -6,7 +6,10 @@ import {
   getPublicEditorialArticleBySlug,
   resolveCmsRedirect,
 } from "@/modules/website/service";
-import { buildEditorialArticleJsonLd } from "@/modules/seo/structured-data";
+import {
+  buildEditorialArticleJsonLd,
+  serializeSafeJsonLd,
+} from "@/modules/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +21,11 @@ interface GuideDetailPageProps {
 export async function generateMetadata({ params }: GuideDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const guide = await getPublicEditorialArticleBySlug("GUIDE", slug);
-  if (!guide) return { title: "Guide Not Found | property25" };
+  if (!guide) return { title: { absolute: "Guide Not Found | property25" } };
 
+  const rawTitle = guide.seoTitle ?? `${guide.title} | property25 Property Guides`;
   return {
-    title: guide.seoTitle ?? `${guide.title} | property25 Property Guides`,
+    title: /property25/i.test(rawTitle) ? { absolute: rawTitle } : rawTitle,
     description: guide.seoDescription ?? guide.excerpt,
     alternates: { canonical: guide.canonicalUrl ?? `/guides/${guide.slug}` },
     robots: guide.noIndex ? { index: false, follow: false } : undefined,
@@ -67,7 +71,7 @@ export default async function GuideDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeSafeJsonLd(jsonLd),
         }}
       />
       <EditorialArticleDetailView article={guide} />

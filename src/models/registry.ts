@@ -185,14 +185,13 @@ function buildMongooseSchemaForModel(meta: ModelMeta): Schema<GenericMongoDoc> {
     schema.index({ locationPoint: "2dsphere" }, { sparse: true });
   }
 
-  // Additional high-frequency search compound indexes (Phase 9 & 15)
+  // Additional high-frequency search, dashboard & governance compound indexes (Phase 9, 15 & 49)
   if (meta.name === "Property") {
     schema.index({
       status: 1,
       deletedAt: 1,
-      purpose: 1,
+      transactionType: 1,
       category: 1,
-      cityId: 1,
       price: 1,
     });
     schema.index({
@@ -201,6 +200,18 @@ function buildMongooseSchemaForModel(meta: ModelMeta): Schema<GenericMongoDoc> {
       isFeatured: -1,
       publishedAt: -1,
     });
+    schema.index({ ownerId: 1, status: 1, deletedAt: 1, updatedAt: -1 });
+    schema.index({ organizationId: 1, status: 1, deletedAt: 1, updatedAt: -1 });
+    schema.index({ locationId: 1, status: 1, deletedAt: 1 });
+  } else if (meta.name === "Enquiry") {
+    schema.index({ propertyId: 1, createdAt: -1 });
+    schema.index({ status: 1, createdAt: -1 });
+  } else if (meta.name === "Lead") {
+    schema.index({ assignedToId: 1, status: 1, createdAt: -1 });
+    schema.index({ organizationId: 1, status: 1, createdAt: -1 });
+  } else if (meta.name === "AuditLog") {
+    schema.index({ createdAt: -1 });
+    schema.index({ entityType: 1, entityId: 1, createdAt: -1 });
   }
 
   return schema;

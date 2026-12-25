@@ -1,6 +1,7 @@
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { EditorialContentStudio } from "@/components/admin/editorial-content-studio";
+import { AdminCmsSubnav } from "@/components/admin/platform-ops-primitives";
 import { AuthorizationError, assertPermission, getCurrentActor } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,10 @@ export default async function AdminBlogIndexPage() {
       eyebrow="Knowledge & Blog CMS"
       description="Manage blog articles, property guides, help center articles, and shared FAQs."
     >
-      <EditorialContentStudio initialMode="ARTICLES" />
+      <div className="space-y-5">
+        <AdminCmsSubnav active="blog" />
+        <EditorialContentStudio initialMode="ARTICLES" />
+      </div>
     </AdminShell>
   );
 }

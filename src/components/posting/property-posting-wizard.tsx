@@ -8,24 +8,38 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Briefcase,
   Building2,
   Check,
   CheckCircle2,
   Eye,
+  Home,
   IndianRupee,
+  KeyRound,
+  Landmark,
   Loader2,
   Lock,
   MapPin,
+  Pencil,
   Plus,
   Save,
   Send,
   ShieldCheck,
   Sparkles,
+  Tag,
   Trash2,
+  Users,
 } from "lucide-react";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { DynamicPropertyFieldsStep } from "@/components/posting/dynamic-property-fields-step";
+import {
+  ListingCompletenessIndicator,
+  MobileListingPreviewDialog,
+  PropertyListingPreview,
+  type PropertyListingPreviewData,
+} from "@/components/posting/property-listing-preview";
 import { PropertyMediaUploader } from "@/components/posting/property-media-uploader";
+import { resolveListingKind } from "@/lib/property/card-specs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -650,6 +664,16 @@ export function PropertyPostingWizard({
       ? formatPricePerSqft(numericPrice / areaBasisNum)
       : null;
 
+  const listingKind = React.useMemo(
+    () =>
+      resolveListingKind({
+        transactionType: legacyTxn,
+        category: legacyCategory,
+        propertyType: legacyType,
+      }),
+    [legacyTxn, legacyCategory, legacyType]
+  );
+
   function buildPayload(mode: "DRAFT" | "SUBMIT") {
     const optNum = (s: string) =>
       s.trim() !== "" && Number.isFinite(Number(s)) ? Number(s) : null;
@@ -682,22 +706,22 @@ export function PropertyPostingWizard({
       securityDeposit: optNum(securityDeposit),
       maintenanceMonthly: optNum(maintenanceMonthly),
       isPriceNegotiable,
-      bedrooms: optInt(coreSpecs.bedrooms),
-      bathrooms: optInt(coreSpecs.bathrooms),
-      balconies: optInt(coreSpecs.balconies),
-      carpetAreaSqft: optNum(coreSpecs.carpetAreaSqft),
-      builtUpAreaSqft: optNum(coreSpecs.builtUpAreaSqft),
-      superBuiltUpAreaSqft: optNum(coreSpecs.superBuiltUpAreaSqft),
+      bedrooms: listingKind.isResidential ? optInt(coreSpecs.bedrooms) : null,
+      bathrooms: listingKind.isPlot ? null : optInt(coreSpecs.bathrooms),
+      balconies: listingKind.isResidential ? optInt(coreSpecs.balconies) : null,
+      carpetAreaSqft: listingKind.isPlot ? null : optNum(coreSpecs.carpetAreaSqft),
+      builtUpAreaSqft: listingKind.isPlot ? null : optNum(coreSpecs.builtUpAreaSqft),
+      superBuiltUpAreaSqft: listingKind.isPlot ? null : optNum(coreSpecs.superBuiltUpAreaSqft),
       plotAreaSqft: optNum(coreSpecs.plotAreaSqft),
-      floorNumber: optInt(coreSpecs.floorNumber),
-      totalFloors: optInt(coreSpecs.totalFloors),
-      coveredParkingCount: optInt(coreSpecs.coveredParkingCount) ?? 0,
-      openParkingCount: optInt(coreSpecs.openParkingCount) ?? 0,
-      furnishingStatus: coreSpecs.furnishingStatus || null,
+      floorNumber: listingKind.isPlot ? null : optInt(coreSpecs.floorNumber),
+      totalFloors: listingKind.isPlot ? null : optInt(coreSpecs.totalFloors),
+      coveredParkingCount: listingKind.isPlot ? 0 : (optInt(coreSpecs.coveredParkingCount) ?? 0),
+      openParkingCount: listingKind.isPlot ? 0 : (optInt(coreSpecs.openParkingCount) ?? 0),
+      furnishingStatus: listingKind.isPlot ? null : (coreSpecs.furnishingStatus || null),
       facing: coreSpecs.facing || null,
       possessionStatus,
       availableFrom: availableFrom || null,
-      propertyAgeYears: optInt(coreSpecs.propertyAgeYears),
+      propertyAgeYears: listingKind.isPlot ? null : optInt(coreSpecs.propertyAgeYears),
       reraRegistrationNo: reraNo.trim() || null,
       contactPreference,
       advertiserDisplayName: advertiserDisplayName.trim() || userContext.fullName,
@@ -881,44 +905,140 @@ export function PropertyPostingWizard({
       : propertySlug
         ? `/property/${propertySlug}?preview=true`
         : "/admin/properties"
-    : `/dashboard/properties/${propertyId}/preview`;
+    : userContext.activeRole === "OWNER" && propertyId
+      ? `/dashboard/owner/properties/${propertyId}/preview`
+      : `/dashboard/properties/${propertyId}/preview`;
+
+  const previewData: PropertyListingPreviewData = {
+    purpose,
+    transactionType: legacyTxn,
+    category: legacyCategory,
+    propertyType: legacyType,
+    categoryName: selectedCategory?.name,
+    subtypeName: selectedSubtype?.name,
+    cityName: selectedCity?.name,
+    localityName: selectedLocality?.name || customLocalityName.trim() || undefined,
+    societyName: societyName.trim() || undefined,
+    pincode: pincode.trim() || undefined,
+    title,
+    price: numericPrice,
+    priceFrequency,
+    isPriceNegotiable,
+    computedRateLabel,
+    possessionStatus,
+    reraNo,
+    bedrooms: coreSpecs.bedrooms,
+    bathrooms: coreSpecs.bathrooms,
+    carpetAreaSqft: coreSpecs.carpetAreaSqft,
+    builtUpAreaSqft: coreSpecs.builtUpAreaSqft,
+    superBuiltUpAreaSqft: coreSpecs.superBuiltUpAreaSqft,
+    plotAreaSqft: coreSpecs.plotAreaSqft,
+    floorNumber: coreSpecs.floorNumber,
+    totalFloors: coreSpecs.totalFloors,
+    furnishingStatus: coreSpecs.furnishingStatus,
+    facing: coreSpecs.facing,
+    amenitiesCount: selectedAmenityIds.length,
+    media,
+    advertiserDisplayName: advertiserDisplayName || userContext.fullName,
+    hasPrivateAddress: privateAddress.trim().length >= 5,
+    hasDescription: description.trim().length >= 30,
+  };
+
+  const reviewCoverMedia = media.find((m) => m.isPrimary) ?? media[0] ?? null;
+
+  function getCategoryIcon(legacyCat: string | null | undefined) {
+    if (legacyCat === "RESIDENTIAL") return Home;
+    if (legacyCat === "PLOT_LAND") return Landmark;
+    if (legacyCat === "PG_COLIVING") return Users;
+    return Building2;
+  }
+
+  function renderSaveStatePill() {
+    return (
+      <div
+        data-testid="property-editor-save-state"
+        aria-live="polite"
+        className="flex items-center gap-2 text-xs"
+      >
+        {saving || submitting ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary-subtle px-2.5 py-0.5 font-semibold text-primary">
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            <span>{submitting ? "Publishing..." : "Saving..."}</span>
+          </span>
+        ) : stepError ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 font-semibold text-destructive">
+            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+            <span>Save Failed</span>
+          </span>
+        ) : isDirty ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+            <span>Unsaved changes</span>
+          </span>
+        ) : propertyId ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">
+            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+            <span>Saved{version ? ` · v${version}` : ""}</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-warm/70 px-2.5 py-0.5 font-medium text-muted-foreground">
+            New draft
+          </span>
+        )}
+      </div>
+    );
+  }
 
   if (submittedComplete && propertyId) {
     return (
-      <Card className="mx-auto max-w-2xl border-border bg-surface shadow-elevated">
+      <Card
+        data-testid="wizard-submission-confirmation"
+        className="mx-auto max-w-2xl overflow-hidden border-border bg-surface shadow-elevated"
+      >
+        <div className="h-1.5 w-full bg-primary" aria-hidden="true" />
         <CardContent className="space-y-5 p-6 text-center sm:p-10">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <div className="space-y-2">
-            <Badge variant={status === "ACTIVE" ? "success" : "warning"} className="mx-auto">
-              Status: {status.replaceAll("_", " ")}
-            </Badge>
-            <h2 className="font-display text-2xl font-bold text-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Badge variant={status === "ACTIVE" ? "success" : "warning"}>
+                Status: {status.replaceAll("_", " ")}
+              </Badge>
+              {referenceCode ? (
+                <Badge variant="outline" className="font-mono text-[11px]">
+                  Ref: {referenceCode}
+                </Badge>
+              ) : null}
+            </div>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
               {status === "ACTIVE"
                 ? "Property Published Live on property25"
                 : cmsConfig.submissionSuccessHeading}
             </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            {title.trim() ? (
+              <p className="text-sm font-semibold text-foreground">{title.trim()}</p>
+            ) : null}
+            <p className="mx-auto max-w-lg text-sm leading-relaxed text-muted-foreground">
               {status === "ACTIVE"
                 ? "Your listing is now live across public property search, city discovery, and its canonical property detail page."
                 : cmsConfig.submissionSuccessBody}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Button asChild variant="default">
+            <Button asChild variant="primary" size="lg">
               <Link href={dashboardHref}>
                 {isAdminSession ? "Back to Property Inventory" : "Manage My Properties"}
               </Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" size="lg">
               <Link href={previewHref}>
                 <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" />
                 Open Private Preview
               </Link>
             </Button>
             {propertySlug && status === "ACTIVE" ? (
-              <Button asChild variant="accent">
+              <Button asChild variant="secondary" size="lg">
                 <Link href={`/property/${propertySlug}`}>View Live Public Page</Link>
               </Button>
             ) : null}
@@ -930,7 +1050,7 @@ export function PropertyPostingWizard({
 
   return (
     <div
-      className="space-y-6 pb-20 sm:pb-6"
+      className="space-y-5 pb-24 sm:pb-6"
       onChange={() => {
         if (!isDirty) setIsDirty(true);
       }}
@@ -969,53 +1089,25 @@ export function PropertyPostingWizard({
         </div>
       ) : null}
 
-      {/* Desktop 9-Step Horizontal Stepper + Real Persistence Save State */}
-      <div className="rounded-xl border border-border bg-surface p-4 shadow-subtle">
+      {/* Mobile & Tablet Compact Top Progress Bar (Hidden on xl where vertical stepper rail shows) */}
+      <div className="rounded-xl border border-border bg-surface p-4 shadow-subtle xl:hidden">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-display font-bold text-primary">
+            <span className="font-display font-bold text-primary tabular-nums">
               Step {stepIndex + 1} of {WIZARD_STEPS.length}
             </span>
             <span className="text-muted-foreground">·</span>
-            <span className="font-medium text-muted-foreground">
+            <span className="font-semibold text-foreground">
               {WIZARD_STEPS[stepIndex]?.shortLabel}
             </span>
           </div>
-
-          <div
-            data-testid="property-editor-save-state"
-            aria-live="polite"
-            className="flex items-center gap-2 text-xs"
-          >
-            {saving || submitting ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-subtle px-2.5 py-0.5 font-semibold text-accent">
-                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                <span>{submitting ? "Publishing..." : "Saving..."}</span>
-              </span>
-            ) : stepError ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 font-semibold text-destructive">
-                <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                <span>Save Failed</span>
-              </span>
-            ) : isDirty ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                <span>Unsaved changes</span>
-              </span>
-            ) : propertyId ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                <span>Saved{version ? ` · v${version}` : ""}</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-section px-2.5 py-0.5 font-medium text-muted-foreground">
-                New draft
-              </span>
-            )}
-          </div>
+          <span className="font-mono text-xs font-semibold text-primary tabular-nums">
+            {Math.round(((stepIndex + 1) / WIZARD_STEPS.length) * 100)}%
+          </span>
         </div>
 
-        <div className="hidden items-center justify-between gap-1 overflow-x-auto lg:flex">
+        {/* Tablet Interactive Step Strip */}
+        <div className="hidden items-center justify-between gap-1 overflow-x-auto sm:flex">
           {WIZARD_STEPS.map((step, idx) => {
             const active = idx === stepIndex;
             const completed = idx < stepIndex;
@@ -1023,90 +1115,166 @@ export function PropertyPostingWizard({
               <button
                 key={step.key}
                 type="button"
+                aria-current={active ? "step" : undefined}
                 onClick={() => {
                   navigateToStep(idx);
                 }}
                 className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-colors",
+                  "flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors",
                   active
                     ? "bg-primary text-primary-foreground"
                     : completed
-                      ? "bg-accent-subtle/60 text-foreground hover:bg-accent-subtle"
+                      ? "bg-warm text-foreground hover:bg-primary-subtle"
                       : "text-muted-foreground hover:bg-surface-muted"
                 )}
               >
                 <span
                   className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
                     active
                       ? "bg-white text-primary"
                       : completed
-                        ? "bg-accent text-accent-foreground"
+                        ? "bg-primary text-white"
                         : "border border-border bg-surface text-muted-foreground"
                   )}
                 >
-                  {completed ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                  {completed ? <Check className="h-3 w-3" /> : idx + 1}
                 </span>
-                <span className="truncate text-xs font-semibold">{step.shortLabel}</span>
+                <span className="truncate text-[11px] font-semibold">{step.shortLabel}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Mobile Compact Progress Indicator */}
-        <div className="space-y-2 lg:hidden">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-foreground">
-              Step {stepIndex + 1} of {WIZARD_STEPS.length}: {currentStepGuidance?.title}
-            </span>
-            <span className="font-mono text-muted-foreground">
-              {Math.round(((stepIndex + 1) / WIZARD_STEPS.length) * 100)}%
-            </span>
-          </div>
+        {/* Mobile Progress Bar */}
+        <div className="space-y-2 sm:hidden">
+          <p className="truncate text-xs font-semibold text-foreground">
+            {currentStepGuidance?.title ?? currentStep.shortLabel}
+          </p>
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
             <div
-              className="h-full bg-accent transition-all duration-300"
+              className="h-full rounded-full bg-primary transition-all duration-300"
               style={{ width: `${((stepIndex + 1) / WIZARD_STEPS.length) * 100}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Main Step Card */}
-      <Card className="border-border bg-surface shadow-elevated">
-        <CardHeader className="border-b border-border pb-4">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-            <div>
-              <CardTitle className="font-display text-xl font-bold text-foreground">
-                {currentStepGuidance?.title ?? currentStep.shortLabel}
-              </CardTitle>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {currentStepGuidance?.subtitle}
-              </p>
+      {/* 3-Zone Responsive Guided Wizard Grid (xl: Vertical Stepper | Form Workspace | Live Preview) */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        {/* Left Sticky Desktop Vertical Stepper Rail */}
+        <aside
+          aria-label="Listing progress steps"
+          className="hidden xl:sticky xl:top-24 xl:col-span-3 xl:block"
+        >
+          <div className="rounded-2xl border border-border bg-surface p-4 shadow-subtle">
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-border/80 pb-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  Listing Studio
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-foreground tabular-nums">
+                  Step {stepIndex + 1} of {WIZARD_STEPS.length}
+                </p>
+              </div>
+              <span className="rounded-md bg-warm px-2 py-0.5 font-mono text-xs font-bold text-primary tabular-nums">
+                {Math.round(((stepIndex + 1) / WIZARD_STEPS.length) * 100)}%
+              </span>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={saving || submitting}
-              onClick={() => void persistListing("DRAFT")}
-              className="w-fit shrink-0 gap-1.5"
-            >
-              {saving ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Save className="h-3.5 w-3.5" />
-              )}
-              <span>{saving ? "Saving…" : "Save Draft"}</span>
-            </Button>
+
+            <nav aria-label="Wizard steps" className="space-y-1">
+              {WIZARD_STEPS.map((step, idx) => {
+                const active = idx === stepIndex;
+                const completed = idx < stepIndex;
+                return (
+                  <button
+                    key={step.key}
+                    type="button"
+                    aria-current={active ? "step" : undefined}
+                    onClick={() => navigateToStep(idx)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors",
+                      active
+                        ? "bg-primary text-primary-foreground shadow-subtle"
+                        : completed
+                          ? "bg-warm/60 font-semibold text-foreground hover:bg-warm"
+                          : "text-muted-foreground hover:bg-surface-muted/60 hover:text-foreground"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                        active
+                          ? "bg-white text-primary"
+                          : completed
+                            ? "bg-primary text-white"
+                            : "border border-border bg-surface text-muted-foreground"
+                      )}
+                    >
+                      {completed ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                    </span>
+                    <span className="truncate font-semibold">{step.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="mt-4 border-t border-border/80 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+              Progress is saved to your account whenever you click <strong className="font-semibold text-foreground">Save Draft</strong>.
+            </div>
           </div>
-          {currentStepGuidance?.helperTip ? (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-surface-muted/50 px-3 py-1.5 text-xs text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-              <span>{currentStepGuidance.helperTip}</span>
-            </p>
-          ) : null}
-        </CardHeader>
+        </aside>
+
+        {/* Center Main Step Form Card */}
+        <div className="xl:col-span-6">
+          <Card className="border-border bg-surface shadow-elevated">
+            <CardHeader className="border-b border-border pb-4">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                      Step {stepIndex + 1} of {WIZARD_STEPS.length} · {currentStep.shortLabel}
+                    </p>
+                    {renderSaveStatePill()}
+                  </div>
+                  <CardTitle className="mt-1 font-display text-xl font-extrabold tracking-tight text-foreground">
+                    {currentStepGuidance?.title ?? currentStep.shortLabel}
+                  </CardTitle>
+                  {currentStepGuidance?.subtitle ? (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {currentStepGuidance.subtitle}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <MobileListingPreviewDialog
+                    data={previewData}
+                    onJumpToStep={(idx) => navigateToStep(idx)}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={saving || submitting}
+                    onClick={() => void persistListing("DRAFT")}
+                    className="gap-1.5"
+                  >
+                    {saving ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Save className="h-3.5 w-3.5" />
+                    )}
+                    <span>{saving ? "Saving…" : "Save Draft"}</span>
+                  </Button>
+                </div>
+              </div>
+              {currentStepGuidance?.helperTip ? (
+                <p className="mt-3 inline-flex items-start gap-2 rounded-lg border border-border/80 bg-warm/70 px-3 py-2 text-xs leading-relaxed text-ink-slate">
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                  <span>{currentStepGuidance.helperTip}</span>
+                </p>
+              ) : null}
+            </CardHeader>
 
         <CardContent className="space-y-6 p-5 sm:p-6">
           {stepError ? (
@@ -1138,22 +1306,26 @@ export function PropertyPostingWizard({
                     code: "BUY",
                     title: "Sell Property",
                     desc: "Outright residential apartment, house, villa, plot, commercial, or industrial sale.",
+                    icon: Tag,
                   },
                   {
                     code: "RENT",
                     title: "Rent / PG Accommodation",
                     desc: "Monthly residential apartment, house, shop rental, or PG / co-living beds.",
+                    icon: KeyRound,
                   },
                   {
                     code: "LEASE",
                     title: "Commercial / Land Lease",
                     desc: "Structured office, retail, coworking, warehouse, or industrial lease.",
+                    icon: Briefcase,
                   },
                 ] as const
               )
                 .filter((opt) => limits.allowedPurposes.includes(opt.code))
                 .map((opt) => {
                   const active = purpose === opt.code;
+                  const Icon = opt.icon;
                   return (
                     <button
                       key={opt.code}
@@ -1168,13 +1340,31 @@ export function PropertyPostingWizard({
                         setIsDirty(true);
                       }}
                       className={cn(
-                        "flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-all",
+                        "flex flex-col items-start gap-2.5 rounded-2xl border p-5 text-left transition-all",
                         active
-                          ? "border-primary bg-primary/5 ring-2 ring-primary"
-                          : "border-border bg-surface hover:border-accent/50 hover:bg-surface-muted/40"
+                          ? "border-primary bg-primary-subtle/50 ring-2 ring-primary"
+                          : "border-border bg-surface hover:border-primary/40 hover:bg-warm/40"
                       )}
                     >
-                      <Badge variant={active ? "accent" : "outline"}>{opt.code}</Badge>
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span
+                          className={cn(
+                            "flex h-9 w-9 items-center justify-center rounded-xl",
+                            active
+                              ? "bg-primary text-white"
+                              : "bg-warm text-slate-blue-700"
+                          )}
+                        >
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        {active ? (
+                          <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                        ) : (
+                          <Badge variant="outline" className="text-[10px]">
+                            {opt.code}
+                          </Badge>
+                        )}
+                      </div>
                       <p className="font-display text-base font-bold text-foreground">
                         {opt.title}
                       </p>
@@ -1191,12 +1381,13 @@ export function PropertyPostingWizard({
           {stepIndex === 1 ? (
             <div className="space-y-6">
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                   1. Property Category
                 </p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {eligibleCategories.map((cat) => {
                     const active = selectedCategory?.id === cat.id;
+                    const CatIcon = getCategoryIcon(cat.legacyCategory);
                     return (
                       <button
                         key={cat.id}
@@ -1208,18 +1399,24 @@ export function PropertyPostingWizard({
                           setIsDirty(true);
                         }}
                         className={cn(
-                          "flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition",
+                          "flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition",
                           active
-                            ? "border-primary bg-primary/5 ring-1 ring-primary"
-                            : "border-border bg-surface hover:bg-surface-muted/40"
+                            ? "border-primary bg-primary-subtle/50 ring-1 ring-primary"
+                            : "border-border bg-surface hover:border-primary/40 hover:bg-warm/40"
                         )}
                       >
-                        <Building2
-                          className={cn(
-                            "h-4 w-4",
-                            active ? "text-accent" : "text-muted-foreground"
-                          )}
-                        />
+                        <div className="flex w-full items-center justify-between">
+                          <CatIcon
+                            className={cn(
+                              "h-4 w-4",
+                              active ? "text-primary" : "text-slate-blue-700"
+                            )}
+                            aria-hidden="true"
+                          />
+                          {active ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                          ) : null}
+                        </div>
                         <span className="text-sm font-semibold text-foreground">
                           {cat.name}
                         </span>
@@ -1230,10 +1427,10 @@ export function PropertyPostingWizard({
               </div>
 
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                   2. Exact Property Type / Subtype
                 </p>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {eligibleSubtypes.map((pt) => {
                     const active = selectedSubtype?.id === pt.id;
                     return (
@@ -1248,13 +1445,13 @@ export function PropertyPostingWizard({
                         className={cn(
                           "flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-sm transition",
                           active
-                            ? "border-accent bg-accent-subtle/60 font-semibold text-foreground ring-1 ring-accent"
-                            : "border-border bg-surface hover:bg-surface-muted/40"
+                            ? "border-primary bg-primary-subtle/50 font-semibold text-foreground ring-1 ring-primary"
+                            : "border-border bg-surface hover:border-primary/40 hover:bg-warm/40"
                         )}
                       >
                         <span>{pt.name}</span>
                         {active ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         ) : null}
                       </button>
                     );
@@ -1263,8 +1460,8 @@ export function PropertyPostingWizard({
               </div>
 
               {subtypeHint ? (
-                <div className="rounded-xl border border-accent/25 bg-accent-subtle/35 p-4 text-xs leading-relaxed text-foreground">
-                  <strong className="block text-accent">
+                <div className="rounded-xl border border-primary/20 bg-warm/70 p-4 text-xs leading-relaxed text-foreground">
+                  <strong className="block font-semibold text-primary">
                     Guidance for {selectedSubtype?.name}:
                   </strong>
                   <span>{subtypeHint}</span>
@@ -1278,7 +1475,7 @@ export function PropertyPostingWizard({
             <div className="space-y-5">
               {locationError && <p role="alert" className="text-sm text-destructive">{locationError}</p>}
               {/* Row 1: State / Union Territory -> District -> Search City/Town */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="posting-state-select"
@@ -1370,7 +1567,7 @@ export function PropertyPostingWizard({
                   </select>
                 </div>
 
-                <div>
+                <div className="sm:col-span-2">
                   <label
                     htmlFor="posting-city-search"
                     className="mb-1.5 block text-xs font-medium text-muted-foreground"
@@ -1561,9 +1758,9 @@ export function PropertyPostingWizard({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border bg-surface-muted/35 p-4">
+              <div className="rounded-xl border border-border bg-warm/60 p-4">
                 <label htmlFor="posting-private-address" className="mb-2 flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <Lock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>Full Street / Flat Address (Private — Never Shown Publicly) *</span>
                 </label>
                 <textarea
@@ -1676,13 +1873,15 @@ export function PropertyPostingWizard({
                     />
                   </div>
                   {numericPrice > 0 ? (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-accent">
-                      <span className="font-semibold">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-warm/80 px-3 py-2 text-xs text-primary">
+                      <span className="font-semibold tabular-nums">
                         Display Preview: {formatIndianPrice(numericPrice).compactFormatted} (
                         {formatIndianPrice(numericPrice).fullFormatted})
                       </span>
                       {computedRateLabel ? (
-                        <Badge variant="outline">{computedRateLabel}</Badge>
+                        <Badge variant="outline" className="bg-surface text-foreground">
+                          {computedRateLabel}
+                        </Badge>
                       ) : null}
                     </div>
                   ) : null}
@@ -1810,7 +2009,7 @@ export function PropertyPostingWizard({
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Select Verified Property &amp; Society Amenities ({selectedAmenityIds.length} Selected)
                 </p>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {amenities.map((amenity) => {
                     const checked = selectedAmenityIds.includes(amenity.id);
                     return (
@@ -1819,8 +2018,8 @@ export function PropertyPostingWizard({
                         className={cn(
                           "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition",
                           checked
-                            ? "border-accent bg-accent-subtle/50 font-semibold text-foreground"
-                            : "border-border bg-surface hover:bg-surface-muted/40"
+                            ? "border-primary bg-primary-subtle/50 font-semibold text-foreground"
+                            : "border-border bg-surface hover:bg-warm/40"
                         )}
                       >
                         <Checkbox
@@ -1915,12 +2114,22 @@ export function PropertyPostingWizard({
             <div className="space-y-5">
               {isPaidBroker && !userContext.roles.includes("OWNER") && <ListingDocumentationEditor propertyId={propertyId ?? null} />}
               <div>
-                <label
-                  htmlFor="posting-title"
-                  className="mb-1.5 block text-xs font-medium text-muted-foreground"
-                >
-                  Property Headline / Title (Min 10 characters) *
-                </label>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="posting-title"
+                    className="block text-xs font-medium text-muted-foreground"
+                  >
+                    Property Headline / Title (Min 10 characters) *
+                  </label>
+                  <span
+                    className={cn(
+                      "font-mono text-[11px] tabular-nums",
+                      title.trim().length >= 10 ? "text-emerald-700" : "text-muted-foreground"
+                    )}
+                  >
+                    {title.length}/160
+                  </span>
+                </div>
                 <Input
                   id="posting-title"
                   maxLength={160}
@@ -1933,12 +2142,24 @@ export function PropertyPostingWizard({
               </div>
 
               <div>
-                <label
-                  htmlFor="posting-description"
-                  className="mb-1.5 block text-xs font-medium text-muted-foreground"
-                >
-                  Detailed Property Description (Min 30 characters) *
-                </label>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="posting-description"
+                    className="block text-xs font-medium text-muted-foreground"
+                  >
+                    Detailed Property Description (Min 30 characters) *
+                  </label>
+                  <span
+                    className={cn(
+                      "font-mono text-[11px] tabular-nums",
+                      description.trim().length >= 30
+                        ? "text-emerald-700"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {description.length}/6000
+                  </span>
+                </div>
                 <textarea
                   id="posting-description"
                   rows={5}
@@ -2067,12 +2288,13 @@ export function PropertyPostingWizard({
           {/* STEP 9: REVIEW & SUBMIT */}
           {stepIndex === 8 ? (
             <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-5 rounded-2xl border border-border bg-surface-muted/30 p-5 md:grid-cols-12">
+              {/* Highlighted Listing Summary Banner */}
+              <div className="grid grid-cols-1 gap-5 rounded-2xl border border-border bg-warm/60 p-5 md:grid-cols-12">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-muted md:col-span-5">
-                  {media[0] ? (
+                  {reviewCoverMedia ? (
                     <Image
-                      src={media[0].url}
-                      alt={media[0].altText || title || "Property preview"}
+                      src={reviewCoverMedia.url}
+                      alt={reviewCoverMedia.altText || title || "Property preview"}
                       fill
                       unoptimized
                       sizes="(max-width: 768px) 100vw, 40vw"
@@ -2087,59 +2309,148 @@ export function PropertyPostingWizard({
 
                 <div className="space-y-3 md:col-span-7">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="accent">{purpose}</Badge>
+                    <span className="rounded-md bg-primary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
+                      {purpose}
+                    </span>
                     <Badge variant="outline">
                       {selectedCategory?.name} · {selectedSubtype?.name}
                     </Badge>
                     <Badge variant="secondary">{media.length} Media Files</Badge>
                   </div>
 
-                  <h3 className="font-display text-lg font-bold text-foreground sm:text-xl">
+                  <h3 className="font-display text-lg font-extrabold text-foreground sm:text-xl">
                     {title || `${selectedSubtype?.name ?? "Property"} Listing Preview`}
                   </h3>
 
                   <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
                     <span>
-                      {[selectedLocality?.name, selectedCity?.name]
+                      {[selectedLocality?.name || customLocalityName.trim(), selectedCity?.name]
                         .filter(Boolean)
                         .join(", ")}
                     </span>
                   </p>
 
-                  <p className="font-display text-2xl font-bold text-foreground">
+                  <p className="font-display text-2xl font-extrabold text-foreground tabular-nums">
                     {numericPrice > 0
-                      ? `${formatIndianPrice(numericPrice).compactFormatted}${purpose !== "BUY" ? " / mo" : ""
-                      }`
+                      ? `${formatIndianPrice(numericPrice).compactFormatted}${purpose !== "BUY" ? " / mo" : ""}`
                       : "Price Pending"}
                   </p>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-3">
-                    {coreSpecs.bedrooms ? <span>{coreSpecs.bedrooms} BHK</span> : null}
-                    {coreSpecs.carpetAreaSqft ? (
-                      <span>{coreSpecs.carpetAreaSqft} sq.ft. Carpet</span>
+                  <div className="flex flex-wrap gap-2 text-xs text-ink-slate">
+                    {listingKind.isResidential && coreSpecs.bedrooms ? (
+                      <span className="rounded bg-surface px-2 py-0.5">{coreSpecs.bedrooms} BHK</span>
                     ) : null}
-                    {coreSpecs.plotAreaSqft ? (
-                      <span>{coreSpecs.plotAreaSqft} sq.ft. Plot</span>
+                    {!listingKind.isPlot && coreSpecs.carpetAreaSqft ? (
+                      <span className="rounded bg-surface px-2 py-0.5">
+                        {coreSpecs.carpetAreaSqft} sq.ft. Carpet
+                      </span>
                     ) : null}
-                    <span>{selectedAmenityIds.length} Amenities</span>
-                    <span>By {advertiserDisplayName || userContext.fullName}</span>
+                    {listingKind.isPlot && coreSpecs.plotAreaSqft ? (
+                      <span className="rounded bg-surface px-2 py-0.5">
+                        {coreSpecs.plotAreaSqft} sq.ft. Plot
+                      </span>
+                    ) : null}
+                    <span className="rounded bg-surface px-2 py-0.5">
+                      {selectedAmenityIds.length} Amenities
+                    </span>
+                    <span className="rounded bg-surface px-2 py-0.5">
+                      By {advertiserDisplayName || userContext.fullName}
+                    </span>
                   </div>
                 </div>
               </div>
 
+              {/* Structured Section-by-Section Review with Direct Edit Jump Buttons */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    label: "Purpose & Category",
+                    value: `${purpose} · ${selectedCategory?.name ?? "—"} · ${selectedSubtype?.name ?? "—"}`,
+                    targetStep: 1,
+                  },
+                  {
+                    label: "Location & Privacy",
+                    value: `${[societyName.trim(), selectedLocality?.name || customLocalityName.trim(), selectedCity?.name, pincode.trim()].filter(Boolean).join(", ") || "Pending"} (Private address saved)`,
+                    targetStep: 2,
+                  },
+                  {
+                    label: "Specifications",
+                    value:
+                      [
+                        listingKind.isResidential && coreSpecs.bedrooms ? `${coreSpecs.bedrooms} BHK` : null,
+                        !listingKind.isPlot && coreSpecs.carpetAreaSqft ? `${coreSpecs.carpetAreaSqft} sq.ft. Carpet` : null,
+                        listingKind.isPlot && coreSpecs.plotAreaSqft ? `${coreSpecs.plotAreaSqft} sq.ft. Plot` : null,
+                        coreSpecs.facing ? `${coreSpecs.facing.replaceAll("_", " ")} Facing` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "Core specifications captured",
+                    targetStep: 3,
+                  },
+                  {
+                    label: "Pricing & Possession",
+                    value: `${numericPrice > 0 ? formatIndianPrice(numericPrice).compactFormatted : "Pending"}${isPriceNegotiable ? " (Negotiable)" : ""} · ${possessionStatus.replaceAll("_", " ")}`,
+                    targetStep: 4,
+                  },
+                  {
+                    label: "Amenities & Media",
+                    value: `${selectedAmenityIds.length} amenities · ${media.length} media file(s)`,
+                    targetStep: 6,
+                  },
+                  {
+                    label: "Headline & Contact",
+                    value: `${advertiserDisplayName || userContext.fullName} · ${contactPreference.replaceAll("_", " ")}`,
+                    targetStep: 7,
+                  },
+                ].map((section) => (
+                  <div
+                    key={section.label}
+                    className="flex items-start justify-between gap-3 rounded-xl border border-border bg-surface p-3.5"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+                        {section.label}
+                      </p>
+                      <p className="text-xs leading-relaxed text-foreground">
+                        {section.value}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Edit ${section.label}`}
+                      onClick={() => navigateToStep(section.targetStep)}
+                      className="h-7 shrink-0 gap-1 px-2 text-xs font-semibold text-primary hover:bg-primary-subtle"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      <span>Edit</span>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Honest Checkout, Moderation & Privacy Disclosure */}
               <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-muted-foreground">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-foreground">
                     {isAdminSession
                       ? "Direct Super Admin Publication & Privacy Guarantee"
-                      : "Moderation & Privacy Guarantee"}
+                      : isPaidBroker
+                        ? userContext.roles.includes("OWNER")
+                          ? "Owner Listing Checkout (₹99 / 30 days) & Moderation Review"
+                          : "Broker Batch Checkout (₹25 / listing · min 5) & Moderation Review"
+                        : "Moderation & Privacy Guarantee"}
                   </p>
                   <p className="mt-0.5">
                     {isAdminSession
                       ? "Authorized Super Admin submissions publish directly to the live property25 marketplace. Private street address and direct contact credentials are never published on public pages."
-                      : "Submitting places your listing in the moderator verification queue. Private street address and direct contact credentials are never published on public pages."}
+                      : isPaidBroker
+                        ? userContext.roles.includes("OWNER")
+                          ? "Continuing saves your draft and opens the ₹99 / 30-day owner listing checkout (or submits directly if already paid). After checkout, listings enter our moderation verification queue before going live."
+                          : "Continuing saves your draft and adds it to your ₹25 / listing broker checkout batch (minimum 5 listings = ₹125 per batch). After checkout, listings enter our moderation verification queue before going live."
+                        : "Submitting places your listing in the moderator verification queue. Private street address and direct contact credentials are never published on public pages."}
                   </p>
                 </div>
               </div>
@@ -2166,9 +2477,9 @@ export function PropertyPostingWizard({
               {stepIndex < WIZARD_STEPS.length - 1 ? (
                 <Button
                   type="button"
-                  variant="default"
+                  variant="primary"
                   onClick={() => {
-                    navigateToStep(Math.min(WIZARD_STEPS.length-1,stepIndex+1));
+                    navigateToStep(Math.min(WIZARD_STEPS.length - 1, stepIndex + 1));
                   }}
                   className="gap-1.5"
                 >
@@ -2178,34 +2489,59 @@ export function PropertyPostingWizard({
               ) : (
                 <Button
                   type="button"
-                  variant="accent"
+                  variant="primary"
+                  size="lg"
                   disabled={submitting || saving}
                   onClick={() => void persistListing("SUBMIT")}
-                  className="gap-2 font-semibold"
+                  className="gap-2 font-semibold shadow-subtle"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Send className="h-4 w-4" />
                   )}
-                  <span>{isPaidBroker ? userContext.roles.includes("OWNER") ? "Save & continue" : "Save & add to listing batch" : cmsConfig.ctaButtonLabel}</span>
+                  <span>
+                    {isPaidBroker
+                      ? userContext.roles.includes("OWNER")
+                        ? "Save & continue"
+                        : "Save & add to listing batch"
+                      : cmsConfig.ctaButtonLabel}
+                  </span>
                 </Button>
               )}
             </div>
           </div>
         </CardContent>
       </Card>
+        </div>
+
+        {/* Right Sticky Desktop Live Preview + Completeness Column */}
+        <aside
+          aria-label="Live property listing preview"
+          className="hidden space-y-4 xl:sticky xl:top-24 xl:col-span-3 xl:block"
+        >
+          <PropertyListingPreview
+            data={previewData}
+            onJumpToStep={(idx) => navigateToStep(idx)}
+          />
+          <ListingCompletenessIndicator
+            data={previewData}
+            requireCoverImage={limits.requireCoverImage}
+            onJumpToStep={(idx) => navigateToStep(idx)}
+          />
+        </aside>
+      </div>
 
       {/* Bottom Sticky Mobile Navigation — Safe-Area & 44px Touch Ergonomics */}
       <div
         data-testid="mobile-wizard-action-bar"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-2 border-t border-border bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-elevated backdrop-blur-sm sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-2 border-t border-border bg-surface/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-elevated backdrop-blur-sm sm:hidden"
       >
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="h-11 px-3.5"
+          className="h-11 px-3"
           disabled={stepIndex === 0}
           onClick={() => {
             setStepError(null);
@@ -2218,7 +2554,7 @@ export function PropertyPostingWizard({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-11 px-3 font-semibold text-accent"
+          className="h-11 px-2.5 font-semibold text-primary"
           disabled={saving}
           onClick={() => void persistListing("DRAFT")}
         >
@@ -2227,11 +2563,11 @@ export function PropertyPostingWizard({
         {stepIndex < WIZARD_STEPS.length - 1 ? (
           <Button
             type="button"
-            variant="default"
+            variant="primary"
             size="sm"
             className="h-11 px-4 font-semibold"
             onClick={() => {
-              navigateToStep(Math.min(WIZARD_STEPS.length-1,stepIndex+1));
+              navigateToStep(Math.min(WIZARD_STEPS.length - 1, stepIndex + 1));
             }}
           >
             Next
@@ -2239,13 +2575,19 @@ export function PropertyPostingWizard({
         ) : (
           <Button
             type="button"
-            variant="accent"
+            variant="primary"
             size="sm"
             className="h-11 px-4 font-semibold"
-            disabled={submitting}
+            disabled={submitting || saving}
             onClick={() => void persistListing("SUBMIT")}
           >
-            {submitting || saving ? "Saving..." : isPaidBroker ? userContext.roles.includes("OWNER") ? "Continue" : "Add to batch" : "Submit"}
+            {submitting || saving
+              ? "Saving..."
+              : isPaidBroker
+                ? userContext.roles.includes("OWNER")
+                  ? "Continue"
+                  : "Add to batch"
+                : "Submit"}
           </Button>
         )}
       </div>

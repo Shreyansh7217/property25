@@ -3,6 +3,7 @@ import { DiscoveryBreadcrumb } from "@/components/discovery/discovery-primitives
 import { CompareWorkspace } from "@/components/compare/compare-workspace";
 import { getComparePageBootstrapData } from "@/modules/compare/service";
 import { getPublishedSeoGlobalConfig } from "@/modules/seo/service";
+import { serializeSafeJsonLd } from "@/modules/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +97,7 @@ export default async function ComparePropertiesPage({ searchParams }: PageProps)
     <div className="min-h-screen bg-section pb-16 pt-6 sm:pt-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(jsonLd) }}
       />
 
       <div className="mx-auto max-w-[1440px] space-y-5 px-4 sm:px-6 lg:px-8">

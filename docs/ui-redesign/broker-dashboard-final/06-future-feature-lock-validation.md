@@ -1,0 +1,7 @@
+# 06 — Future Feature Lock Validation
+
+All **25** Broker Operating System features registered during Bonus Prompt 34.1 remain strictly governed by [`src/lib/broker/broker-feature-registry.ts`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/lib/broker/broker-feature-registry.ts) and verified by [`tests/phase34-1-broker-upcoming-features.test.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/tests/phase34-1-broker-upcoming-features.test.tsx) (`6/6 PASS`):
+- **`1 AVAILABLE`:** `team-management` (live at `/dashboard/broker/agency*`).
+- **`6 PARTIALLY_IMPLEMENTED`:** `calendar-and-reminders`, `customer-activity-timeline`, `property-expiry-renewal`, `public-broker-profile`, `lead-assignment`, `advanced-team-performance` — all live routes preserved unlocked, with planned enhancements transparently surfaced in `/dashboard/broker/upcoming-features` and `BrokerComingSoonDialog`.
+- **`18 COMING_SOON`:** All 18 genuinely unavailable capabilities remain locked with right-aligned `Lock` icons, `Coming soon` hover tooltips, bespoke conceptual previews, honest unavailability copy, zero API requests, zero URL navigation, zero payment triggers, zero AI/telephony/WhatsApp provider connections, and zero fake waitlists or release dates.
+- **Rollout Gate Intact:** `src/modules/features/registry.ts`, `src/modules/features/service.ts`, and `src/modules/whatsapp-ai/rollout-gate.ts` remain unmodified.

@@ -66,7 +66,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
             return (
               <p
                 key={key}
-                className="text-[15px] leading-[1.78] text-ink-slate sm:text-base"
+                className="break-words text-[15px] leading-[1.78] text-ink-slate sm:text-base"
               >
                 {block.text}
               </p>
@@ -104,7 +104,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
             return (
               <blockquote
                 key={key}
-                className="rounded-2xl border border-border border-l-4 border-l-accent bg-warm p-6 text-primary"
+                className="rounded-2xl border border-border border-l-4 border-l-primary bg-warm p-6 text-foreground"
               >
                 <p className="font-display text-lg font-medium italic leading-relaxed">
                   &ldquo;{block.quote}&rdquo;
@@ -119,13 +119,13 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
 
           case "callout": {
             const toneStyles: Record<string, string> = {
-              info: "border-accent/25 bg-accent-subtle/50 text-primary",
+              info: "border-primary/20 bg-warm/70 text-foreground",
               warning: "border-amber-200 bg-amber-50 text-amber-950",
               tip: "border-emerald-200 bg-emerald-50 text-emerald-950",
-              disclaimer: "border-border bg-section text-primary",
+              disclaimer: "border-border bg-section text-foreground",
             };
             const badgeStyles: Record<string, string> = {
-              info: "bg-accent/15 text-accent",
+              info: "bg-primary-subtle text-primary",
               warning: "bg-amber-200/80 text-amber-900",
               tip: "bg-emerald-100 text-emerald-800",
               disclaimer: "bg-surface-muted text-muted-foreground",
@@ -182,12 +182,12 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
                 className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-subtle"
               >
                 <table className="min-w-full divide-y divide-border text-left text-sm">
-                  <thead className="bg-section">
+                  <thead className="bg-warm/65">
                     <tr>
                       {block.headers.map((header, hIdx) => (
                         <th
                           key={hIdx}
-                          className="px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-primary"
+                          className="px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-foreground"
                         >
                           {header}
                         </th>
@@ -196,9 +196,9 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
                   </thead>
                   <tbody className="divide-y divide-border/70">
                     {block.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-section/50">
+                      <tr key={rIdx} className="hover:bg-warm/30">
                         {row.map((cell, cIdx) => (
-                          <td key={cIdx} className="px-4 py-3 text-muted-foreground">
+                          <td key={cIdx} className="break-words px-4 py-3 text-ink-slate">
                             {cell}
                           </td>
                         ))}
@@ -233,17 +233,17 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
             return (
               <div
                 key={key}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-primary bg-primary p-6 text-white sm:flex-row sm:items-center"
+                className="p25-inverse flex flex-col justify-between gap-4 rounded-2xl border border-inverse bg-inverse p-6 text-inverse-foreground shadow-card sm:flex-row sm:items-center"
               >
                 <div>
                   <h4 className="font-display text-lg font-bold text-white">{block.heading}</h4>
                   {block.description ? (
-                    <p className="mt-1 text-sm text-slate-300">{block.description}</p>
+                    <p className="mt-1 text-sm text-inverse-foreground/85">{block.description}</p>
                   ) : null}
                 </div>
                 <Link
                   href={block.buttonHref}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-primary-hover"
                 >
                   <span>{block.buttonLabel}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

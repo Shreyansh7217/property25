@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Concept Direction A: Modern Indian Marketplace</title>
+  <style>
+    @font-face {
+      font-family: "InterLocal";
+      src: url("../../../../src/app/fonts/Inter-Variable.ttf") format("truetype");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ManropeLocal";
+      src: url("../../../../src/app/fonts/Manrope-Variable.ttf") format("truetype");
+      font-weight: 500 800;
+      font-display: swap;
+    }
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-hover: #560C21;
+      --burgundy-tint: #F7ECEF;
+      --slate-blue: #2F4A64;
+      --slate-blue-hover: #243A4F;
+      --slate-blue-tint: #EBF0F4;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --deep-slate: #1E2936;
+      --muted: #526170;
+      --surface: #FFFFFF;
+      --surface-subtle: #F4F5F7;
+      --success: #18794E;
+      --success-tint: #E8F6EE;
+      --font-sans: "InterLocal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "ManropeLocal", "InterLocal", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--deep-slate);
+      background: var(--surface);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; background: none; border: none; }
+
+    /* Concept Disclosure Ribbon */
+    .concept-banner {
+      background: var(--deep-slate);
+      color: var(--ivory);
+      font-size: 12px;
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .concept-banner strong { color: #FFFFFF; }
+    .concept-pill {
+      background: rgba(248, 244, 234, 0.14);
+      border: 1px solid rgba(248, 244, 234, 0.25);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Two-tier Indian Marketplace Header */
+    .top-utility {
+      background: var(--slate-blue);
+      color: #FFFFFF;
+      font-size: 12.5px;
+    }
+    .top-utility-inner {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .utility-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: rgba(255,255,255,0.88);
+    }
+    .utility-links a:hover { color: #FFFFFF; text-decoration: underline; }
+
+    .main-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--soft-gray);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--deep-slate);
+    }
+    .brand-wordmark span { color: var(--burgundy); }
+
+    .city-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--soft-gray);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 8px;
+    }
+    .nav-links a {
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      border-radius: 6px;
+    }
+    .nav-links a:hover { background: var(--surface-subtle); color: var(--burgundy); }
+    .nav-links a.active { color: var(--burgundy); background: var(--burgundy-tint); }
+
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-ghost {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-blue);
+      border: 1px solid var(--soft-gray);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--burgundy);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--burgundy-hover); }
+    .tag-fee {
+      background: var(--ivory);
+      color: var(--burgundy);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Compact Utility Search-First Hero (Above-the-fold Inventory Visible!) */
+    .search-hero {
+      background: linear-gradient(180deg, var(--ivory) 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--soft-gray);
+      padding: 28px 0 30px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--deep-slate);
+    }
+    .hero-sub {
+      margin-top: 6px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .coverage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-blue);
+      white-space: nowrap;
+    }
+
+    /* Search Widget */
+    .search-shell {
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(30, 41, 54, 0.07);
+      overflow: hidden;
+    }
+    .intent-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--soft-gray);
+      overflow-x: auto;
+    }
+    .intent-tab {
+      padding: 9px 16px 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+      min-height: 42px;
+    }
+    .intent-tab.active {
+      color: var(--burgundy);
+      border-bottom-color: var(--burgundy);
+    }
+    .search-bar-row {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr) 150px 145px 152px;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .field-box {
+      height: 46px;
+      border: 1px solid var(--soft-gray);
+      border-radius: 9px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--deep-slate);
+      background: var(--surface);
+    }
+    .field-box.input-field {
+      justify-content: flex-start;
+      color: var(--muted);
+    }
+    .field-box strong { font-weight: 600; color: var(--deep-slate); }
+    .search-cta {
+      height: 46px;
+      border-radius: 9px;
+      background: var(--burgundy);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--soft-gray);
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-chip {
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      color: var(--deep-slate);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .quick-chip.secondary {
+      color: var(--slate-blue);
+      border-color: rgba(47, 74, 100, 0.3);
+      background: var(--slate-blue-tint);
+    }
+
+    /* Quick Category Strip (Immediately visible above the fold!) */
+    .category-strip {
+      padding: 24px 0 12px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--slate-blue);
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--deep-slate);
+    }
+    .link-more {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--burgundy);
+      white-space: nowrap;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .cat-tile {
+      position: relative;
+      height: 124px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--soft-gray);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      color: #FFFFFF;
+    }
+    .cat-tile img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .cat-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(30,41,54,0.12) 0%, rgba(30,41,54,0.82) 100%);
+      z-index: 1;
+    }
+    .cat-tile > * { position: relative; z-index: 2; }
+    .cat-tile h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .cat-tile p { font-size: 12px; color: rgba(255,255,255,0.86); }
+
+    /* Property Listings Section */
+    .listings-section {
+      padding: 28px 0 44px;
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .pill-btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--soft-gray);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: var(--deep-slate);
+      color: #FFFFFF;
+      border-color: var(--deep-slate);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .prop-card {
+      border: 1px solid var(--soft-gray);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(30,41,54,0.04);
+    }
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-verified {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.95);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(24,121,78,0.2);
+    }
+    .btn-save {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--soft-gray);
+      color: var(--deep-slate);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .photo-count {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(30,41,54,0.82);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price-main {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--deep-slate);
+      font-variant-numeric: tabular-nums;
+    }
+    .price-rate {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--slate-blue-tint);
+      color: var(--slate-blue);
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--deep-slate);
+      line-height: 1.3;
+    }
+    .card-loc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid #E5E8EC;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .spec-item span {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .spec-item strong {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--deep-slate);
+    }
+    .card-footer {
+      margin-top: auto;
+      padding: 12px 16px;
+      border-top: 1px solid var(--soft-gray);
+      background: #FCFBF8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lister-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .lister-meta strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--deep-slate);
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-sm-sec {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--slate-blue);
+      color: var(--slate-blue);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-sm-pri {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      background: var(--burgundy);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Owner & Broker Band */
+    .seller-band {
+      background: var(--ivory);
+      border-top: 1px solid var(--soft-gray);
+      border-bottom: 1px solid var(--soft-gray);
+      padding: 36px 0;
+    }
+    .seller-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .seller-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .seller-card {
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .seller-card h4 { font-family: var(--font-display); font-size: 15px; font-weight: 800; color: var(--deep-slate); }
+    .seller-card p { font-size: 12.5px; color: var(--muted); margin: 4px 0 10px; }
+
+    /* Mobile Bottom Bar (hidden on desktop) */
+    .mobile-bottom-nav { display: none; }
+    .mobile-menu-btn { display: none; }
+
+    @media (max-width: 900px) {
+      .top-utility { display: none; }
+      .nav-links, .city-btn, .btn-ghost { display: none; }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        border: 1px solid var(--soft-gray);
+        color: var(--deep-slate);
+        font-size: 20px;
+      }
+      .wrap { padding: 0 16px; }
+      .header-inner { height: 60px; gap: 10px; }
+      .brand img { width: 30px; height: 30px; }
+      .brand-wordmark { font-size: 18px; }
+      .btn-primary { height: 40px; padding: 0 12px; font-size: 13px; }
+      .tag-fee { display: none; }
+      .hero-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .hero-title { font-size: 23px; }
+      .coverage-badge { font-size: 11.5px; padding: 6px 10px; }
+      .search-bar-row { grid-template-columns: 1fr; gap: 8px; }
+      .search-shell { max-width: 100%; }
+      .intent-tabs { scrollbar-width: none; }
+      .field-box { min-width: 0; }
+      .field-box.input-field { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .cat-tile { height: 104px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .seller-grid { grid-template-columns: 1fr; }
+      .seller-cards { grid-template-columns: 1fr; }
+      body { padding-bottom: 68px; }
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 62px;
+        background: var(--surface);
+        border-top: 1px solid var(--soft-gray);
+        z-index: 50;
+      }
+      .mobile-bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        gap: 3px;
+      }
+      .mobile-bottom-nav a.active { color: var(--burgundy); }
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-banner">
+    <span><strong>CONCEPT DIRECTION A — Modern Indian Marketplace</strong> (Search-first utility inspired by Magicbricks, Housing.com &amp; 99acres)</span>
+    <span class="concept-pill">Illustrative Placeholder Data Only · Approved Property25 Palette</span>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <div class="top-utility">
+    <div class="wrap top-utility-inner">
+      <span>Pan-India Property Discovery · Residential, Commercial, Plots &amp; New Projects</span>
+      <div class="utility-links">
+        <a href="#">EMI &amp; Stamp Duty Calculators</a>
+        <a href="#">Compare Properties</a>
+        <a href="#">For Brokers</a>
+        <a href="#">For Owners</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Header -->
+  <header class="main-header">
+    <div class="wrap header-inner">
+      <button class="mobile-menu-btn" aria-label="Open menu">☰</button>
+      <a href="#" class="brand">
+        <img src="../../../../public/branding/property25-mark.png" alt="property25" />
+        <span class="brand-wordmark">property<span>25</span></span>
+      </a>
+      <button class="city-btn">Bengaluru ▾</button>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#" class="active">Buy</a>
+        <a href="#">Rent</a>
+        <a href="#">Commercial</a>
+        <a href="#">New Projects</a>
+        <a href="#">Plots</a>
+        <a href="#">Tools</a>
+      </nav>
+      <div class="header-actions">
+        <a href="#" class="btn-ghost">Sign In</a>
+        <a href="#" class="btn-primary">Post Property <span class="tag-fee">FROM ₹25</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact Utility Hero -->
+  <section class="search-hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">Search verified homes, plots &amp; commercial spaces across India</h1>
+          <p class="hero-sub">Compare carpet areas, RERA records, and pricing in one structured marketplace.</p>
+        </div>
+        <div class="coverage-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Pan-India Directory · 36 States &amp; UTs</div>
+      </div>
+
+      <div class="search-shell">
+        <div class="intent-tabs" role="tablist">
+          <button class="intent-tab active">Buy</button>
+          <button class="intent-tab">Rent</button>
+          <button class="intent-tab">New Projects</button>
+          <button class="intent-tab">Commercial</button>
+          <button class="intent-tab">PG / Co-living</button>
+          <button class="intent-tab">Plots / Land</button>
+        </div>
+        <div class="search-bar-row">
+          <div class="field-box"><strong>Bengaluru</strong> <span>▾</span></div>
+          <div class="field-box input-field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search locality, society, or project (Whitefield, Powai, Sector 42)...</span></div>
+          <div class="field-box hide-mobile"><span>Flat / Villa</span> <span>▾</span></div>
+          <div class="field-box hide-mobile"><span>Budget</span> <span>▾</span></div>
+          <button class="search-cta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Search</button>
+        </div>
+        <div class="quick-bar">
+          <div class="quick-chips">
+            <span style="color:var(--muted);font-weight:600;">Quick Filters:</span>
+            <button class="quick-chip">2 BHK</button>
+            <button class="quick-chip">3 BHK</button>
+            <button class="quick-chip">Ready to Move</button>
+            <button class="quick-chip">Direct Owner</button>
+            <button class="quick-chip">RERA Recorded</button>
+          </div>
+          <a href="#" class="quick-chip secondary" style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg> Open Map Search →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Strip Visible Above Fold on 1440x900 -->
+  <section class="category-strip">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Explore by Asset Class</p>
+          <h2 class="section-title">Properties for every stage and requirement</h2>
+        </div>
+        <a href="#" class="link-more">All Categories →</a>
+      </div>
+      <div class="cat-grid">
+        <a href="#" class="cat-tile">
+          <img src="../../../../public/images/categories/residential-apartments.jpg" alt="Residential Apartments" />
+          <h3>Residential Flats</h3>
+          <p>1–4 BHK gated apartments &amp; floors</p>
+        </a>
+        <a href="#" class="cat-tile">
+          <img src="../../../../public/images/categories/independent-villas.jpg" alt="Independent Villas" />
+          <h3>Villas &amp; Houses</h3>
+          <p>Independent homes &amp; row villas</p>
+        </a>
+        <a href="#" class="cat-tile">
+          <img src="../../../../public/images/categories/commercial-offices.jpg" alt="Commercial Offices" />
+          <h3>Commercial Spaces</h3>
+          <p>Grade-A offices, shops &amp; warehouses</p>
+        </a>
+        <a href="#" class="cat-tile">
+          <img src="../../../../public/images/categories/land-plots.jpg" alt="Land and Plots" />
+          <h3>Plots &amp; Land</h3>
+          <p>Freehold residential &amp; highway plots</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Property Discovery Grid -->
+  <section class="listings-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Illustrative Sample Cards</p>
+          <h2 class="section-title">Featured Listings Across Major Markets</h2>
+        </div>
+        <a href="#" class="link-more">View All Properties →</a>
+      </div>
+
+      <div class="filter-pills">
+        <button class="pill-btn active">All Cities</button>
+        <button class="pill-btn">Bengaluru</button>
+        <button class="pill-btn">Mumbai</button>
+        <button class="pill-btn">Gurugram</button>
+        <button class="pill-btn">Noida</button>
+        <button class="pill-btn">Hyderabad</button>
+      </div>
+
+      <div class="card-grid">
+        <!-- Card 1 -->
+        <article class="prop-card">
+          <div class="card-media">
+            <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Sample 3 BHK Apartment" />
+            <span class="badge-verified">✓ RERA Recorded</span>
+            <button class="btn-save" aria-label="Save property">♡</button>
+            <span class="photo-count">8 Photos · Sample</span>
+          </div>
+          <div class="card-body">
+            <div class="price-row">
+              <div>
+                <div class="price-main">₹2.48 Cr</div>
+                <div class="price-rate">₹15,500 / sq.ft. · Est. EMI ₹1.72 L/mo</div>
+              </div>
+              <span class="status-chip">Ready to Move</span>
+            </div>
+            <h3 class="card-title">3 BHK Lake-View Apartment in Whitefield</h3>
+            <p class="card-loc">Whitefield, Bengaluru · Illustrative Listing</p>
+            <div class="spec-grid">
+              <div class="spec-item"><span>Carpet Area</span><strong>1,185 sq.ft.</strong></div>
+              <div class="spec-item"><span>Configuration</span><strong>3 BHK · 3 Baths</strong></div>
+              <div class="spec-item"><span>Floor</span><strong>9 of 24 · North</strong></div>
+              <div class="spec-item"><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="lister-meta"><strong>Direct Owner</strong>Posted recently</div>
+            <div class="card-actions">
+              <button class="btn-sm-sec">Enquire</button>
+              <a href="#" class="btn-sm-pri">Details →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="prop-card">
+          <div class="card-media">
+            <img src="../../../../public/images/categories/independent-villas.jpg" alt="Sample 3 BHK Residence" />
+            <span class="badge-verified">✓ RERA Recorded</span>
+            <button class="btn-save" aria-label="Save property">♡</button>
+            <span class="photo-count">6 Photos · Sample</span>
+          </div>
+          <div class="card-body">
+            <div class="price-row">
+              <div>
+                <div class="price-main">₹3.45 Cr</div>
+                <div class="price-rate">₹20,499 / sq.ft. · Negotiable</div>
+              </div>
+              <span class="status-chip">Under Construction</span>
+            </div>
+            <h3 class="card-title">3 BHK Park-Facing Residence in Sector 43</h3>
+            <p class="card-loc">Sector 43, Noida · Illustrative Listing</p>
+            <div class="spec-grid">
+              <div class="spec-item"><span>Carpet Area</span><strong>1,180 sq.ft.</strong></div>
+              <div class="spec-item"><span>Configuration</span><strong>3 BHK · 3 Baths</strong></div>
+              <div class="spec-item"><span>Floor</span><strong>11 of 28 · East</strong></div>
+              <div class="spec-item"><span>Parking</span><strong>2 Covered</strong></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="lister-meta"><strong>Verified Broker</strong>RERA Partner</div>
+            <div class="card-actions">
+              <button class="btn-sm-sec">Enquire</button>
+              <a href="#" class="btn-sm-pri">Details →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="prop-card">
+          <div class="card-media">
+            <img src="../../../../public/images/properties/sobha-dream-acres.jpg" alt="Sample 2 BHK Township" />
+            <span class="badge-verified">✓ Direct Owner</span>
+            <button class="btn-save" aria-label="Save property">♡</button>
+            <span class="photo-count">5 Photos · Sample</span>
+          </div>
+          <div class="card-body">
+            <div class="price-row">
+              <div>
+                <div class="price-main">₹1.42 Cr</div>
+                <div class="price-rate">₹13,004 / sq.ft. · Est. EMI ₹98k/mo</div>
+              </div>
+              <span class="status-chip">Ready to Move</span>
+            </div>
+            <h3 class="card-title">2 BHK Gated Township Apartment in Panathur</h3>
+            <p class="card-loc">Panathur, Bengaluru · Illustrative Listing</p>
+            <div class="spec-grid">
+              <div class="spec-item"><span>Carpet Area</span><strong>785 sq.ft.</strong></div>
+              <div class="spec-item"><span>Configuration</span><strong>2 BHK · 2 Baths</strong></div>
+              <div class="spec-item"><span>Floor</span><strong>6 of 14 · East</strong></div>
+              <div class="spec-item"><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="lister-meta"><strong>Direct Owner</strong>Posted recently</div>
+            <div class="card-actions">
+              <button class="btn-sm-sec">Enquire</button>
+              <a href="#" class="btn-sm-pri">Details →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seller & Broker Onboarding Strip -->
+  <section class="seller-band">
+    <div class="wrap seller-grid">
+      <div>
+        <p class="eyebrow">List on Property25</p>
+        <h2 class="section-title">Reach serious buyers &amp; tenants with transparent listing plans</h2>
+        <p style="margin-top:8px;color:var(--muted);font-size:14.5px;">Structured specs, privacy-protected contact workflows, and dedicated broker &amp; owner dashboards.</p>
+      </div>
+      <div class="seller-cards">
+        <div class="seller-card">
+          <h4>For Brokers &amp; Agencies</h4>
+          <p>List 5 to 100 properties for 30 days with lead CRM &amp; team assignments.</p>
+          <a href="#" class="btn-sm-pri">Start Broker Listing →</a>
+        </div>
+        <div class="seller-card">
+          <h4>For Property Owners</h4>
+          <p>List directly with moderation review and controlled phone visibility.</p>
+          <a href="#" class="btn-sm-sec">Post Owner Listing →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <a href="#" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Saved</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>Post</a>
+  </nav>
+</body>
+</html>

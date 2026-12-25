@@ -503,3 +503,62 @@ export function detectLocalityConflict(params: {
     reason: null,
   };
 }
+
+/**
+ * Verified canonical Indian city name ↔ historical/official alias groups.
+ * Strictly maps identical geographic cities (never merges distinct locations) so
+ * queries for "Bengaluru" match active listings tagged "Bangalore", "Gurugram" matches
+ * "Gurgaon", "Mumbai" matches "Bombay", etc.
+ */
+const VERIFIED_CITY_ALIAS_GROUPS: readonly (readonly string[])[] = [
+  ["Bengaluru", "Bangalore"],
+  ["Gurugram", "Gurgaon"],
+  ["Mumbai", "Bombay", "Greater Mumbai", "Brihanmumbai"],
+  ["Delhi", "New Delhi"],
+  ["Chennai", "Madras"],
+  ["Kolkata", "Calcutta"],
+  ["Prayagraj", "Allahabad"],
+  ["Vadodara", "Baroda"],
+  ["Kochi", "Cochin"],
+  ["Thiruvananthapuram", "Trivandrum"],
+  ["Mysuru", "Mysore"],
+  ["Mangaluru", "Mangalore"],
+  ["Hubballi", "Hubli"],
+  ["Belagavi", "Belgaum"],
+  ["Puducherry", "Pondicherry"],
+  ["Shimla", "Simla"],
+  ["Visakhapatnam", "Vizag"],
+  ["Varanasi", "Benares", "Banaras"],
+  ["Chhatrapati Sambhajinagar", "Aurangabad"],
+  ["Port Blair", "Sri Vijaya Puram"],
+  ["Greater Noida", "Gr Noida"],
+];
+
+export function getVerifiedCityAliasVariants(
+  cityName: string,
+  extraAliases: readonly string[] = []
+): string[] {
+  const trimmed = normalizeDisplayName(cityName);
+  if (!trimmed) return [];
+
+  const lower = trimmed.toLowerCase();
+  const variants = new Map<string, string>();
+  variants.set(lower, trimmed);
+
+  for (const group of VERIFIED_CITY_ALIAS_GROUPS) {
+    if (group.some((item) => item.toLowerCase() === lower)) {
+      for (const item of group) {
+        variants.set(item.toLowerCase(), item);
+      }
+    }
+  }
+
+  for (const alias of extraAliases) {
+    const clean = normalizeDisplayName(alias);
+    if (clean) {
+      variants.set(clean.toLowerCase(), clean);
+    }
+  }
+
+  return Array.from(variants.values());
+}

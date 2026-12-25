@@ -19,7 +19,13 @@ export default async function AdminEnquiriesPage({
   const sp = await searchParams;
   const rawStatus = Array.isArray(sp.status) ? sp.status[0] : sp.status;
   const rawCategory = Array.isArray(sp.category) ? sp.category[0] : sp.category;
+  const rawAssignment = Array.isArray(sp.assignment) ? sp.assignment[0] : sp.assignment;
   const rawQ = Array.isArray(sp.q) ? sp.q[0] : sp.q;
+
+  const initialAssignment =
+    rawAssignment === "ASSIGNED" || rawAssignment === "UNASSIGNED"
+      ? rawAssignment
+      : "ALL";
 
   try {
     const overview = await listAdminCrmOverview(actor, {
@@ -27,6 +33,7 @@ export default async function AdminEnquiriesPage({
       pageSize: 25,
       status: rawStatus || "ALL",
       category: rawCategory || "ALL",
+      assignment: initialAssignment,
       q: rawQ || undefined,
     });
     return (
@@ -41,7 +48,9 @@ export default async function AdminEnquiriesPage({
             ? rawCategory
             : "ALL"
         }
+        initialAssignment={initialAssignment}
         initialQ={rawQ || ""}
+        activeSubnav="enquiries"
         title="Platform Enquiries & Listing Requests"
         description="Inspect inbound buyer enquiries, callbacks, and public property listing requests with masked contact protection and audit logging."
       />

@@ -26,14 +26,17 @@ const buttonVariants = cva(
         warm:
           "border border-border bg-warm text-primary hover:border-border-strong hover:bg-section",
         ghost: quietButton,
+        text: "text-slate-blue-700 hover:text-primary active:text-primary-active px-1.5",
         icon: quietButton,
         link:
-          "text-accent underline-offset-4 hover:underline",
+          "text-slate-blue-700 underline-offset-4 hover:text-primary hover:underline",
       },
       size: {
         default: "h-[var(--control-height)] px-4 py-2",
+        compact: "h-9 px-3 text-xs",
         sm: "h-9 px-3 text-xs",
-        lg: "h-11 px-6 py-2 text-sm",
+        lg: "h-12 px-6 py-2.5 text-sm",
+        search: "h-[var(--control-h-search,52px)] px-6 py-3 text-[15px] font-semibold",
         icon: "size-[var(--control-height)] shrink-0",
       },
     },
@@ -50,6 +53,8 @@ export interface ButtonProps
   asChild?: boolean;
   /** Shows an accessible inline spinner and disables interaction while an async action runs */
   isLoading?: boolean;
+  /** Alias for isLoading matching standard component API guidelines */
+  loading?: boolean;
   /** Optional replacement text while isLoading is true */
   loadingText?: string;
   leadingIcon?: React.ReactNode;
@@ -65,6 +70,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       isLoading = false,
+      loading = false,
       loadingText,
       leadingIcon,
       trailingIcon,
@@ -75,6 +81,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const busy = isLoading || loading;
     const classes = cn(
       buttonVariants({ variant, size: size ?? (variant === "icon" ? "icon" : undefined) }),
       fullWidth && "w-full",
@@ -83,7 +90,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const leading = leadingIcon && <span className="inline-flex" aria-hidden="true">{leadingIcon}</span>;
     const trailing = trailingIcon && <span className="inline-flex" aria-hidden="true">{trailingIcon}</span>;
 
-    if (asChild && !disabled && !isLoading) {
+    if (asChild && !disabled && !busy) {
       return (
         <Slot className={classes} ref={ref} {...props}>
           {leading}
@@ -102,13 +109,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
         className={classes}
         ref={ref}
-        disabled={disabled || isLoading}
-        aria-busy={isLoading || props["aria-busy"]}
+        disabled={disabled || busy}
+        aria-busy={busy || props["aria-busy"]}
       >
-        {isLoading ? (
+        {busy ? (
           <Spinner />
         ) : leading}
-        {isLoading && loadingText ? (
+        {busy && loadingText ? (
           <span className="inline-grid items-center">
             <span className="invisible col-start-1 row-start-1" aria-hidden="true">{label}</span>
             <span className="col-start-1 row-start-1">{loadingText}</span>

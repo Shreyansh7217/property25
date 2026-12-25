@@ -207,7 +207,7 @@ export function OptimizedVideoPlayer({
             </div>
           )}
           <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-            <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg transition group-hover:scale-105">
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-burgundy-700 text-white shadow-elevated transition group-hover:scale-105 group-hover:bg-burgundy-800">
               <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
             </span>
           </div>
@@ -302,7 +302,7 @@ export function SafePdfPreview({
             download
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-primary-hover"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-burgundy-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-subtle hover:bg-burgundy-800"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Download</span>

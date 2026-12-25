@@ -1,20 +1,32 @@
 "use client";
 
 import * as React from "react";
-import {
-  Building2,
-  Clock,
-  Compass,
-  Landmark,
-  Loader2,
-  MapPin,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Clock, Loader2, Search, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ComboboxInput, ComboboxList, ComboboxOption } from "@/components/ui/combobox";
+import { ComboboxInput, ComboboxList } from "@/components/ui/combobox";
 import { STATIC_LOCATION_TAXONOMY } from "@/lib/constants/marketplace";
+import {
+  fetchLocationSuggestions,
+  normalizeSearchQuery,
+  readCachedLocationSuggestions,
+} from "@/lib/search/location-cache";
+import {
+  clearRecentLocations,
+  clearRecentSearches,
+  RECENT_SEARCHES_UPDATED_EVENT,
+  readRecentLocations,
+  readRecentSearches,
+  removeRecentLocation,
+  removeRecentSearch,
+  saveRecentLocation,
+  type RecentSearchRecord,
+} from "@/lib/search/recent-searches";
+import { SearchSuggestionRow } from "@/components/search/search-suggestion-row";
+import {
+  SearchEmptyState,
+  SearchErrorState,
+  SearchLoadingState,
+} from "@/components/search/search-states";
 import type { LocationSuggestionItem } from "@/types";
 import { cn } from "@/lib/utils/cn";
 
@@ -23,41 +35,39 @@ export interface LocationAutocompleteProps {
   value: string;
   onChange: (nextValue: string) => void;
   onSelectSuggestion?: (suggestion: LocationSuggestionItem) => void;
+  onRestoreRecentSearch?: (url: string) => void;
+  onBroadenToAllIndia?: () => void;
   placeholder?: string;
   label?: string | null;
   id?: string;
   className?: string;
   inputClassName?: string;
   showRecent?: boolean;
+  /** Renders results inline (non-popover) for dedicated full-screen MobileSearchOverlay */
+  inlineResults?: boolean;
+  autoFocus?: boolean;
+  disabled?: boolean;
+  debounceMs?: number;
 }
-
-const RECENT_STORAGE_KEY = "lsf_recent_locations";
 
 function filterLocalSuggestions(
   query: string,
   city?: string
 ): LocationSuggestionItem[] {
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeSearchQuery(query).toLowerCase();
   const normalizedCity =
-    city && city !== "ALL_INDIA" ? city.trim().toLowerCase() : undefined;
+    city && city !== "ALL_INDIA" ? normalizeSearchQuery(city).toLowerCase() : undefined;
+
+  if (!normalizedQuery) return [];
 
   return STATIC_LOCATION_TAXONOMY.filter((item) => {
     if (
       normalizedCity &&
-      !normalizedQuery &&
-      item.city.toLowerCase() !== normalizedCity
-    ) {
-      return false;
-    }
-    if (
-      normalizedCity &&
-      normalizedQuery &&
       item.city.toLowerCase() !== normalizedCity &&
       !item.city.toLowerCase().includes(normalizedQuery)
     ) {
       return false;
     }
-    if (!normalizedQuery) return true;
     return (
       item.locality.toLowerCase().includes(normalizedQuery) ||
       item.city.toLowerCase().includes(normalizedQuery) ||
@@ -67,133 +77,12 @@ function filterLocalSuggestions(
   }).slice(0, 6);
 }
 
-function renderHighlightedText(text: string, query: string): React.ReactNode {
-  const q = query.trim();
-  if (!q) return text;
-  const idx = text.toLowerCase().indexOf(q.toLowerCase());
-  if (idx < 0) return text;
-  return (
-    <>
-      {text.slice(0, idx)}
-      <mark className="rounded bg-accent-subtle px-0.5 font-semibold text-accent">
-        {text.slice(idx, idx + q.length)}
-      </mark>
-      {text.slice(idx + q.length)}
-    </>
-  );
-}
-
-function readRecentSelections(): LocationSuggestionItem[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(RECENT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .slice(0, 4)
-      .filter(
-        (entry): entry is LocationSuggestionItem =>
-          Boolean(
-            entry &&
-              typeof entry === "object" &&
-              "id" in entry &&
-              "locality" in entry &&
-              "city" in entry
-          )
-      );
-  } catch {
-    return [];
-  }
-}
-
-function persistRecentSelection(item: LocationSuggestionItem) {
-  if (typeof window === "undefined") return;
-  try {
-    const existing = readRecentSelections().filter((entry) => entry.id !== item.id);
-    window.localStorage.setItem(
-      RECENT_STORAGE_KEY,
-      JSON.stringify([item, ...existing].slice(0, 4))
-    );
-  } catch {
-    // Ignore storage quota or private-mode restrictions
-  }
-}
-
-function clearRecentSelections() {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(RECENT_STORAGE_KEY);
-  } catch {
-    // Ignore storage restrictions
-  }
-}
-
-function formatSuggestionSubtitle(item: LocationSuggestionItem): string {
-  if (item.kind === "CITY") {
-    const parts: string[] = [];
-    if (item.district) {
-      parts.push(`${item.district} District`);
-    } else if (item.subLocality) {
-      parts.push(item.subLocality);
-    }
-    if (item.state && item.state !== item.city) {
-      parts.push(item.state);
-    }
-    return parts.join(", ");
-  }
-
-  if (item.kind === "SEARCH_REGION") {
-    return item.subLocality || "Metropolitan Search Region, India";
-  }
-
-  if (item.kind === "DISTRICT") {
-    return [item.subLocality || "District", item.state].filter(Boolean).join(", ");
-  }
-
-  if (item.kind === "STATE") {
-    return item.subLocality || "State / Union Territory";
-  }
-
-  if (item.kind === "PROJECT") {
-    return [item.subLocality, item.city, item.state].filter(Boolean).join(", ");
-  }
-
-  return [
-    item.subLocality,
-    item.city !== item.locality ? item.city : null,
-    item.state,
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
-function getKindBadgeLabel(kind: LocationSuggestionItem["kind"]): string | null {
-  switch (kind) {
-    case "SEARCH_REGION":
-      return "Region";
-    case "CITY":
-      return "City";
-    case "LOCALITY":
-      return "Locality";
-    case "SUB_LOCALITY":
-      return "Sector";
-    case "DISTRICT":
-      return "District";
-    case "STATE":
-      return "State / UT";
-    case "PROJECT":
-      return "Project";
-    default:
-      return null;
-  }
-}
-
 export interface LocationSuggestionGroupProps {
   title: string;
   items: readonly LocationSuggestionItem[];
   startIndex: number;
   highlightedIndex: number;
+  selectedId?: string;
   query: string;
   inputId: string;
   onHighlight: (idx: number) => void;
@@ -201,13 +90,15 @@ export interface LocationSuggestionGroupProps {
 }
 
 /**
- * Accessible grouped suggestion list rendered inside LocationAutocomplete / LocationCombobox.
+ * Accessible grouped suggestion section rendered inside LocationAutocomplete.
+ * Never displays empty group headings.
  */
 export function LocationSuggestionGroup({
   title,
   items,
   startIndex,
   highlightedIndex,
+  selectedId,
   query,
   inputId,
   onHighlight,
@@ -217,90 +108,23 @@ export function LocationSuggestionGroup({
 
   return (
     <div role="group" aria-label={title}>
-      <div className="bg-section/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+      <div className="border-y border-border/60 bg-surface-muted/70 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-slate-blue-700 first:border-t-0">
         {title}
       </div>
-      <ul role="presentation" className="divide-y divide-border/60">
+      <ul role="presentation" className="divide-y divide-border/50">
         {items.map((item, idx) => {
           const globalIndex = startIndex + idx;
-          const isHighlighted = globalIndex === highlightedIndex;
-          const subtitle = formatSuggestionSubtitle(item);
-          const kindLabel = getKindBadgeLabel(item.kind);
-
           return (
-            <ComboboxOption
+            <SearchSuggestionRow
               key={`${item.kind ?? "loc"}-${item.id}`}
-              id={`${inputId}-option-${item.id}`}
-              selected={isHighlighted}
-              onMouseEnter={() => onHighlight(globalIndex)}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => onSelect(item)}
-              className="justify-between text-left"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                {item.kind === "SEARCH_REGION" || item.kind === "CITY" ? (
-                  <Compass
-                    className="h-4 w-4 shrink-0 text-supporting"
-                    aria-hidden="true"
-                  />
-                ) : item.kind === "PROJECT" ? (
-                  <Building2
-                    className="h-4 w-4 shrink-0 text-accent"
-                    aria-hidden="true"
-                  />
-                ) : item.kind === "DISTRICT" || item.kind === "STATE" ? (
-                  <Landmark
-                    className="h-4 w-4 shrink-0 text-ink-slate"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <MapPin
-                    className="h-4 w-4 shrink-0 text-accent"
-                    aria-hidden="true"
-                  />
-                )}
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="truncate font-semibold text-foreground">
-                      {renderHighlightedText(item.locality, query)}
-                    </p>
-                    {item.matchedAlias ? (
-                      <Badge
-                        variant="outline"
-                        className="border-accent/25 bg-surface px-1.5 py-0 text-[10px] font-medium text-accent"
-                      >
-                        Alias: {item.matchedAlias}
-                      </Badge>
-                    ) : null}
-                  </div>
-                  {subtitle ? (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {subtitle}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1.5">
-                {kindLabel ? (
-                  <span
-                    className={cn(
-                      "rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                      item.kind === "PROJECT"
-                        ? "bg-accent-subtle text-accent"
-                        : "bg-section text-muted-foreground"
-                    )}
-                  >
-                    {kindLabel}
-                  </span>
-                ) : null}
-                {item.pincode ? (
-                  <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
-                    {item.pincode}
-                  </span>
-                ) : null}
-              </div>
-            </ComboboxOption>
+              item={item}
+              optionId={`${inputId}-option-${item.id}`}
+              query={query}
+              isHighlighted={globalIndex === highlightedIndex}
+              isCurrentSelection={Boolean(selectedId && selectedId === item.id)}
+              onHighlight={() => onHighlight(globalIndex)}
+              onSelect={onSelect}
+            />
           );
         })}
       </ul>
@@ -309,57 +133,97 @@ export function LocationSuggestionGroup({
 }
 
 /**
- * Pan-India Location Autocomplete Combobox (`LocationCombobox`)
- * - Queries MongoDB Atlas `/api/locations/suggest` across 28 States, 8 UTs, 790 Districts,
- *   5,055 Cities/Towns, Localities, Sub-localities, Aliases, and Published Projects.
- * - Distinct groups: Cities & Regions, Localities & Sectors, Published Projects, Districts & States.
- * - Displays canonical hierarchy context (e.g., "Gurugram — Gurugram District, Haryana")
- *   and alias pills (e.g., "Alias: Gurgaon") with zero homonym confusion.
- * - Privacy-conscious Recent Picks stored locally with one-click Clear Recent.
- * - WCAG 2.2 AA combobox roles + ArrowDown/ArrowUp/Home/End/Enter/Escape keyboard navigation.
+ * Unified Pan-India Location Autocomplete Combobox (`LocationAutocomplete` / `LocationCombobox`)
+ * Phase 13 — Signature Property25 Intelligent Search:
+ * - Queries `/api/locations/suggest` across Cities, Regions, Localities, Sectors,
+ *   Districts, States/UTs, and Published Projects with context-keyed LRU caching.
+ * - Strict AbortController + monotonic request sequence prevents stale responses
+ *   during rapid typing, deletion, or mid-request city changes.
+ * - Distinct Loading (3-row skeleton), Empty (recovery actions), and Error (Retry) states.
+ * - Privacy-safe browser-local Recent Searches & Recent Locations with individual removal + Clear.
+ * - Full WAI-ARIA 1.2 combobox keyboard support (`ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, `Escape`).
+ * - Supports both desktop popover mode and `inlineResults` full-screen mobile overlay mode.
  */
 export function LocationAutocomplete({
   city,
   value,
   onChange,
   onSelectSuggestion,
+  onRestoreRecentSearch,
+  onBroadenToAllIndia,
   placeholder = "Search city, locality, sector, or project...",
   label = "Search locality, project, or society",
   id: inputId,
   className,
   inputClassName,
   showRecent = true,
+  inlineResults = false,
+  autoFocus = false,
+  disabled = false,
+  debounceMs = 220,
 }: LocationAutocompleteProps) {
   const generatedId = React.useId();
   const id = inputId ?? `location-${generatedId}`;
   const containerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const requestSeqRef = React.useRef(0);
   const listboxId = `${id}-listbox`;
 
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState(inlineResults);
   const [highlightedIndex, setHighlightedIndex] = React.useState<number>(-1);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [apiError, setApiError] = React.useState<string | null>(null);
+  const [retryCounter, setRetryCounter] = React.useState(0);
   const [selectedItem, setSelectedItem] =
     React.useState<LocationSuggestionItem | null>(null);
   const [remoteSuggestions, setRemoteSuggestions] = React.useState<
     LocationSuggestionItem[] | null
   >(null);
-  const [recentItems, setRecentItems] = React.useState<LocationSuggestionItem[]>(
+  const [recentLocations, setRecentLocations] = React.useState<
+    LocationSuggestionItem[]
+  >([]);
+  const [recentSearches, setRecentSearches] = React.useState<RecentSearchRecord[]>(
     []
   );
 
-  React.useEffect(() => {
-    if (showRecent) {
-      setRecentItems(readRecentSelections());
-    }
+  const panelVisible = inlineResults || isOpen;
+  const normalizedQuery = normalizeSearchQuery(value);
+
+  const refreshRecentHistory = React.useCallback(() => {
+    if (!showRecent) return;
+    setRecentLocations(readRecentLocations());
+    setRecentSearches(readRecentSearches());
   }, [showRecent]);
+
+  React.useEffect(() => {
+    refreshRecentHistory();
+    if (!showRecent || typeof window === "undefined") return;
+    window.addEventListener(RECENT_SEARCHES_UPDATED_EVENT, refreshRecentHistory);
+    return () =>
+      window.removeEventListener(
+        RECENT_SEARCHES_UPDATED_EVENT,
+        refreshRecentHistory
+      );
+  }, [refreshRecentHistory, showRecent]);
+
+  React.useEffect(() => {
+    if (autoFocus && !disabled) {
+      inputRef.current?.focus();
+    }
+  }, [autoFocus, disabled]);
 
   const localMatches = React.useMemo(
     () => filterLocalSuggestions(value, city),
     [value, city]
   );
 
-  const suggestions = remoteSuggestions ?? localMatches;
+  // Authoritative server suggestions take precedence; localMatches only bridge
+  // synchronous pre-debounce feedback when non-empty and no error occurred.
+  const suggestions = React.useMemo(() => {
+    if (apiError) return [];
+    if (remoteSuggestions !== null) return remoteSuggestions;
+    return localMatches;
+  }, [apiError, remoteSuggestions, localMatches]);
 
   const groupedSuggestions = React.useMemo(() => {
     const citiesAndRegions: LocationSuggestionItem[] = [];
@@ -406,54 +270,77 @@ export function LocationAutocomplete({
     }
   }, [city, selectedItem]);
 
-  // Debounced Pan-India directory query with AbortController to prevent request storms
+  // Debounced, context-cached Pan-India directory query with AbortController + sequence guard
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!panelVisible || disabled) return;
+
+    const seq = ++requestSeqRef.current;
+    const bypassCache = retryCounter > 0;
+
+    if (!bypassCache) {
+      const cached = readCachedLocationSuggestions({
+        query: normalizedQuery,
+        city,
+        limit: 10,
+      });
+      if (cached) {
+        setApiError(null);
+        setRemoteSuggestions(cached.items);
+        setIsLoading(false);
+        return;
+      }
+    }
 
     let cancelled = false;
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setIsLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (value.trim()) params.set("q", value.trim());
-        if (city && city !== "ALL_INDIA") params.set("city", city);
-        params.set("limit", "10");
+    setApiError(null);
+    setIsLoading(true);
 
-        const response = await fetch(
-          `/api/locations/suggest?${params.toString()}`,
-          {
-            method: "GET",
-            headers: { Accept: "application/json" },
-            signal: controller.signal,
-          }
+    const delay = bypassCache ? 0 : normalizedQuery.length === 0 ? 60 : debounceMs;
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await fetchLocationSuggestions({
+          query: normalizedQuery,
+          city,
+          limit: 10,
+          signal: controller.signal,
+          bypassCache,
+        });
+        if (cancelled || controller.signal.aborted || seq !== requestSeqRef.current) {
+          return;
+        }
+        setRemoteSuggestions(result.items);
+        setApiError(null);
+        setIsLoading(false);
+      } catch (err) {
+        if (
+          cancelled ||
+          controller.signal.aborted ||
+          seq !== requestSeqRef.current ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setRemoteSuggestions(null);
+        setApiError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Network error while contacting location directory."
         );
-        if (!cancelled && response.ok) {
-          const data = (await response.json()) as {
-            items?: LocationSuggestionItem[];
-          };
-          if (Array.isArray(data.items)) {
-            setRemoteSuggestions(data.items);
-          }
-        }
-      } catch {
-        // Silently retain matching local fallback if offline or aborted
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+        setIsLoading(false);
       }
-    }, 170);
+    }, delay);
 
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       controller.abort();
     };
-  }, [value, city, isOpen]);
+  }, [normalizedQuery, city, panelVisible, disabled, debounceMs, retryCounter]);
 
-  // Close dropdown on outside click
+  // Close popover on outside click (popover mode only)
   React.useEffect(() => {
+    if (inlineResults || !isOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (
         containerRef.current &&
@@ -465,41 +352,42 @@ export function LocationAutocomplete({
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [inlineResults, isOpen]);
 
   const handleSelect = (item: LocationSuggestionItem) => {
-    inputRef.current?.focus();
     setSelectedItem(item);
     onChange(item.locality);
     onSelectSuggestion?.(item);
     if (showRecent) {
-      persistRecentSelection(item);
-      setRecentItems(readRecentSelections());
+      setRecentLocations(saveRecentLocation(item));
     }
-    setIsOpen(false);
+    if (!inlineResults) {
+      setIsOpen(false);
+    }
     setHighlightedIndex(-1);
+    inputRef.current?.focus();
   };
 
   const handleClear = () => {
-    inputRef.current?.focus();
+    requestSeqRef.current += 1;
     setSelectedItem(null);
     setRemoteSuggestions(null);
+    setApiError(null);
+    setRetryCounter(0);
     onChange("");
     setHighlightedIndex(-1);
+    inputRef.current?.focus();
   };
 
-  const handleClearRecent = (event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    clearRecentSelections();
-    setRecentItems([]);
-    inputRef.current?.focus();
+  const handleRetry = () => {
+    setApiError(null);
+    setRetryCounter((prev) => prev + 1);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      if (!isOpen) {
+      if (!panelVisible) {
         setIsOpen(true);
         setHighlightedIndex(flatOrderedSuggestions.length > 0 ? 0 : -1);
       } else {
@@ -511,7 +399,7 @@ export function LocationAutocomplete({
       }
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      if (!isOpen) {
+      if (!panelVisible) {
         setIsOpen(true);
         setHighlightedIndex(
           flatOrderedSuggestions.length > 0
@@ -527,27 +415,37 @@ export function LocationAutocomplete({
               : prev - 1
         );
       }
-    } else if (event.key === "Home" && isOpen && flatOrderedSuggestions.length > 0) {
+    } else if (
+      event.key === "Home" &&
+      panelVisible &&
+      flatOrderedSuggestions.length > 0
+    ) {
       event.preventDefault();
       setHighlightedIndex(0);
-    } else if (event.key === "End" && isOpen && flatOrderedSuggestions.length > 0) {
+    } else if (
+      event.key === "End" &&
+      panelVisible &&
+      flatOrderedSuggestions.length > 0
+    ) {
       event.preventDefault();
       setHighlightedIndex(flatOrderedSuggestions.length - 1);
-    } else if (event.key === "Enter" && isOpen && highlightedIndex >= 0) {
+    } else if (event.key === "Enter" && panelVisible && highlightedIndex >= 0) {
       const target = flatOrderedSuggestions[highlightedIndex];
       if (target) {
         event.preventDefault();
         handleSelect(target);
       }
     } else if (event.key === "Escape") {
-      if (isOpen) event.preventDefault();
-      setIsOpen(false);
-      setHighlightedIndex(-1);
+      if (!inlineResults && isOpen) {
+        event.preventDefault();
+        setIsOpen(false);
+        setHighlightedIndex(-1);
+      }
     }
   };
 
   const activeDescendantId =
-    isOpen &&
+    panelVisible &&
     highlightedIndex >= 0 &&
     flatOrderedSuggestions[highlightedIndex]
       ? `${id}-option-${flatOrderedSuggestions[highlightedIndex].id}`
@@ -555,7 +453,9 @@ export function LocationAutocomplete({
 
   React.useEffect(() => {
     if (activeDescendantId) {
-      document.getElementById(activeDescendantId)?.scrollIntoView?.({ block: "nearest" });
+      document
+        .getElementById(activeDescendantId)
+        ?.scrollIntoView?.({ block: "nearest" });
     }
   }, [activeDescendantId]);
 
@@ -564,22 +464,257 @@ export function LocationAutocomplete({
   const projectsStart = localitiesStart + groupedSuggestions.localities.length;
   const districtsStart = projectsStart + groupedSuggestions.projects.length;
 
+  const showEmptyFocusRecents =
+    showRecent &&
+    normalizedQuery.length === 0 &&
+    (recentLocations.length > 0 ||
+      (Boolean(onRestoreRecentSearch) && recentSearches.length > 0));
+
+  const renderPanelContent = () => (
+    <>
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/70 px-3.5 py-2 text-[11px] text-muted-foreground">
+        <span className="truncate font-semibold text-foreground">
+          {city && city !== "ALL_INDIA"
+            ? `Searching in ${city} & Across India`
+            : "Pan-India Cities, Localities & Projects"}
+        </span>
+        <span className="hidden shrink-0 font-medium text-slate-blue-700 sm:inline">
+          {apiError
+            ? "Connection issue"
+            : isLoading
+              ? "Searching..."
+              : flatOrderedSuggestions.length > 0
+                ? "↑↓ Navigate · Enter Select"
+                : "Verified Directory"}
+        </span>
+      </div>
+
+      {/* Scrollable Body (Bounded <= 380px on desktop popover so dropdown never clips viewport) */}
+      <div
+        className={cn(
+          !inlineResults && "max-h-[380px] overflow-y-auto overscroll-contain"
+        )}
+      >
+        {/* Empty-Focus Recent Searches & Recent Locations (Never crowds live typing) */}
+      {showEmptyFocusRecents ? (
+        <div className="divide-y divide-border/70 border-b border-border bg-surface">
+          {onRestoreRecentSearch && recentSearches.length > 0 ? (
+            <div className="px-3.5 py-2.5">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+                  <Clock className="h-3 w-3" aria-hidden="true" />
+                  <span>Recent Searches</span>
+                </div>
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setRecentSearches(clearRecentSearches())}
+                  aria-label="Clear recent searches"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-blue-700 transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Clear Recent</span>
+                </button>
+              </div>
+              <ul className="space-y-1">
+                {recentSearches.slice(0, 3).map((entry) => (
+                  <li
+                    key={entry.url}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-surface-muted/40 pl-2.5 pr-1 py-1 transition-colors hover:border-primary/35 hover:bg-primary-subtle/35"
+                  >
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        if (!inlineResults) setIsOpen(false);
+                        onRestoreRecentSearch(entry.url);
+                      }}
+                      className="flex min-h-7 min-w-0 flex-1 items-center gap-2 text-left text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                    >
+                      <Clock
+                        className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{entry.label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setRecentSearches(removeRecentSearch(entry.url));
+                      }}
+                      aria-label={`Remove recent search ${entry.label}`}
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {recentLocations.length > 0 ? (
+            <div className="px-3.5 py-2.5">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+                  <Clock className="h-3 w-3" aria-hidden="true" />
+                  <span>Recent Locations</span>
+                </div>
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    setRecentLocations(clearRecentLocations());
+                    inputRef.current?.focus();
+                  }}
+                  aria-label="Clear recent location picks"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-blue-700 transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Clear</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {recentLocations.map((recent) => (
+                  <span
+                    key={`recent-${recent.id}`}
+                    className="inline-flex items-center overflow-hidden rounded-lg border border-border bg-warm/65 text-xs font-medium text-foreground transition-colors hover:border-primary/40"
+                  >
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => handleSelect(recent)}
+                      className="inline-flex min-h-7 items-center gap-1 px-2.5 py-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    >
+                      <span>{recent.locality}</span>
+                      {recent.city && recent.city !== recent.locality ? (
+                        <span className="text-[11px] text-muted-foreground">
+                          · {recent.city}
+                        </span>
+                      ) : null}
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setRecentLocations(removeRecentLocation(recent.id));
+                      }}
+                      aria-label={`Remove ${recent.locality} from recent locations`}
+                      className="inline-flex h-7 w-6 items-center justify-center border-l border-border/60 text-muted-foreground hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Main Suggestions Body: Error > Loading Skeleton > Grouped List > Empty Recovery */}
+      {apiError ? (
+        <SearchErrorState message={apiError} onRetry={handleRetry} />
+      ) : isLoading && flatOrderedSuggestions.length === 0 ? (
+        <ComboboxList
+          id={listboxId}
+          aria-label="Location suggestions"
+          aria-busy={true}
+          className="max-h-none overflow-visible"
+        >
+          <SearchLoadingState />
+        </ComboboxList>
+      ) : flatOrderedSuggestions.length > 0 ? (
+        <ComboboxList
+          id={listboxId}
+          aria-label="Location suggestions"
+          aria-busy={isLoading}
+          className="max-h-none overflow-visible"
+        >
+          <LocationSuggestionGroup
+            title="Cities & Search Regions"
+            items={groupedSuggestions.citiesAndRegions}
+            startIndex={citiesStart}
+            highlightedIndex={highlightedIndex}
+            selectedId={selectedItem?.id}
+            query={value}
+            inputId={id}
+            onHighlight={setHighlightedIndex}
+            onSelect={handleSelect}
+          />
+          <LocationSuggestionGroup
+            title="Localities & Sectors"
+            items={groupedSuggestions.localities}
+            startIndex={localitiesStart}
+            highlightedIndex={highlightedIndex}
+            selectedId={selectedItem?.id}
+            query={value}
+            inputId={id}
+            onHighlight={setHighlightedIndex}
+            onSelect={handleSelect}
+          />
+          <LocationSuggestionGroup
+            title="Published Projects"
+            items={groupedSuggestions.projects}
+            startIndex={projectsStart}
+            highlightedIndex={highlightedIndex}
+            selectedId={selectedItem?.id}
+            query={value}
+            inputId={id}
+            onHighlight={setHighlightedIndex}
+            onSelect={handleSelect}
+          />
+          <LocationSuggestionGroup
+            title="Districts & States"
+            items={groupedSuggestions.districtsAndStates}
+            startIndex={districtsStart}
+            highlightedIndex={highlightedIndex}
+            selectedId={selectedItem?.id}
+            query={value}
+            inputId={id}
+            onHighlight={setHighlightedIndex}
+            onSelect={handleSelect}
+          />
+        </ComboboxList>
+      ) : (
+        <SearchEmptyState
+          query={normalizedQuery}
+          scopedCity={city}
+          onClearQuery={normalizedQuery ? handleClear : undefined}
+          onBroadenToAllIndia={onBroadenToAllIndia}
+        />
+      )}
+      </div>
+    </>
+  );
+
   return (
     <div
       ref={containerRef}
       className={cn("relative min-w-0 flex-1", className)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsOpen(false);
-          setHighlightedIndex(-1);
-        }
-      }}
+      onBlur={
+        inlineResults
+          ? undefined
+          : (event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setIsOpen(false);
+                setHighlightedIndex(-1);
+              }
+            }
+      }
     >
-      {label && <label htmlFor={id} className="sr-only">{label}</label>}
+      {label ? (
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+      ) : null}
 
       <div className="relative flex items-center">
         <Search
-          className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-foreground"
+          className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-slate-blue-700"
           aria-hidden="true"
         />
 
@@ -587,7 +722,8 @@ export function LocationAutocomplete({
           id={id}
           ref={inputRef}
           type="text"
-          expanded={isOpen && flatOrderedSuggestions.length > 0}
+          disabled={disabled}
+          expanded={panelVisible && flatOrderedSuggestions.length > 0}
           listboxId={listboxId}
           activeOptionId={activeDescendantId}
           value={value}
@@ -595,6 +731,8 @@ export function LocationAutocomplete({
           onChange={(event) => {
             setSelectedItem(null);
             setRemoteSuggestions(null);
+            setApiError(null);
+            setRetryCounter(0);
             onChange(event.target.value);
             setIsOpen(true);
             setHighlightedIndex(-1);
@@ -605,13 +743,13 @@ export function LocationAutocomplete({
           className={cn(
             "pl-10 pr-12",
             isLoading && value.length > 0 && "pr-16",
-            selectedItem?.city && "sm:pr-40",
+            selectedItem?.city && !inlineResults && "sm:pr-40",
             inputClassName
           )}
         />
 
         <div className="absolute right-2.5 flex items-center gap-1.5">
-          {selectedItem && selectedItem.city ? (
+          {selectedItem && selectedItem.city && !inlineResults ? (
             <Badge
               variant="accent"
               className="hidden max-w-[120px] truncate px-2 py-0.5 text-[10px] sm:inline-flex"
@@ -623,147 +761,43 @@ export function LocationAutocomplete({
 
           {isLoading ? (
             <Loader2
-              className="h-4 w-4 animate-spin text-accent"
+              className="h-4 w-4 animate-spin text-primary"
               aria-label="Loading location suggestions"
             />
           ) : null}
 
-          {value.length > 0 ? (
+          {value.length > 0 && !disabled ? (
             <button
               type="button"
               onClick={handleClear}
               aria-label="Clear selected location"
-              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : null}
         </div>
       </div>
 
-      {/* Screen reader live announcement for suggestion changes */}
+      {/* Screen reader live announcement */}
       <span className="sr-only" role="status" aria-live="polite">
-        {isOpen
-          ? isLoading
-            ? "Searching Indian locations..."
-            : `${flatOrderedSuggestions.length} location ${flatOrderedSuggestions.length === 1 ? "suggestion" : "suggestions"} available`
+        {panelVisible
+          ? apiError
+            ? `Error: ${apiError}`
+            : isLoading
+              ? "Searching Indian locations..."
+              : `${flatOrderedSuggestions.length} location ${flatOrderedSuggestions.length === 1 ? "suggestion" : "suggestions"} available`
           : ""}
       </span>
 
-      {/* Suggestions Dropdown */}
-      {isOpen ? (
-        <div
-          className="lsf-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-w-[calc(100vw-2rem)] overflow-hidden"
-        >
-          <div className="flex items-center justify-between border-b border-border bg-section/75 px-3.5 py-2 text-[11px] text-muted-foreground">
-            <span className="truncate font-medium">
-              {city && city !== "ALL_INDIA"
-                ? `Searching in ${city} & Across India`
-                : "Pan-India Cities, Localities & Projects"}
-            </span>
-            <span className="shrink-0 font-semibold text-muted-foreground">
-              {flatOrderedSuggestions[0]?.source === "database"
-                ? "Verified Directory"
-                : "Quick Markets"}
-            </span>
-          </div>
-
-          {showRecent && value.trim() === "" && recentItems.length > 0 ? (
-            <div className="border-b border-border bg-surface px-3.5 py-2.5">
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  <Clock className="h-3 w-3" aria-hidden="true" />
-                  <span>Recent Picks (This Browser)</span>
-                </div>
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={handleClearRecent}
-                  aria-label="Clear recent location picks"
-                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:bg-section hover:text-primary"
-                >
-                  <Trash2 className="h-2.5 w-2.5" aria-hidden="true" />
-                  <span>Clear</span>
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {recentItems.map((recent) => (
-                  <button
-                    key={`recent-${recent.id}`}
-                    type="button"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => handleSelect(recent)}
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-section/70 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:border-accent/40 hover:bg-accent-subtle hover:text-accent"
-                  >
-                    <span>{recent.locality}</span>
-                    {recent.city && recent.city !== recent.locality ? (
-                      <span className="text-[10px] text-muted-foreground">
-                        · {recent.city}
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {flatOrderedSuggestions.length > 0 ? (
-            <ComboboxList id={listboxId} aria-label="Location suggestions" aria-busy={isLoading}>
-              <LocationSuggestionGroup
-                title="Cities & Search Regions"
-                items={groupedSuggestions.citiesAndRegions}
-                startIndex={citiesStart}
-                highlightedIndex={highlightedIndex}
-                query={value}
-                inputId={id}
-                onHighlight={setHighlightedIndex}
-                onSelect={handleSelect}
-              />
-              <LocationSuggestionGroup
-                title="Localities & Sectors"
-                items={groupedSuggestions.localities}
-                startIndex={localitiesStart}
-                highlightedIndex={highlightedIndex}
-                query={value}
-                inputId={id}
-                onHighlight={setHighlightedIndex}
-                onSelect={handleSelect}
-              />
-              <LocationSuggestionGroup
-                title="Published Projects"
-                items={groupedSuggestions.projects}
-                startIndex={projectsStart}
-                highlightedIndex={highlightedIndex}
-                query={value}
-                inputId={id}
-                onHighlight={setHighlightedIndex}
-                onSelect={handleSelect}
-              />
-              <LocationSuggestionGroup
-                title="Districts & States"
-                items={groupedSuggestions.districtsAndStates}
-                startIndex={districtsStart}
-                highlightedIndex={highlightedIndex}
-                query={value}
-                inputId={id}
-                onHighlight={setHighlightedIndex}
-                onSelect={handleSelect}
-              />
-            </ComboboxList>
-          ) : (
-            <div className="px-4 py-6 text-center text-xs text-muted-foreground">
-              {isLoading ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
-                  <span>Searching Indian cities, towns &amp; localities…</span>
-                </span>
-              ) : (
-                <span>
-                  No exact directory match for &ldquo;{value}&rdquo;. Press Search to query across listings.
-                </span>
-              )}
-            </div>
-          )}
+      {/* Inline Results (Mobile Search Overlay) vs Floating Popover (Desktop) */}
+      {inlineResults ? (
+        <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface">
+          {renderPanelContent()}
+        </div>
+      ) : isOpen ? (
+        <div className="lsf-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-floating">
+          {renderPanelContent()}
         </div>
       ) : null}
     </div>

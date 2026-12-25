@@ -1875,6 +1875,9 @@ export interface BillingRevenueSummary {
   netExTaxPaise: number;
   refundedPaise: number;
   netCollectionsAfterRefundsPaise: number;
+  pendingPaymentPaise?: number;
+  pendingPaymentsCount?: number;
+  uniquePayingCustomersCount?: number;
   paymentAttemptsCount: number;
   capturedPaymentsCount: number;
   failedPaymentsCount: number;
@@ -1884,6 +1887,18 @@ export interface BillingRevenueSummary {
   featuredPromotionsCount: number;
   invoicesIssuedCount: number;
   openDiscrepanciesCount: number;
+  statusCounts?: Record<string, number>;
+  revenueByCategory?: Array<{
+    category: string;
+    grossPaise: number;
+    count: number;
+  }>;
+  dailyTrend?: Array<{
+    date: string;
+    capturedPaise: number;
+    refundedPaise: number;
+    count: number;
+  }>;
   note: string;
 }
 
@@ -2062,6 +2077,62 @@ export async function runBillingReconciliationReport(
   const processedRefunds = refunds.filter((r) => r.status === "PROCESSED");
   const refundedPaise = processedRefunds.reduce((s, r) => s + r.amountPaise, 0);
 
+  const pendingPurchases = purchases.filter(
+    (p) => p.status === "CREATED" || p.status === "PENDING_PAYMENT" || p.status === "AUTHORIZED"
+  );
+  const pendingPaymentPaise = pendingPurchases.reduce((s, p) => s + p.totalAmountPaise, 0);
+
+  const statusCounts: Record<string, number> = {};
+  for (const p of purchases) {
+    statusCounts[p.status] = (statusCounts[p.status] ?? 0) + 1;
+  }
+
+  const categoryMap = new Map<string, { category: string; grossPaise: number; count: number }>();
+  const dailyMap = new Map<
+    string,
+    { date: string; capturedPaise: number; refundedPaise: number; count: number }
+  >();
+  const uniqueCustomers = new Set<string>();
+
+  const toIstDateKey = (value: Date | string) => {
+    const dt = new Date(value);
+    if (Number.isNaN(dt.getTime())) return "Unknown";
+    const ist = new Date(dt.getTime() + 330 * 60_000);
+    return ist.toISOString().slice(0, 10);
+  };
+
+  for (const p of capturedPurchases) {
+    if (p.purchaserUserId) uniqueCustomers.add(p.purchaserUserId);
+    const catKey = p.planSnapshot?.billingModel ?? "OTHER";
+    const existingCat = categoryMap.get(catKey) ?? { category: catKey, grossPaise: 0, count: 0 };
+    existingCat.grossPaise += p.totalAmountPaise;
+    existingCat.count += 1;
+    categoryMap.set(catKey, existingCat);
+
+    const dayKey = toIstDateKey(p.paidAt ?? p.createdAt);
+    const existingDay = dailyMap.get(dayKey) ?? {
+      date: dayKey,
+      capturedPaise: 0,
+      refundedPaise: 0,
+      count: 0,
+    };
+    existingDay.capturedPaise += p.totalAmountPaise;
+    existingDay.count += 1;
+    dailyMap.set(dayKey, existingDay);
+  }
+
+  for (const r of processedRefunds) {
+    const dayKey = toIstDateKey(r.processedAt ?? r.createdAt);
+    const existingDay = dailyMap.get(dayKey) ?? {
+      date: dayKey,
+      capturedPaise: 0,
+      refundedPaise: 0,
+      count: 0,
+    };
+    existingDay.refundedPaise += r.amountPaise;
+    dailyMap.set(dayKey, existingDay);
+  }
+
   return {
     generatedAt: new Date().toISOString(),
     gatewayStatus: getRazorpayConfigStatus(),
@@ -2072,6 +2143,9 @@ export async function runBillingReconciliationReport(
       netExTaxPaise,
       refundedPaise,
       netCollectionsAfterRefundsPaise: Math.max(0, grossCapturedPaise - refundedPaise),
+      pendingPaymentPaise,
+      pendingPaymentsCount: pendingPurchases.length,
+      uniquePayingCustomersCount: uniqueCustomers.size,
       paymentAttemptsCount: purchases.length,
       capturedPaymentsCount: capturedPurchases.length,
       failedPaymentsCount: purchases.filter((p) => p.status === "FAILED").length,
@@ -2081,6 +2155,13 @@ export async function runBillingReconciliationReport(
       featuredPromotionsCount: promotions.length,
       invoicesIssuedCount: invoices.length,
       openDiscrepanciesCount: discrepancies.length,
+      statusCounts,
+      revenueByCategory: Array.from(categoryMap.values()).sort(
+        (a, b) => b.grossPaise - a.grossPaise
+      ),
+      dailyTrend: Array.from(dailyMap.values())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-30),
       note: "Factual database aggregates only. Gateway settlement fees and bank payout timing are reconciled separately from Razorpay settlement reports.",
     },
   };
@@ -2292,11 +2373,20 @@ export async function listAdminSubscriptions(
 
 export async function listAdminPaymentsAndRefunds(
   actor: AuthorizationActor,
-  options?: { status?: string }
+  options?: {
+    status?: string;
+    q?: string;
+    accountType?: string;
+    billingModel?: string;
+    dateRange?: "ALL" | "7d" | "30d" | "90d";
+  }
 ): Promise<{
   purchases: CommercialPurchaseDoc[];
   refunds: BillingRefundDoc[];
   invoices: BillingInvoiceDoc[];
+  entitlements?: CommercialEntitlementDoc[];
+  promotions?: FeaturedPromotionDoc[];
+  webhookEvents?: PaymentWebhookEventDoc[];
   gatewayStatus: RazorpayConfigStatus;
 }> {
   await assertBillingAdminAccess(actor, "payments_and_checkout", "Payments Console");
@@ -2306,17 +2396,45 @@ export async function listAdminPaymentsAndRefunds(
   if (options?.status && options.status !== "ALL") {
     filter.status = options.status;
   }
+  if (options?.accountType && options.accountType !== "ALL") {
+    filter.accountType = options.accountType;
+  }
+  if (options?.billingModel && options.billingModel !== "ALL") {
+    filter["planSnapshot.billingModel"] = options.billingModel;
+  }
+  if (options?.dateRange && options.dateRange !== "ALL") {
+    const days = options.dateRange === "7d" ? 7 : options.dateRange === "30d" ? 30 : 90;
+    filter.createdAt = { $gte: new Date(Date.now() - days * 86_400_000) };
+  }
+  if (options?.q?.trim()) {
+    const escaped = options.q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    filter.$or = [
+      { id: regex },
+      { providerOrderId: regex },
+      { providerPaymentId: regex },
+      { planCode: regex },
+      { "planSnapshot.publicName": regex },
+      { purchaserUserId: regex },
+    ];
+  }
 
-  const [purchases, refunds, invoices] = await Promise.all([
+  const [purchases, refunds, invoices, entitlements, promotions, webhookEvents] = await Promise.all([
     CommercialPurchaseModel.find(filter).sort({ createdAt: -1 }).limit(100).lean(),
     BillingRefundModel.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     BillingInvoiceModel.find({}).sort({ issuedAt: -1 }).limit(100).lean(),
+    CommercialEntitlementModel.find({}).sort({ createdAt: -1 }).limit(100).lean(),
+    FeaturedPromotionModel.find({}).sort({ createdAt: -1 }).limit(100).lean(),
+    PaymentWebhookEventModel.find({}).sort({ receivedAt: -1 }).limit(50).lean(),
   ]);
 
   return {
     purchases: purchases as CommercialPurchaseDoc[],
     refunds: refunds as BillingRefundDoc[],
     invoices: invoices as BillingInvoiceDoc[],
+    entitlements: entitlements as CommercialEntitlementDoc[],
+    promotions: promotions as FeaturedPromotionDoc[],
+    webhookEvents: webhookEvents as PaymentWebhookEventDoc[],
     gatewayStatus: getRazorpayConfigStatus(),
   };
 }

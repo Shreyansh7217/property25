@@ -3,23 +3,51 @@
 import * as React from "react";
 import {
   Activity,
+  Bell,
   CheckCircle2,
   Clock,
   FileCode2,
   History,
   LayoutTemplate,
   Loader2,
+  Monitor,
   Play,
   RefreshCw,
   Send,
   Settings,
+  Smartphone,
   XCircle,
 } from "lucide-react";
+import { AdminMetricCard } from "@/components/admin/admin-enterprise-primitives";
+import {
+  AdminCommsSupportSubnav,
+  LockedPlatformOpsCapabilitiesCard,
+  PlatformStatusBadge,
+  PublishingConfirmationDialog,
+  type CommsSupportSubnavSection,
+} from "@/components/admin/platform-ops-primitives";
 import {
   DEFAULT_NOTIFICATIONS_CMS_CONFIG,
   type NotificationPlatformSettingsInput,
   type NotificationsCmsConfigInput,
 } from "@/validations/notifications";
+
+const PREVIEW_SAMPLE_VARS: Record<string, string> = {
+  recipientName: "Aarav Mehta",
+  propertyTitle: "3 BHK Residence · Golf Course Road, Gurugram",
+  propertyCity: "Gurugram",
+  siteVisitDate: "24 Dec 2026",
+  siteVisitTime: "11:30 AM",
+  actionUrl: "https://property25.in/dashboard",
+  supportTicketRef: "P25-SUP-2026-0142",
+  advertiserName: "DLF Estate Advisors",
+};
+
+function renderSafeTemplatePreviewText(template: string): string {
+  return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_match, key: string) => {
+    return PREVIEW_SAMPLE_VARS[key] ?? `[${key}]`;
+  });
+}
 
 export type AdminNotificationTab =
   | "OVERVIEW"
@@ -78,6 +106,10 @@ export function AdminNotificationsWorkspace({
 }) {
   const [tab, setTab] = React.useState<AdminNotificationTab>(initialTab);
   const [busy, setBusy] = React.useState(false);
+  const [previewViewport, setPreviewViewport] = React.useState<"desktop" | "mobile">("desktop");
+  const [confirmPublishAction, setConfirmPublishAction] = React.useState<
+    "TEMPLATE" | "CMS" | null
+  >(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -550,10 +582,19 @@ export function AdminNotificationsWorkspace({
     (t) => templateChannelFilter === "ALL" || t.channel === templateChannelFilter
   );
 
+  const subnavActive: CommsSupportSubnavSection =
+    tab === "DELIVERY_LOGS"
+      ? "delivery-logs"
+      : tab === "QUEUE"
+        ? "queue"
+        : "notifications";
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5" data-testid="admin-notifications-workspace">
+      <AdminCommsSupportSubnav active={subnavActive} />
+
       {/* Studio Navigation Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-p25-neutral-200 bg-surface p-2.5 shadow-subtle">
         <div className="flex flex-wrap gap-1.5">
           {(
             [
@@ -572,10 +613,10 @@ export function AdminNotificationsWorkspace({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   active
-                    ? "bg-brand-primary text-white shadow-sm"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "bg-burgundy-700 text-white shadow-subtle"
+                    : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -589,12 +630,12 @@ export function AdminNotificationsWorkspace({
           type="button"
           disabled={busy}
           onClick={() => void handleRunBackgroundJobs()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-p25-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-blue-900 disabled:opacity-50"
         >
           {busy ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
-            <Play className="h-3.5 w-3.5" />
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
           )}
           <span>Run Worker &amp; Reminders Now</span>
         </button>
@@ -621,49 +662,41 @@ export function AdminNotificationsWorkspace({
       {/* TAB 1: OVERVIEW & PROVIDER HEALTH */}
       {tab === "OVERVIEW" ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {[
-              {
-                label: "In-App Notifications",
-                value: overview?.metrics?.totalInAppNotifications ?? 0,
-                sub: `${overview?.metrics?.unreadInAppNotifications ?? 0} unread`,
-              },
-              {
-                label: "Delivered / Accepted",
-                value: overview?.metrics?.deliveredOrAcceptedCount ?? 0,
-                sub: "External provider accepted",
-              },
-              {
-                label: "Dev Capture / Simulated",
-                value: overview?.metrics?.devCapturedOrSimulatedCount ?? 0,
-                sub: "Isolated demo & dev logs",
-              },
-              {
-                label: "Pending Outbox & Reminders",
-                value:
-                  (overview?.metrics?.pendingQueueCount ?? 0) +
-                  (overview?.metrics?.scheduledRemindersCount ?? 0),
-                sub: `${overview?.metrics?.scheduledRemindersCount ?? 0} scheduled reminders`,
-              },
-              {
-                label: "Failed / Suppressed",
-                value:
-                  (overview?.metrics?.failedOrDeadLetterCount ?? 0) +
-                  (overview?.metrics?.suppressedCount ?? 0),
-                sub: `${overview?.metrics?.suppressedCount ?? 0} opt-out suppressed`,
-              },
-            ].map((card) => (
-              <div
-                key={card.label}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <p className="text-xs font-semibold text-slate-500">{card.label}</p>
-                <p className="mt-2 font-heading text-2xl font-bold text-slate-900">
-                  {card.value}
-                </p>
-                <p className="mt-1 text-[11px] text-slate-500">{card.sub}</p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+            <AdminMetricCard
+              label="In-App Notifications"
+              value={overview?.metrics?.totalInAppNotifications ?? 0}
+              supportingText={`${overview?.metrics?.unreadInAppNotifications ?? 0} unread across accounts`}
+              icon={<Bell className="h-4 w-4" aria-hidden="true" />}
+              tone="brand"
+            />
+            <AdminMetricCard
+              label="Delivered / Accepted"
+              value={overview?.metrics?.deliveredOrAcceptedCount ?? 0}
+              supportingText={`${overview?.metrics?.devCapturedOrSimulatedCount ?? 0} dev capture or demo logs`}
+              icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+              tone="success"
+            />
+            <AdminMetricCard
+              label="Pending Queue & Reminders"
+              value={
+                (overview?.metrics?.pendingQueueCount ?? 0) +
+                (overview?.metrics?.scheduledRemindersCount ?? 0)
+              }
+              supportingText={`${overview?.metrics?.scheduledRemindersCount ?? 0} scheduled reminders`}
+              icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+              tone="warning"
+            />
+            <AdminMetricCard
+              label="Failed & Suppressed"
+              value={
+                (overview?.metrics?.failedOrDeadLetterCount ?? 0) +
+                (overview?.metrics?.suppressedCount ?? 0)
+              }
+              supportingText={`${overview?.metrics?.suppressedCount ?? 0} opt-out suppressed`}
+              icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
+              tone="danger"
+            />
           </div>
 
           {/* Provider Health Cards */}
@@ -671,72 +704,83 @@ export function AdminNotificationsWorkspace({
             {Object.values(overview?.providersHealth ?? {}).map((prov) => (
               <div
                 key={prov.channel}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-p25-neutral-200 bg-surface p-5 shadow-subtle"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-burgundy-700">
                     {prov.channel} Provider
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      prov.status === "CONFIGURED"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : prov.status === "DEV_CAPTURE"
-                          ? "bg-blue-100 text-blue-800"
-                          : "bg-amber-100 text-amber-900"
-                    }`}
-                  >
-                    {prov.status.replaceAll("_", " ")}
-                  </span>
+                  <PlatformStatusBadge status={prov.status} />
                 </div>
-                <h3 className="mt-2 font-heading text-sm font-bold text-slate-900">
+                <h3 className="mt-2 font-display text-sm font-bold text-p25-neutral-900">
                   {prov.providerName}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">{prov.details}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-blue-700">
+                  {prov.details}
+                </p>
+                {prov.senderLabel ? (
+                  <p className="mt-2 truncate font-mono text-[11px] text-slate-blue-600">
+                    Sender: {prov.senderLabel}
+                  </p>
+                ) : null}
               </div>
             ))}
           </div>
 
           {/* Genuine Channel & Status Distribution */}
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="font-heading text-sm font-bold text-slate-900">
+            <div className="rounded-2xl border border-p25-neutral-200 bg-surface p-5 shadow-subtle">
+              <h2 className="font-display text-sm font-bold text-p25-neutral-900">
                 Delivery Volume by Channel
               </h2>
               <div className="mt-4 space-y-2.5">
-                {(overview?.byChannel ?? []).map((row) => (
-                  <div
-                    key={row.channel}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-xs"
-                  >
-                    <span className="font-bold text-slate-800">{row.channel}</span>
-                    <span className="font-mono font-bold text-brand-primary">
-                      {row.count} event(s)
-                    </span>
-                  </div>
-                ))}
+                {(overview?.byChannel ?? []).length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-p25-neutral-200 p-4 text-center text-xs text-slate-blue-700">
+                    No outbound channel delivery events logged yet.
+                  </p>
+                ) : (
+                  (overview?.byChannel ?? []).map((row) => (
+                    <div
+                      key={row.channel}
+                      className="flex items-center justify-between rounded-xl border border-p25-neutral-200/70 bg-ivory-50/70 px-4 py-2.5 text-xs"
+                    >
+                      <span className="font-bold text-p25-neutral-900">{row.channel}</span>
+                      <span className="font-mono font-bold text-burgundy-700 tabular-nums">
+                        {row.count} event(s)
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="font-heading text-sm font-bold text-slate-900">
+            <div className="rounded-2xl border border-p25-neutral-200 bg-surface p-5 shadow-subtle">
+              <h2 className="font-display text-sm font-bold text-p25-neutral-900">
                 Delivery Status Breakdown
               </h2>
               <div className="mt-4 space-y-2.5">
-                {(overview?.byStatus ?? []).map((row) => (
-                  <div
-                    key={row.status}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-xs"
-                  >
-                    <span className="font-bold text-slate-800">{row.status}</span>
-                    <span className="font-mono font-bold text-slate-900">
-                      {row.count}
-                    </span>
-                  </div>
-                ))}
+                {(overview?.byStatus ?? []).length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-p25-neutral-200 p-4 text-center text-xs text-slate-blue-700">
+                    No delivery statuses recorded yet.
+                  </p>
+                ) : (
+                  (overview?.byStatus ?? []).map((row) => (
+                    <div
+                      key={row.status}
+                      className="flex items-center justify-between rounded-xl border border-p25-neutral-200/70 bg-ivory-50/70 px-4 py-2.5 text-xs"
+                    >
+                      <PlatformStatusBadge status={row.status} />
+                      <span className="font-mono font-bold text-p25-neutral-900 tabular-nums">
+                        {row.count}
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
+
+          <LockedPlatformOpsCapabilitiesCard domain="comms" />
         </div>
       ) : null}
 
@@ -771,8 +815,8 @@ export function AdminNotificationsWorkspace({
                     onClick={() => selectTemplateForEditing(t)}
                     className={`w-full rounded-xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-brand-primary bg-blue-50/50"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
+                        ? "border-burgundy-700 bg-ivory-50 shadow-subtle"
+                        : "border-p25-neutral-200 bg-surface hover:bg-ivory-50/50"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -798,7 +842,7 @@ export function AdminNotificationsWorkspace({
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
-                    <span className="font-mono text-xs font-bold text-brand-primary">
+                    <span className="font-mono text-xs font-bold text-burgundy-700">
                       {activeTemplate.channel} • {activeTemplate.templateKey}
                     </span>
                     <h2 className="mt-0.5 font-heading text-lg font-bold text-slate-900">
@@ -811,15 +855,15 @@ export function AdminNotificationsWorkspace({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleSaveTemplateDraft()}
-                      className="rounded-xl border border-brand-primary bg-blue-50 px-4 py-2 text-xs font-bold text-brand-primary hover:bg-blue-100"
+                      className="rounded-xl border border-p25-neutral-200 bg-ivory-50 px-4 py-2 text-xs font-bold text-p25-neutral-900 hover:bg-ivory-100"
                     >
                       Save Draft (v{activeTemplate.version})
                     </button>
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => void handlePublishTemplate()}
-                      className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover"
+                      onClick={() => setConfirmPublishAction("TEMPLATE")}
+                      className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
                     >
                       Publish Template
                     </button>
@@ -901,7 +945,7 @@ export function AdminNotificationsWorkspace({
                         key={v}
                         type="button"
                         onClick={() => setTmplBody((prev) => `${prev} {{${v}}}`)}
-                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 hover:border-brand-primary hover:text-brand-primary"
+                        className="rounded-md border border-p25-neutral-200 bg-ivory-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-blue-800 hover:border-burgundy-700 hover:text-burgundy-700"
                       >
                         {`{{${v}}}`}
                       </button>
@@ -914,6 +958,78 @@ export function AdminNotificationsWorkspace({
                     onChange={(e) => setTmplBody(e.target.value)}
                     className="mt-2 w-full rounded-xl border border-slate-300 p-3 font-mono text-xs text-slate-900"
                   />
+                </div>
+
+                {/* Live Desktop / Mobile Safe Template Preview */}
+                <div
+                  data-testid="notification-template-preview"
+                  className="rounded-xl border border-p25-neutral-200 bg-ivory-50/70 p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+                      Live Branded Preview ({activeTemplate.channel} · Safe Sample Interpolation)
+                    </span>
+                    <div className="inline-flex rounded-lg border border-p25-neutral-200 bg-surface p-0.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewViewport("desktop")}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold ${
+                          previewViewport === "desktop"
+                            ? "bg-burgundy-700 text-white"
+                            : "text-slate-blue-700"
+                        }`}
+                      >
+                        <Monitor className="h-3 w-3" aria-hidden="true" />
+                        <span>Desktop</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewViewport("mobile")}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold ${
+                          previewViewport === "mobile"
+                            ? "bg-burgundy-700 text-white"
+                            : "text-slate-blue-700"
+                        }`}
+                      >
+                        <Smartphone className="h-3 w-3" aria-hidden="true" />
+                        <span>Mobile</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`mx-auto mt-3 overflow-hidden rounded-xl border border-p25-neutral-200 bg-surface shadow-subtle transition-all ${
+                      previewViewport === "mobile" ? "max-w-[320px]" : "max-w-full"
+                    }`}
+                  >
+                    <div className="bg-burgundy-700 px-4 py-2.5 text-white">
+                      <p className="text-[10px] font-bold uppercase tracking-wider opacity-85">
+                        {cmsConfig.emailBrandHeaderTitle}
+                      </p>
+                      {tmplSubject ? (
+                        <p className="mt-0.5 text-xs font-semibold">
+                          Subject: {renderSafeTemplatePreviewText(tmplSubject)}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="space-y-2.5 p-4">
+                      {tmplHeading ? (
+                        <h4 className="font-display text-sm font-bold text-p25-neutral-900">
+                          {renderSafeTemplatePreviewText(tmplHeading)}
+                        </h4>
+                      ) : null}
+                      <p className="whitespace-pre-line text-xs leading-relaxed text-slate-blue-800">
+                        {renderSafeTemplatePreviewText(tmplBody)}
+                      </p>
+                      {tmplCtaLabel ? (
+                        <div className="pt-1">
+                          <span className="inline-flex rounded-lg bg-burgundy-700 px-3.5 py-1.5 text-xs font-semibold text-white">
+                            {tmplCtaLabel}
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Authorized Test Dispatch & Revision History */}
@@ -958,7 +1074,7 @@ export function AdminNotificationsWorkspace({
                           <button
                             type="button"
                             onClick={() => void handleRestoreTemplateRevision(rev.id)}
-                            className="font-semibold text-brand-primary hover:underline"
+                            className="font-semibold text-burgundy-700 hover:underline"
                           >
                             Restore
                           </button>
@@ -1019,7 +1135,7 @@ export function AdminNotificationsWorkspace({
                   type="checkbox"
                   checked={logIncludeDemo}
                   onChange={(e) => setLogIncludeDemo(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-brand-primary"
+                  className="h-3.5 w-3.5 accent-burgundy-700"
                 />
                 <span>Include Demo Simulated</span>
               </label>
@@ -1059,9 +1175,7 @@ export function AdminNotificationsWorkspace({
                       {log.templateCode ?? "—"} (v{log.templateVersion})
                     </td>
                     <td className="px-3 py-3">
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-800">
-                        {log.status}
-                      </span>
+                      <PlatformStatusBadge status={log.status} />
                     </td>
                     <td className="px-3 py-3">
                       {log.attemptCount}/{log.maxAttempts}
@@ -1231,7 +1345,7 @@ export function AdminNotificationsWorkspace({
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, [key]: e.target.checked }))
                   }
-                  className="h-4 w-4 accent-brand-primary"
+                  className="h-4 w-4 accent-burgundy-700"
                 />
                 <span>{label}</span>
               </label>
@@ -1302,7 +1416,7 @@ export function AdminNotificationsWorkspace({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-brand-primary px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover"
+              className="rounded-xl bg-burgundy-700 px-5 py-2.5 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
             >
               Save Provider &amp; Worker Settings
             </button>
@@ -1315,7 +1429,7 @@ export function AdminNotificationsWorkspace({
         <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-burgundy-700">
                 CMS Page: /notifications (v{cmsDraftVersion})
               </span>
               <h2 className="mt-1 font-heading text-lg font-bold text-slate-900">
@@ -1330,15 +1444,15 @@ export function AdminNotificationsWorkspace({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleSaveAndPublishCms(false)}
-                className="rounded-xl border border-brand-primary bg-blue-50 px-4 py-2 text-xs font-bold text-brand-primary"
+                className="rounded-xl border border-p25-neutral-200 bg-ivory-50 px-4 py-2 text-xs font-bold text-p25-neutral-900 hover:bg-ivory-100"
               >
                 Save CMS Draft
               </button>
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void handleSaveAndPublishCms(true)}
-                className="rounded-xl bg-brand-primary px-5 py-2 text-xs font-bold text-white shadow-sm"
+                onClick={() => setConfirmPublishAction("CMS")}
+                className="rounded-xl bg-burgundy-700 px-5 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
               >
                 Publish CMS Live
               </button>
@@ -1438,6 +1552,41 @@ export function AdminNotificationsWorkspace({
           </div>
         </div>
       ) : null}
+
+      <PublishingConfirmationDialog
+        open={confirmPublishAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmPublishAction(null);
+        }}
+        title={
+          confirmPublishAction === "TEMPLATE"
+            ? "Publish Notification Template Live?"
+            : "Publish Notification Center CMS Live?"
+        }
+        description={
+          confirmPublishAction === "TEMPLATE"
+            ? "Publishing promotes this draft to the active template version for future transactional events without dispatching retroactive messages."
+            : "Publishing updates live Notification Center headings and email brand footer disclosures across Property25."
+        }
+        scopeSummary={
+          confirmPublishAction === "TEMPLATE"
+            ? `Template: ${activeTemplate?.name ?? "Selected template"} (${activeTemplate?.channel ?? "EMAIL"}) · Existing user opt-out preferences remain strictly enforced.`
+            : `CMS Page: /notifications (v${cmsDraftVersion}) · Only editorial branding copy is updated.`
+        }
+        confirmLabel={
+          confirmPublishAction === "TEMPLATE" ? "Publish Template" : "Publish CMS Live"
+        }
+        busy={busy}
+        onConfirm={async () => {
+          const action = confirmPublishAction;
+          setConfirmPublishAction(null);
+          if (action === "TEMPLATE") {
+            await handlePublishTemplate();
+          } else if (action === "CMS") {
+            await handleSaveAndPublishCms(true);
+          }
+        }}
+      />
     </div>
   );
 }

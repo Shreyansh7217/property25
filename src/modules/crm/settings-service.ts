@@ -9,16 +9,38 @@ import {
   type EnquiryIntentValue,
 } from "@/validations/crm";
 
+const CRM_SETTINGS_CACHE_TTL_MS = 60_000;
+let crmSettingsCache: {
+  value: CrmPlatformSettingsInput;
+  expiresAt: number;
+} | null = null;
+
 export async function getCrmPlatformSettings(): Promise<CrmPlatformSettingsInput> {
   if (!isDatabaseConfigured()) return DEFAULT_CRM_PLATFORM_SETTINGS;
+
+  if (
+    process.env.NODE_ENV !== "test" &&
+    crmSettingsCache &&
+    crmSettingsCache.expiresAt > Date.now()
+  ) {
+    return crmSettingsCache.value;
+  }
 
   try {
     const row = await prisma.crmPlatformSettings.findUnique({
       where: { id: "default" },
     });
-    if (!row) return DEFAULT_CRM_PLATFORM_SETTINGS;
+    if (!row) {
+      if (process.env.NODE_ENV !== "test") {
+        crmSettingsCache = {
+          value: DEFAULT_CRM_PLATFORM_SETTINGS,
+          expiresAt: Date.now() + CRM_SETTINGS_CACHE_TTL_MS,
+        };
+      }
+      return DEFAULT_CRM_PLATFORM_SETTINGS;
+    }
 
-    return {
+    const resolved: CrmPlatformSettingsInput = {
       supportedEnquiryTypes: row.supportedEnquiryTypes as EnquiryIntentValue[],
       statusLabels: (row.statusLabels as Record<string, string> | null) ?? null,
       priorityLabels: (row.priorityLabels as Record<string, string> | null) ?? null,
@@ -36,6 +58,15 @@ export async function getCrmPlatformSettings(): Promise<CrmPlatformSettingsInput
       consentTextVersion: row.consentTextVersion,
       consentTextBody: row.consentTextBody,
     };
+
+    if (process.env.NODE_ENV !== "test") {
+      crmSettingsCache = {
+        value: resolved,
+        expiresAt: Date.now() + CRM_SETTINGS_CACHE_TTL_MS,
+      };
+    }
+
+    return resolved;
   } catch {
     return DEFAULT_CRM_PLATFORM_SETTINGS;
   }
@@ -110,5 +141,6 @@ export async function updateCrmPlatformSettings(
     });
   });
 
+  crmSettingsCache = null;
   return input;
 }

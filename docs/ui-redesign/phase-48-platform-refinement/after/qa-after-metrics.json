@@ -1,0 +1,371 @@
+{
+  "discoveredPropertyPath": "/property/lodha-world-towers-worli-mumbai",
+  "results": [
+    {
+      "name": "01-homepage-above-fold-1920",
+      "viewport": "1920x1080",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "02-homepage-above-fold-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": [],
+      "extra": {
+        "rootPrimary": "343.0435 75.4098% 23.9216%",
+        "rootBrandPrimaryHsl": "343.0435 75.4098% 23.9216%"
+      }
+    },
+    {
+      "name": "03-homepage-full-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "04-homepage-above-fold-1280",
+      "viewport": "1280x800",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "05-homepage-above-fold-1024",
+      "viewport": "1024x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "06-homepage-above-fold-768",
+      "viewport": "768x1024",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "07-homepage-mobile-430",
+      "viewport": "430x932",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "08-homepage-mobile-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": [],
+      "extra": {
+        "heroPillHeight": 36,
+        "heroPillText": "Search 5,055 Cities & Towns Across 36 States & UTs"
+      }
+    },
+    {
+      "name": "09-homepage-mobile-360",
+      "viewport": "360x800",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "10-properties-search-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "11-properties-mobile-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "12-categories-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": [],
+      "extra": {
+        "budgetLabels": [
+          {
+            "text": "Under ₹50 L",
+            "height": 23
+          },
+          {
+            "text": "₹50 L – ₹1 Cr",
+            "height": 23
+          },
+          {
+            "text": "₹1 Cr – ₹2 Cr",
+            "height": 23
+          },
+          {
+            "text": "Above ₹2 Cr",
+            "height": 23
+          }
+        ]
+      }
+    },
+    {
+      "name": "13-cities-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": [],
+      "extra": {
+        "budgetLabels": [
+          {
+            "text": "Under ₹50 L",
+            "height": 23
+          },
+          {
+            "text": "₹50 L – ₹1 Cr",
+            "height": 23
+          },
+          {
+            "text": "₹1 Cr – ₹2 Cr",
+            "height": 23
+          },
+          {
+            "text": "Above ₹2 Cr",
+            "height": 23
+          }
+        ]
+      }
+    },
+    {
+      "name": "14-projects-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "15-login-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "16-register-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "17-contact-support-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "18-promo-25-popup-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "19-promo-25-popup-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "20-customer-account-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/customer-account"
+      ]
+    },
+    {
+      "name": "21-broker-dashboard-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/broker-dashboard-final"
+      ]
+    },
+    {
+      "name": "22-broker-dashboard-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/broker-dashboard-final"
+      ]
+    },
+    {
+      "name": "23-owner-dashboard-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/owner-dashboard-final"
+      ]
+    },
+    {
+      "name": "24-owner-dashboard-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/owner-dashboard-final"
+      ]
+    },
+    {
+      "name": "25-super-admin-exec-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/super-admin-command-center"
+      ]
+    },
+    {
+      "name": "26-super-admin-exec-1024",
+      "viewport": "1024x768",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/super-admin-command-center"
+      ]
+    },
+    {
+      "name": "27-super-admin-exec-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/super-admin-command-center"
+      ]
+    },
+    {
+      "name": "28-super-admin-security-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 1,
+      "pageErrorsCount": 0,
+      "failedReqCount": 1,
+      "failedReq": [
+        "404 http://localhost:3050/design-system/showroom/super-admin-security-governance"
+      ]
+    },
+    {
+      "name": "29-property-detail-1440",
+      "viewport": "1440x900",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    },
+    {
+      "name": "30-property-detail-390",
+      "viewport": "390x844",
+      "overflowPx": 0,
+      "h1Count": 1,
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqCount": 0,
+      "failedReq": []
+    }
+  ]
+}

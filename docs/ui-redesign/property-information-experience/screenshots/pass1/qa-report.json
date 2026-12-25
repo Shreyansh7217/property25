@@ -1,0 +1,146 @@
+{
+  "consoleErrors": [],
+  "pageErrors": [
+    "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')",
+    "Cannot read properties of null (reading 'parentNode')"
+  ],
+  "interactions": {
+    "emiCalculator": {
+      "initialEmi": "₹10,30,974/ mo",
+      "zeroRateEmi": "₹9,90,000/ mo",
+      "emiLatencyMs": 32,
+      "invalidAlertShown": true,
+      "resetRestored": true
+    },
+    "scrollSpy": {
+      "activeAtSpecs": "Price & Financials",
+      "activeAtLocation": "Details"
+    }
+  },
+  "perf": {
+    "desktopVitals": {
+      "lcpMs": 0,
+      "cls": 0
+    }
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowX": false,
+      "emiVisible": true,
+      "specsVisible": true
+    }
+  ]
+}

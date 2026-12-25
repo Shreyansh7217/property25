@@ -1,5 +1,5 @@
-import { PropertyDetailSkeleton } from "@/components/ui/skeleton-patterns";
+import { PropertyDetailsSkeleton } from "@/components/loading/property-skeletons";
 
 export default function PropertyDetailLoading() {
-  return <PropertyDetailSkeleton label="Loading property details..." />;
+  return <PropertyDetailsSkeleton label="Loading property details..." />;
 }

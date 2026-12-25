@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Check } from "lucide-react";
 import { PROPERTY_TYPE_OPTIONS } from "@/lib/constants/marketplace";
 import type {
   PropertyTypeValue,
@@ -18,7 +19,7 @@ export interface PropertyTypeSelectorProps {
 }
 
 /**
- * Multi-select pill selector for Indian residential, commercial, PG, and plot property types.
+ * Multi-select chip selector for Indian residential, commercial, PG, and plot property types.
  */
 export function PropertyTypeSelector({
   transactionType,
@@ -32,9 +33,9 @@ export function PropertyTypeSelector({
       PROPERTY_TYPE_OPTIONS.filter((option) =>
         intent
           ? option.applicableIntents.includes(intent)
-          : option.applicableModes.includes(transactionType)
+          : option.applicableModes.includes(transactionType),
       ),
-    [transactionType, intent]
+    [transactionType, intent],
   );
 
   return (
@@ -52,13 +53,14 @@ export function PropertyTypeSelector({
             aria-pressed={isSelected}
             onClick={() => onToggleType(option.value)}
             className={cn(
-              "inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isSelected
-                ? "border-accent bg-accent text-accent-foreground shadow-subtle"
-                : "border-border bg-surface text-ink-slate hover:border-slate-300 hover:bg-warm/60 hover:text-primary"
+                ? "border-primary bg-primary text-primary-foreground shadow-subtle"
+                : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
             )}
           >
-            {option.label}
+            {isSelected ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : null}
+            <span>{option.label}</span>
           </button>
         );
       })}

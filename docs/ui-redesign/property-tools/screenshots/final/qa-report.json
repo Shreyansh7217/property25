@@ -1,0 +1,623 @@
+{
+  "capturedAt": "2026-12-15T13:15:09.147Z",
+  "pass": "final-pass-3",
+  "desktopCaptures": [
+    {
+      "path": "/resources",
+      "file": "tools-hub-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Make Smarter Property Decisions.",
+      "h1Height": 40,
+      "ttfbMs": 69,
+      "domContentLoadedMs": 162,
+      "loadMs": 216,
+      "fcpMs": 260
+    },
+    {
+      "path": "/resources/emi-calculator",
+      "file": "emi-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Home Loan EMI, Amortization & Prepayment Calculator",
+      "h1Height": 39,
+      "ttfbMs": 81,
+      "domContentLoadedMs": 118,
+      "loadMs": 163,
+      "fcpMs": 116
+    },
+    {
+      "path": "/resources/affordability-calculator",
+      "file": "affordability-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Property Affordability & Budget Planner",
+      "h1Height": 39,
+      "ttfbMs": 73,
+      "domContentLoadedMs": 123,
+      "loadMs": 176,
+      "fcpMs": 132
+    },
+    {
+      "path": "/resources/rental-yield-calculator",
+      "file": "rental-yield-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Gross & Net Rental Yield Calculator",
+      "h1Height": 39,
+      "ttfbMs": 111,
+      "domContentLoadedMs": 127,
+      "loadMs": 199,
+      "fcpMs": 164
+    },
+    {
+      "path": "/resources/area-converter",
+      "file": "area-converter-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Indian Property Area Converter & Price-per-Area Calculator",
+      "h1Height": 39,
+      "ttfbMs": 79,
+      "domContentLoadedMs": 96,
+      "loadMs": 169,
+      "fcpMs": 132
+    },
+    {
+      "path": "/resources/stamp-duty-calculator",
+      "file": "stamp-duty-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "State-Wise Stamp Duty & Registration Fee Estimator",
+      "h1Height": 39,
+      "ttfbMs": 81,
+      "domContentLoadedMs": 97,
+      "loadMs": 173,
+      "fcpMs": 136
+    },
+    {
+      "path": "/resources/buying-cost-calculator",
+      "file": "buying-cost-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Complete Property Buying Cost Breakdown",
+      "h1Height": 39,
+      "ttfbMs": 77,
+      "domContentLoadedMs": 92,
+      "loadMs": 165,
+      "fcpMs": 128
+    },
+    {
+      "path": "/resources/down-payment-calculator",
+      "file": "down-payment-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Property Down Payment & LTV Planner",
+      "h1Height": 39,
+      "ttfbMs": 130,
+      "domContentLoadedMs": 171,
+      "loadMs": 215,
+      "fcpMs": 180
+    },
+    {
+      "path": "/resources/home-loan-comparison",
+      "file": "loan-comparison-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1Text": "Home Loan Offer Comparison Workspace",
+      "h1Height": 39,
+      "ttfbMs": 70,
+      "domContentLoadedMs": 113,
+      "loadMs": 157,
+      "fcpMs": 120
+    }
+  ],
+  "mobileCaptures": [
+    {
+      "path": "/resources",
+      "file": "tools-hub-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/resources/emi-calculator",
+      "file": "emi-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/resources/affordability-calculator",
+      "file": "affordability-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/resources/rental-yield-calculator",
+      "file": "rental-yield-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/resources/area-converter",
+      "file": "area-converter-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    }
+  ],
+  "interactiveChecks": {
+    "emi": {
+      "emi50LIs43391": true,
+      "sliderChangedValue": true,
+      "emiZeroInterestIs10000": true,
+      "expandedMonth1Row": true,
+      "hasValidationAlert": true,
+      "zeroNaNInErrorState": true,
+      "resetRestored65087": true
+    },
+    "affordability": {
+      "ctaHref": "/properties?purpose=buy&maxPrice=11142313",
+      "navigatedUrl": "http://localhost:3098/properties?purpose=buy&maxPrice=11142313",
+      "navigatedCleanly": true
+    },
+    "rentalYield": {
+      "grossIs45Pct": true,
+      "negativeCashflowWarningVisible": true
+    },
+    "areaConverter": {
+      "swap1Preserved1200Sqft": true,
+      "swap2ZeroDrift": true,
+      "regionalNoticeVisible": true
+    },
+    "integrations": {
+      "toolsRedirectOk": true,
+      "pdpPath": "/property/lodha-world-towers-worli-mumbai",
+      "pdpEmiVisible": true
+    }
+  },
+  "responsiveSweep": [
+    {
+      "route": "/resources",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/resources",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/resources/area-converter",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "performance": [
+    {
+      "route": "/resources",
+      "ttfbMs": 69,
+      "fcpMs": 260,
+      "domContentLoadedMs": 162,
+      "loadMs": 216
+    },
+    {
+      "route": "/resources/emi-calculator",
+      "ttfbMs": 81,
+      "fcpMs": 116,
+      "domContentLoadedMs": 118,
+      "loadMs": 163
+    },
+    {
+      "route": "/resources/affordability-calculator",
+      "ttfbMs": 73,
+      "fcpMs": 132,
+      "domContentLoadedMs": 123,
+      "loadMs": 176
+    },
+    {
+      "route": "/resources/rental-yield-calculator",
+      "ttfbMs": 111,
+      "fcpMs": 164,
+      "domContentLoadedMs": 127,
+      "loadMs": 199
+    },
+    {
+      "route": "/resources/area-converter",
+      "ttfbMs": 79,
+      "fcpMs": 132,
+      "domContentLoadedMs": 96,
+      "loadMs": 169
+    },
+    {
+      "route": "/resources/stamp-duty-calculator",
+      "ttfbMs": 81,
+      "fcpMs": 136,
+      "domContentLoadedMs": 97,
+      "loadMs": 173
+    },
+    {
+      "route": "/resources/buying-cost-calculator",
+      "ttfbMs": 77,
+      "fcpMs": 128,
+      "domContentLoadedMs": 92,
+      "loadMs": 165
+    },
+    {
+      "route": "/resources/down-payment-calculator",
+      "ttfbMs": 130,
+      "fcpMs": 180,
+      "domContentLoadedMs": 171,
+      "loadMs": 215
+    },
+    {
+      "route": "/resources/home-loan-comparison",
+      "ttfbMs": 70,
+      "fcpMs": 120,
+      "domContentLoadedMs": 113,
+      "loadMs": 157
+    }
+  ]
+}

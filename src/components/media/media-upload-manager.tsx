@@ -368,11 +368,11 @@ export function MediaUploadManager({
         }}
         className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${
           dragActive
-            ? "border-brand-primary bg-blue-50/60"
-            : "border-slate-300 bg-white hover:border-brand-primary/60"
+            ? "border-burgundy-700 bg-burgundy-50/70"
+            : "border-p25-neutral-300 bg-white hover:border-burgundy-700/60"
         }`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-brand-primary">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-burgundy-50 text-burgundy-700">
           <UploadCloud className="h-6 w-6" aria-hidden="true" />
         </div>
         <p className="mt-3 font-heading text-sm font-bold text-slate-900">
@@ -396,7 +396,7 @@ export function MediaUploadManager({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
         >
           <ImagePlus className="h-4 w-4" aria-hidden="true" />
           <span>Choose Files to Upload</span>
@@ -474,7 +474,7 @@ export function MediaUploadManager({
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             style={{ width: `${t.progressPct}%` }}
-                            className="h-full bg-brand-primary transition-all duration-150"
+                            className="h-full bg-burgundy-700 transition-all duration-150"
                           />
                         </div>
                         <p className="flex items-center gap-1.5 text-[11px] text-slate-600">

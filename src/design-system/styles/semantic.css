@@ -1,0 +1,204 @@
+/* ==========================================================================
+ * Property25 — Semantic Design Tokens (Color, Spacing, Layout, Radius, Elevation,
+ * Controls, Navigation, Search, Property Cards, Motion, Layers & Dashboards)
+ * ========================================================================== */
+
+:root {
+  /* ---- Semantic Brand Actions ---- */
+  --action-primary: var(--brand-burgundy);
+  --action-primary-hover: var(--burgundy-800);
+  --action-primary-pressed: var(--burgundy-900);
+  --action-primary-foreground: var(--neutral-white);
+  --action-secondary: var(--brand-slate-blue);
+  --action-secondary-hover: var(--slate-blue-800);
+  --action-secondary-pressed: var(--slate-blue-900);
+  --action-secondary-foreground: var(--neutral-white);
+  --action-outline: var(--neutral-white);
+  --action-outline-foreground: var(--brand-deep-slate);
+  --action-disabled: var(--neutral-200);
+  --action-disabled-foreground: var(--neutral-700);
+
+  /* ---- Semantic Typography Ink ---- */
+  --text-primary: var(--brand-deep-slate);
+  --text-secondary: var(--neutral-700);
+  --text-muted: var(--neutral-600);
+  --text-inverse: var(--neutral-white);
+  --text-inverse-muted: var(--neutral-200);
+  --text-link: var(--brand-slate-blue);
+  --text-link-hover: var(--brand-burgundy);
+  --text-disabled: var(--neutral-600);
+
+  /* ---- Semantic Surfaces ---- */
+  --surface-page: var(--neutral-white);
+  --surface-card: var(--neutral-white);
+  --surface-raised: var(--neutral-white);
+  --surface-warm-brand: var(--brand-ivory);
+  --surface-muted-neutral: var(--neutral-100);
+  --surface-selected: var(--burgundy-100);
+  --surface-brand: var(--brand-burgundy);
+  --surface-brand-secondary: var(--brand-slate-blue);
+  --surface-dark: var(--brand-deep-slate);
+  --surface-overlay: rgba(30, 41, 54, 0.54);
+
+  /* ---- Semantic Borders ---- */
+  --border-default: var(--brand-soft-gray);
+  --border-subtle: #E8ECEF;
+  --border-strong-hex: var(--neutral-500);
+  --border-interactive: var(--brand-slate-blue);
+  --border-selected: var(--brand-burgundy);
+  --border-focus: var(--brand-burgundy);
+
+  /* ---- Semantic Status ---- */
+  --status-success: var(--status-success-base);
+  --status-success-background: var(--status-success-tint);
+  --status-warning: var(--status-warning-base);
+  --status-warning-background: var(--status-warning-tint);
+  --status-error: var(--status-error-base);
+  --status-error-background: var(--status-error-tint);
+  --status-info: var(--status-info-base);
+  --status-info-background: var(--status-info-tint);
+
+  /* ---- Semantic Interaction ---- */
+  --focus-ring: var(--brand-burgundy);
+  --focus-ring-shadow: 0 0 0 3px rgba(107, 15, 41, 0.20);
+  --selection-background: var(--burgundy-100);
+  --hover-background: var(--neutral-50);
+  --active-background: var(--neutral-100);
+  --disabled-background: var(--neutral-200);
+  --skeleton-background: #E9EDF1;
+  --skeleton-highlight: #F5F7F9;
+
+  /* ---- Spacing Scale (4px Foundation) ---- */
+  --space-0: 0px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+
+  /* ---- Container Widths ---- */
+  --container-standard: 80rem;   /* 1280px */
+  --container-wide: 87.5rem;     /* 1400px */
+  --container-detail: 80rem;     /* 1280px */
+  --container-narrow: 42rem;     /* 672px */
+
+  /* ---- Radius Scale ---- */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm-token: 6px;
+  --radius-md-token: 8px;
+  --radius-control: 10px;
+  --radius-lg-token: 12px;
+  --radius-card: 14px;
+  --radius-xl-token: 16px;
+  --radius-2xl-token: 20px;
+  --radius-full: 9999px;
+
+  /* ---- Restrained Neutral Elevation Scale (Zero Colored Glow) ---- */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(30, 41, 54, 0.05), 0 2px 6px rgba(30, 41, 54, 0.04);
+  --elevation-2: 0 10px 26px rgba(30, 41, 54, 0.10), 0 2px 6px rgba(30, 41, 54, 0.05);
+  --elevation-3: 0 20px 48px rgba(30, 41, 54, 0.16), 0 6px 16px rgba(30, 41, 54, 0.08);
+
+  /* ---- Interactive Control Heights ---- */
+  --control-h-compact: 36px;
+  --control-h-default: 44px;
+  --control-h-large: 48px;
+  --control-h-search: 52px;
+
+  /* ---- Navigation Tokens ---- */
+  --nav-surface: rgba(255, 255, 255, 0.97);
+  --nav-border: var(--border-default);
+  --nav-height-desktop: 68px;
+  --nav-height-mobile: 60px;
+
+  /* ---- Search Surface Tokens ---- */
+  --search-surface: var(--neutral-white);
+  --search-radius: var(--radius-xl-token);
+  --search-input-radius: var(--radius-lg-token);
+  --search-option-height: 44px;
+
+  /* ---- Property Card Tokens ---- */
+  --card-surface: var(--surface-card);
+  --card-border: var(--border-default);
+  --card-radius: var(--radius-card);
+  --card-padding: var(--space-4);
+  --card-media-ratio: 16 / 10;
+  --card-wishlist-size: 40px;
+
+  /* ---- Motion Tokens ---- */
+  --motion-instant: 0ms;
+  --motion-quick: 150ms;
+  --motion-default: 200ms;
+  --motion-moderate: 250ms;
+  --motion-overlay: 300ms;
+  --motion-supporting: 400ms;
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---- Centralized Layer Z-Index Scale ---- */
+  --layer-base: 0;
+  --layer-raised: 10;
+  --layer-sticky: 20;
+  --layer-header: 40;
+  --layer-dropdown: 45;
+  --layer-popover: 50;
+  --layer-backdrop: 60;
+  --layer-dialog: 70;
+  --layer-drawer: 75;
+  --layer-toast: 100;
+  --layer-critical: 120;
+
+  /* ---- Future Dashboard Foundation Tokens (Phases 21–46) ---- */
+  --dash-sidebar-bg: var(--brand-deep-slate);
+  --dash-sidebar-active: var(--brand-burgundy);
+  --dash-page-bg: var(--neutral-50);
+  --dash-panel-bg: var(--neutral-white);
+  --dash-table-header: var(--neutral-100);
+  --dash-table-hover: var(--ivory-50);
+  --dash-table-border: var(--brand-soft-gray);
+  --dash-chart-1: var(--brand-burgundy);
+  --dash-chart-2: var(--brand-slate-blue);
+  --dash-chart-3: var(--neutral-700);
+  --dash-chart-positive: var(--status-success-base);
+  --dash-chart-negative: var(--status-error-base);
+
+  /* ---- Default Density Variables (Marketplace Comfortable) ---- */
+  --density-section-y: var(--space-14);
+  --density-card-pad: var(--space-4);
+  --density-grid-gap: var(--space-5);
+  --density-control-h: var(--control-h-default);
+}
+
+/* Density Mode Scopes */
+.p25-density-comfortable {
+  --density-section-y: var(--space-14);
+  --density-card-pad: var(--space-4);
+  --density-grid-gap: var(--space-5);
+  --density-control-h: var(--control-h-default);
+}
+
+.p25-density-efficient {
+  --density-section-y: var(--space-8);
+  --density-card-pad: var(--space-3);
+  --density-grid-gap: var(--space-4);
+  --density-control-h: var(--control-h-compact);
+}
+
+.p25-density-operational {
+  --density-section-y: var(--space-6);
+  --density-card-pad: var(--space-3);
+  --density-grid-gap: var(--space-3);
+  --density-control-h: var(--control-h-compact);
+}

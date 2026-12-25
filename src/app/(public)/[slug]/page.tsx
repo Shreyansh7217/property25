@@ -33,8 +33,9 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     };
   }
 
+  const rawTitle = page.seoTitle ?? page.title;
   return {
-    title: page.seoTitle ?? page.title,
+    title: /property25/i.test(rawTitle) ? { absolute: rawTitle } : rawTitle,
     description: page.seoDescription ?? page.summary ?? undefined,
     alternates: page.canonicalUrl ? { canonical: page.canonicalUrl } : undefined,
     robots:
@@ -61,29 +62,24 @@ export default async function PublishedCmsPage({ params, searchParams }: PagePro
     notFound();
   }
 
+  const privacySupplementalNotice =
+    slug === "privacy-policy"
+      ? {
+          heading: "Account verification and property activity",
+          paragraphs: [
+            "We collect your name and email to manage your account. Property Viewers must sign in and provide a mobile number to access property photos and exact locations. Mobile OTP verification is not required for Viewers. Other account verification flows may use our SMS provider; plaintext verification codes are not stored in the Property25 database.",
+            "Registered users have an internal potential-lead profile. Account logins, property views, saved properties, explicit searches and enquiries help authorized staff improve discovery and respond to property-related requests. Activity is an interest signal; staff decide qualification.",
+            "When you register for launch updates, we store your name and mobile number, plus any email address or preferred city you provide. The internal lead record includes the contact consent wording and time. Authorized property25 staff may use these details to follow up about the launch and related listings. This registration does not create an account or send your details to advertisers.",
+            "Viewing a property does not share your phone or email with its broker or owner. Contact sharing occurs through a disclosed enquiry or another explicitly authorized action. Phone verification is not consent to promotional messages. Marketing requires separate applicable consent and opt-out controls.",
+            "You can review your profile, communication preferences and active sessions in your account, or contact support about correction, access or deletion requests. This notice supplements the published privacy policy below.",
+          ],
+        }
+      : null;
+
   return (
-    <>
-      {slug === "privacy-policy" && (
-        <section className="mx-auto my-8 max-w-5xl space-y-4 rounded-2xl border bg-white p-6">
-          <h1 className="text-2xl font-bold">Account verification and property activity</h1>
-          <p>
-            We collect your name and email to manage your account. Property Viewers must sign in and provide a mobile number to access property photos and exact locations. Mobile OTP verification is not required for Viewers. Other account verification flows may use our SMS provider; plaintext verification codes are not stored in the Property25 database.
-          </p>
-          <p>
-            Registered users have an internal potential-lead profile. Account logins, property views, saved properties, explicit searches and enquiries help authorized staff improve discovery and respond to property-related requests. Activity is an interest signal; staff decide qualification.
-          </p>
-          <p>
-            When you register for launch updates, we store your name and mobile number, plus any email address or preferred city you provide. The internal lead record includes the contact consent wording and time. Authorized property25 staff may use these details to follow up about the launch and related listings. This registration does not create an account or send your details to advertisers.
-          </p>
-          <p>
-            Viewing a property does not share your phone or email with its broker or owner. Contact sharing occurs through a disclosed enquiry or another explicitly authorized action. Phone verification is not consent to promotional messages. Marketing requires separate applicable consent and opt-out controls.
-          </p>
-          <p>
-            You can review your profile, communication preferences and active sessions in your account, or contact support about correction, access or deletion requests. This notice supplements the published privacy policy below.
-          </p>
-        </section>
-      )}
-      <CmsDynamicPageRenderer page={page} />
-    </>
+    <CmsDynamicPageRenderer
+      page={page}
+      supplementalNotice={privacySupplementalNotice}
+    />
   );
 }

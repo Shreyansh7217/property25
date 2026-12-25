@@ -3,13 +3,13 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { LayoutGrid, List, Map as MapIcon } from "lucide-react";
 import { PropertyCard } from "@/components/property/property-card";
 import { CardContactAdvertiserModal } from "@/components/search/card-contact-modal";
 import {
   CompareTray,
   MAX_COMPARE_PROPERTIES,
 } from "@/components/search/property-compare";
+import { PropertyViewSwitcher } from "@/components/search/property-results-toolbar";
 import type { MapGeoBounds } from "@/components/search/search-map-view";
 import { serializePolygonParam, type LatLngPoint } from "@/lib/maps/geo-validation";
 import type { PropertySummary } from "@/types";
@@ -30,6 +30,7 @@ const LazySearchMapView = dynamic(
 export interface SearchResultsInteractiveListProps {
   items: readonly PropertySummary[];
   defaultView?: "list" | "grid" | "map";
+  toolbarLeft?: React.ReactNode;
 }
 
 const VIEW_KEY = "bhumisetu_results_view";
@@ -42,9 +43,13 @@ const VIEW_KEY = "bhumisetu_results_view";
 export function SearchResultsInteractiveList({
   items,
   defaultView = "list",
+  toolbarLeft,
 }: SearchResultsInteractiveListProps) {
   const router = useRouter();
-  const [viewMode, setViewMode] = React.useState<"list" | "grid" | "map">(defaultView);
+  const [viewMode, setViewMode] = React.useState<"list" | "grid">(
+    defaultView === "grid" ? "grid" : "list"
+  );
+  const [showMapView, setShowMapView] = React.useState(defaultView === "map");
   const [contactProperty, setContactProperty] =
     React.useState<PropertySummary | null>(null);
   const [comparedProperties, setComparedProperties] = React.useState<
@@ -63,13 +68,16 @@ export function SearchResultsInteractiveList({
   }, []);
 
   const handleSetView = (mode: "list" | "grid" | "map") => {
+    if (mode === "map") {
+      setShowMapView(true);
+      return;
+    }
+    setShowMapView(false);
     setViewMode(mode);
-    if (mode !== "map") {
-      try {
-        window.localStorage.setItem(VIEW_KEY, mode);
-      } catch {
-        // Ignore storage write errors
-      }
+    try {
+      window.localStorage.setItem(VIEW_KEY, mode);
+    } catch {
+      // Ignore storage write errors
     }
   };
 
@@ -112,61 +120,23 @@ export function SearchResultsInteractiveList({
 
   return (
     <div className={cn("space-y-4", comparedProperties.length > 0 && "pb-20")}>
-      <div className="flex items-center justify-end">
-        <div
-          role="group"
-          aria-label="Results view mode"
-          className="inline-flex rounded-lg border border-border bg-surface p-0.5 shadow-subtle"
-        >
-          <button
-            type="button"
-            aria-pressed={viewMode === "list"}
-            aria-label="List view"
-            onClick={() => handleSetView("list")}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              viewMode === "list"
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            <List className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>List</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === "grid"}
-            aria-label="Grid view"
-            onClick={() => handleSetView("grid")}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              viewMode === "grid"
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Grid</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === "map"}
-            aria-label="Map view"
-            onClick={() => handleSetView("map")}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              viewMode === "map"
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Map</span>
-          </button>
-        </div>
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-2.5",
+          toolbarLeft
+            ? "justify-between rounded-xl border border-border bg-surface px-4 py-2.5 shadow-subtle"
+            : "justify-end"
+        )}
+      >
+        {toolbarLeft ? <div className="min-w-0 flex-1">{toolbarLeft}</div> : null}
+        <PropertyViewSwitcher
+          viewMode={viewMode}
+          showMapView={showMapView}
+          onSelectView={handleSetView}
+        />
       </div>
 
-      {viewMode === "map" ? (
+      {showMapView ? (
         <LazySearchMapView
           items={items}
           onApplyBounds={handleApplyBounds}
@@ -184,17 +154,17 @@ export function SearchResultsInteractiveList({
         <div
           data-view-mode={viewMode}
           className={cn(
-            "gap-5",
             viewMode === "list"
-              ? "flex flex-col"
-              : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+              ? "flex flex-col gap-4"
+              : "grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
           )}
         >
-          {items.map((property) => (
+          {items.map((property, idx) => (
             <PropertyCard
               key={property.id}
               property={property}
               variant={viewMode}
+              priorityImage={idx === 0}
               isCompared={comparedIds.includes(property.id)}
               compareDisabled={comparedIds.length >= MAX_COMPARE_PROPERTIES}
               onToggleCompare={handleToggleCompare}

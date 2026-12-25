@@ -218,4 +218,34 @@ describe("UI-10 — Next-Generation Homepage Experience & Architectural Storytel
       "/guides/carpet-area-vs-built-up-area"
     );
   });
+
+  it("renders Concept D signature hero default copy, city-scoped discovery shortcuts, and Advanced Filters link", () => {
+    render(
+      <HeroSection
+        initialDbStatus="connected"
+        defaultCity="Pune"
+        availableCities={["Pune", "Mumbai", "Bengaluru"]}
+        locationCoverageNote="Search 5,055 Cities & Towns Across 36 States & UTs"
+      />
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: /Find the right property for your next move\./i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Apartments & Flats" })
+    ).toHaveAttribute("href", "/search?intent=buy&propertyType=APARTMENT&city=Pune");
+    expect(
+      screen.getByRole("link", { name: "Commercial Offices" })
+    ).toHaveAttribute("href", "/search?intent=commercial&propertyType=COMMERCIAL_OFFICE&city=Pune");
+    expect(
+      screen.getByRole("link", { name: /Advanced Filters/i })
+    ).toHaveAttribute("href", "/properties?purpose=buy&category=residential&city=Pune");
+    expect(
+      screen.getByRole("link", { name: /Jump to Featured Residences/i })
+    ).toHaveAttribute("href", "#featured-properties");
+  });
 });

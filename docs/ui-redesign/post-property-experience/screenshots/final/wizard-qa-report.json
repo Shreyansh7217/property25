@@ -1,0 +1,20 @@
+{
+  "mode": "final",
+  "capturedAt": "2026-12-15T13:59:01.801Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "overflows": [],
+  "screenshots": [
+    "wizard-desktop-step1-purpose-1440.png",
+    "wizard-desktop-step2-category-1440.png",
+    "wizard-desktop-step3-location-1440.png",
+    "wizard-desktop-step4-residential-specs-1440.png",
+    "wizard-desktop-step5-pricing-1440.png",
+    "wizard-desktop-step7-media-1440.png",
+    "wizard-desktop-step9-review-1440.png",
+    "wizard-desktop-step4-commercial-specs-1440.png",
+    "wizard-desktop-step4-land-specs-1440.png",
+    "wizard-mobile-390.png",
+    "wizard-mobile-preview-dialog-390.png"
+  ]
+}

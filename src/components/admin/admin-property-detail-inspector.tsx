@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   History,
   ImageIcon,
@@ -17,16 +18,26 @@ import {
   Save,
   ShieldCheck,
   SlidersHorizontal,
+  Star,
   UserCheck,
 } from "lucide-react";
-import { PropertyStatusBadge } from "@/components/property/property-status-badge";
+import { AdminFamilyStatusBadge } from "@/components/admin/admin-enterprise-primitives";
+import {
+  AdminPropertySubnav,
+  PropertyCompletenessPanel,
+  PropertyMediaGalleryViewer,
+  PropertyModerationChecklist,
+  PropertyThumbnail,
+  StructuredRejectionDialog,
+  formatSafeIndianPrice,
+} from "@/components/admin/property-management-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
+import { formatAreaSqft } from "@/lib/utils/format";
 import type { AdminPropertyInspectorDto } from "@/modules/properties/admin-detail-service";
 import type { ListingStatusValue } from "@/validations/property-admin";
 
@@ -58,11 +69,27 @@ export function AdminPropertyDetailInspector({
   const [modReason, setModReason] = React.useState("");
   const [savingStatus, setSavingStatus] = React.useState(false);
   const [moderatingMediaId, setModeratingMediaId] = React.useState<string | null>(null);
+  const [copiedRef, setCopiedRef] = React.useState(false);
+  const [structuredDialogMode, setStructuredDialogMode] = React.useState<
+    "REJECTED" | "CHANGES_REQUESTED" | null
+  >(null);
 
   const [feedback, setFeedback] = React.useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  const handleCopyRef = async () => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(detail.referenceCode);
+        setCopiedRef(true);
+        window.setTimeout(() => setCopiedRef(false), 1800);
+      }
+    } catch {
+      // ignore clipboard denial
+    }
+  };
 
   async function refreshInspector() {
     const res = await fetch(
@@ -130,7 +157,10 @@ export function AdminPropertyDetailInspector({
     }
   }
 
-  async function submitStatusTransition(targetStatus: ListingStatusValue) {
+  async function submitStatusTransition(
+    targetStatus: ListingStatusValue,
+    overrideReason?: string
+  ) {
     if (!targetStatus) return;
     setSavingStatus(true);
     setFeedback(null);
@@ -142,7 +172,7 @@ export function AdminPropertyDetailInspector({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             nextStatus: targetStatus,
-            reason: modReason.trim() || undefined,
+            reason: (overrideReason ?? modReason).trim() || undefined,
             isVerified,
             isFeatured,
           }),
@@ -157,6 +187,7 @@ export function AdminPropertyDetailInspector({
         return;
       }
       setModReason("");
+      setStructuredDialogMode(null);
       await refreshInspector();
       setFeedback({
         type: "success",
@@ -266,42 +297,94 @@ export function AdminPropertyDetailInspector({
       ? `/property/${detail.slug}`
       : `/admin/properties/${detail.id}/preview`;
 
+  const primaryThumb =
+    detail.mediaModerationItems.find((m) => m.isPrimary)?.url ??
+    detail.mediaModerationItems[0]?.url ??
+    null;
+
+  const completenessInput = {
+    title: detail.title,
+    description: detail.description,
+    price: detail.price,
+    city: detail.location.city,
+    locality: detail.location.locality,
+    carpetAreaSqft: detail.carpetAreaSqft,
+    builtUpAreaSqft: detail.builtUpAreaSqft,
+    superBuiltUpAreaSqft: detail.superBuiltUpAreaSqft,
+    plotAreaSqft: detail.plotAreaSqft,
+    bedrooms: detail.bedrooms,
+    mediaCount: detail.mediaModerationItems.length,
+    reraRegistrationNo: detail.reraRegistrationNo,
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Top Action Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-subtle sm:flex-row sm:items-center">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="-ml-2 gap-1 text-xs">
-              <Link href="/admin/properties">
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to Listings</span>
-              </Link>
-            </Button>
-            <PropertyStatusBadge status={detail.status} />
-            <Badge variant="outline" className="font-mono text-[11px]">
-              Ref: {detail.referenceCode}
-            </Badge>
-            {detail.isVerified ? (
-              <Badge variant="success" className="gap-1 text-[11px]">
-                <ShieldCheck className="h-3 w-3" />
-                Verified
-              </Badge>
-            ) : null}
+    <div data-testid="admin-property-detail-inspector" className="space-y-6">
+      <AdminPropertySubnav active="all" />
+
+      {/* Top Enterprise Identity Header */}
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-p25-neutral-200 bg-surface p-5 shadow-subtle lg:flex-row lg:items-start">
+        <div className="flex min-w-0 items-start gap-4">
+          <PropertyThumbnail
+            src={primaryThumb}
+            alt={detail.title}
+            mediaCount={detail.mediaModerationItems.length}
+            size="md"
+            className="hidden sm:block"
+          />
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="ghost" size="sm" className="-ml-2 h-7 gap-1 px-2 text-xs">
+                <Link href="/admin/properties">
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Back to Properties</span>
+                </Link>
+              </Button>
+              <AdminFamilyStatusBadge status={detail.status} family="publication" />
+              <button
+                type="button"
+                onClick={() => void handleCopyRef()}
+                className="inline-flex items-center gap-1 rounded-full border border-p25-neutral-200 bg-ivory-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-blue-700 transition hover:border-burgundy-300 hover:text-burgundy-700"
+              >
+                {copiedRef ? (
+                  <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                )}
+                <span>{copiedRef ? "Copied Ref" : detail.referenceCode}</span>
+              </button>
+              {detail.isVerified ? (
+                <Badge variant="success" className="gap-1 text-[11px]">
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                  <span>Platform Verified</span>
+                </Badge>
+              ) : null}
+              {detail.isFeatured ? (
+                <Badge variant="accent" className="gap-1 text-[11px]">
+                  <Star className="h-3 w-3" aria-hidden="true" />
+                  <span>Editorial Featured</span>
+                </Badge>
+              ) : null}
+            </div>
+            <h2 className="break-words font-display text-xl font-bold text-p25-neutral-900 sm:text-2xl">
+              {detail.title}
+            </h2>
+            <p className="break-words text-xs text-slate-blue-700">
+              {detail.categoryName || detail.category} ·{" "}
+              {detail.propertyTypeName || detail.propertyType} ·{" "}
+              {detail.location.locality}, {detail.location.city}, {detail.location.state} ·{" "}
+              <strong className="text-p25-neutral-900">
+                {formatSafeIndianPrice(detail.price)}
+              </strong>
+            </p>
           </div>
-          <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
-            {detail.title}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {detail.categoryName || detail.category} ·{" "}
-            {detail.propertyTypeName || detail.propertyType} ·{" "}
-            {detail.location.locality}, {detail.location.city}, {detail.location.state} ·{" "}
-            {formatIndianPrice(detail.price).compactFormatted}
-          </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button asChild variant="accent" size="sm" className="gap-1.5">
+          <Button
+            asChild
+            size="sm"
+            className="gap-1.5 bg-burgundy-700 text-white hover:bg-burgundy-800"
+          >
             <Link href={`/admin/properties/${detail.id}/edit`}>
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Edit in Full Property Wizard</span>
@@ -356,7 +439,7 @@ export function AdminPropertyDetailInspector({
         {/* Tab 1: Overview & Safe Admin Metadata Editor */}
         <TabsContent value="overview" className="space-y-6">
           <form onSubmit={handleSaveMetadata} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <Card className="border-border bg-surface lg:col-span-8">
+            <Card className="min-w-0 border-p25-neutral-200 bg-surface lg:col-span-8">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
                   Permitted Editorial &amp; Pricing Metadata
@@ -435,69 +518,71 @@ export function AdminPropertyDetailInspector({
               </CardContent>
             </Card>
 
-            <Card className="border-border bg-surface lg:col-span-4">
-              <CardHeader>
-                <CardTitle className="text-base font-semibold">
-                  Trust Flags &amp; Summary
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-                  <Checkbox
-                    checked={isVerified}
-                    onCheckedChange={(v) => setIsVerified(Boolean(v))}
-                  />
-                  <span>Mark as property25 Verified</span>
-                </label>
+            <div className="min-w-0 space-y-5 lg:col-span-4">
+              <PropertyCompletenessPanel input={completenessInput} />
+              <Card className="border-p25-neutral-200 bg-surface">
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold">
+                    Trust Flags &amp; Summary
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                    <Checkbox
+                      checked={isVerified}
+                      onCheckedChange={(v) => setIsVerified(Boolean(v))}
+                    />
+                    <span>Mark as property25 Verified</span>
+                  </label>
 
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-                  <Checkbox
-                    checked={isFeatured}
-                    onCheckedChange={(v) => setIsFeatured(Boolean(v))}
-                  />
-                  <span>Featured Merchandising Slot</span>
-                </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                    <Checkbox
+                      checked={isFeatured}
+                      onCheckedChange={(v) => setIsFeatured(Boolean(v))}
+                    />
+                    <span>Editorial Featured Slot</span>
+                  </label>
 
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-                  <Checkbox
-                    checked={isNegotiable}
-                    onCheckedChange={(v) => setIsNegotiable(Boolean(v))}
-                  />
-                  <span>Price Negotiable</span>
-                </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                    <Checkbox
+                      checked={isNegotiable}
+                      onCheckedChange={(v) => setIsNegotiable(Boolean(v))}
+                    />
+                    <span>Price Negotiable</span>
+                  </label>
 
-                <div className="space-y-1 rounded-lg border border-border bg-surface-muted/40 p-3 text-xs text-muted-foreground">
-                  <p>
-                    <strong className="text-foreground">Slug:</strong>{" "}
-                    <span className="font-mono">{detail.slug}</span>
-                  </p>
-                  <p>
-                    <strong className="text-foreground">Created:</strong>{" "}
-                    {new Date(detail.createdAt).toLocaleString("en-IN")}
-                  </p>
-                  <p>
-                    <strong className="text-foreground">Published:</strong>{" "}
-                    {detail.publishedAt
-                      ? new Date(detail.publishedAt).toLocaleString("en-IN")
-                      : "Not Published"}
-                  </p>
-                </div>
+                  <div className="space-y-1 rounded-lg border border-p25-neutral-200 bg-ivory-50/60 p-3 text-xs text-slate-blue-700">
+                    <p className="break-all">
+                      <strong className="text-p25-neutral-900">Slug:</strong>{" "}
+                      <span className="font-mono">{detail.slug}</span>
+                    </p>
+                    <p>
+                      <strong className="text-p25-neutral-900">Created:</strong>{" "}
+                      {new Date(detail.createdAt).toLocaleString("en-IN")}
+                    </p>
+                    <p>
+                      <strong className="text-p25-neutral-900">Published:</strong>{" "}
+                      {detail.publishedAt
+                        ? new Date(detail.publishedAt).toLocaleString("en-IN")
+                        : "Not Published"}
+                    </p>
+                  </div>
 
-                <Button
-                  type="submit"
-                  variant="default"
-                  disabled={savingMeta}
-                  className="w-full gap-2"
-                >
-                  {savingMeta ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save className="h-4 w-4" />
-                  )}
-                  <span>Save Permitted Metadata</span>
-                </Button>
-              </CardContent>
-            </Card>
+                  <Button
+                    type="submit"
+                    disabled={savingMeta}
+                    className="w-full gap-2 bg-burgundy-700 text-white hover:bg-burgundy-800"
+                  >
+                    {savingMeta ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4" />
+                    )}
+                    <span>Save Permitted Metadata</span>
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           </form>
         </TabsContent>
 
@@ -592,135 +677,26 @@ export function AdminPropertyDetailInspector({
           </Card>
         </TabsContent>
 
-        {/* Tab 3: Categorized Media */}
+        {/* Tab 3: Categorized Media & Lightbox Gallery */}
         <TabsContent value="media" className="space-y-4">
-          <Card className="border-border bg-surface">
+          <Card className="border-p25-neutral-200 bg-surface">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Layers className="h-4 w-4 text-accent" />
-                <span>Photos ({detail.categorizedMedia.photos.length}), Floor Plans ({detail.categorizedMedia.floorPlans.length}), Video/Tour ({detail.categorizedMedia.videos.length + detail.categorizedMedia.virtualTours.length})</span>
+              <CardTitle className="flex items-center gap-2 text-base font-semibold text-p25-neutral-900">
+                <Layers className="h-4 w-4 text-burgundy-700" />
+                <span>
+                  Photos ({detail.categorizedMedia.photos.length}), Floor Plans (
+                  {detail.categorizedMedia.floorPlans.length}), Video/Tour (
+                  {detail.categorizedMedia.videos.length + detail.categorizedMedia.virtualTours.length})
+                </span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              {detail.mediaModerationItems.length > 0 ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {detail.mediaModerationItems.map((mediaItem) => {
-                    const isPreviewableImage =
-                      mediaItem.mediaType === "IMAGE" ||
-                      mediaItem.mediaType === "SITE_PLAN" ||
-                      (mediaItem.mediaType === "FLOOR_PLAN" &&
-                        !/\.pdf$/i.test(mediaItem.url));
-
-                    return (
-                      <div
-                        key={mediaItem.id}
-                        className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface-muted/30"
-                      >
-                        <div className="relative aspect-[16/10] w-full bg-surface-muted">
-                          {isPreviewableImage ? (
-                            <Image
-                              src={mediaItem.url}
-                              alt={mediaItem.altText || detail.title}
-                              fill
-                              unoptimized
-                              sizes="(max-width: 768px) 100vw, 33vw"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full flex-col items-center justify-center p-3 text-center text-xs text-muted-foreground">
-                              <ImageIcon className="mb-1 h-5 w-5" />
-                              <span className="font-medium text-foreground">
-                                {mediaItem.mediaType.replaceAll("_", " ")}
-                              </span>
-                              <a
-                                href={mediaItem.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-1 underline"
-                              >
-                                Open Asset
-                              </a>
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex flex-1 flex-col justify-between gap-2 p-2.5 text-[11px]">
-                          <div className="space-y-1">
-                            <div className="flex flex-wrap items-center justify-between gap-1">
-                              <span className="truncate font-semibold text-foreground">
-                                {mediaItem.floorPlanTitle ||
-                                  mediaItem.mediaCategory ||
-                                  mediaItem.mediaType.replaceAll("_", " ")}
-                              </span>
-                              <div className="flex items-center gap-1">
-                                {mediaItem.isPrimary ? (
-                                  <Badge variant="accent" className="px-1.5 py-0 text-[9px]">
-                                    Primary
-                                  </Badge>
-                                ) : null}
-                                <Badge
-                                  variant={
-                                    mediaItem.moderationStatus === "APPROVED"
-                                      ? "success"
-                                      : mediaItem.moderationStatus === "REJECTED"
-                                        ? "destructive"
-                                        : "warning"
-                                  }
-                                  className="px-1.5 py-0 text-[9px]"
-                                >
-                                  {mediaItem.moderationStatus}
-                                </Badge>
-                              </div>
-                            </div>
-                            {mediaItem.caption ? (
-                              <p className="truncate text-muted-foreground">{mediaItem.caption}</p>
-                            ) : null}
-                            {mediaItem.moderationNote ? (
-                              <p className="text-[10px] text-destructive">
-                                Note: {mediaItem.moderationNote}
-                              </p>
-                            ) : null}
-                          </div>
-
-                          <div className="flex items-center gap-1.5 pt-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={
-                                mediaItem.moderationStatus === "APPROVED" ? "outline" : "accent"
-                              }
-                              className="h-7 flex-1 text-[11px]"
-                              disabled={
-                                moderatingMediaId === mediaItem.id ||
-                                mediaItem.moderationStatus === "APPROVED"
-                              }
-                              onClick={() => handleMediaModeration(mediaItem.id, "APPROVED")}
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              className="h-7 flex-1 border-destructive/40 text-[11px] text-destructive hover:bg-destructive/10"
-                              disabled={
-                                moderatingMediaId === mediaItem.id ||
-                                mediaItem.moderationStatus === "REJECTED"
-                              }
-                              onClick={() => handleMediaModeration(mediaItem.id, "REJECTED")}
-                            >
-                              Reject
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  No image or document assets attached to this property listing.
-                </p>
-              )}
+            <CardContent>
+              <PropertyMediaGalleryViewer
+                items={detail.mediaModerationItems}
+                propertyTitle={detail.title}
+                onModerateMedia={(mediaId, decision) => void handleMediaModeration(mediaId, decision)}
+                moderatingMediaId={moderatingMediaId}
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -820,8 +796,8 @@ export function AdminPropertyDetailInspector({
                       <span className="text-[10px] font-semibold uppercase text-muted-foreground">
                         Proposed Price
                       </span>
-                      <p className="font-semibold text-foreground">
-                        {formatIndianPrice(detail.pendingRevision.candidate.price).compactFormatted}
+                      <p className="font-semibold text-p25-neutral-900">
+                        {formatSafeIndianPrice(detail.pendingRevision.candidate.price)}
                       </p>
                     </div>
                   ) : null}
@@ -853,7 +829,12 @@ export function AdminPropertyDetailInspector({
             </Card>
           ) : null}
 
-          <Card className="border-border bg-surface">
+          <PropertyModerationChecklist
+            propertyId={detail.id}
+            completenessInput={completenessInput}
+          />
+
+          <Card className="border-p25-neutral-200 bg-surface">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
                 Lifecycle Moderation Decision
@@ -929,7 +910,7 @@ export function AdminPropertyDetailInspector({
                       type="button"
                       variant="outline"
                       disabled={savingStatus}
-                      onClick={() => submitStatusTransition("CHANGES_REQUESTED")}
+                      onClick={() => setStructuredDialogMode("CHANGES_REQUESTED")}
                     >
                       Request Changes
                     </Button>
@@ -939,8 +920,8 @@ export function AdminPropertyDetailInspector({
                       type="button"
                       variant="outline"
                       disabled={savingStatus}
-                      className="border-destructive/40 text-destructive hover:bg-destructive/10"
-                      onClick={() => submitStatusTransition("REJECTED")}
+                      className="border-rose-300 text-rose-700 hover:bg-rose-50"
+                      onClick={() => setStructuredDialogMode("REJECTED")}
                     >
                       Reject
                     </Button>
@@ -1023,6 +1004,21 @@ export function AdminPropertyDetailInspector({
           </Card>
         </TabsContent>
       </Tabs>
+
+      <StructuredRejectionDialog
+        open={Boolean(structuredDialogMode)}
+        onOpenChange={(open) => {
+          if (!open) setStructuredDialogMode(null);
+        }}
+        mode={structuredDialogMode ?? "REJECTED"}
+        propertyTitle={detail.title}
+        referenceCode={detail.referenceCode}
+        busy={savingStatus}
+        onConfirm={(formattedReason) => {
+          if (!structuredDialogMode) return;
+          void submitStatusTransition(structuredDialogMode, formattedReason);
+        }}
+      />
     </div>
   );
 }

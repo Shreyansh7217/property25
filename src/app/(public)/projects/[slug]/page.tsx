@@ -1,152 +1,158 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { serializeSafeJsonLd } from "@/modules/seo/structured-data";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { DiscoveryBreadcrumb } from "@/components/discovery/discovery-primitives";
 import { ProjectDetailClient } from "@/components/projects/project-detail-client";
 import { getPublicProjectDetailBySlug } from "@/modules/discovery/service";
+import { getPublishedSeoGlobalConfig } from "@/modules/seo/service";
+import { formatIndianPrice } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = {
+interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
-};
+}
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: ProjectDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const detail = await getPublicProjectDetailBySlug(slug);
+  const [detail, globalSeo] = await Promise.all([
+    getPublicProjectDetailBySlug(slug),
+    getPublishedSeoGlobalConfig(),
+  ]);
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? globalSeo.canonicalDomain).replace(
+    /\/+$/,
+    ""
+  );
   if (!detail) {
     return {
-      title: "Project Not Found | property25",
+      title: `Project Not Found | ${globalSeo.siteName}`,
+      description: "This residential project is not currently published on Property25.",
       robots: { index: false, follow: false },
     };
   }
 
-  const { project, siteName, canonicalBaseUrl } = detail;
-  const canonicalUrl = `${canonicalBaseUrl}/projects/${encodeURIComponent(project.slug)}`;
-  const title = `${project.name} in ${project.location.locality}, ${project.location.city} | ${siteName}`;
+  const { project } = detail;
+  const priceText = project.priceRangeMin
+    ? ` starting from ${formatIndianPrice(project.priceRangeMin).compactFormatted}`
+    : "";
+  const title = `${project.name} in ${project.location.locality}, ${project.location.city} by ${project.builderName} | ${globalSeo.siteName}`;
   const description =
-    project.description?.slice(0, 155) ||
-    `Explore ${project.name} by ${project.builderName} in ${project.location.locality}, ${project.location.city}. Inspect configurations, RERA disclosures, and active units.`;
-
-  const ogImage = project.coverImageUrl
-    ? project.coverImageUrl.startsWith("http")
-      ? project.coverImageUrl
-      : `${canonicalBaseUrl}${project.coverImageUrl}`
-    : undefined;
+    project.description ??
+    `Explore ${project.name} in ${project.location.locality}, ${project.location.city} by ${project.builderName}${priceText}. View RERA disclosures, configurations, floor plans, and enquire directly.`;
+  const canonical = `${baseUrl}/projects/${encodeURIComponent(project.slug)}`;
 
   return {
     title,
     description,
-    alternates: { canonical: canonicalUrl },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName,
-      type: "website",
-      locale: "en_IN",
-      ...(ogImage ? { images: [{ url: ogImage, alt: project.name }] } : {}),
-    },
-    twitter: {
-      card: ogImage ? "summary_large_image" : "summary",
-      title,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, type: "website" },
   };
 }
 
-export default async function ProjectDetailPage({ params }: PageProps) {
+export default async function ProjectDetailPage({
+  params,
+}: ProjectDetailPageProps) {
   const { slug } = await params;
-  const detail = await getPublicProjectDetailBySlug(slug);
+  const [detail, globalSeo] = await Promise.all([
+    getPublicProjectDetailBySlug(slug),
+    getPublishedSeoGlobalConfig(),
+  ]);
 
   if (!detail) {
     notFound();
   }
 
-  const { project, canonicalBaseUrl } = detail;
+  const { project } = detail;
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ??
+    detail.canonicalBaseUrl ??
+    globalSeo.canonicalDomain
+  ).replace(/\/+$/, "");
   const citySlug = project.location.city.toLowerCase().replace(/\s+/g, "-");
-  const canonicalUrl = `${canonicalBaseUrl}/projects/${encodeURIComponent(project.slug)}`;
 
-  // Honest structured data strictly reflecting recorded fields (ZERO fake ratings/reviews)
-  const jsonLd = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@graph": [
+    "@type": "ApartmentComplex",
+    name: project.name,
+    url: `${baseUrl}/projects/${encodeURIComponent(project.slug)}`,
+    ...(project.description ? { description: project.description } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: project.location.locality,
+      addressLocality: project.location.city,
+      addressRegion: project.location.state,
+      ...(project.location.pincode ? { postalCode: project.location.pincode } : {}),
+      addressCountry: "IN",
+    },
+    ...(project.coverImageUrl
+      ? {
+          image: project.coverImageUrl.startsWith("http")
+            ? project.coverImageUrl
+            : `${baseUrl}${project.coverImageUrl}`,
+        }
+      : {}),
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+      { "@type": "ListItem", position: 2, name: "New Projects", item: `${baseUrl}/projects` },
       {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: canonicalBaseUrl },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "New Projects",
-            item: `${canonicalBaseUrl}/projects`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: project.location.city,
-            item: `${canonicalBaseUrl}/cities/${encodeURIComponent(citySlug)}`,
-          },
-          {
-            "@type": "ListItem",
-            position: 4,
-            name: project.name,
-            item: canonicalUrl,
-          },
-        ],
+        "@type": "ListItem",
+        position: 3,
+        name: project.location.city,
+        item: `${baseUrl}/projects?city=${encodeURIComponent(project.location.city)}`,
       },
       {
-        "@type": "Residence",
+        "@type": "ListItem",
+        position: 4,
         name: project.name,
-        url: canonicalUrl,
-        description: project.description || undefined,
-        ...(project.coverImageUrl
-          ? {
-              image: project.coverImageUrl.startsWith("http")
-                ? project.coverImageUrl
-                : `${canonicalBaseUrl}${project.coverImageUrl}`,
-            }
-          : {}),
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: project.location.locality,
-          addressRegion: project.location.state,
-          postalCode: project.location.pincode ?? undefined,
-          addressCountry: "IN",
-        },
-        ...(typeof project.location.latitude === "number" &&
-        typeof project.location.longitude === "number"
-          ? {
-              geo: {
-                "@type": "GeoCoordinates",
-                latitude: project.location.latitude,
-                longitude: project.location.longitude,
-              },
-            }
-          : {}),
+        item: `${baseUrl}/projects/${encodeURIComponent(project.slug)}`,
       },
     ],
   };
 
   return (
-    <article className="min-h-screen bg-section pb-16 pt-6 sm:pt-8">
+    <div className="min-h-screen bg-section pb-16 pt-5 sm:pt-7">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(structuredData) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(breadcrumbSchema) }}
       />
 
-      <div className="mx-auto max-w-[1440px] space-y-5 px-4 sm:px-6 lg:px-8">
-        <DiscoveryBreadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "New Projects", href: "/projects" },
-            { label: project.location.city, href: `/cities/${encodeURIComponent(citySlug)}` },
-            { label: project.name },
-          ]}
-        />
+      <div className="mx-auto max-w-[1360px] space-y-5 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <DiscoveryBreadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "New Projects", href: "/projects" },
+              {
+                label: project.location.city,
+                href: `/cities/${encodeURIComponent(citySlug)}`,
+              },
+              { label: project.name },
+            ]}
+          />
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground transition-colors hover:text-primary hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to New Projects</span>
+          </Link>
+        </div>
 
         <ProjectDetailClient detail={detail} />
       </div>
-    </article>
+    </div>
   );
 }

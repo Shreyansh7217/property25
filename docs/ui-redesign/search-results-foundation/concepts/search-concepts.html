@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Property25 — Phase 11 Search Results Architecture Concepts (A / B / C)</title>
+    <style>
+      :root {
+        --burgundy: #6b0f29;
+        --burgundy-hover: #540b20;
+        --burgundy-subtle: #f8eff2;
+        --slate-blue: #2f4a64;
+        --slate-blue-subtle: #eff3f7;
+        --soft-gray: #d5d9dd;
+        --ivory: #f8f4ea;
+        --deep-slate: #1e2936;
+        --ink-muted: #526173;
+        --white: #ffffff;
+        --page-bg: #f6f7f8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--deep-slate);
+        background: var(--page-bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3, .display {
+        font-family: "Manrope", "Inter", -apple-system, sans-serif;
+        margin: 0;
+      }
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+      /* Shared Property25 Header */
+      .site-header {
+        background: var(--white);
+        border-bottom: 1px solid var(--soft-gray);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .header-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--deep-slate);
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--burgundy);
+        color: var(--white);
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .nav-links {
+        display: flex;
+        gap: 22px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--deep-slate);
+      }
+      .nav-links .active {
+        color: var(--burgundy);
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        background: var(--burgundy);
+        color: var(--white);
+      }
+      .btn-outline {
+        background: var(--white);
+        border-color: var(--soft-gray);
+        color: var(--deep-slate);
+      }
+      .btn-slate {
+        background: var(--white);
+        border-color: #c2cfd9;
+        color: var(--slate-blue);
+      }
+      .concept-banner {
+        background: var(--deep-slate);
+        color: var(--white);
+        padding: 8px 24px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .concept-pill {
+        background: var(--burgundy);
+        color: var(--white);
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .wrap-wide {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .chip-burgundy {
+        background: var(--burgundy-subtle);
+        color: var(--burgundy);
+        border: 1px solid rgba(107, 15, 41, 0.22);
+      }
+      .chip-slate {
+        background: var(--slate-blue-subtle);
+        color: var(--slate-blue);
+        border: 1px solid rgba(47, 74, 100, 0.16);
+      }
+      .img-box {
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .img-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(255, 255, 255, 0.94);
+        color: var(--deep-slate);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .img-badge.featured {
+        background: var(--burgundy);
+        color: var(--white);
+      }
+      .img-heart {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
+        color: var(--deep-slate);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        border: 1px solid rgba(213, 217, 221, 0.8);
+      }
+      .img-count {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(30, 41, 54, 0.82);
+        color: var(--white);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 5px;
+      }
+
+      /* ================= CONCEPT A: Professional Indian Marketplace ================= */
+      .concept-a .toolbar {
+        background: var(--white);
+        border-bottom: 1px solid var(--soft-gray);
+        padding: 12px 0;
+      }
+      .concept-a .toolbar-row {
+        display: grid;
+        grid-template-columns: 160px 1fr 190px 110px;
+        gap: 10px;
+        align-items: center;
+      }
+      .input-mock {
+        height: 40px;
+        border: 1px solid var(--soft-gray);
+        border-radius: 8px;
+        background: var(--white);
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--deep-slate);
+      }
+      .concept-a .body-grid {
+        display: grid;
+        grid-template-columns: 272px minmax(0, 1fr);
+        gap: 20px;
+        padding: 18px 0 40px;
+      }
+      .sidebar-box {
+        background: var(--white);
+        border: 1px solid var(--soft-gray);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .sidebar-head {
+        background: var(--ivory);
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--soft-gray);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .filter-section {
+        padding: 14px 16px;
+        border-bottom: 1px solid #ebedf0;
+      }
+      .filter-section:last-child {
+        border-bottom: none;
+      }
+      .filter-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--slate-blue);
+        margin-bottom: 10px;
+      }
+      .bhk-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .bhk-btn {
+        border: 1px solid var(--soft-gray);
+        border-radius: 7px;
+        padding: 7px 6px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--white);
+      }
+      .bhk-btn.active {
+        background: var(--burgundy);
+        border-color: var(--burgundy);
+        color: var(--white);
+      }
+      .dense-card {
+        background: var(--white);
+        border: 1px solid var(--soft-gray);
+        border-radius: 12px;
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .dense-card-body {
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      /* ================= CONCEPT B: International Commercial Marketplace ================= */
+      .concept-b .top-ribbon {
+        background: var(--white);
+        border-bottom: 1px solid var(--soft-gray);
+        padding: 12px 0;
+      }
+      .concept-b .ribbon-flex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .concept-b .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        padding-bottom: 40px;
+      }
+      .intl-card {
+        background: var(--white);
+        border: 1px solid var(--soft-gray);
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .intl-card .img-box {
+        height: 215px;
+      }
+      .intl-card-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+
+      /* ================= CONCEPT C: Signature Property25 Marketplace (SELECTED) ================= */
+      .concept-c .refine-bar {
+        background: var(--white);
+        border-bottom: 1px solid var(--soft-gray);
+        padding: 12px 0;
+      }
+      .concept-c .refine-inner {
+        display: grid;
+        grid-template-columns: auto 190px 1fr 185px auto;
+        gap: 10px;
+        align-items: center;
+      }
+      .seg-tabs {
+        display: inline-flex;
+        padding: 3px;
+        background: var(--ivory);
+        border: 1px solid var(--soft-gray);
+        border-radius: 9px;
+      }
+      .seg-tab {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+      .seg-tab.active {
+        background: var(--burgundy);
+        color: var(--white);
+      }
+      .concept-c .page-head {
+        padding: 16px 0 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .crumbs {
+        font-size: 12px;
+        color: var(--ink-muted);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .crumbs strong {
+        color: var(--deep-slate);
+        font-weight: 600;
+      }
+      .concept-c .workspace {
+        display: grid;
+        grid-template-columns: 272px minmax(0, 1fr);
+        gap: 24px;
+        padding-bottom: 44px;
+        align-items: start;
+      }
+      .sig-toolbar {
+        background: var(--white);
+        border: 1px solid var(--soft-gray);
+        border-radius: 10px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .sig-card {
+        background: var(--white);
+        border: 1px solid var(--soft-gray);
+        border-radius: 14px;
+        display: grid;
+        grid-template-columns: 296px minmax(0, 1fr);
+        overflow: hidden;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(30, 41, 54, 0.05);
+      }
+      .sig-card-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .sig-card-main {
+        padding: 16px 18px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sig-head-split {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .sig-price-col {
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .sig-price {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--deep-slate);
+        letter-spacing: -0.02em;
+      }
+      .sig-rate {
+        font-size: 11px;
+        color: var(--slate-blue);
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .sig-specs {
+        background: rgba(248, 244, 234, 0.72);
+        border: 1px solid rgba(213, 217, 221, 0.8);
+        border-radius: 10px;
+        padding: 10px 14px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .spec-cell .k {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--slate-blue);
+      }
+      .spec-cell .v {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--deep-slate);
+        margin-top: 2px;
+      }
+      .sig-footer {
+        background: rgba(248, 244, 234, 0.65);
+        border-top: 1px solid rgba(213, 217, 221, 0.85);
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .lister-meta {
+        font-size: 12px;
+      }
+      .lister-meta strong {
+        display: block;
+        color: var(--deep-slate);
+      }
+      .lister-meta span {
+        color: var(--slate-blue);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .cat-strip {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        overflow-x: auto;
+      }
+      .cat-pill {
+        padding: 5px 11px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--soft-gray);
+        background: var(--white);
+        color: var(--deep-slate);
+        white-space: nowrap;
+      }
+      .cat-pill.active {
+        background: var(--burgundy-subtle);
+        border-color: rgba(107, 15, 41, 0.35);
+        color: var(--burgundy);
+      }
+
+      @media (max-width: 900px) {
+        .nav-links, .desktop-only {
+          display: none !important;
+        }
+        .header-inner, .wrap, .wrap-wide {
+          padding: 0 16px;
+        }
+        .concept-a .toolbar-row,
+        .concept-a .body-grid,
+        .concept-b .photo-grid,
+        .concept-c .refine-inner,
+        .concept-c .workspace,
+        .dense-card,
+        .sig-card {
+          grid-template-columns: 1fr !important;
+        }
+        .img-box {
+          height: 210px !important;
+        }
+        .sig-head-split {
+          flex-direction: column-reverse;
+          gap: 6px;
+        }
+        .sig-price-col {
+          text-align: left;
+        }
+        .sig-specs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .sig-footer {
+          flex-wrap: wrap;
+        }
+        .mobile-refine-row {
+          display: flex !important;
+        }
+        .desktop-refine-row {
+          display: none !important;
+        }
+        .mobile-sticky {
+          display: flex !important;
+        }
+      }
+      .mobile-refine-row {
+        display: none;
+        gap: 8px;
+        align-items: center;
+      }
+      .mobile-sticky {
+        display: none;
+        gap: 8px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="concept-banner">
+      <div><span class="concept-pill" id="badge-label">CONCEPT C — SELECTED</span> <span id="banner-desc" style="margin-left:8px;opacity:.92">Signature Property25 Marketplace Architecture</span></div>
+      <div style="opacity:.8">Illustrative Preview Using Approved Property25 Tokens</div>
+    </div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark">P25</span>
+          <span>property25</span>
+        </div>
+        <nav class="nav-links">
+          <span class="active">Buy</span>
+          <span>Rent</span>
+          <span>Commercial</span>
+          <span>New Projects</span>
+          <span>Tools</span>
+        </nav>
+        <div class="header-actions">
+          <span class="btn btn-outline desktop-only">All India ▾</span>
+          <span class="btn btn-outline desktop-only">Sign In</span>
+          <span class="btn btn-primary">+ Post Property</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="root"></main>
+
+    <script>
+      const listings = [
+        {
+          title: "3 BHK Luxury Apartment in DLF Phase 4",
+          location: "DLF Phase 4, Gurugram",
+          price: "₹3.50 Cr",
+          rate: "₹14,285 / sq.ft.",
+          type: "For Sale · Apartment",
+          possession: "Ready to Move",
+          bhk: "3 BHK · 3 Baths",
+          area: "2,450 sq.ft. Carpet",
+          furnishing: "Semi-Furnished",
+          floor: "12 of 24 · East",
+          lister: "DLF Verified Partner",
+          role: "Channel Partner",
+          badge: "Featured",
+          photos: "1 / 4",
+          img: "file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/public/images/categories/residential-apartments.jpg",
+        },
+        {
+          title: "4 BHK Sky Residence with Golf Course View",
+          location: "Sector 150, Noida",
+          price: "₹2.20 Cr",
+          rate: "₹9,565 / sq.ft.",
+          type: "For Sale · Apartment",
+          possession: "Under Construction",
+          bhk: "4 BHK · 4 Baths",
+          area: "2,300 sq.ft. Carpet",
+          furnishing: "Unfurnished",
+          floor: "18 of 32 · NE",
+          lister: "Arvind Kapoor",
+          role: "Direct Owner",
+          badge: "RERA Recorded",
+          photos: "1 / 3",
+          img: "file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/public/images/categories/independent-villas.jpg",
+        },
+        {
+          title: "2 BHK Corner Apartment Near ITPL Metro",
+          location: "Whitefield, Bengaluru",
+          price: "₹1.35 Cr",
+          rate: "₹10,800 / sq.ft.",
+          type: "For Sale · Apartment",
+          possession: "Ready to Move",
+          bhk: "2 BHK · 2 Baths",
+          area: "1,250 sq.ft. Carpet",
+          furnishing: "Fully Furnished",
+          floor: "7 of 16 · North",
+          lister: "Horizon Estates",
+          role: "Channel Partner",
+          badge: "",
+          photos: "",
+          img: "file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/public/images/categories/builder-floors.jpg",
+        },
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const concept = (params.get("concept") || "C").toUpperCase();
+      const root = document.getElementById("root");
+      const badgeEl = document.getElementById("badge-label");
+      const descEl = document.getElementById("banner-desc");
+
+      if (concept === "A") {
+        badgeEl.textContent = "CONCEPT A";
+        descEl.textContent = "Professional Indian Marketplace (High-Density Comparison)";
+        root.className = "concept-a";
+        root.innerHTML = `
+          <div class="toolbar">
+            <div class="wrap toolbar-row">
+              <div class="input-mock"><strong>Buy</strong> ▾</div>
+              <div class="input-mock"><span>Gurugram · Search locality, sector, or project...</span></div>
+              <div class="input-mock"><span>All Residential Types</span> ▾</div>
+              <button class="btn btn-primary" style="height:40px">Search</button>
+            </div>
+          </div>
+          <div class="wrap body-grid">
+            <aside class="sidebar-box desktop-only">
+              <div class="sidebar-head"><span>Applied & Core Filters</span><span style="color:var(--burgundy);font-size:12px">Reset</span></div>
+              <div class="filter-section">
+                <div class="filter-label">Budget (INR)</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div class="input-mock" style="height:34px;font-size:12px">Min ₹</div>
+                  <div class="input-mock" style="height:34px;font-size:12px">Max ₹4 Cr</div>
+                </div>
+              </div>
+              <div class="filter-section">
+                <div class="filter-label">BHK Configuration</div>
+                <div class="bhk-grid">
+                  <div class="bhk-btn">1 BHK</div><div class="bhk-btn">2 BHK</div><div class="bhk-btn active">3 BHK</div>
+                  <div class="bhk-btn">4 BHK</div><div class="bhk-btn">5+ BHK</div>
+                </div>
+              </div>
+              <div class="filter-section">
+                <div class="filter-label">Possession</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <span class="chip chip-burgundy">Ready to Move</span>
+                  <span class="cat-pill">Under Construction</span>
+                </div>
+              </div>
+              <div class="filter-section">
+                <div class="filter-label">Posted By</div>
+                <div style="font-size:12px;display:flex;flex-direction:column;gap:8px">
+                  <label><input type="checkbox" checked /> Direct Owner</label>
+                  <label><input type="checkbox" /> Channel Partner</label>
+                  <label><input type="checkbox" /> Builder</label>
+                </div>
+              </div>
+            </aside>
+            <section>
+              <div class="crumbs" style="margin-bottom:8px">Home / Buy / <strong>Gurugram</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+                <div>
+                  <h1 style="font-size:24px;font-weight:800">Buy Residential Properties in Gurugram</h1>
+                  <div style="font-size:13px;color:var(--ink-muted);margin-top:3px"><strong style="color:var(--deep-slate)">5 matching properties</strong> · Showing 1–5</div>
+                </div>
+                <div class="input-mock" style="height:36px;width:190px;font-size:12px">Sort: Relevance ▾</div>
+              </div>
+              <div class="mobile-sticky">
+                <button class="btn btn-outline" style="flex:1">Filters (2)</button>
+                <button class="btn btn-outline" style="flex:1">Sort: Relevance</button>
+              </div>
+              ${listings.map((item) => `
+                <article class="dense-card">
+                  <div class="img-box" style="background-image:url('${item.img}');min-height:210px">
+                    ${item.badge ? `<span class="img-badge ${item.badge === "Featured" ? "featured" : ""}">${item.badge}</span>` : ""}
+                    <span class="img-heart">♡</span>
+                  </div>
+                  <div class="dense-card-body">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+                        <span style="font-size:11px;font-weight:700;color:var(--slate-blue)">${item.type}</span>
+                        <span style="font-size:11px;color:var(--ink-muted)">${item.possession}</span>
+                      </div>
+                      <div style="font-size:21px;font-weight:800" class="tabular">${item.price} <span style="font-size:12px;font-weight:500;color:var(--ink-muted)">(${item.rate})</span></div>
+                      <h3 style="font-size:16px;font-weight:700;margin-top:4px">${item.title}</h3>
+                      <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">📍 ${item.location}</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--deep-slate);padding:8px 0;border-top:1px solid #eef0f2;border-bottom:1px solid #eef0f2">
+                      <strong>${item.bhk}</strong><span>•</span><span>${item.area}</span><span>•</span><span>${item.furnishing}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                      <span style="font-size:12px;color:var(--slate-blue);font-weight:600">${item.lister} (${item.role})</span>
+                      <div style="display:flex;gap:8px">
+                        <span class="btn btn-slate">Contact</span>
+                        <span class="btn btn-primary">View Details</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </section>
+          </div>
+        `;
+      } else if (concept === "B") {
+        badgeEl.textContent = "CONCEPT B";
+        descEl.textContent = "International Commercial Marketplace (Toolbar + Photography Grid)";
+        root.className = "concept-b";
+        root.innerHTML = `
+          <div class="top-ribbon">
+            <div class="wrap ribbon-flex">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <span class="btn btn-outline">⚙ Filters (2)</span>
+                <span class="input-mock" style="height:36px;width:280px;font-size:12px">📍 Gurugram, Haryana</span>
+                <span class="chip chip-burgundy">3 BHK ×</span>
+                <span class="chip chip-burgundy">Ready to Move ×</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="font-size:12px;font-weight:600;color:var(--ink-muted)">5 properties</span>
+                <span class="input-mock" style="height:36px;width:165px;font-size:12px">Sort: Relevance ▾</span>
+                <div class="seg-tabs"><span class="seg-tab">List</span><span class="seg-tab active">Grid</span><span class="seg-tab">Map</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="wrap" style="padding-top:18px">
+            <div class="crumbs" style="margin-bottom:6px">Home / Buy / <strong>Gurugram</strong></div>
+            <h1 style="font-size:28px;font-weight:800;margin-bottom:16px">Properties for Sale in Gurugram</h1>
+            <div class="photo-grid">
+              ${listings.map((item) => `
+                <article class="intl-card">
+                  <div class="img-box" style="background-image:url('${item.img}')">
+                    ${item.badge ? `<span class="img-badge ${item.badge === "Featured" ? "featured" : ""}">${item.badge}</span>` : ""}
+                    <span class="img-heart">♡</span>
+                    ${item.photos ? `<span class="img-count">${item.photos}</span>` : ""}
+                  </div>
+                  <div class="intl-card-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <span class="chip chip-slate" style="font-size:11px;padding:2px 8px">${item.type}</span>
+                      <span style="font-size:11px;color:var(--ink-muted)">${item.possession}</span>
+                    </div>
+                    <div style="font-size:22px;font-weight:800" class="tabular">${item.price}</div>
+                    <h3 style="font-size:15px;font-weight:700;line-height:1.35">${item.title}</h3>
+                    <div style="font-size:12px;color:var(--ink-muted)">📍 ${item.location}</div>
+                    <div style="margin-top:auto;padding-top:10px;border-top:1px solid #ebedf0;display:flex;justify-content:space-between;align-items:center">
+                      <span style="font-size:12px;font-weight:600;color:var(--slate-blue)">${item.bhk} · ${item.area.replace(" Carpet","")}</span>
+                      <span class="btn btn-primary" style="padding:6px 10px">Details →</span>
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        badgeEl.textContent = "CONCEPT C — SELECTED";
+        descEl.textContent = "Signature Property25 Marketplace (Compact Toolbar + Calm 272px Sidebar + Executive Horizontal Cards)";
+        root.className = "concept-c";
+        root.innerHTML = `
+          <div class="refine-bar">
+            <div class="wrap">
+              <div class="refine-inner desktop-refine-row">
+                <div class="seg-tabs">
+                  <span class="seg-tab active">Buy</span>
+                  <span class="seg-tab">Rent</span>
+                  <span class="seg-tab">Lease</span>
+                </div>
+                <div class="input-mock"><span>📍 Gurugram</span> ▾</div>
+                <div class="input-mock"><span>Search locality, sector, or project...</span></div>
+                <div class="input-mock"><span>All Residential</span> ▾</div>
+                <button class="btn btn-primary" style="height:40px;padding:0 18px">Search</button>
+              </div>
+              <div class="mobile-refine-row">
+                <div class="seg-tabs">
+                  <span class="seg-tab active">Buy</span>
+                  <span class="seg-tab">Rent</span>
+                </div>
+                <div class="input-mock" style="flex:1;height:38px;font-size:12px"><span>📍 Gurugram</span><span>🔍</span></div>
+              </div>
+              <div class="cat-strip">
+                <span class="cat-pill active">Residential</span>
+                <span class="cat-pill">Commercial</span>
+                <span class="cat-pill">Land &amp; Plots</span>
+                <span class="cat-pill">PG &amp; Co-living</span>
+                <span style="margin-left:auto;font-size:11px;color:var(--ink-muted);align-self:center" class="desktop-only">Quick Presets: 3 BHK Homes · Ready to Move</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wrap">
+            <div class="page-head">
+              <div class="crumbs">Home <span>/</span> Buy <span>/</span> Residential <span>/</span> <strong>Gurugram</strong></div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+                <div>
+                  <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.02em">Buy Residential Properties in Gurugram</h1>
+                  <p style="margin:4px 0 0;font-size:13px;color:var(--ink-muted)">Explore available homes, commercial spaces, and plots with structured specifications across India.</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center" class="desktop-only">
+                  <span class="btn btn-outline">🔗 Share Search</span>
+                  <span class="btn btn-outline">🕒 Recent</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mobile-sticky">
+              <button class="btn btn-outline" style="flex:1">⚙ Filters (2)</button>
+              <button class="btn btn-outline" style="flex:1">Sort: Relevance ▾</button>
+              <button class="btn btn-outline">Map</button>
+            </div>
+
+            <div class="workspace">
+              <aside class="sidebar-box desktop-only">
+                <div class="sidebar-head">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span>Refine Search</span>
+                    <span class="chip chip-burgundy" style="padding:1px 7px;font-size:11px">2</span>
+                  </div>
+                  <span style="color:var(--burgundy);font-size:12px;font-weight:600">Clear All</span>
+                </div>
+                <div class="filter-section">
+                  <div class="filter-label">Purchase Budget (INR)</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                    <div class="input-mock" style="height:34px;font-size:12px">Min ₹</div>
+                    <div class="input-mock" style="height:34px;font-size:12px">Max ₹4 Cr</div>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px">
+                    <span class="cat-pill" style="font-size:11px;padding:3px 8px">Under ₹75 L</span>
+                    <span class="cat-pill active" style="font-size:11px;padding:3px 8px">₹1 Cr – ₹4 Cr</span>
+                  </div>
+                </div>
+                <div class="filter-section">
+                  <div class="filter-label">BHK Configuration</div>
+                  <div class="bhk-grid">
+                    <div class="bhk-btn">1 BHK</div><div class="bhk-btn">2 BHK</div><div class="bhk-btn active">3 BHK</div>
+                    <div class="bhk-btn">4 BHK</div><div class="bhk-btn">5+ BHK</div>
+                  </div>
+                </div>
+                <div class="filter-section">
+                  <div class="filter-label">Possession Status</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <span class="cat-pill active" style="font-size:11px">Ready to Move</span>
+                    <span class="cat-pill" style="font-size:11px">Under Construction</span>
+                  </div>
+                </div>
+                <div class="filter-section">
+                  <div class="filter-label">Furnishing</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <span class="cat-pill" style="font-size:11px">Unfurnished</span>
+                    <span class="cat-pill" style="font-size:11px">Semi-Furnished</span>
+                    <span class="cat-pill" style="font-size:11px">Fully Furnished</span>
+                  </div>
+                </div>
+                <div class="filter-section">
+                  <div class="filter-label">Posted By</div>
+                  <div style="font-size:12px;display:flex;flex-direction:column;gap:7px">
+                    <label><input type="checkbox" /> Direct Owner</label>
+                    <label><input type="checkbox" /> Channel Partner</label>
+                    <label><input type="checkbox" /> Builder</label>
+                  </div>
+                </div>
+              </aside>
+
+              <section>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px">
+                  <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate-blue)">Active (2)</span>
+                  <span class="chip chip-burgundy">Gurugram ×</span>
+                  <span class="chip chip-burgundy">3 BHK ×</span>
+                  <span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--slate-blue)">Clear all</span>
+                </div>
+
+                <div class="sig-toolbar">
+                  <div style="font-size:13.5px;font-weight:700" class="tabular">5 properties found <span style="font-weight:500;color:var(--ink-muted)">in Gurugram</span></div>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div class="seg-tabs" style="background:#f3f4f6">
+                      <span class="seg-tab active">List</span>
+                      <span class="seg-tab">Grid</span>
+                      <span class="seg-tab desktop-only">Map</span>
+                    </div>
+                    <div class="input-mock desktop-only" style="height:34px;width:180px;font-size:12px;font-weight:600">Sort: Relevance ▾</div>
+                  </div>
+                </div>
+
+                ${listings.map((item) => `
+                  <article class="sig-card">
+                    <div class="img-box" style="background-image:url('${item.img}');min-height:232px">
+                      ${item.badge ? `<span class="img-badge ${item.badge === "Featured" ? "featured" : ""}">${item.badge}</span>` : ""}
+                      <span class="img-heart">♡</span>
+                      ${item.photos ? `<span class="img-count">${item.photos}</span>` : ""}
+                    </div>
+                    <div class="sig-card-right">
+                      <div class="sig-card-main">
+                        <div class="sig-head-split">
+                          <div style="min-width:0">
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+                              <span class="chip chip-slate" style="padding:2px 8px;font-size:11px">${item.type}</span>
+                              <span style="font-size:11px;font-weight:600;color:var(--ink-muted)">${item.possession}</span>
+                            </div>
+                            <h3 style="font-size:17px;font-weight:700;line-height:1.3;color:var(--deep-slate)">${item.title}</h3>
+                            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:4px">📍 ${item.location}</div>
+                          </div>
+                          <div class="sig-price-col tabular">
+                            <div class="sig-price">${item.price}</div>
+                            <div class="sig-rate">${item.rate}</div>
+                          </div>
+                        </div>
+
+                        <div class="sig-specs tabular">
+                          <div class="spec-cell"><div class="k">Configuration</div><div class="v">${item.bhk}</div></div>
+                          <div class="spec-cell"><div class="k">Area</div><div class="v">${item.area.replace(" Carpet","")}</div></div>
+                          <div class="spec-cell"><div class="k">Furnishing</div><div class="v">${item.furnishing}</div></div>
+                          <div class="spec-cell"><div class="k">Floor &amp; Facing</div><div class="v">${item.floor}</div></div>
+                        </div>
+                      </div>
+
+                      <div class="sig-footer">
+                        <div class="lister-meta">
+                          <strong>${item.lister}</strong>
+                          <span>${item.role}</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <span class="btn btn-outline">Compare</span>
+                          <span class="btn btn-slate">Contact Advertiser</span>
+                          <span class="btn btn-primary">View Details →</span>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                `).join("")}
+              </section>
+            </div>
+          </div>
+        `;
+      }
+    </script>
+  </body>
+</html>

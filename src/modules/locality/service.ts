@@ -5,6 +5,7 @@ import {
   calculateHaversineKm,
   isValidLatLng,
 } from "@/lib/maps/geo-validation";
+import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
 import {
   isCachedPoiFresh,
   resolveNearbyPlacesProvider,
@@ -111,10 +112,20 @@ export async function getLocalityIntelligenceBySlugs(
     include: {
       state: true,
       districtRef: { select: { name: true } },
+      aliases: { where: { isActive: true }, select: { alias: true } },
     },
   });
 
   if (!cityRecord) return null;
+
+  const cityNameVariants = getVerifiedCityAliasVariants(
+    cityRecord.name,
+    (cityRecord.aliases ?? []).map((a: { alias: string }) => a.alias)
+  );
+  const cityLocationMatch =
+    cityNameVariants.length > 1
+      ? { city: { in: cityNameVariants, mode: "insensitive" as const } }
+      : { city: { equals: cityRecord.name, mode: "insensitive" as const } };
 
   const localityRecord = await prisma.locality.findFirst({
     where: {
@@ -148,7 +159,7 @@ export async function getLocalityIntelligenceBySlugs(
     prisma.property.findMany({
       where: buildPublicActivePropertyWhere({
         location: {
-          city: { equals: cityRecord.name, mode: "insensitive" },
+          ...cityLocationMatch,
           locality: { equals: localityRecord.name, mode: "insensitive" },
         },
       }),
@@ -173,7 +184,7 @@ export async function getLocalityIntelligenceBySlugs(
     }),
     prisma.property.findMany({
       where: buildPublicActivePropertyWhere({
-        location: { city: { equals: cityRecord.name, mode: "insensitive" } },
+        location: cityLocationMatch,
       }),
       select: { location: { select: { locality: true } } },
       take: 500,

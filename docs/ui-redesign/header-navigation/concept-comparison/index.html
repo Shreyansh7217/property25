@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Phase 06 Header Composition Comparison (Concepts A, B, C)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-hover: #560C21;
+      --burgundy-subtle: #FBF3F5;
+      --slate-blue: #2F4A64;
+      --slate-blue-subtle: #EEF2F6;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --deep-slate: #1E2936;
+      --muted: #52606D;
+      --surface: #FFFFFF;
+      --page: #F6F7F9;
+      --font-display: "Manrope", system-ui, sans-serif;
+      --font-sans: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--page);
+      color: var(--deep-slate);
+      padding: 32px;
+      line-height: 1.45;
+    }
+    .page-header {
+      max-width: 1376px;
+      margin: 0 auto 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      border-bottom: 1px solid var(--soft-gray);
+      padding-bottom: 18px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--slate-blue);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--deep-slate);
+    }
+    .swatch-strip {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--soft-gray);
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(30, 41, 54, 0.14);
+    }
+    .concept-stack {
+      max-width: 1376px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .concept-card {
+      background: #fff;
+      border: 1px solid var(--soft-gray);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(30, 41, 54, 0.05);
+    }
+    .concept-card.recommended {
+      border-color: var(--burgundy);
+      box-shadow: 0 6px 24px rgba(107, 15, 41, 0.10);
+    }
+    .concept-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--ivory);
+      border-bottom: 1px solid var(--soft-gray);
+      gap: 16px;
+    }
+    .concept-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--deep-slate);
+    }
+    .concept-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-neutral {
+      background: #fff;
+      color: var(--slate-blue);
+      border: 1px solid var(--soft-gray);
+    }
+    .badge-primary {
+      background: var(--burgundy);
+      color: #fff;
+    }
+    .browser-frame {
+      background: #FAF9F6;
+    }
+    .header-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--soft-gray);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .h-72 { height: 72px; }
+    .h-64 { height: 64px; }
+    .h-44 { height: 44px; background: var(--ivory); border-bottom: 1px solid var(--soft-gray); padding: 0 28px; display: flex; align-items: center; gap: 24px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--deep-slate);
+    }
+    .wordmark span { color: var(--burgundy); }
+    .city-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--soft-gray);
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      flex-shrink: 0;
+    }
+    .city-pill-soft {
+      background: var(--ivory);
+      border-color: #E3DCCE;
+      border-radius: 999px;
+      padding: 0 14px;
+    }
+    .v-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--soft-gray);
+      flex-shrink: 0;
+    }
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      flex: 1;
+      justify-content: center;
+    }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      position: relative;
+    }
+    .nav-item.active {
+      color: var(--burgundy);
+      background: var(--burgundy-subtle);
+    }
+    .nav-item.active-underline {
+      color: var(--burgundy);
+      background: transparent;
+      height: 72px;
+      border-radius: 0;
+      border-bottom: 2.5px solid var(--burgundy);
+    }
+    .nav-item.active-underline:hover { background: var(--burgundy-subtle); }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--slate-blue);
+      background: transparent;
+    }
+    .account-btn {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--soft-gray);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      background: #fff;
+    }
+    .cta-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--burgundy);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 1px 2px rgba(107, 15, 41, 0.25);
+    }
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--burgundy);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .free-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(248, 244, 234, 0.22);
+      color: var(--ivory);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .hero-strip {
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: linear-gradient(180deg, #F8F4EA 0%, #FFFFFF 100%);
+    }
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 14px 24px;
+      border-top: 1px solid var(--soft-gray);
+      background: #fff;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pros-cons strong { color: var(--deep-slate); display: block; margin-bottom: 2px; font-size: 12.5px; }
+    .mega-preview {
+      margin: 0 28px 18px;
+      background: #fff;
+      border: 1px solid var(--soft-gray);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(30, 41, 54, 0.10);
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.15fr;
+      gap: 24px;
+    }
+    .mega-col h4 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--slate-blue);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #EEF1F4;
+    }
+    .mega-col ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--deep-slate); font-weight: 500; }
+    .mega-feature {
+      background: var(--ivory);
+      border: 1px solid #E5DEC9;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mega-feature-eyebrow { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate-blue); margin-bottom: 6px; }
+    .mega-feature-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--deep-slate); margin-bottom: 6px; }
+    .mega-feature-copy { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .mega-feature-cta { font-size: 13px; font-weight: 700; color: var(--burgundy); }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">Property25 · Phase 06 Header Composition Evaluation</div>
+      <h1>Three Header Compositions — Exact Approved Brand Palette</h1>
+    </div>
+    <div class="swatch-strip">
+      <span class="swatch"><span class="dot" style="background:#6B0F29"></span>#6B0F29</span>
+      <span class="swatch"><span class="dot" style="background:#2F4A64"></span>#2F4A64</span>
+      <span class="swatch"><span class="dot" style="background:#D5D9DD"></span>#D5D9DD</span>
+      <span class="swatch"><span class="dot" style="background:#F8F4EA"></span>#F8F4EA</span>
+      <span class="swatch"><span class="dot" style="background:#1E2936"></span>#1E2936</span>
+    </div>
+  </div>
+
+  <div class="concept-stack">
+    <!-- CONCEPT A -->
+    <section class="concept-card">
+      <div class="concept-meta">
+        <div>
+          <div class="concept-title">Concept A — Single-Row Commercial Header (72px)</div>
+          <div class="concept-desc">Conventional marketplace single bar inspired by Property Finder &amp; Zillow. High horizontal efficiency, compact boxed controls.</div>
+        </div>
+        <span class="badge badge-neutral">Baseline Single-Row</span>
+      </div>
+      <div class="browser-frame">
+        <div class="header-bar h-72">
+          <a class="brand" href="#"><img src="../../../../public/branding/property25-mark.png" alt="property25" /><span class="wordmark">property<span>25</span></span></a>
+          <span class="city-pill">📍 All India ▾</span>
+          <ul class="nav-list">
+            <li class="nav-item active">Buy ▾</li>
+            <li class="nav-item">Rent ▾</li>
+            <li class="nav-item">Commercial ▾</li>
+            <li class="nav-item">New Projects ▾</li>
+            <li class="nav-item">Explore ▾</li>
+          </ul>
+          <div class="actions">
+            <span class="icon-btn">♡</span>
+            <span class="account-btn">👤 Account ▾</span>
+            <span class="cta-btn">＋ Post Property</span>
+          </div>
+        </div>
+        <div class="hero-strip">
+          <span>First-viewport overhead: <strong>72px</strong> (leaves ~828px of 900px viewport for Hero Search)</span>
+          <span>5 Primary Nav Categories · Single Sticky Row</span>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>Strengths</strong>Zero wasted vertical space; immediate scan left-to-right; ideal for 1280px–1920px viewports.</div>
+        <div><strong>Limitations</strong>Boxed city button + pill active states feel slightly dense; lacks architectural separation between location scope and transaction tabs.</div>
+        <div><strong>Verdict</strong>Strong structural skeleton — directly matches Phase 03 H1 recommendation; needs Concept C visual refinement.</div>
+      </div>
+    </section>
+
+    <!-- CONCEPT B -->
+    <section class="concept-card">
+      <div class="concept-meta">
+        <div>
+          <div class="concept-title">Concept B — Structured Two-Row Marketplace Header (64px + 44px = 108px)</div>
+          <div class="concept-desc">Utility top bar + Ivory Creme category strip below, inspired by traditional Indian portals (Magicbricks / 99acres desktop).</div>
+        </div>
+        <span class="badge badge-neutral">Rejected — Vertical Overhead</span>
+      </div>
+      <div class="browser-frame">
+        <div class="header-bar h-64">
+          <a class="brand" href="#"><img src="../../../../public/branding/property25-mark.png" alt="property25" /><span class="wordmark">property<span>25</span></span></a>
+          <span class="city-pill">📍 All India ▾</span>
+          <div class="actions">
+            <span class="icon-btn">♡</span>
+            <span class="account-btn">👤 Log in / Register ▾</span>
+            <span class="cta-btn">＋ Post Property</span>
+          </div>
+        </div>
+        <div class="h-44">
+          <span style="font-size:13.5px;font-weight:700;color:#6B0F29;border-bottom:2px solid #6B0F29;padding:11px 0;">Buy ▾</span>
+          <span style="font-size:13.5px;font-weight:600;color:#1E2936;">Rent ▾</span>
+          <span style="font-size:13.5px;font-weight:600;color:#1E2936;">Commercial ▾</span>
+          <span style="font-size:13.5px;font-weight:600;color:#1E2936;">New Projects ▾</span>
+          <span style="font-size:13.5px;font-weight:600;color:#1E2936;">Plots &amp; Land</span>
+          <span style="font-size:13.5px;font-weight:600;color:#1E2936;">Explore Tools ▾</span>
+          <span style="margin-left:auto;font-size:12px;font-weight:600;color:#2F4A64;">Help Center · Contact Us</span>
+        </div>
+        <div class="hero-strip">
+          <span>First-viewport overhead: <strong>108px</strong> (consumes 36px more above-the-fold space; competes with homepage search tabs)</span>
+          <span>6 Category Links · Dual Row</span>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>Strengths</strong>Generous room for extra top-level links and helper links on the secondary strip.</div>
+        <div><strong>Limitations</strong>Consumes 108px above the fold; sticky two-row headers feel heavy when scrolling search results and clash with Hero intent tabs.</div>
+        <div><strong>Verdict</strong>Not selected — contradicts Phase 03 H1 compact sticky single-row decision.</div>
+      </div>
+    </section>
+
+    <!-- CONCEPT C -->
+    <section class="concept-card recommended">
+      <div class="concept-meta">
+        <div>
+          <div class="concept-title">Concept C — Contemporary Signature Property25 Header (72–76px · Single Row + Structured Mega Menus)</div>
+          <div class="concept-desc">Refines Phase 03 H1 single-row architecture with Ivory location pill, vertical hairline divider, full-height Burgundy active indicator, crisp 4-column mega menus, and elevated Burgundy CTA.</div>
+        </div>
+        <span class="badge badge-primary">Selected Production Direction</span>
+      </div>
+      <div class="browser-frame">
+        <div class="header-bar h-72" style="box-shadow: 0 1px 3px rgba(30,41,54,0.04);">
+          <a class="brand" href="#"><img src="../../../../public/branding/property25-mark.png" alt="property25" /><span class="wordmark">property<span>25</span></span></a>
+          <span class="v-divider"></span>
+          <span class="city-pill city-pill-soft">📍 <span style="color:#52606D;font-weight:500;font-size:12px;">City:</span> All India ▾</span>
+          <ul class="nav-list">
+            <li class="nav-item active-underline">Buy ▾</li>
+            <li class="nav-item">Rent ▾</li>
+            <li class="nav-item">Commercial ▾</li>
+            <li class="nav-item">New Projects ▾</li>
+            <li class="nav-item">Explore ▾</li>
+          </ul>
+          <div class="actions">
+            <span class="icon-btn" title="Saved Properties">♡</span>
+            <span class="account-btn">👤 Account ▾</span>
+            <span class="cta-pill">＋ Post Property</span>
+          </div>
+        </div>
+        <div style="padding-top:14px;">
+          <div class="mega-preview">
+            <div class="mega-col">
+              <h4>Residential Types</h4>
+              <ul>
+                <li>Apartments &amp; Flats</li>
+                <li>Independent Houses</li>
+                <li>Builder Floors</li>
+                <li>Independent Villas</li>
+                <li>Residential Plots &amp; Land</li>
+              </ul>
+            </div>
+            <div class="mega-col">
+              <h4>Buying Preferences</h4>
+              <ul>
+                <li>Ready-to-Move Homes</li>
+                <li>Under-Construction Homes</li>
+                <li>New Residential Projects</li>
+                <li>All Properties for Sale</li>
+              </ul>
+            </div>
+            <div class="mega-col">
+              <h4>Popular Buy Markets</h4>
+              <ul>
+                <li>Homes in Bengaluru</li>
+                <li>Homes in Mumbai</li>
+                <li>Homes in Delhi NCR</li>
+                <li>Homes in Pune</li>
+                <li>Homes in Hyderabad</li>
+              </ul>
+            </div>
+            <div class="mega-feature">
+              <div>
+                <div class="mega-feature-eyebrow">Buyer Planning Tool</div>
+                <div class="mega-feature-title">Home Loan EMI Calculator</div>
+                <div class="mega-feature-copy">Estimate monthly payments, loan eligibility, and stamp duty before shortlisting.</div>
+              </div>
+              <div class="mega-feature-cta">Calculate EMI →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>Commercial Credibility</strong>Matches Property Finder / Zillow crispness while preserving 99acres / Housing.com category depth inside mega menus.</div>
+        <div><strong>Palette Discipline</strong>Clean white bar, subtle Ivory Creme location pill &amp; feature card, Slate Blue column eyebrows &amp; icons, Burgundy active bottom bar &amp; CTA.</div>
+        <div><strong>Responsive &amp; Accessible</strong>Preserves 72–76px sticky height, zero wrapped text, exact existing route contracts, full keyboard Escape/Tab focus management.</div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

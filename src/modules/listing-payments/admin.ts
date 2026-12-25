@@ -5,7 +5,7 @@ import {
   withMongoTransaction,
   getMongoTransactionSession,
 } from "@/lib/db/mongoose-adapter";
-import { ListingPricing, ListingOrder } from "./models";
+import { ListingPricing, ListingOrder, ListingPeriod, OwnerEntitlement } from "./models";
 import { initializeListingPayments, getListingPricing } from "./service";
 import Razorpay from "razorpay";
 import { ListingPaymentError } from "./rules";
@@ -118,4 +118,108 @@ export async function recoverListingGatewayOrder(
     });
     return result;
   });
+}
+
+export interface AdminListingPaymentsOverviewDto {
+  summary: {
+    totalOrders: number;
+    capturedOrders: number;
+    pendingOrCreatingOrders: number;
+    failedOrders: number;
+    capturedBrokerPaise: number;
+    capturedOwnerPaise: number;
+    activeListingPeriods: number;
+    reusableOwnerEntitlements: number;
+  };
+  recentOrders: Array<{
+    id: string;
+    brokerId: string;
+    accountType: string;
+    purchaseKind: string;
+    listingDays: number;
+    propertyCount: number;
+    totalPaise: number;
+    taxPaise: number;
+    status: string;
+    razorpayOrderId: string | null;
+    paymentId: string | null;
+    failureReason: string | null;
+    createdAt: string;
+    capturedAt: string | null;
+  }>;
+}
+
+export async function getAdminListingPaymentsOverview(
+  actor: AuthorizationActor,
+): Promise<AdminListingPaymentsOverviewDto> {
+  assertPermission(actor, "admin:manage_system_settings");
+  try {
+    await initializeListingPayments();
+    const [orders, activeListingPeriods, reusableOwnerEntitlements] = await Promise.all([
+      ListingOrder.find({}).sort({ createdAt: -1 }).limit(100).lean(),
+      ListingPeriod.countDocuments({ status: "ACTIVE" }),
+      OwnerEntitlement.countDocuments({ status: { $in: ["AVAILABLE", "ALLOCATED"] } }),
+    ]);
+
+    let capturedOrders = 0;
+    let pendingOrCreatingOrders = 0;
+    let failedOrders = 0;
+    let capturedBrokerPaise = 0;
+    let capturedOwnerPaise = 0;
+
+    for (const o of orders) {
+      if (o.status === "CAPTURED") {
+        capturedOrders += 1;
+        if (o.accountType === "OWNER") capturedOwnerPaise += o.totalPaise;
+        else capturedBrokerPaise += o.totalPaise;
+      } else if (o.status === "PENDING" || o.status === "CREATING") {
+        pendingOrCreatingOrders += 1;
+      } else if (o.status === "FAILED") {
+        failedOrders += 1;
+      }
+    }
+
+    return {
+      summary: {
+        totalOrders: orders.length,
+        capturedOrders,
+        pendingOrCreatingOrders,
+        failedOrders,
+        capturedBrokerPaise,
+        capturedOwnerPaise,
+        activeListingPeriods,
+        reusableOwnerEntitlements,
+      },
+      recentOrders: orders.slice(0, 30).map((o) => ({
+        id: String(o._id),
+        brokerId: String(o.brokerId),
+        accountType: String(o.accountType ?? "BROKER"),
+        purchaseKind: String(o.purchaseKind ?? "INITIAL"),
+        listingDays: Number(o.listingDays ?? 30),
+        propertyCount: Array.isArray(o.propertyIds) ? o.propertyIds.length : 0,
+        totalPaise: Number(o.totalPaise ?? 0),
+        taxPaise: Number(o.taxPaise ?? 0),
+        status: String(o.status),
+        razorpayOrderId: o.razorpayOrderId ? String(o.razorpayOrderId) : null,
+        paymentId: o.paymentId ? String(o.paymentId) : null,
+        failureReason: o.failureReason ? String(o.failureReason) : null,
+        createdAt: o.createdAt ? new Date(o.createdAt).toISOString() : new Date().toISOString(),
+        capturedAt: o.capturedAt ? new Date(o.capturedAt).toISOString() : null,
+      })),
+    };
+  } catch {
+    return {
+      summary: {
+        totalOrders: 0,
+        capturedOrders: 0,
+        pendingOrCreatingOrders: 0,
+        failedOrders: 0,
+        capturedBrokerPaise: 0,
+        capturedOwnerPaise: 0,
+        activeListingPeriods: 0,
+        reusableOwnerEntitlements: 0,
+      },
+      recentOrders: [],
+    };
+  }
 }

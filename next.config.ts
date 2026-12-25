@@ -20,14 +20,18 @@ export default function nextConfig(phase: string): NextConfig {
     experimental: {
       optimizePackageImports: [
         "lucide-react",
+        "motion",
+        "@radix-ui/react-alert-dialog",
         "@radix-ui/react-avatar",
         "@radix-ui/react-checkbox",
         "@radix-ui/react-dialog",
         "@radix-ui/react-dropdown-menu",
         "@radix-ui/react-label",
+        "@radix-ui/react-popover",
         "@radix-ui/react-radio-group",
         "@radix-ui/react-select",
         "@radix-ui/react-separator",
+        "@radix-ui/react-slider",
         "@radix-ui/react-slot",
         "@radix-ui/react-tabs",
         "@radix-ui/react-toast",
@@ -67,6 +71,7 @@ export default function nextConfig(phase: string): NextConfig {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
         { key: "X-DNS-Prefetch-Control", value: "on" },
         {
           key: "Permissions-Policy",

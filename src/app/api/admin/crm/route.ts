@@ -6,6 +6,7 @@ import { readJsonBody } from "@/lib/auth/http";
 import { getCurrentActor } from "@/lib/auth/session";
 import { domainErrorResponse } from "@/lib/taxonomy/http";
 import {
+  assignAdminLead,
   createDraftPropertyFromListingRequest,
   listAdminCrmOverview,
   retryAdminOutboxEvents,
@@ -36,6 +37,12 @@ const adminCrmActionSchema = z.discriminatedUnion("action", [
     action: z.literal("CREATE_DRAFT_FROM_REQUEST"),
     enquiryId: z.string().min(4).max(64),
   }),
+  z.object({
+    action: z.literal("ASSIGN_LEAD"),
+    enquiryId: z.string().min(4).max(64),
+    assignedAgentId: z.string().min(4).max(64).nullable(),
+    note: z.string().trim().max(500).optional().nullable(),
+  }),
 ]);
 
 export async function GET(request: Request) {
@@ -45,6 +52,9 @@ export async function GET(request: Request) {
       q: url.searchParams.get("q") ?? undefined,
       status: url.searchParams.get("status") ?? "ALL",
       category: url.searchParams.get("category") ?? "ALL",
+      assignment: url.searchParams.get("assignment") ?? "ALL",
+      source: url.searchParams.get("source") ?? "ALL",
+      dateRange: url.searchParams.get("dateRange") ?? "ALL",
       visitStatus: url.searchParams.get("visitStatus") ?? "ALL",
       outboxStatus: url.searchParams.get("outboxStatus") ?? "ALL",
       propertyId: url.searchParams.get("propertyId") ?? undefined,
@@ -95,6 +105,18 @@ export async function POST(request: Request) {
         status: draft.alreadyCreated ? 200 : 201,
         headers: { "Cache-Control": "no-store" },
       });
+    }
+
+    if (parsed.action === "ASSIGN_LEAD") {
+      const assigned = await assignAdminLead(actor, {
+        enquiryId: parsed.enquiryId,
+        assignedAgentId: parsed.assignedAgentId,
+        note: parsed.note,
+      });
+      revalidatePath("/admin/leads");
+      revalidatePath("/admin/enquiries");
+      revalidatePath("/dashboard/broker/leads");
+      return NextResponse.json(assigned, { status: 200 });
     }
 
     const retried = await retryAdminOutboxEvents(actor, parsed.eventId);

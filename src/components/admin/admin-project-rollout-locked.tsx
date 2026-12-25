@@ -57,7 +57,7 @@ export function AdminProjectRolloutLockedScreen({
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/admin"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-brand-primary-hover"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-burgundy-700 px-5 text-sm font-semibold text-white shadow-subtle transition hover:bg-burgundy-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to Admin Dashboard

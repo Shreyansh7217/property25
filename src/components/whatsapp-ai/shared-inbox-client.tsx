@@ -11,8 +11,13 @@ import {
   StickyNote,
   UserCheck,
 } from "lucide-react";
+import {
+  BrokerStatusBadge,
+  DashboardPageHeader,
+} from "@/components/broker/broker-dashboard-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils/cn";
 
 export interface InboxConversationItem {
   conversationId: string;
@@ -195,35 +200,41 @@ export function SharedWhatsappInboxClient({
   }
 
   return (
-    <div
-      className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8"
-      data-testid="shared-whatsapp-inbox"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Badge variant="secondary">Organization-Scoped Multi-Agent Shared Inbox</Badge>
-          <h1 className="mt-1 font-display text-2xl font-bold text-foreground">
-            WhatsApp CRM Shared Inbox
-          </h1>
-        </div>
-        <Badge variant="outline">LIVE DISPATCH LOCKED · SIMULATION MODE</Badge>
-      </div>
+    <div className="space-y-5" data-testid="shared-whatsapp-inbox">
+      <DashboardPageHeader
+        eyebrow="Organization-Scoped Multi-Agent Shared Inbox"
+        title="WhatsApp CRM Shared Inbox"
+        badges={
+          <Badge
+            variant="outline"
+            className="border-warning/35 bg-warning/10 text-[11px] font-semibold text-foreground"
+          >
+            LIVE DISPATCH LOCKED · SIMULATION MODE
+          </Badge>
+        }
+        description={
+          <p>
+            Review authorized WhatsApp threads, honor 24-hour customer messaging windows and opt-out
+            rules, and collaborate with internal team notes.
+          </p>
+        }
+      />
 
       {statusMsg && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950"
+          className="flex items-start gap-2 rounded-xl border border-success/30 bg-success/10 p-3 text-xs font-medium text-success"
         >
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>{statusMsg}</p>
         </div>
       )}
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-950"
+          className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>{errorMsg}</p>
         </div>
       )}
@@ -240,41 +251,45 @@ export function SharedWhatsappInboxClient({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search contact or message..."
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs"
+            className="h-9 w-full rounded-xl border border-border bg-warm/45 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-surface focus:outline-none"
           />
           <div className="mt-3 space-y-2">
             {filtered.length === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">
+              <p className="py-6 text-center text-xs text-muted-foreground">
                 No conversations in your organization scope.
               </p>
             ) : (
-              filtered.map((c) => (
-                <button
-                  key={c.conversationId}
-                  type="button"
-                  onClick={() => selectConversation(c.conversationId)}
-                  className={`w-full rounded-xl border p-3 text-left text-xs transition ${
-                    thread?.conversation.conversationId === c.conversationId
-                      ? "border-slate-900 bg-slate-50"
-                      : "border-border hover:bg-surface-muted/40"
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="font-bold text-foreground">
-                      {c.contact?.displayName || "Unknown Contact"}
-                    </span>
-                    <Badge variant="outline" className="text-[10px]">
-                      {c.automationMode.replaceAll("_", " ")}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 truncate text-muted-foreground">
-                    {c.lastMessagePreview || "No messages yet"}
-                  </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {c.contact?.e164Phone} · {c.windowStatus.isOpen ? "24h Open" : "Window Closed"}
-                  </p>
-                </button>
-              ))
+              filtered.map((c) => {
+                const isSelected = thread?.conversation.conversationId === c.conversationId;
+                return (
+                  <button
+                    key={c.conversationId}
+                    type="button"
+                    onClick={() => selectConversation(c.conversationId)}
+                    className={cn(
+                      "w-full rounded-xl border p-3 text-left text-xs transition-colors",
+                      isSelected
+                        ? "border-primary/45 bg-primary-subtle/50"
+                        : "border-border bg-surface hover:bg-warm/50"
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-bold text-foreground">
+                        {c.contact?.displayName || "Unknown Contact"}
+                      </span>
+                      <Badge variant="outline" className="bg-surface text-[10px]">
+                        {c.automationMode.replaceAll("_", " ")}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 truncate text-muted-foreground">
+                      {c.lastMessagePreview || "No messages yet"}
+                    </p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {c.contact?.e164Phone} · {c.windowStatus.isOpen ? "24h Open" : "Window Closed"}
+                    </p>
+                  </button>
+                );
+              })
             )}
           </div>
         </aside>
@@ -283,61 +298,68 @@ export function SharedWhatsappInboxClient({
         <section className="flex flex-col rounded-2xl border border-border bg-surface p-4 shadow-subtle lg:col-span-6">
           {!thread ? (
             <div className="flex flex-1 flex-col items-center justify-center py-16 text-center text-xs text-muted-foreground">
-              <MessageSquare className="h-8 w-8 text-slate-300" />
+              <MessageSquare className="h-8 w-8 text-slate-blue-700/40" aria-hidden="true" />
               <p className="mt-2">Select a conversation to view timeline and reply.</p>
             </div>
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div>
-                  <p className="font-display text-base font-bold text-foreground">
-                    {thread.contact?.displayName}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <p className="font-display text-base font-bold text-foreground">
+                      {thread.contact?.displayName}
+                    </p>
+                    <BrokerStatusBadge status={thread.conversation.status} />
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {thread.contact?.e164Phone} · Mode:{" "}
-                    <strong>{thread.conversation.automationMode}</strong> · v
+                    <strong className="text-foreground">{thread.conversation.automationMode}</strong> · v
                     {thread.conversation.version}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <Button
                     type="button"
-                    size="sm"
+                    size="compact"
                     variant="outline"
                     onClick={() => runAction("TAKEOVER_HUMAN")}
                     disabled={busy !== null}
                   >
-                    <UserCheck className="mr-1 h-3.5 w-3.5" />
+                    <UserCheck className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                     Human Takeover
                   </Button>
                   <Button
                     type="button"
-                    size="sm"
+                    size="compact"
                     variant="outline"
                     onClick={() => runAction("RESUME_AUTOMATION")}
                     disabled={busy !== null}
                   >
-                    <Bot className="mr-1 h-3.5 w-3.5" />
+                    <Bot className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                     Resume Bot
                   </Button>
                 </div>
               </div>
 
-              <div className="my-4 space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+              <div className="my-4 max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
                 {thread.messages.map((m) => (
                   <div
                     key={m.messageId}
-                    className={`rounded-xl p-3 text-xs ${
+                    className={cn(
+                      "rounded-xl p-3 text-xs",
                       m.direction === "INBOUND"
-                        ? "mr-6 border border-border bg-slate-50 text-foreground"
-                        : "ml-6 bg-slate-900 text-white"
-                    }`}
+                        ? "mr-6 border border-border bg-warm/50 text-foreground"
+                        : "ml-6 bg-primary text-primary-foreground"
+                    )}
                   >
                     <p className="whitespace-pre-wrap break-words">{m.bodyText}</p>
                     <p
-                      className={`mt-1.5 text-[10px] ${
-                        m.direction === "INBOUND" ? "text-muted-foreground" : "text-slate-300"
-                      }`}
+                      className={cn(
+                        "mt-1.5 text-[10px]",
+                        m.direction === "INBOUND"
+                          ? "text-muted-foreground"
+                          : "text-primary-foreground/80"
+                      )}
                     >
                       {m.attribution} · {m.deliveryStatus}
                       {m.isSimulated ? " (Simulated)" : ""}
@@ -347,7 +369,7 @@ export function SharedWhatsappInboxClient({
               </div>
 
               <form onSubmit={handleSendReply} className="mt-auto space-y-2 border-t border-border pt-3">
-                <label htmlFor="inbox-reply" className="block text-xs font-semibold">
+                <label htmlFor="inbox-reply" className="block text-xs font-semibold text-foreground">
                   Reply Composer ({thread.windowStatus.state})
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -356,10 +378,10 @@ export function SharedWhatsappInboxClient({
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Type simulated agent reply..."
-                    className="min-w-[180px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-xs"
+                    className="h-9 min-w-[180px] flex-1 rounded-xl border border-border bg-warm/40 px-3 text-xs text-foreground focus:border-primary focus:bg-surface focus:outline-none"
                   />
-                  <Button type="submit" size="sm" disabled={busy !== null || !replyText.trim()}>
-                    <Send className="mr-1 h-3.5 w-3.5" />
+                  <Button type="submit" size="compact" disabled={busy !== null || !replyText.trim()}>
+                    <Send className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                     Send Reply
                   </Button>
                 </div>
@@ -379,7 +401,7 @@ export function SharedWhatsappInboxClient({
             </p>
           ) : (
             <div className="space-y-4 text-xs">
-              <div className="rounded-xl border border-border/70 p-3 space-y-1">
+              <div className="space-y-1 rounded-xl border border-border bg-warm/40 p-3">
                 <p className="font-semibold text-foreground">Contact &amp; Consent</p>
                 <p>Opted Out: {thread.contact?.isOptedOut ? "YES (Suppressed)" : "No"}</p>
                 <p>Window: {thread.windowStatus.isOpen ? "Open (24h)" : "Closed"}</p>
@@ -388,17 +410,17 @@ export function SharedWhatsappInboxClient({
 
               <div>
                 <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <StickyNote className="h-3.5 w-3.5 text-amber-600" />
+                  <StickyNote className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
                   Internal Notes (Never Sent to Customer)
                 </div>
                 <div className="mt-2 space-y-2">
                   {thread.conversation.internalNotes.map((n) => (
                     <div
                       key={n.noteId}
-                      className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-950"
+                      className="rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-[11px] text-foreground"
                     >
                       <p>{n.body}</p>
-                      <p className="mt-1 opacity-75">— {n.authorName}</p>
+                      <p className="mt-1 text-muted-foreground">— {n.authorName}</p>
                     </div>
                   ))}
                 </div>
@@ -409,11 +431,11 @@ export function SharedWhatsappInboxClient({
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
                     placeholder="Add internal team note..."
-                    className="w-full rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs"
+                    className="w-full rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                   <Button
                     type="button"
-                    size="sm"
+                    size="compact"
                     variant="outline"
                     onClick={() =>
                       runAction("ADD_INTERNAL_NOTE", { noteBody: noteText.trim() })
@@ -425,8 +447,8 @@ export function SharedWhatsappInboxClient({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-surface-muted/40 p-3 text-[11px] text-muted-foreground">
-                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+              <div className="flex items-start gap-2 rounded-xl border border-border bg-warm/45 p-3 text-[11px] text-muted-foreground">
+                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <p>Strictly organization-isolated. No cross-agency access permitted.</p>
               </div>
             </div>

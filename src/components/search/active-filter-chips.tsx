@@ -10,22 +10,38 @@ interface ActiveFilterChipsProps {
   validationWarnings?: string[];
   onRemoveChip: (chip: ActiveFilterChip) => void;
   onClearAll: () => void;
+  /** Maximum chips shown before "+N more" disclosure prevents viewport flooding */
+  maxVisibleChips?: number;
 }
 
 /**
- * Removable Active Filter Chips Strip (UI-02)
- * - Displays applied search filters cleanly above results with individual removal and Clear All.
+ * Removable Active Filter Chips Summary (Phase 12)
+ * - Displays applied search filters cleanly above results with individual removal,
+ *   progressive "+N more" expansion when many filters are active, and Clear All.
  */
 export function ActiveFilterChips({
   chips,
   validationWarnings = [],
   onRemoveChip,
   onClearAll,
+  maxVisibleChips = 6,
 }: ActiveFilterChipsProps) {
+  const [expanded, setExpanded] = React.useState(false);
+
+  React.useEffect(() => {
+    if (chips.length <= maxVisibleChips && expanded) {
+      setExpanded(false);
+    }
+  }, [chips.length, maxVisibleChips, expanded]);
+
   if (chips.length === 0 && validationWarnings.length === 0) return null;
 
+  const shouldTruncate = !expanded && chips.length > maxVisibleChips;
+  const visibleChips = shouldTruncate ? chips.slice(0, maxVisibleChips) : chips;
+  const hiddenCount = chips.length - visibleChips.length;
+
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {validationWarnings.length > 0 ? (
         <div
           role="alert"
@@ -50,37 +66,56 @@ export function ActiveFilterChips({
 
       {chips.length > 0 ? (
         <div
+          role="region"
           aria-label="Active property filters"
-          className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-subtle sm:px-4"
+          className="flex flex-wrap items-center gap-2 py-0.5"
         >
-          <span className="mr-0.5 shrink-0 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          <span className="mr-0.5 shrink-0 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700 tabular-nums">
             Active ({chips.length})
           </span>
 
-          {chips.map((chip) => (
+          {visibleChips.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => onRemoveChip(chip)}
               aria-label={`Remove ${chip.label} filter`}
-              className="group inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border border-accent/25 bg-accent-subtle/90 px-3 text-xs font-semibold text-accent transition-all hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-md border border-primary/25 bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="max-w-[180px] truncate sm:max-w-[220px]">
                 {chip.label}
               </span>
               <X
-                className="h-3 w-3 shrink-0 opacity-75 transition-opacity group-hover:opacity-100"
+                className="h-3 w-3 shrink-0 opacity-80 transition-opacity group-hover:opacity-100"
                 aria-hidden="true"
               />
             </button>
           ))}
+
+          {hiddenCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="inline-flex min-h-7 items-center rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-slate-blue-700 transition-colors hover:border-slate-blue-400 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              +{hiddenCount} more
+            </button>
+          ) : expanded && chips.length > maxVisibleChips ? (
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              className="inline-flex min-h-7 items-center rounded-md px-2 text-xs font-semibold text-slate-blue-700 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Show less
+            </button>
+          ) : null}
 
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={onClearAll}
-            className="ml-auto h-7 shrink-0 gap-1.5 px-2.5 text-xs font-semibold text-muted-foreground hover:bg-section hover:text-primary"
+            className="ml-auto h-7 shrink-0 gap-1.5 px-2 text-xs font-semibold text-slate-blue-700 hover:bg-surface hover:text-primary"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             <span>Clear all</span>

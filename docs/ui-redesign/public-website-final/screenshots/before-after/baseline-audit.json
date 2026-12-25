@@ -1,0 +1,265 @@
+{
+  "capturedAt": "2026-12-15T14:07:21.648Z",
+  "pages": [
+    {
+      "path": "/about",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "Structured Real Estate Discovery & Workflows Across India",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-about-1440.png"
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "Let's Find the Right Way Forward.",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-contact-1440.png"
+    },
+    {
+      "path": "/help",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "How can we help you navigate property25 today?",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-help-1440.png"
+    },
+    {
+      "path": "/faq",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "Frequently Asked Questions",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-faq-1440.png"
+    },
+    {
+      "path": "/blog",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "property25 Real Estate Journal & Market Insights",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-blog-1440.png"
+    },
+    {
+      "path": "/blog/understanding-carpet-built-up-super-built-up-area",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "Carpet Area vs Built-Up vs Super Built-Up Area: A Practical Buyer Breakdown",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-article-1440.png"
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "h1Count": 2,
+      "h1Text": "Account verification and property activity",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-privacy-1440.png"
+    },
+    {
+      "path": "/terms-and-conditions",
+      "status": 200,
+      "h1Count": 1,
+      "h1Text": "Terms & Conditions — property25",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-terms-1440.png"
+    },
+    {
+      "path": "/non-existent-route-p25-check",
+      "status": 404,
+      "h1Count": 1,
+      "h1Text": "This page could not be found",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "brokenImages": [],
+      "file": "baseline-404-1440.png"
+    }
+  ],
+  "footerLinksAudit": [
+    {
+      "href": "/",
+      "status": 200
+    },
+    {
+      "href": "/cities",
+      "status": 200
+    },
+    {
+      "href": "/categories",
+      "status": 200
+    },
+    {
+      "href": "/search?intent=buy",
+      "status": 200
+    },
+    {
+      "href": "/search?intent=rent",
+      "status": 200
+    },
+    {
+      "href": "/projects",
+      "status": 200
+    },
+    {
+      "href": "/search?intent=commercial",
+      "status": 200
+    },
+    {
+      "href": "/search?intent=pg",
+      "status": 200
+    },
+    {
+      "href": "/search?intent=plots",
+      "status": 200
+    },
+    {
+      "href": "/about",
+      "status": 200
+    },
+    {
+      "href": "/how-it-works",
+      "status": 200
+    },
+    {
+      "href": "/contact",
+      "status": 200
+    },
+    {
+      "href": "/careers",
+      "status": 200
+    },
+    {
+      "href": "/blog",
+      "status": 200
+    },
+    {
+      "href": "/guides",
+      "status": 200
+    },
+    {
+      "href": "/post-property",
+      "status": 200
+    },
+    {
+      "href": "/resources",
+      "status": 200
+    },
+    {
+      "href": "/resources/emi-calculator",
+      "status": 200
+    },
+    {
+      "href": "/resources/affordability-calculator",
+      "status": 200
+    },
+    {
+      "href": "/resources/area-converter",
+      "status": 200
+    },
+    {
+      "href": "/resources/rental-yield-calculator",
+      "status": 200
+    },
+    {
+      "href": "/help",
+      "status": 200
+    },
+    {
+      "href": "/faq",
+      "status": 200
+    },
+    {
+      "href": "/support",
+      "status": 200
+    },
+    {
+      "href": "/report-listing",
+      "status": 200
+    },
+    {
+      "href": "/for-buyers",
+      "status": 200
+    },
+    {
+      "href": "/for-owners",
+      "status": 200
+    },
+    {
+      "href": "/for-brokers",
+      "status": 200
+    },
+    {
+      "href": "/for-builders",
+      "status": 200
+    },
+    {
+      "href": "/privacy-policy",
+      "status": 200
+    },
+    {
+      "href": "/terms-and-conditions",
+      "status": 200
+    },
+    {
+      "href": "/cookie-policy",
+      "status": 200
+    },
+    {
+      "href": "/disclaimer",
+      "status": 200
+    },
+    {
+      "href": "/listing-policy",
+      "status": 200
+    },
+    {
+      "href": "/grievance-redressal",
+      "status": 200
+    },
+    {
+      "href": "/cities/delhi",
+      "status": 200
+    },
+    {
+      "href": "/cities/gurugram",
+      "status": 200
+    },
+    {
+      "href": "/cities/noida",
+      "status": 200
+    },
+    {
+      "href": "/cities/mumbai",
+      "status": 200
+    },
+    {
+      "href": "/cities/bengaluru",
+      "status": 200
+    },
+    {
+      "href": "/cities/hyderabad",
+      "status": 200
+    },
+    {
+      "href": "/cities/pune",
+      "status": 200
+    }
+  ]
+}

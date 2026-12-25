@@ -23,6 +23,14 @@ import {
   SEED_INDIAN_STATES,
   SEED_SEARCH_REGIONS,
 } from "@/modules/locations/seed-data";
+import {
+  listStatesAndUts,
+  searchPanIndiaCities,
+  type PanIndiaCityDto,
+  type PublicStateDto,
+} from "@/modules/locations/pan-india-queries";
+import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
+import { resolveCityImage } from "@/lib/constants/media-assets";
 import type {
   DatabaseConnectionStatus,
   ProjectSummary,
@@ -221,6 +229,23 @@ async function loadInventoryCounts(): Promise<{
   };
 }
 
+function sumCityAliasCounts(
+  countMap: Map<string, number>,
+  cityName: string,
+  aliases: readonly string[] = []
+): number {
+  const variants = getVerifiedCityAliasVariants(cityName, aliases);
+  const seen = new Set<string>();
+  let total = 0;
+  for (const variant of variants) {
+    const key = variant.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    total += countMap.get(key) ?? 0;
+  }
+  return total;
+}
+
 /**
  * 1. Explore Cities Page Data (`/cities`)
  */
@@ -229,6 +254,10 @@ export interface ExploreCitiesData {
   featuredCities: DiscoveryCityItem[];
   allCities: DiscoveryCityItem[];
   searchRegions: DiscoveryCityItem[];
+  statesDirectory: PublicStateDto[];
+  initialStateId: string | null;
+  initialStateCities: PanIndiaCityDto[];
+  initialStateTotalCities: number;
   recentListings: PropertySummary[];
   guides: PublicEditorialArticleSummary[];
   cmsHeading: string;
@@ -277,13 +306,28 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
 
     return {
       dbStatus: "unconfigured",
-      featuredCities: fallbackCities.filter((c) => c.isPopular).slice(0, 6),
+      featuredCities: fallbackCities.filter((c) => c.isPopular).slice(0, 8),
       allCities: fallbackCities,
       searchRegions: fallbackRegions,
+      statesDirectory: SEED_INDIAN_STATES.map((s) => ({
+        id: `seed-state-${s.code.toLowerCase()}`,
+        code: s.code,
+        lgdCode: null,
+        name: s.name,
+        slug: s.slug,
+        type: s.type,
+        districtCount: 0,
+        cityCount: fallbackCities.filter((c) => c.stateCode === s.code).length,
+        aliases: [],
+      })),
+      initialStateId: null,
+      initialStateCities: [],
+      initialStateTotalCities: 0,
       recentListings: [],
       guides: [],
-      cmsHeading: "Explore Properties Across Cities",
-      cmsSubheading: "Discover homes and commercial spaces in locations that matter to you.",
+      cmsHeading: "Explore Properties by City",
+      cmsSubheading:
+        "Discover residential homes, commercial spaces, and localities across supported Indian states and cities.",
       totalActiveListings: 0,
       totalCitiesCount: fallbackCities.length,
       totalStatesAndUtsCount: SEED_INDIAN_STATES.length,
@@ -297,6 +341,7 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
       totalCitiesCount,
       totalStatesAndUtsCount,
       totalDistrictsCount,
+      statesRes,
       regionsRows,
       counts,
       publishedHome,
@@ -316,6 +361,7 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
       prisma.city.count({ where: { isActive: true } }),
       prisma.state.count({ where: { isActive: true } }),
       prisma.district.count({ where: { isActive: true } }),
+      listStatesAndUts(),
       prisma.searchRegion.findMany({
         where: { isActive: true },
         include: {
@@ -345,10 +391,17 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
       const cmsCard =
         cmsCardBySlug.get(c.slug.toLowerCase()) ??
         cmsCardBySlug.get(c.name.toLowerCase());
-      const activePropertyCount =
-        counts.cityPropertyCounts.get(c.name.toLowerCase()) ?? 0;
-      const activeProjectCount =
-        counts.cityProjectCounts.get(c.name.toLowerCase()) ?? 0;
+      const aliasList = (c.aliases ?? []).map((a: { alias: string }) => a.alias);
+      const activePropertyCount = sumCityAliasCounts(
+        counts.cityPropertyCounts,
+        c.name,
+        aliasList
+      );
+      const activeProjectCount = sumCityAliasCounts(
+        counts.cityProjectCounts,
+        c.name,
+        aliasList
+      );
 
       return {
         id: c.id,
@@ -363,7 +416,7 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
           c.seoDescription ??
           null,
         isPopular: Boolean(c.isPopular),
-        aliases: (c.aliases ?? []).map((a: { alias: string }) => a.alias),
+        aliases: aliasList,
         imageUrl: cmsCard?.imageUrl ?? null,
         activePropertyCount,
         activeProjectCount,
@@ -377,11 +430,11 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
         (m: { city?: { name?: string } }) => m.city?.name ?? ""
       );
       const activePropertyCount = memberCityNames.reduce(
-        (sum, cityName) => sum + (counts.cityPropertyCounts.get(cityName.toLowerCase()) ?? 0),
+        (sum, cityName) => sum + sumCityAliasCounts(counts.cityPropertyCounts, cityName),
         0
       );
       const activeProjectCount = memberCityNames.reduce(
-        (sum, cityName) => sum + (counts.cityProjectCounts.get(cityName.toLowerCase()) ?? 0),
+        (sum, cityName) => sum + sumCityAliasCounts(counts.cityProjectCounts, cityName),
         0
       );
       return {
@@ -403,15 +456,33 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
       };
     });
 
-    // Prioritize cities with real live inventory or popular flag for the editorial spotlight
+    // Prioritize cities with real live inventory AND verified authentic city photography
     const sortedFeatured = [...mappedCities]
       .sort((a, b) => {
         if (b.activePropertyCount !== a.activePropertyCount) {
           return b.activePropertyCount - a.activePropertyCount;
         }
+        const aHasPhoto = resolveCityImage(a.slug || a.name, a.imageUrl ?? null) ? 1 : 0;
+        const bHasPhoto = resolveCityImage(b.slug || b.name, b.imageUrl ?? null) ? 1 : 0;
+        if (bHasPhoto !== aHasPhoto) return bHasPhoto - aHasPhoto;
         return Number(b.isPopular) - Number(a.isPopular);
       })
-      .slice(0, 6);
+      .slice(0, 8);
+
+    // Pre-hydrate default state (Uttar Pradesh or highest-city state) for instant crawlable State Directory SSR
+    const defaultState =
+      statesRes.items.find((s) => s.code === "MH") ??
+      statesRes.items.find((s) => s.code === "UP") ??
+      statesRes.items[0] ??
+      null;
+    const initialStateCitiesRes = defaultState
+      ? await searchPanIndiaCities({
+          stateId: defaultState.id,
+          includeRegions: false,
+          page: 1,
+          limit: 48,
+        })
+      : null;
 
     const totalActiveListings = Array.from(counts.cityPropertyCounts.values()).reduce(
       (sum, v) => sum + v,
@@ -423,15 +494,15 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
       featuredCities: sortedFeatured,
       allCities: mappedCities,
       searchRegions: mappedRegions,
+      statesDirectory: statesRes.items,
+      initialStateId: defaultState?.id ?? null,
+      initialStateCities: initialStateCitiesRes?.items ?? [],
+      initialStateTotalCities: initialStateCitiesRes?.totalCount ?? 0,
       recentListings: recentFeed.items,
       guides: guidesFeed.items,
-      cmsHeading:
-        showcases.locationShowcase?.heading && showcases.locationShowcase.heading.trim().length > 0
-          ? "Explore Properties Across Cities"
-          : "Explore Properties Across Cities",
+      cmsHeading: "Explore Properties by City",
       cmsSubheading:
-        showcases.locationShowcase?.description ||
-        "Discover homes and commercial spaces in verified Indian states, districts, cities, and towns.",
+        "Search any supported Indian city, town, or locality, or browse by state and union territory.",
       totalActiveListings,
       totalCitiesCount,
       totalStatesAndUtsCount,
@@ -443,10 +514,15 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
       featuredCities: [],
       allCities: [],
       searchRegions: [],
+      statesDirectory: [],
+      initialStateId: null,
+      initialStateCities: [],
+      initialStateTotalCities: 0,
       recentListings: [],
       guides: [],
-      cmsHeading: "Explore Properties Across Cities",
-      cmsSubheading: "Discover homes and commercial spaces in locations that matter to you.",
+      cmsHeading: "Explore Properties by City",
+      cmsSubheading:
+        "Discover residential homes, commercial spaces, and localities across supported Indian states and cities.",
       totalActiveListings: 0,
       totalCitiesCount: 0,
       totalStatesAndUtsCount: 0,
@@ -458,6 +534,15 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
 /**
  * 2. City Landing Page Data (`/cities/[citySlug]`)
  */
+export interface CityMarketSnapshot {
+  sampleCount: number;
+  forSaleCount: number;
+  forRentCount: number;
+  minSalePrice: number | null;
+  maxSalePrice: number | null;
+  medianPricePerSqft: number | null;
+}
+
 export interface CityLandingData {
   city: DiscoveryCityItem & {
     latitude: number | null;
@@ -469,7 +554,9 @@ export interface CityLandingData {
   localities: DiscoveryLocalityItem[];
   featuredProperties: PropertySummary[];
   totalActiveProperties: number;
+  marketSnapshot: CityMarketSnapshot | null;
   projects: ProjectSummary[];
+  sameStateCities: DiscoveryCityItem[];
   relatedCities: DiscoveryCityItem[];
   guides: PublicEditorialArticleSummary[];
   faqs: Array<{ id: string; question: string; answer: string }>;
@@ -517,6 +604,7 @@ export async function getCityLandingData(
     projectFeed,
     counts,
     seoLocationMeta,
+    sameStateRows,
     otherCities,
     guidesFeed,
     faqFeed,
@@ -525,32 +613,65 @@ export async function getCityLandingData(
     searchActiveProjects({ city: cityRecord.name, page: 1, pageSize: 6 }),
     loadInventoryCounts(),
     getPublishedSeoLocationMetadata("CITY", cityRecord.slug),
+    cityRecord.stateId
+      ? prisma.city.findMany({
+          where: {
+            isActive: true,
+            stateId: cityRecord.stateId,
+            id: { not: cityRecord.id },
+          },
+          include: {
+            state: true,
+            aliases: { where: { isActive: true }, select: { alias: true } },
+          },
+          orderBy: [{ isPopular: "desc" }, { displayOrder: "asc" }, { name: "asc" }],
+          take: 10,
+        })
+      : Promise.resolve([]),
     prisma.city.findMany({
-      where: { isActive: true, id: { not: cityRecord.id } },
-      include: { state: true },
-      orderBy: [{ isPopular: "desc" }, { displayOrder: "asc" }, { name: "asc" }],
+      where: {
+        isActive: true,
+        isPopular: true,
+        id: { not: cityRecord.id },
+        ...(cityRecord.stateId ? { stateId: { not: cityRecord.stateId } } : {}),
+      },
+      include: {
+        state: true,
+        aliases: { where: { isActive: true }, select: { alias: true } },
+      },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       take: 8,
     }),
     listPublicEditorialArticles({ contentType: "GUIDE", pageSize: 3 }),
     getPublicFaqs({ featuredOnly: true }),
   ]);
 
-  const cityKey = cityRecord.name.toLowerCase();
+  const cityAliasList = (cityRecord.aliases ?? []).map((a: { alias: string }) => a.alias);
+  const cityVariantsLower = getVerifiedCityAliasVariants(cityRecord.name, cityAliasList).map((v) =>
+    v.toLowerCase()
+  );
+
   const mappedLocalities: DiscoveryLocalityItem[] = (cityRecord.localities ?? []).map(
-    (loc: LocalityRecord) => ({
-      id: loc.id,
-      name: loc.name,
-      slug: loc.slug,
-      cityName: cityRecord.name,
-      citySlug: cityRecord.slug,
-      stateName: cityRecord.state?.name ?? "",
-      pincode: loc.pincode ?? null,
-      district: loc.district ?? null,
-      isPopular: Boolean(loc.isPopular),
-      activePropertyCount:
-        counts.localityPropertyCounts.get(`${cityKey}::${String(loc.name).toLowerCase()}`) ?? 0,
-      href: `/cities/${encodeURIComponent(cityRecord.slug)}/${encodeURIComponent(loc.slug)}`,
-    })
+    (loc: LocalityRecord) => {
+      const locLower = String(loc.name).toLowerCase();
+      let locPropCount = 0;
+      for (const variant of cityVariantsLower) {
+        locPropCount += counts.localityPropertyCounts.get(`${variant}::${locLower}`) ?? 0;
+      }
+      return {
+        id: loc.id,
+        name: loc.name,
+        slug: loc.slug,
+        cityName: cityRecord.name,
+        citySlug: cityRecord.slug,
+        stateName: cityRecord.state?.name ?? "",
+        pincode: loc.pincode ?? null,
+        district: loc.district ?? null,
+        isPopular: Boolean(loc.isPopular),
+        activePropertyCount: locPropCount,
+        href: `/cities/${encodeURIComponent(cityRecord.slug)}/${encodeURIComponent(loc.slug)}`,
+      };
+    }
   );
 
   // Build truthful property type breakdown strictly from active inventory in this city
@@ -576,22 +697,68 @@ export async function getCityLandingData(
     };
   });
 
-  const relatedCities: DiscoveryCityItem[] = otherCities.map((other) => ({
-    id: other.id,
-    kind: "CITY",
-    name: other.name,
-    slug: other.slug,
-    stateName: other.state?.name ?? null,
-    stateCode: other.state?.code ?? null,
-    administrativeDistrict: other.administrativeDistrict ?? null,
-    description: other.seoDescription ?? null,
-    isPopular: Boolean(other.isPopular),
-    aliases: [],
-    activePropertyCount: counts.cityPropertyCounts.get(other.name.toLowerCase()) ?? 0,
-    activeProjectCount: counts.cityProjectCounts.get(other.name.toLowerCase()) ?? 0,
-    localityCount: 0,
-    href: `/cities/${encodeURIComponent(other.slug)}`,
-  }));
+  // Truthful asking-price snapshot derived strictly from observed active listings (null when zero inventory)
+  let marketSnapshot: CityMarketSnapshot | null = null;
+  if (propertyFeed.items.length > 0) {
+    const saleProps = propertyFeed.items.filter(
+      (p) => p.transactionType === "BUY" || p.transactionType === "PLOT"
+    );
+    const rentProps = propertyFeed.items.filter(
+      (p) => p.transactionType === "RENT" || p.transactionType === "PG"
+    );
+    const salePrices = saleProps.map((p) => p.price).filter((v) => v > 0);
+    const ppsList = saleProps
+      .map((p) => p.pricePerSqft)
+      .filter((v): v is number => typeof v === "number" && v > 0)
+      .sort((a, b) => a - b);
+    const mid = Math.floor(ppsList.length / 2);
+    const medianPricePerSqft =
+      ppsList.length === 0
+        ? null
+        : ppsList.length % 2 === 1
+          ? ppsList[mid]!
+          : Math.round((ppsList[mid - 1]! + ppsList[mid]!) / 2);
+
+    marketSnapshot = {
+      sampleCount: propertyFeed.items.length,
+      forSaleCount: saleProps.length,
+      forRentCount: rentProps.length,
+      minSalePrice: salePrices.length > 0 ? Math.min(...salePrices) : null,
+      maxSalePrice: salePrices.length > 0 ? Math.max(...salePrices) : null,
+      medianPricePerSqft,
+    };
+  }
+
+  const mapPeerCity = (other: (typeof otherCities)[number]): DiscoveryCityItem => {
+    const otherAliases = (other.aliases ?? []).map((a: { alias: string }) => a.alias);
+    return {
+      id: other.id,
+      kind: "CITY",
+      name: other.name,
+      slug: other.slug,
+      stateName: other.state?.name ?? null,
+      stateCode: other.state?.code ?? null,
+      administrativeDistrict: other.administrativeDistrict ?? null,
+      description: other.seoDescription ?? null,
+      isPopular: Boolean(other.isPopular),
+      aliases: otherAliases,
+      activePropertyCount: sumCityAliasCounts(
+        counts.cityPropertyCounts,
+        other.name,
+        otherAliases
+      ),
+      activeProjectCount: sumCityAliasCounts(
+        counts.cityProjectCounts,
+        other.name,
+        otherAliases
+      ),
+      localityCount: 0,
+      href: `/cities/${encodeURIComponent(other.slug)}`,
+    };
+  };
+
+  const sameStateCities: DiscoveryCityItem[] = sameStateRows.map(mapPeerCity);
+  const relatedCities: DiscoveryCityItem[] = otherCities.map(mapPeerCity);
 
   const cmsFaqs =
     seoLocationMeta?.faqs && seoLocationMeta.faqs.length > 0
@@ -621,7 +788,7 @@ export async function getCityLandingData(
         `Explore residential and commercial properties across ${cityRecord.name}.`,
       editorialIntro: seoLocationMeta?.introContent ?? null,
       isPopular: Boolean(cityRecord.isPopular),
-      aliases: (cityRecord.aliases ?? []).map((a: { alias: string }) => a.alias),
+      aliases: cityAliasList,
       activePropertyCount: propertyFeed.totalCount,
       activeProjectCount: projectFeed.totalCount,
       localityCount: mappedLocalities.length,
@@ -640,7 +807,9 @@ export async function getCityLandingData(
     localities: mappedLocalities,
     featuredProperties: propertyFeed.items,
     totalActiveProperties: propertyFeed.totalCount,
+    marketSnapshot,
     projects: projectFeed.items,
+    sameStateCities,
     relatedCities,
     guides: guidesFeed.items,
     faqs: cmsFaqs,

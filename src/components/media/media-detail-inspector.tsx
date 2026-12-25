@@ -288,7 +288,7 @@ export function MediaDetailInspector({
                   left: `${transformations.focalX}%`,
                   top: `${transformations.focalY}%`,
                 }}
-                className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand-primary/80 shadow"
+                className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-burgundy-700/85 shadow"
               />
             </div>
             <button
@@ -353,8 +353,8 @@ export function MediaDetailInspector({
                 }
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                   transformations.aspectRatio === ratio
-                    ? "bg-brand-primary text-white"
-                    : "border border-slate-200 bg-white text-slate-700"
+                    ? "bg-burgundy-700 text-white"
+                    : "border border-p25-neutral-200 bg-white text-p25-neutral-700"
                 }`}
               >
                 {ratio === "original" ? "Original" : ratio}
@@ -494,8 +494,8 @@ export function MediaDetailInspector({
                   }
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                     active
-                      ? "bg-brand-primary text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      ? "bg-burgundy-700 text-white"
+                      : "bg-p25-neutral-100 text-p25-neutral-700 hover:bg-p25-neutral-200"
                   }`}
                 >
                   #{tag.name}
@@ -515,7 +515,7 @@ export function MediaDetailInspector({
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-60"
+          className="w-full rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800 disabled:opacity-60"
         >
           {busy ? "Saving..." : "Save Metadata & Transformations"}
         </button>
@@ -545,7 +545,7 @@ export function MediaDetailInspector({
                   <Link
                     href={ref.href}
                     target="_blank"
-                    className="shrink-0 font-semibold text-brand-primary hover:underline"
+                    className="shrink-0 font-semibold text-burgundy-700 hover:underline"
                   >
                     Open ↗
                   </Link>

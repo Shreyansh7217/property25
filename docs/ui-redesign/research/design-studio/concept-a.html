@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept A — Modern Indian Marketplace | Property25 Design Studio</title>
+  <link rel="stylesheet" href="./studio-base.css" />
+  <style>
+    /* CONCEPT A: Modern Indian Marketplace (2-tier Burgundy header, Ivory search-first utility hero, Left 280px Sidebar SRP, Dense structured PDP) */
+    .ca-top-bar {
+      background: var(--burgundy); color: #FFFFFF; min-height: 54px;
+      display: flex; align-items: center;
+    }
+    .ca-top-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0;
+    }
+    .ca-city-btn {
+      min-height: 36px; padding: 0 12px; border-radius: 7px;
+      background: rgba(255,255,255,0.14); color: #FFFFFF; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .ca-post-pill {
+      min-height: 38px; padding: 0 14px; border-radius: 999px;
+      background: #FFFFFF; color: var(--burgundy); font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ca-fee-tag {
+      background: var(--ivory); color: var(--slate-blue); font-size: 10px; font-weight: 800;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .ca-sub-nav {
+      background: var(--surface); border-bottom: 1px solid var(--soft-gray);
+      position: sticky; top: 0; z-index: 30;
+    }
+    .ca-sub-list {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      padding: 6px 0;
+    }
+    .ca-sub-list::-webkit-scrollbar { display: none; }
+    .ca-sub-link {
+      min-height: 38px; padding: 0 12px; border-radius: 7px; font-size: 13.5px; font-weight: 600;
+      color: var(--deep-slate); white-space: nowrap; display: inline-flex; align-items: center;
+    }
+    .ca-sub-link:hover, .ca-sub-link.active { background: var(--burgundy-tint); color: var(--burgundy); }
+
+    /* Hero A: Clean Utility Ivory-to-White Search-First (Zero heavy photo pushing listings down) */
+    .ca-hero {
+      background: linear-gradient(180deg, var(--ivory) 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--soft-gray);
+      padding: 30px 0 32px;
+    }
+    .ca-hero-h1 {
+      font-family: var(--font-display); font-size: clamp(26px, 3vw, 38px); font-weight: 800;
+      letter-spacing: -0.025em; color: var(--deep-slate); text-align: center; line-height: 1.15;
+    }
+    .ca-intent-tabs {
+      display: flex; justify-content: center; gap: 4px; margin: 18px auto 14px;
+      overflow-x: auto; max-width: 100%; border-bottom: 1px solid var(--soft-gray); padding-bottom: 0;
+    }
+    .ca-intent-tab {
+      min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 700; color: var(--muted-ink);
+      border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .ca-intent-tab.active { color: var(--burgundy); border-bottom-color: var(--burgundy); }
+    .ca-search-bar {
+      max-width: 960px; margin: 0 auto; background: #FFFFFF; border: 1.5px solid var(--border-strong);
+      border-radius: 12px; padding: 6px; display: grid;
+      grid-template-columns: 1.7fr 1fr 0.9fr auto; gap: 6px; box-shadow: var(--shadow-sm);
+    }
+    .ca-search-seg {
+      min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px;
+      border-right: 1px solid var(--soft-gray); font-size: 13.5px;
+    }
+    .ca-search-seg:last-of-type { border-right: none; }
+    .ca-search-seg input, .ca-search-seg select { width: 100%; border: none; outline: none; background: transparent; font-weight: 600; }
+
+    /* Concept A Quick Tiles & Cards (Dense 2x2 Indian Spec Box) */
+    .ca-sec { padding: 36px 0; }
+    .ca-sec.warm { background: var(--ivory); border-block: 1px solid var(--soft-gray); }
+    .ca-sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .ca-sec-head h2 { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .ca-cat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+    .ca-cat-tile {
+      position: relative; border-radius: 12px; overflow: hidden; height: 118px;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; color: #FFFFFF;
+    }
+    .ca-cat-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ca-cat-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,41,54,0.14) 20%, rgba(30,41,54,0.82) 100%); }
+    .ca-cat-tile > * { position: relative; z-index: 2; }
+    .ca-cat-tile strong { font-family: var(--font-display); font-size: 15px; font-weight: 800; }
+    .ca-cat-tile span { font-size: 12px; opacity: 0.9; }
+
+    .ca-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .ca-card {
+      background: #FFFFFF; border: 1px solid var(--soft-gray); border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: var(--shadow-xs);
+    }
+    .ca-card-media { position: relative; aspect-ratio: 16/10; background: var(--surface-subtle); overflow: hidden; }
+    .ca-card-media img { width: 100%; height: 100%; object-fit: cover; }
+    .ca-card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .ca-price { font-family: var(--font-display); font-size: 21px; font-weight: 800; color: var(--deep-slate); }
+    .ca-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.3; }
+    .ca-loc { font-size: 12.5px; color: var(--muted-ink); }
+    .ca-spec-2x2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      background: var(--surface-subtle); border: 1px solid #E5E8EC; border-radius: 8px; padding: 9px 10px;
+      margin-top: 2px;
+    }
+    .ca-spec-2x2 span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-ink); font-weight: 700; }
+    .ca-spec-2x2 strong { font-size: 12px; color: var(--deep-slate); }
+    .ca-card-foot {
+      padding: 10px 16px; border-top: 1px solid #EAEDF0; background: #FAFBFD;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Concept A SRP: Layout A — Left 280px Sticky Sidebar Filter Marketplace */
+    .ca-srp-shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; padding: 24px 0 48px; align-items: start; }
+    .ca-sidebar {
+      position: sticky; top: 64px; background: #FFFFFF; border: 1px solid var(--soft-gray);
+      border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .ca-filter-grp h4 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--slate-blue); margin-bottom: 8px; }
+    .ca-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ca-chip {
+      min-height: 36px; padding: 0 11px; border-radius: 7px; border: 1px solid var(--soft-gray);
+      font-size: 12.5px; font-weight: 700; color: var(--deep-slate);
+    }
+    .ca-chip.active { background: var(--burgundy); border-color: var(--burgundy); color: #FFFFFF; }
+    .ca-srp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    /* Concept A PDP: Immediate Dense Spec Table + Instant Callback Form */
+    .ca-pdp-grid { display: grid; grid-template-columns: 1.5fr 0.85fr; gap: 24px; padding: 24px 0 48px; align-items: start; }
+    .ca-pdp-photos { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+    .ca-pdp-photos img { width: 100%; height: 100%; object-fit: cover; }
+    .ca-dense-table {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+      background: var(--ivory); border: 1px solid var(--soft-gray); border-radius: 12px; padding: 16px; margin: 18px 0;
+    }
+    .ca-dense-cell span { display: block; font-size: 11px; color: var(--muted-ink); font-weight: 700; text-transform: uppercase; }
+    .ca-dense-cell strong { font-size: 14px; font-weight: 800; color: var(--deep-slate); }
+    .ca-contact-box {
+      position: sticky; top: 64px; background: #FFFFFF; border: 1.5px solid var(--slate-blue);
+      border-radius: 14px; padding: 20px; box-shadow: var(--shadow-sm);
+    }
+    .ca-input {
+      width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong);
+      border-radius: 8px; font-size: 14px; margin-bottom: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .ca-search-bar { grid-template-columns: 1fr; }
+      .ca-search-seg { border-right: none; border-bottom: 1px solid var(--soft-gray); }
+      .ca-cat-strip, .ca-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ca-srp-shell, .ca-pdp-grid { grid-template-columns: 1fr; }
+      .ca-sidebar, .ca-contact-box { position: static; }
+      .ca-dense-table { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .ca-hide-sm { display: none !important; }
+      .ca-cat-strip, .ca-grid-3, .ca-srp-grid, .ca-pdp-photos { grid-template-columns: 1fr; }
+      .ca-hero { padding: 20px 0 24px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Studio Switcher -->
+  <div class="studio-bar">
+    <div class="studio-bar-inner">
+      <div class="studio-pills">
+        <a href="./index.html" class="studio-pill">← Studio Hub</a>
+        <a href="./concept-a.html" class="studio-pill active">Concept A · Modern Indian</a>
+        <a href="./concept-b.html" class="studio-pill">Concept B · Intl Commercial</a>
+        <a href="./concept-c.html" class="studio-pill">Concept C · Signature P25</a>
+        <a href="./recommended/index.html" class="studio-pill rec">Recommended Final →</a>
+      </div>
+      <div class="studio-pills" role="tablist" aria-label="Concept A screen views">
+        <button type="button" class="studio-pill active" data-view-tab="home">Homepage</button>
+        <button type="button" class="studio-pill" data-view-tab="srp">Search Results (Sidebar)</button>
+        <button type="button" class="studio-pill" data-view-tab="pdp">Property Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept A Header: 2-Tier Burgundy Utility Top + White Vertical Row -->
+  <header>
+    <div class="ca-top-bar">
+      <div class="container ca-top-inner">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <a href="#home" class="p25-brand" data-view-jump="home">
+            <img src="../../../../public/branding/property25-mark.png" alt="property25" />
+            <span class="p25-wordmark inverse">property<span>25</span></span>
+          </a>
+          <button type="button" class="ca-city-btn ca-hide-sm">Bengaluru ▾</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <a href="#srp" class="ca-hide-sm" style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.9);" data-view-jump="srp">For Brokers (₹25)</a>
+          <a href="#home" class="ca-hide-sm" style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.9);">Login</a>
+          <button type="button" class="ca-post-pill">Post Property <span class="ca-fee-tag">₹25/₹99</span></button>
+        </div>
+      </div>
+    </div>
+    <nav class="ca-sub-nav" aria-label="Primary categories">
+      <div class="container">
+        <div class="ca-sub-list">
+          <a href="#srp" class="ca-sub-link active" data-view-jump="srp">Buy</a>
+          <a href="#srp" class="ca-sub-link" data-view-jump="srp">Rent</a>
+          <a href="#srp" class="ca-sub-link" data-view-jump="srp">New Projects</a>
+          <a href="#srp" class="ca-sub-link" data-view-jump="srp">Commercial</a>
+          <a href="#srp" class="ca-sub-link" data-view-jump="srp">PG / Co-living</a>
+          <a href="#srp" class="ca-sub-link" data-view-jump="srp">Plots / Land</a>
+          <a href="#home" class="ca-sub-link" data-view-jump="home">Calculators</a>
+          <a href="#pdp" class="ca-sub-link" data-view-jump="pdp">Sample Listing Detail</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- VIEW 1: HOMEPAGE -->
+  <div id="view-home">
+    <section class="ca-hero">
+      <div class="container">
+        <h1 class="ca-hero-h1">Search verified homes, commercial spaces &amp; plots across India</h1>
+        <div class="ca-intent-tabs" role="tablist">
+          <button type="button" class="ca-intent-tab active">Buy</button>
+          <button type="button" class="ca-intent-tab">Rent</button>
+          <button type="button" class="ca-intent-tab">New Projects</button>
+          <button type="button" class="ca-intent-tab">Commercial</button>
+          <button type="button" class="ca-intent-tab">PG / Co-living</button>
+          <button type="button" class="ca-intent-tab">Plots / Land</button>
+        </div>
+        <div class="ca-search-bar">
+          <div class="ca-search-seg">
+            <span style="color:var(--burgundy);font-weight:800;">●</span>
+            <input type="text" placeholder="Enter City, Locality or Project (e.g. Whitefield, Worli)" aria-label="Search location" />
+          </div>
+          <div class="ca-search-seg">
+            <select aria-label="Property type">
+              <option>Residential Flat +2</option><option>Villa / House</option><option>Commercial Office</option><option>Plots &amp; Land</option>
+            </select>
+          </div>
+          <div class="ca-search-seg">
+            <select aria-label="Budget">
+              <option>Any Budget (₹)</option><option>Under ₹1 Cr</option><option>₹1 Cr – ₹2.5 Cr</option><option>Above ₹2.5 Cr</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" data-view-jump="srp">Search</button>
+        </div>
+
+        <!-- Immediate 4-Column Category Strip Above the Fold -->
+        <div class="ca-cat-strip" id="caCategories"></div>
+      </div>
+    </section>
+
+    <section class="ca-sec">
+      <div class="container">
+        <div class="ca-sec-head">
+          <div>
+            <h2>Featured Properties (Illustrative Fixtures)</h2>
+            <p style="font-size:13.5px;color:var(--muted-ink);">Structured Indian 2×2 specification grid for rapid price &amp; carpet-area comparison.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-slate" data-view-jump="srp">See All Results →</button>
+        </div>
+        <div class="ca-grid-3" id="caHomeCards"></div>
+      </div>
+    </section>
+
+    <section class="ca-sec warm">
+      <div class="container">
+        <div class="ca-sec-head">
+          <div>
+            <h2>Explore Major Indian Cities</h2>
+            <p style="font-size:13.5px;color:var(--muted-ink);">Metro photography paired with clean vector fallback for directory cities (zero invented counts).</p>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;" id="caCities"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: SEARCH RESULTS (LAYOUT A — LEFT SIDEBAR FILTER MARKETPLACE) -->
+  <div id="view-srp" hidden>
+    <div class="container">
+      <div style="padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--soft-gray);padding-bottom:14px;">
+        <div>
+          <span style="font-size:12px;color:var(--slate-blue);font-weight:700;">Home / Search / Illustrative Results</span>
+          <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;">Properties in India <span style="font-size:15px;font-weight:600;color:var(--muted-ink);" id="caSrpCount">(6 illustrative listings)</span></h1>
+        </div>
+        <select style="min-height:40px;padding:0 12px;border:1px solid var(--soft-gray);border-radius:8px;font-size:13px;font-weight:700;" aria-label="Sort results">
+          <option>Sort: Relevance</option><option>Price: Low to High</option><option>Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="ca-srp-shell">
+        <aside class="ca-sidebar" aria-label="Concept A filter sidebar">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-family:var(--font-display);font-size:15px;">Filters</strong>
+            <button type="button" id="caResetFilters" style="font-size:12px;font-weight:700;color:var(--burgundy);">Reset All</button>
+          </div>
+          <div class="ca-filter-grp">
+            <h4>Category</h4>
+            <div class="ca-chip-row" id="caCatFilters">
+              <button type="button" class="ca-chip active" data-cat="ALL">All</button>
+              <button type="button" class="ca-chip" data-cat="Residential">Residential</button>
+              <button type="button" class="ca-chip" data-cat="Commercial">Commercial</button>
+              <button type="button" class="ca-chip" data-cat="Plots & Land">Plots &amp; Land</button>
+            </div>
+          </div>
+          <div class="ca-filter-grp">
+            <h4>BHK Configuration</h4>
+            <div class="ca-chip-row" id="caBhkFilters">
+              <button type="button" class="ca-chip" data-bhk="2">2 BHK</button>
+              <button type="button" class="ca-chip" data-bhk="3">3 BHK</button>
+              <button type="button" class="ca-chip" data-bhk="4">4 BHK</button>
+            </div>
+          </div>
+          <div class="ca-filter-grp">
+            <h4>Possession</h4>
+            <div class="ca-chip-row">
+              <button type="button" class="ca-chip active">Ready to Move</button>
+              <button type="button" class="ca-chip">Under Construction</button>
+            </div>
+          </div>
+          <div class="ca-filter-grp">
+            <h4>Verification</h4>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-height:36px;cursor:pointer;">
+              <input type="checkbox" id="caReraOnly" style="width:17px;height:17px;accent-color:var(--burgundy);" /> RERA Recorded Only
+            </label>
+          </div>
+        </aside>
+        <div class="ca-srp-grid" id="caSrpGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PROPERTY DETAILS (DENSE STRUCTURED INDIAN PDP) -->
+  <div id="view-pdp" hidden>
+    <div class="container">
+      <div class="ca-pdp-grid">
+        <div>
+          <div style="font-size:12px;color:var(--slate-blue);font-weight:700;margin-bottom:8px;">Home / Bengaluru / Whitefield / SAMPLE-01</div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;">
+            <div>
+              <h1 style="font-family:var(--font-display);font-size:26px;font-weight:800;line-height:1.2;">3 BHK Lake-View Residence, Whitefield</h1>
+              <p style="font-size:13.5px;color:var(--muted-ink);margin-top:4px;">ITPL Main Road, Whitefield, Bengaluru · Illustrative Sample</p>
+            </div>
+            <div style="text-align:left;">
+              <div class="ca-price tnum" style="font-size:28px;">₹2.48 Cr</div>
+              <div style="font-size:12.5px;color:var(--muted-ink);" class="tnum">₹15,500 / sq.ft. · Est. EMI ₹1.72 L/mo</div>
+            </div>
+          </div>
+
+          <div class="ca-pdp-photos">
+            <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Exterior" style="height:320px;" />
+            <div style="display:grid;grid-template-rows:1fr 1fr;gap:10px;height:320px;">
+              <img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Living Room" />
+              <img src="../../../../public/images/properties/sobha-dream-acres.jpg" alt="Township View" />
+            </div>
+          </div>
+
+          <!-- Concept A Hallmark: Immediate 8-Cell Dense Specification Table -->
+          <h2 style="font-family:var(--font-display);font-size:18px;font-weight:800;">Complete Property Specifications</h2>
+          <div class="ca-dense-table">
+            <div class="ca-dense-cell"><span>Carpet Area</span><strong>1,185 sq.ft.</strong></div>
+            <div class="ca-dense-cell"><span>Super Area</span><strong>1,600 sq.ft.</strong></div>
+            <div class="ca-dense-cell"><span>Configuration</span><strong>3 BHK · 3 Baths</strong></div>
+            <div class="ca-dense-cell"><span>Possession</span><strong>Ready to Move</strong></div>
+            <div class="ca-dense-cell"><span>Floor Level</span><strong>9 of 24 Floors</strong></div>
+            <div class="ca-dense-cell"><span>Facing</span><strong>North-East</strong></div>
+            <div class="ca-dense-cell"><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+            <div class="ca-dense-cell"><span>Parking</span><strong>2 Covered</strong></div>
+          </div>
+
+          <p style="font-size:14px;color:var(--muted-ink);line-height:1.65;">Illustrative prototype record demonstrating Concept A's immediate Indian specification table layout. Every critical metric — carpet vs. super area, floor level, orientation, and RERA disclosure — is surfaced immediately without expanding accordions.</p>
+        </div>
+
+        <aside class="ca-contact-box">
+          <span style="display:inline-block;font-size:11px;font-weight:800;color:var(--success);background:var(--success-tint);padding:3px 9px;border-radius:999px;margin-bottom:8px;">DIRECT OWNER · PRIVACY PROTECTED</span>
+          <h3 style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:4px;">Request Callback / Site Visit</h3>
+          <p style="font-size:12.5px;color:var(--muted-ink);margin-bottom:14px;">Prototype contact form — zero live submission.</p>
+          <input class="ca-input" type="text" placeholder="Your Full Name" aria-label="Full Name" />
+          <input class="ca-input" type="tel" placeholder="+91 98765 43210" aria-label="Mobile Number" />
+          <label style="display:flex;gap:8px;font-size:12px;color:var(--muted-ink);margin-bottom:14px;align-items:flex-start;">
+            <input type="checkbox" style="width:16px;height:16px;margin-top:2px;accent-color:var(--burgundy);" />
+            <span>I consent to sharing my enquiry details with this listing's verified advertiser.</span>
+          </label>
+          <button type="button" class="btn btn-primary" style="width:100%;">Get Owner Contact</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Deep Slate Footer -->
+  <footer class="p25-footer">
+    <div class="container">
+      <div class="footer-grid" id="caFooter"></div>
+      <div class="footer-bottom">
+        <span>© 2026 property25 · Concept A Visual Study (Illustrative Prototype Data)</span>
+        <span>Locked Palette: #6B0F29 · #2F4A64 · #D5D9DD · #F8F4EA · #1E2936</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { PROPERTIES, CATEGORIES, CITIES, FOOTER_COLUMNS } from "./shared-fixtures.js";
+
+    const renderCard = (p) => `
+      <article class="ca-card">
+        <div class="ca-card-media">
+          <img src="${p.images[0]}" alt="${p.title}" loading="lazy" />
+          <span class="trust-pill ${p.rera ? '' : 'slate'}">${p.badge}</span>
+          <button type="button" class="heart-btn" aria-label="Save ${p.title}" aria-pressed="false">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+        </div>
+        <div class="ca-card-body">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <span class="ca-price tnum">${p.priceDisplay}</span>
+            <span style="font-size:11.5px;color:var(--muted-ink);" class="tnum">${p.rateDisplay}</span>
+          </div>
+          <h3 class="ca-title">${p.title}</h3>
+          <p class="ca-loc">${p.location}</p>
+          <div class="ca-spec-2x2">
+            ${p.specs4.map(s => `<div><span>${s.label}</span><strong>${s.val}</strong></div>`).join("")}
+          </div>
+        </div>
+        <div class="ca-card-foot">
+          <span style="font-size:12px;font-weight:700;color:var(--slate-blue);">${p.listerType}</span>
+          <button type="button" class="btn btn-sm btn-primary" data-view-jump="pdp">Enquire →</button>
+        </div>
+      </article>
+    `;
+
+    document.getElementById("caCategories").innerHTML = CATEGORIES.map(c => `
+      <a href="#srp" class="ca-cat-tile" data-view-jump="srp">
+        <img src="${c.image}" alt="${c.label}" />
+        <strong>${c.label}</strong>
+        <span>${c.sub}</span>
+      </a>
+    `).join("");
+
+    document.getElementById("caHomeCards").innerHTML = PROPERTIES.slice(0, 6).map(renderCard).join("");
+
+    document.getElementById("caCities").innerHTML = CITIES.map(c => `
+      <a href="#srp" data-view-jump="srp" style="border:1px solid var(--soft-gray);border-radius:10px;overflow:hidden;background:#FFFFFF;display:block;">
+        ${c.image
+          ? `<img src="${c.image}" alt="${c.name}" style="height:86px;width:100%;object-fit:cover;" />`
+          : `<div style="height:86px;background:var(--slate-blue-tint);color:var(--slate-blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">Directory City</div>`}
+        <div style="padding:8px 10px;"><strong style="font-size:13.5px;display:block;">${c.name}</strong><span style="font-size:11.5px;color:var(--muted-ink);">${c.state}</span></div>
+      </a>
+    `).join("");
+
+    let activeCat = "ALL", activeBhk = null, reraOnly = false;
+    function renderSrp() {
+      const list = PROPERTIES.filter(p =>
+        (activeCat === "ALL" || p.category === activeCat) &&
+        (!activeBhk || p.bhk === activeBhk) &&
+        (!reraOnly || p.rera)
+      );
+      document.getElementById("caSrpCount").textContent = `(${list.length} illustrative ${list.length === 1 ? 'listing' : 'listings'})`;
+      document.getElementById("caSrpGrid").innerHTML = list.length
+        ? list.map(renderCard).join("")
+        : `<div style="grid-column:1/-1;padding:32px;text-align:center;border:1px solid var(--soft-gray);border-radius:12px;">No matching illustrative listings. Click Reset All.</div>`;
+      bindJumps();
+    }
+    renderSrp();
+
+    document.querySelectorAll("#caCatFilters [data-cat]").forEach(btn => btn.addEventListener("click", () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll("#caCatFilters [data-cat]").forEach(b => b.classList.toggle("active", b === btn));
+      renderSrp();
+    }));
+    document.querySelectorAll("#caBhkFilters [data-bhk]").forEach(btn => btn.addEventListener("click", () => {
+      const val = Number(btn.dataset.bhk);
+      activeBhk = activeBhk === val ? null : val;
+      document.querySelectorAll("#caBhkFilters [data-bhk]").forEach(b => b.classList.toggle("active", Number(b.dataset.bhk) === activeBhk));
+      renderSrp();
+    }));
+    document.getElementById("caReraOnly").addEventListener("change", (e) => { reraOnly = e.target.checked; renderSrp(); });
+    document.getElementById("caResetFilters").addEventListener("click", () => {
+      activeCat = "ALL"; activeBhk = null; reraOnly = false;
+      document.getElementById("caReraOnly").checked = false;
+      document.querySelectorAll("#caCatFilters [data-cat]").forEach(b => b.classList.toggle("active", b.dataset.cat === "ALL"));
+      document.querySelectorAll("#caBhkFilters [data-bhk]").forEach(b => b.classList.remove("active"));
+      renderSrp();
+    });
+
+    document.getElementById("caFooter").innerHTML = `
+      <div class="footer-brand-col">
+        <div class="p25-brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" /><span class="p25-wordmark inverse">property<span>25</span></span></div>
+        <p style="font-size:13px;margin-top:12px;color:rgba(255,255,255,0.75);max-width:280px;">Discover residential and commercial properties across India with structured specifications and direct advertiser contact.</p>
+      </div>
+      ${FOOTER_COLUMNS.map(col => `<div class="footer-col"><h3>${col.title}</h3><ul>${col.links.map(l => `<li><a href="#">${l}</a></li>`).join("")}</ul></div>`).join("")}
+    `;
+
+    function setView(v) {
+      ["home", "srp", "pdp"].forEach(id => {
+        document.getElementById("view-" + id).hidden = id !== v;
+      });
+      document.querySelectorAll("[data-view-tab]").forEach(b => b.classList.toggle("active", b.dataset.viewTab === v));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    function bindJumps() {
+      document.querySelectorAll("[data-view-jump]").forEach(el => {
+        el.onclick = (e) => { e.preventDefault(); setView(el.dataset.viewJump); };
+      });
+    }
+    document.querySelectorAll("[data-view-tab]").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.viewTab)));
+    bindJumps();
+    const initial = new URLSearchParams(location.search).get("view");
+    if (["home", "srp", "pdp"].includes(initial)) setView(initial);
+  </script>
+</body>
+</html>

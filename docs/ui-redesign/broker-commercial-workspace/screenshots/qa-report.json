@@ -1,0 +1,191 @@
+{
+  "baseUrl": "http://127.0.0.1:3096",
+  "shots": [
+    {
+      "shot": "desktop/01-payment-ledger-1920.png",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/02-payment-ledger-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/03-payment-ledger-1280.png",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/04-checkout-25-pack-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/05-checkout-49-renewal-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 2,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/06-checkout-verifying-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/07-payment-success-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/08-payment-uncertain-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/09-payment-failed-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/10-payment-refunded-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/11-transaction-drawer-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/12-status-filter-captured-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/13-copy-reference-feedback-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/14-submit-paid-listings-feedback-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "states/15-empty-ledger-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "states/16-skeleton-loading-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "tablet/17-payment-ledger-1024.png",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "tablet/18-checkout-820.png",
+      "width": 820,
+      "scrollWidth": 820,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "tablet/19-payment-success-768.png",
+      "width": 768,
+      "scrollWidth": 768,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/20-payment-cards-430.png",
+      "width": 430,
+      "scrollWidth": 430,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/21-payment-cards-390.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/22-payment-cards-360.png",
+      "width": 360,
+      "scrollWidth": 360,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/23-payment-cards-320.png",
+      "width": 320,
+      "scrollWidth": 320,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/24-mobile-checkout-390.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/25-mobile-success-390.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/26-mobile-uncertain-360.png",
+      "width": 360,
+      "scrollWidth": 360,
+      "imgCount": 0,
+      "brokenCount": 0
+    }
+  ],
+  "overflows": [],
+  "brokenImages": [],
+  "consoleErrors": [],
+  "pageErrors": []
+}

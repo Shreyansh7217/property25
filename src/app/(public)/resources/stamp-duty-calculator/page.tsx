@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "State-Wise Stamp Duty & Registration Fee Estimator | property25",
+  title: "State-Wise Stamp Duty & Registration Fee Estimator",
   description:
     "Estimate Indian property stamp duty and registration fees for verified states (Maharashtra, Karnataka, NCT of Delhi) with official portal citations, effective dates, and valuation rules.",
   alternates: { canonical: "/resources/stamp-duty-calculator" },

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Recommended Final Marketplace Prototype (Phase 03 Visual Contract)</title>
+  <link rel="stylesheet" href="../studio-base.css" />
+  <link rel="stylesheet" href="./recommended.css" />
+</head>
+<body>
+  <!-- Compact Studio Navigation Bar (Single-row scrollable on mobile) -->
+  <div class="rec-studio-bar">
+    <div class="rec-studio-inner">
+      <div class="rec-studio-group">
+        <a href="../index.html" class="rec-studio-pill">← Studio Hub</a>
+        <a href="../concept-a.html" class="rec-studio-pill">Concept A</a>
+        <a href="../concept-b.html" class="rec-studio-pill">Concept B</a>
+        <a href="../concept-c.html" class="rec-studio-pill">Concept C</a>
+      </div>
+      <div class="rec-studio-group" role="tablist" aria-label="Recommended prototype screens">
+        <button type="button" class="rec-studio-pill active" data-screen="home">1. Homepage</button>
+        <button type="button" class="rec-studio-pill" data-screen="srp">2. Search &amp; Map</button>
+        <button type="button" class="rec-studio-pill" data-screen="pdp">3. Property Details</button>
+        <button type="button" class="rec-studio-pill" data-screen="auth">4. Sign In &amp; OTP</button>
+        <button type="button" class="rec-studio-pill" data-screen="account">5. Customer Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Dismissible ₹25 Early Access Banner -->
+  <div class="offer-strip" id="earlyAccessBanner">
+    <div class="container offer-strip-inner">
+      <div>
+        <span class="offer-tag">Early Access</span>
+        <strong>Introductory 30-day listings:</strong> Brokers ₹25/property (5–100 pack) · Self Owners ₹99. Interest registration only — no payment collected during waitlist.
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn btn-sm btn-primary" id="openOfferModalTop">View ₹25 Offer</button>
+        <button type="button" class="btn-icon" id="dismissBannerBtn" aria-label="Dismiss early access banner" style="width:36px;height:36px;">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL HEADER H1: Single-Row Commercial Sticky (68px Desktop / 60px Mobile) -->
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <button type="button" class="btn-icon mobile-only" id="openMobNavBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+
+      <a href="#screen-home" class="p25-brand" data-go="home">
+        <img src="../../../../../public/branding/property25-mark.png" alt="property25 mark" />
+        <span class="p25-wordmark">property<span>25</span></span>
+      </a>
+
+      <nav aria-label="Primary marketplace navigation">
+        <ul class="nav-menu-list">
+          <li><button type="button" class="nav-trigger" id="megaBuyTrigger" aria-expanded="false" aria-controls="megaBuyPanel">Buy ▾</button></li>
+          <li><button type="button" class="nav-trigger" data-go="srp" data-preset-intent="rent">Rent</button></li>
+          <li><button type="button" class="nav-trigger" data-go="srp" data-preset-cat="Commercial">Commercial</button></li>
+          <li><button type="button" class="nav-trigger" data-go="home" data-scroll="#sec-projects">New Projects</button></li>
+          <li><button type="button" class="nav-trigger" data-go="home" data-scroll="#sec-tools">Tools</button></li>
+        </ul>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="btn btn-sm btn-outline hide-sm" id="cityPickerBtn" aria-expanded="false" aria-controls="cityPopover">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="activeCityText">All India</span> ▾
+        </button>
+        <button type="button" class="saved-btn hide-sm" data-go="account" aria-label="View saved properties">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="saved-dot tnum" id="headerSavedCount">1</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline hide-sm" data-go="auth">Sign In</button>
+        <button type="button" class="btn btn-sm btn-primary" id="headerPostBtn">+ Post Property</button>
+      </div>
+
+      <!-- Accessible Mega Menu Panel -->
+      <div class="mega-menu-panel" id="megaBuyPanel" hidden>
+        <div class="mega-col">
+          <h4>Residential For Sale</h4>
+          <ul>
+            <li><button type="button" data-go="srp" data-preset-cat="Residential">Apartments &amp; Flats <span>→</span></button></li>
+            <li><button type="button" data-go="srp" data-preset-cat="Residential">Independent Houses &amp; Villas <span>→</span></button></li>
+            <li><button type="button" data-go="srp" data-preset-cat="Plots & Land">Freehold Plots &amp; Land <span>→</span></button></li>
+            <li><button type="button" data-go="home" data-scroll="#sec-projects">New Launch Townships <span>→</span></button></li>
+          </ul>
+        </div>
+        <div class="mega-col">
+          <h4>Commercial &amp; Rentals</h4>
+          <ul>
+            <li><button type="button" data-go="srp" data-preset-cat="Commercial">Fitted IT &amp; Corporate Offices <span>→</span></button></li>
+            <li><button type="button" data-go="srp" data-preset-cat="Commercial">Retail Showrooms &amp; Warehouses <span>→</span></button></li>
+            <li><button type="button" data-go="srp" data-preset-intent="rent">Rental Flats &amp; Builder Floors <span>→</span></button></li>
+          </ul>
+        </div>
+        <div class="mega-col" style="background:var(--ivory);padding:14px;border-radius:12px;">
+          <h4>Verified Tools &amp; Sellers</h4>
+          <p style="font-size:12.5px;color:var(--muted-ink);margin-bottom:10px;">Estimate EMI, state stamp duty, or register your listing at introductory ₹25/₹99 rates.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn btn-sm btn-outline-slate" data-go="home" data-scroll="#sec-tools" style="justify-content:center;">Open Calculators Hub</button>
+            <button type="button" class="btn btn-sm btn-primary" id="megaOfferBtn" style="justify-content:center;">List From ₹25 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single City Picker Popover -->
+      <div class="city-popover" id="cityPopover" hidden>
+        <strong style="font-size:12.5px;color:var(--slate-blue);text-transform:uppercase;letter-spacing:0.08em;">Select Preferred City</strong>
+        <div class="city-pop-grid" id="cityPopOptions"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       SCREEN 1: FULL RECOMMENDED HOMEPAGE
+       ========================================================================= -->
+  <main id="screen-home">
+    <!-- 1. Signature Daylight Architectural Hero + 2-Layer Search Omnibox -->
+    <section class="hero-signature">
+      <div class="hero-bg"><img src="../../../../../public/images/marketplace-hero.jpg" alt="Contemporary residential development in India" /></div>
+      <div class="container hero-wrap">
+        <h1 class="hero-h1">Find your next property with clarity.</h1>
+        <p class="hero-sub">Residential homes, commercial workspaces, new projects, and freehold plots across India — with structured specs and direct advertiser contact.</p>
+
+        <div class="intent-rail-wrap">
+          <div class="intent-rail" role="tablist" aria-label="Property transaction intent" id="heroIntentRail">
+            <button type="button" class="intent-tab" role="tab" aria-selected="true" data-intent="buy">Buy</button>
+            <button type="button" class="intent-tab" role="tab" aria-selected="false" data-intent="rent">Rent</button>
+            <button type="button" class="intent-tab" role="tab" aria-selected="false" data-intent="projects">New Projects</button>
+            <button type="button" class="intent-tab" role="tab" aria-selected="false" data-intent="commercial">Commercial</button>
+            <button type="button" class="intent-tab" role="tab" aria-selected="false" data-intent="pg">PG / Co-living</button>
+            <button type="button" class="intent-tab" role="tab" aria-selected="false" data-intent="plots">Plots / Land</button>
+          </div>
+        </div>
+
+        <div class="search-card">
+          <div class="omnibox-shell">
+            <div class="omnibox-input-row" id="heroChipsWrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted-ink);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" class="omnibox-input" id="heroLocInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="heroAcList" placeholder="Search city, locality, society, or project (try Whitefield, Worli)..." autocomplete="off" />
+            </div>
+            <button type="button" class="btn btn-primary omnibox-submit" id="heroSearchGo">Search Properties</button>
+          </div>
+
+          <div class="ac-listbox" id="heroAcList" role="listbox" aria-label="Location suggestions" hidden></div>
+
+          <div class="hero-pop-row">
+            <button type="button" class="pop-btn" id="heroPopType">Property Type ▾</button>
+            <button type="button" class="pop-btn" id="heroPopBudget">Budget (₹) ▾</button>
+            <button type="button" class="pop-btn" id="heroPopBhk">BHK ▾</button>
+            <button type="button" class="pop-btn" id="heroPopPoss">Possession ▾</button>
+            <button type="button" class="pop-btn" id="heroSimLoadBtn" style="font-size:12px;color:var(--muted-ink);">Simulate Loading</button>
+            <button type="button" class="pop-btn" id="heroResetBtn" hidden>Reset</button>
+            <button type="button" class="btn btn-sm btn-secondary" style="margin-left:auto;" id="heroMapGo">Explore on Map</button>
+
+            <div class="mini-popover" id="heroBudgetPopover" hidden>
+              <strong style="font-size:12.5px;display:block;margin-bottom:8px;">Maximum Budget (INR)</strong>
+              <div class="f-chip-wrap">
+                <button type="button" class="f-chip" data-hbudget="150" aria-pressed="false">Up to ₹1.5 Cr</button>
+                <button type="button" class="f-chip" data-hbudget="250" aria-pressed="false">Up to ₹2.5 Cr</button>
+                <button type="button" class="f-chip" data-hbudget="700" aria-pressed="false">Any Budget</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--muted-ink);">
+            <span>Query Preview: <code id="heroQueryPreview" style="color:var(--slate-blue);font-weight:700;">/search?intent=buy</code></span>
+            <span>Illustrative search fixtures · Zero production calls</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Quick Property Discovery (Monochrome Lucide Icon Rail from Concept C) -->
+    <div class="quick-rail-band">
+      <div class="container">
+        <div class="quick-rail" role="navigation" aria-label="Quick property types">
+          <button type="button" class="quick-rail-item active" data-home-filter="ALL"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>All Properties</button>
+          <button type="button" class="quick-rail-item" data-home-filter="Residential"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/></svg>Apartments &amp; Homes</button>
+          <button type="button" class="quick-rail-item" data-home-filter="Commercial"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Commercial Offices</button>
+          <button type="button" class="quick-rail-item" data-home-filter="Plots & Land"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>Plots &amp; Land</button>
+          <button type="button" class="quick-rail-item" data-go="srp" data-preset-intent="rent"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/></svg>Rentals &amp; PG</button>
+          <button type="button" class="quick-rail-item" data-go="home" data-scroll="#sec-projects"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 22h20"/><path d="M6 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14"/></svg>New Projects</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Featured Property Discovery (With Live / Skeleton / Empty State Switcher) -->
+    <section class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">Featured Inventory · Illustrative Prototype Records</p>
+            <h2 class="sec-h2">Verified Homes, Commercial Spaces &amp; Plots</h2>
+            <p class="sec-sub">Category-aware specifications: Carpet Area &amp; BHK on homes, Seating &amp; Fit-Out on offices, Plot Area &amp; Road Width on land.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div style="display:inline-flex;gap:4px;padding:3px;border-radius:9px;border:1px solid var(--soft-gray);background:var(--surface-subtle);">
+              <button type="button" class="btn btn-sm btn-primary" style="min-height:34px;padding:0 10px;font-size:12px;" data-home-state="ready">Live</button>
+              <button type="button" class="btn btn-sm" style="min-height:34px;padding:0 10px;font-size:12px;" data-home-state="loading">Skeleton</button>
+              <button type="button" class="btn btn-sm" style="min-height:34px;padding:0 10px;font-size:12px;" data-home-state="empty">Empty</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-slate" data-go="srp">View All Results →</button>
+          </div>
+        </div>
+        <div class="grid-3" id="homeFeaturedGrid"></div>
+      </div>
+    </section>
+
+    <!-- 4. New Project Discovery (Warm Ivory Creme Surface) -->
+    <section class="section warm" id="sec-projects">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">New Developments · Distinct Project Card Language</p>
+            <h2 class="sec-h2">Featured Residential Projects</h2>
+            <p class="sec-sub">Price ranges, configuration spans, township scale, and developer disclosures — clearly differentiated from resale listings.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-slate" data-go="srp">Explore Projects →</button>
+        </div>
+        <div class="grid-3" id="homeProjectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Balanced 4-Column Asset Category Architecture (White Surface) -->
+    <section class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">Browse by Property Category</p>
+            <h2 class="sec-h2">Built for Every Indian Real Estate Vertical</h2>
+            <p class="sec-sub">Representative category photography across genuine Property25 asset classes — never luxury-only.</p>
+          </div>
+        </div>
+        <div class="grid-4" id="homeCategoriesGrid"></div>
+      </div>
+    </section>
+
+    <!-- 6. Popular Cities & Geographic Directory (Warm Ivory Creme Surface) -->
+    <section class="section warm">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">Geographic Coverage Directory</p>
+            <h2 class="sec-h2">Explore Major Cities &amp; Corridors</h2>
+            <p class="sec-sub">Photographed Indian metros paired with clean architectural vector fallbacks for unphotographed directory cities — zero invented listing counts.</p>
+          </div>
+        </div>
+        <div class="city-grid" id="homeCitiesGrid"></div>
+      </div>
+    </section>
+
+    <!-- 7. Property Planning Tools Band (Real Property25 Calculators) -->
+    <section class="section" id="sec-tools">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">Property Planning Calculators</p>
+            <h2 class="sec-h2">Plan Financing, Stamp Duty &amp; Land Conversions</h2>
+            <p class="sec-sub">Estimate monthly EMIs, state stamp duty, affordability, and Indian land unit conversions before shortlisting.</p>
+          </div>
+        </div>
+        <div class="tools-grid" id="homeToolsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 8. Seller & Broker Acquisition + Honest ₹25 / ₹99 Fee Band (Slate Blue Authority Surface) -->
+    <section class="section slate-band">
+      <div class="container" style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:28px;align-items:center;">
+        <div>
+          <p style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--ivory);margin-bottom:8px;">For Property Owners, Brokers &amp; Builders</p>
+          <h2 style="font-family:var(--font-display);font-size:clamp(24px,2.8vw,34px);font-weight:800;line-height:1.15;color:#FFFFFF;">List directly with transparent introductory pricing.</h2>
+          <p style="margin-top:10px;font-size:15px;color:rgba(255,255,255,0.88);max-width:600px;">Structured property forms with verified location hierarchy, clean photography presentation, and direct buyer enquiries — with zero hidden commission layers.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
+            <button type="button" class="btn btn-primary" id="sellerPostCta">Post Your Property</button>
+            <button type="button" class="btn btn-ivory" id="sellerOfferCta">View ₹25 Broker / ₹99 Owner Details</button>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,0.16);padding-bottom:10px;">
+            <div><strong style="display:block;font-size:15px;">Registered Brokers</strong><span style="font-size:12.5px;opacity:0.82;">5–100 property packs · 30 days</span></div>
+            <span style="font-family:var(--font-display);font-size:22px;font-weight:800;" class="tnum">₹25 / listing</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <div><strong style="display:block;font-size:15px;">Self Property Owners</strong><span style="font-size:12.5px;opacity:0.82;">Direct owner listing · 30 days</span></div>
+            <span style="font-family:var(--font-display);font-size:22px;font-weight:800;" class="tnum">₹99 / listing</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Trust & FAQ Section (Ivory Creme Surface) -->
+    <section class="section warm">
+      <div class="container" style="display:grid;grid-template-columns:0.9fr 1.1fr;gap:32px;align-items:start;">
+        <div>
+          <p class="sec-eyebrow">Marketplace Standards</p>
+          <h2 class="sec-h2">Transparent Data. Zero Dark Patterns.</h2>
+          <p class="sec-sub" style="margin-bottom:18px;">Every listing template is structured around practical buyer verification rather than promotional hype.</p>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="background:#FFFFFF;border:1px solid var(--soft-gray);border-radius:12px;padding:14px;">
+              <strong style="display:block;font-size:14px;">Structured Carpet vs. Super Area</strong>
+              <span style="font-size:13px;color:var(--muted-ink);">Standardized Indian measurements across residential, commercial, and land verticals.</span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid var(--soft-gray);border-radius:12px;padding:14px;">
+              <strong style="display:block;font-size:14px;">Clear RERA &amp; Lister Attribution</strong>
+              <span style="font-size:13px;color:var(--muted-ink);">Distinguishes Direct Owner, Registered Broker, and Builder listings honestly.</span>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid var(--soft-gray);border-radius:12px;padding:14px;">
+              <strong style="display:block;font-size:14px;">Explicit Consent Enquiries</strong>
+              <span style="font-size:13px;color:var(--muted-ink);">No preselected consent boxes, no fake countdown timers, no misleading stock badges.</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="sec-eyebrow">Frequently Asked Questions</p>
+          <h3 style="font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:14px;">Common Marketplace Questions</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;" id="homeFaqList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       SCREEN 2: SEARCH RESULTS & SPLIT-MAP DISCOVERY
+       ========================================================================= -->
+  <section id="screen-srp" hidden>
+    <div class="srp-sticky-bar">
+      <div class="container-wide" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm btn-outline" id="toggleSidebarOrDrawerBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/></svg>
+            <span>Filters (<span id="srpActiveCount" class="tnum">0</span>)</span>
+          </button>
+          <div id="srpChipsRow" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <strong class="tnum" id="srpTotalLabel" style="font-size:13.5px;color:var(--slate-blue);">6 illustrative listings</strong>
+          <select id="srpSort" style="min-height:38px;padding:0 10px;border:1px solid var(--soft-gray);border-radius:8px;font-size:13px;font-weight:600;" aria-label="Sort results">
+            <option value="rel">Sort: Relevance</option>
+            <option value="asc">Price: Low to High</option>
+            <option value="desc">Price: High to Low</option>
+          </select>
+          <div style="display:inline-flex;gap:3px;padding:3px;border:1px solid var(--soft-gray);border-radius:9px;background:var(--surface-subtle);" role="tablist" aria-label="Results layout">
+            <button type="button" class="btn btn-sm btn-primary" style="min-height:34px;padding:0 10px;font-size:12px;" data-srp-mode="list">List</button>
+            <button type="button" class="btn btn-sm srp-grid-only-desktop" style="min-height:34px;padding:0 10px;font-size:12px;" data-srp-mode="grid">Grid</button>
+            <button type="button" class="btn btn-sm" style="min-height:34px;padding:0 10px;font-size:12px;" data-srp-mode="map">Split Map</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-wide">
+      <div class="srp-layout" id="srpLayout">
+        <aside class="srp-sidebar" aria-label="Desktop property filters">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-family:var(--font-display);font-size:15.5px;">Refine Search</strong>
+            <button type="button" id="srpResetBtn" style="font-size:12px;font-weight:700;color:var(--burgundy);">Reset All</button>
+          </div>
+          <div>
+            <div class="srp-filter-h">Asset Category</div>
+            <div class="f-chip-wrap" id="srpCatChips">
+              <button type="button" class="f-chip" data-fcat="ALL" aria-pressed="true">All</button>
+              <button type="button" class="f-chip" data-fcat="Residential" aria-pressed="false">Residential</button>
+              <button type="button" class="f-chip" data-fcat="Commercial" aria-pressed="false">Commercial</button>
+              <button type="button" class="f-chip" data-fcat="Plots & Land" aria-pressed="false">Plots &amp; Land</button>
+            </div>
+          </div>
+          <div>
+            <div class="srp-filter-h">Max Budget (₹ Lakhs / Cr)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <div><label for="srpMinL" style="font-size:11px;color:var(--muted-ink);font-weight:600;">Min (₹ L)</label><input type="number" id="srpMinL" class="field-input tnum" style="min-height:38px;" value="0" min="0" max="700" step="10" /></div>
+              <div><label for="srpMaxL" style="font-size:11px;color:var(--muted-ink);font-weight:600;">Max (₹ L)</label><input type="number" id="srpMaxL" class="field-input tnum" style="min-height:38px;" value="700" min="40" max="700" step="10" /></div>
+            </div>
+            <input type="range" id="srpBudgetRange" min="40" max="700" step="10" value="700" style="width:100%;accent-color:var(--burgundy);" aria-label="Maximum budget slider" />
+            <div id="srpBudgetText" style="font-size:12px;font-weight:700;color:var(--slate-blue);margin-top:4px;" class="tnum">₹0 – ₹7.00 Cr</div>
+          </div>
+          <div>
+            <div class="srp-filter-h">BHK Configuration</div>
+            <div class="f-chip-wrap" id="srpBhkChips">
+              <button type="button" class="f-chip" data-fbhk="2" aria-pressed="false">2 BHK</button>
+              <button type="button" class="f-chip" data-fbhk="3" aria-pressed="false">3 BHK</button>
+              <button type="button" class="f-chip" data-fbhk="4" aria-pressed="false">4 BHK</button>
+            </div>
+          </div>
+          <div>
+            <div class="srp-filter-h">Furnishing</div>
+            <div class="f-chip-wrap" id="srpFurnChips">
+              <button type="button" class="f-chip" data-ffurn="Semi-Furnished" aria-pressed="false">Semi-Furnished</button>
+              <button type="button" class="f-chip" data-ffurn="Unfurnished" aria-pressed="false">Unfurnished</button>
+              <button type="button" class="f-chip" data-ffurn="Plug & Play" aria-pressed="false">Plug &amp; Play</button>
+            </div>
+          </div>
+          <div>
+            <div class="srp-filter-h">Disclosure</div>
+            <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:13px;font-weight:600;">
+              <input type="checkbox" id="srpReraCheck" style="width:18px;height:18px;accent-color:var(--burgundy);" />
+              <span>RERA Recorded Only</span>
+            </label>
+          </div>
+        </aside>
+
+        <div id="srpResultsMount" style="min-width:0;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SCREEN 3: PROPERTY DETAILS PAGE (GROUPED COMMERCIAL + BENTO GALLERY)
+       ========================================================================= -->
+  <section id="screen-pdp" hidden>
+    <div class="container" style="padding-top:22px;padding-bottom:56px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:var(--slate-blue);font-weight:600;">
+          <a href="#screen-home" data-go="home">Home</a> / <a href="#screen-srp" data-go="srp">Bengaluru</a> / Whitefield / <span style="color:var(--muted-ink);">SAMPLE-01</span>
+        </nav>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span style="font-size:11.5px;color:var(--muted-ink);font-weight:700;">Gallery State:</span>
+          <button type="button" class="btn btn-sm btn-primary" style="min-height:34px;font-size:12px;" data-gal-state="photos">Photos (4)</button>
+          <button type="button" class="btn btn-sm btn-outline" style="min-height:34px;font-size:12px;" data-gal-state="guest">Guest Gate</button>
+          <button type="button" class="btn btn-sm btn-outline" style="min-height:34px;font-size:12px;" data-gal-state="missing">Missing Photo</button>
+        </div>
+      </div>
+
+      <div id="pdpGalleryMount"></div>
+
+      <div class="pdp-grid">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <span style="font-size:11.5px;font-weight:800;color:var(--slate-blue);text-transform:uppercase;letter-spacing:0.08em;">For Sale · Residential Apartment · Ready to Move</span>
+              <h1 style="font-family:var(--font-display);font-size:clamp(24px,2.8vw,32px);font-weight:800;letter-spacing:-0.025em;margin-top:4px;line-height:1.18;">3 BHK Lake-View Residence, Whitefield</h1>
+              <p style="font-size:14px;color:var(--muted-ink);margin-top:4px;">ITPL Main Road, Whitefield, Bengaluru · Illustrative Sample Fixture</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm btn-outline" id="pdpSaveBtn" aria-pressed="false">♡ Save</button>
+              <button type="button" class="btn btn-sm btn-outline" id="pdpShareBtn">Share</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding-bottom:16px;border-bottom:1px solid var(--soft-gray);">
+            <span class="p-price tnum" style="font-size:30px;">₹2.48 Cr</span>
+            <span class="p-rate tnum" style="font-size:14px;">₹15,500 / sq.ft. · Negotiable</span>
+            <button type="button" class="pop-btn" style="background:var(--slate-blue-tint);color:var(--slate-blue);border-color:transparent;" data-go="home" data-scroll="#sec-tools">Est. EMI ₹1.72 L/mo →</button>
+            <button type="button" class="pop-btn" style="background:var(--ivory);" data-go="home" data-scroll="#sec-tools">Stamp Duty Estimator →</button>
+          </div>
+
+          <div class="facts-4">
+            <div><span>Carpet Area</span><strong>1,185 sq.ft.</strong></div>
+            <div><span>Configuration</span><strong>3 BHK · 3 Baths</strong></div>
+            <div><span>Floor &amp; Facing</span><strong>9 of 24 · North-East</strong></div>
+            <div><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+          </div>
+
+          <h2 style="font-family:var(--font-display);font-size:19px;font-weight:800;margin-bottom:8px;">Property Overview</h2>
+          <p style="font-size:14.5px;color:var(--muted-ink);line-height:1.68;margin-bottom:20px;">Bright corner 3 BHK apartment overlooking landscaped lake greens on ITPL Main Road, Whitefield. Designed with cross-ventilation, dedicated utility balcony, dual covered basement parking bays, and verified RERA disclosure. (Illustrative prototype record — zero live transaction data.)</p>
+
+          <h3 style="font-family:var(--font-display);font-size:17px;font-weight:800;">Key Amenities</h3>
+          <div class="amenity-grid">
+            <div class="amenity-item">✓ 24×7 Power Backup</div>
+            <div class="amenity-item">✓ Covered EV-Ready Parking</div>
+            <div class="amenity-item">✓ Swimming Pool &amp; Clubhouse</div>
+            <div class="amenity-item">✓ High-Speed Service Elevators</div>
+            <div class="amenity-item">✓ Rainwater Harvesting &amp; STP</div>
+            <div class="amenity-item">✓ Gated Security &amp; CCTV</div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <h3 style="font-family:var(--font-display);font-size:17px;font-weight:800;margin-bottom:10px;">Detailed Technical Specifications</h3>
+            <div class="faq-item">
+              <button type="button" class="faq-btn" id="pdpSpecAccBtn" aria-expanded="true" aria-controls="pdpSpecAccPanel">
+                <span>Building, Areas &amp; Legal Disclosure</span><span>▾</span>
+              </button>
+              <div class="faq-panel" id="pdpSpecAccPanel">
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                  <div><strong>Super Built-Up Area:</strong> 1,600 sq.ft.</div>
+                  <div><strong>Carpet Efficiency:</strong> 74.1%</div>
+                  <div><strong>Ownership:</strong> Freehold</div>
+                  <div><strong>RERA Status:</strong> Recorded (Illustrative)</div>
+                  <div><strong>Age of Property:</strong> 2 Years</div>
+                  <div><strong>Parking:</strong> 2 Covered Basement Bays</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Desktop Advertiser Enquiry & Site-Visit Form -->
+        <aside class="form-box" style="position:sticky;top:88px;" id="pdpContactFormBox">
+          <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--soft-gray);margin-bottom:14px;">
+            <div class="lister-av" style="width:44px;height:44px;font-size:14px;">DO</div>
+            <div><strong style="display:block;font-size:15px;">Direct Owner</strong><span style="font-size:12px;color:var(--muted-ink);">Privacy-protected advertiser contact</span></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-subtle);border:1px solid var(--soft-gray);border-radius:10px;margin-bottom:14px;" role="tablist">
+            <button type="button" class="btn btn-sm btn-primary" style="min-height:36px;" data-enq-tab="enquiry">Enquiry</button>
+            <button type="button" class="btn btn-sm" style="min-height:36px;" data-enq-tab="visit">Schedule Visit</button>
+          </div>
+
+          <div id="enqBanner" class="status-msg" role="status" hidden></div>
+
+          <form id="pdpEnquiryForm" novalidate>
+            <div class="field-stack">
+              <label for="enqName">Full Name <span style="color:var(--error);">*</span></label>
+              <input type="text" id="enqName" class="field-input" placeholder="e.g. Aarav Sharma" />
+              <span class="field-err" id="enqNameErr" hidden></span>
+            </div>
+            <div class="field-stack">
+              <label for="enqPhone">Mobile / WhatsApp <span style="color:var(--error);">*</span></label>
+              <div class="phone-grp">
+                <span class="phone-pre">+91</span>
+                <input type="tel" id="enqPhone" class="field-input tnum" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+              </div>
+              <span class="field-err" id="enqPhoneErr" hidden></span>
+            </div>
+            <div class="field-stack" id="enqVisitDateWrap" hidden>
+              <label for="enqVisitDate">Preferred Visit Date</label>
+              <input type="date" id="enqVisitDate" class="field-input" />
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:9px;padding:10px;border-radius:10px;background:var(--ivory);border:1px solid var(--soft-gray);font-size:12px;margin-bottom:12px;cursor:pointer;">
+              <input type="checkbox" id="enqConsent" style="width:17px;height:17px;margin-top:2px;accent-color:var(--burgundy);flex-shrink:0;" />
+              <span>I explicitly consent to Property25 sharing my enquiry details solely with this listing's verified advertiser. (Never preselected)</span>
+            </label>
+            <span class="field-err" id="enqConsentErr" style="display:block;margin-bottom:10px;" hidden></span>
+
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary" id="enqSubmitBtn" style="flex:1;">Send Enquiry</button>
+              <button type="button" class="btn btn-outline" id="enqSimErrBtn" title="Simulate network error state">Error</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SCREEN 4: AUTHENTICATION & SMS OTP EXPERIENCE (ZERO FAKE SOCIAL BUTTONS)
+       ========================================================================= -->
+  <section id="screen-auth" hidden>
+    <div class="container">
+      <div class="auth-shell">
+        <div class="auth-visual">
+          <img src="../../../../../public/images/auth/auth-architecture.jpg" alt="Modern Indian residential tower" />
+          <p style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--ivory);margin-bottom:8px;">Property25 Account Access</p>
+          <h2 style="font-family:var(--font-display);font-size:28px;font-weight:800;line-height:1.15;">One account for buyers, owners, and verified brokers.</h2>
+          <p style="margin-top:10px;font-size:14px;color:rgba(255,255,255,0.86);">Shortlist properties, save custom searches, manage enquiries, or publish listings at transparent ₹25/₹99 introductory rates.</p>
+        </div>
+        <div style="padding:32px;">
+          <div style="display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;" role="tablist">
+            <button type="button" class="btn btn-sm btn-primary" data-auth-tab="login">Sign In</button>
+            <button type="button" class="btn btn-sm btn-outline" data-auth-tab="register">Register</button>
+            <button type="button" class="btn btn-sm btn-outline" data-auth-tab="otp">SMS OTP (6-Digit)</button>
+          </div>
+
+          <div id="authMsg" class="status-msg" role="status" hidden></div>
+
+          <!-- Login Panel -->
+          <div id="authPanelLogin">
+            <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:6px;">Sign in to property25</h1>
+            <p style="font-size:13.5px;color:var(--muted-ink);margin-bottom:18px;">Use your registered email or mobile number (prototype demo only — zero live auth).</p>
+            <div class="field-stack"><label for="authEmail">Email Address</label><input type="email" id="authEmail" class="field-input" placeholder="name@example.com" /></div>
+            <div class="field-stack"><label for="authPass">Password</label><input type="password" id="authPass" class="field-input" placeholder="Enter your password" /></div>
+            <button type="button" class="btn btn-primary" id="authDemoLoginBtn" style="width:100%;margin-top:6px;">Continue to Account Preview →</button>
+          </div>
+
+          <!-- Register + Role Select Panel -->
+          <div id="authPanelRegister" hidden>
+            <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:6px;">Create your property25 account</h1>
+            <p style="font-size:13.5px;color:var(--muted-ink);margin-bottom:14px;">Select how you plan to use Property25:</p>
+            <div class="role-grid" id="authRoleGrid">
+              <button type="button" class="role-card active" data-role="BUYER"><strong style="display:block;font-size:13.5px;">Buyer / Tenant</strong><span style="font-size:11.5px;color:var(--muted-ink);">Search &amp; save homes</span></button>
+              <button type="button" class="role-card" data-role="OWNER"><strong style="display:block;font-size:13.5px;">Self Owner</strong><span style="font-size:11.5px;color:var(--muted-ink);">₹99 · 30 days</span></button>
+              <button type="button" class="role-card" data-role="BROKER"><strong style="display:block;font-size:13.5px;">Broker</strong><span style="font-size:11.5px;color:var(--muted-ink);">₹25/listing · min 5</span></button>
+            </div>
+            <div class="field-stack"><label for="regName">Full Name</label><input type="text" id="regName" class="field-input" placeholder="Your full name" /></div>
+            <div class="field-stack"><label for="regPhone">Mobile Number</label><div class="phone-grp"><span class="phone-pre">+91</span><input type="tel" id="regPhone" class="field-input tnum" placeholder="9876543210" /></div></div>
+            <button type="button" class="btn btn-primary" id="authGoOtpBtn" style="width:100%;">Verify Mobile with SMS OTP →</button>
+          </div>
+
+          <!-- SMS OTP Panel (shadcn/ui InputOTP visual contract) -->
+          <div id="authPanelOtp" hidden>
+            <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:6px;">Enter 6-digit verification code</h1>
+            <p style="font-size:13.5px;color:var(--muted-ink);margin-bottom:16px;">We sent a 6-digit verification code to +91 98765 43210. Enter it below to verify your mobile (prototype demo).</p>
+            <div class="otp-row" role="group" aria-label="6 digit OTP code">
+              <input class="otp-slot tnum" maxlength="1" inputmode="numeric" value="4" aria-label="Digit 1" />
+              <input class="otp-slot tnum" maxlength="1" inputmode="numeric" value="8" aria-label="Digit 2" />
+              <input class="otp-slot tnum" maxlength="1" inputmode="numeric" value="2" aria-label="Digit 3" />
+              <input class="otp-slot tnum" maxlength="1" inputmode="numeric" value="9" aria-label="Digit 4" />
+              <input class="otp-slot tnum" maxlength="1" inputmode="numeric" value="1" aria-label="Digit 5" />
+              <input class="otp-slot tnum" maxlength="1" inputmode="numeric" value="5" aria-label="Digit 6" />
+            </div>
+            <button type="button" class="btn btn-primary" id="authVerifyOtpBtn" style="width:100%;max-width:340px;margin-top:16px;">Verify &amp; Open Customer Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SCREEN 5: CUSTOMER ACCOUNT EXPERIENCE (CONSUMER-FACING, NOT ADMIN!)
+       ========================================================================= -->
+  <section id="screen-account" hidden>
+    <div style="background:var(--ivory);border-bottom:1px solid var(--soft-gray);padding:28px 0;">
+      <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="lister-av" style="width:52px;height:52px;font-size:17px;background:var(--burgundy);color:#FFFFFF;">AS</div>
+          <div>
+            <p class="sec-eyebrow" style="margin-bottom:2px;">Customer Account · Illustrative Session Fixture</p>
+            <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;">Aarav Sharma</h1>
+            <p style="font-size:13px;color:var(--muted-ink);">Buyer Profile · Bengaluru · Verified Mobile</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline-slate" data-go="srp">Continue Searching</button>
+          <button type="button" class="btn btn-sm btn-primary" id="accPostBtn">Post a Property</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top:24px;padding-bottom:56px;">
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;border-bottom:1px solid var(--soft-gray);margin-bottom:24px;" role="tablist">
+        <button type="button" class="btn btn-sm btn-primary" data-acc-tab="saved"><span>Saved Properties (<span id="accSavedBadge">1</span>)</span></button>
+        <button type="button" class="btn btn-sm btn-outline" data-acc-tab="searches">Saved Searches (2)</button>
+        <button type="button" class="btn btn-sm btn-outline" data-acc-tab="enquiries">My Enquiries (1)</button>
+        <button type="button" class="btn btn-sm btn-outline" data-acc-tab="profile">Profile &amp; Settings</button>
+      </div>
+      <div id="accTabContent"></div>
+    </div>
+  </section>
+
+  <!-- Authoritative Deep Slate Footer (Exact Real Property25 Navigation Columns) -->
+  <footer class="p25-footer">
+    <div class="container">
+      <div class="footer-grid" id="recFooterGrid"></div>
+      <div class="footer-bottom">
+        <span>© 2026 property25. All rights reserved. · Phase 03 Recommended Visual Contract (Illustrative Fixture Data)</span>
+        <span>Locked Palette: Burgundy #6B0F29 · Slate Blue #2F4A64 · Soft Gray #D5D9DD · Ivory Creme #F8F4EA · Deep Slate #1E2936</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky PDP Contact Bar -->
+  <div class="mobile-pdp-sticky">
+    <div>
+      <strong class="tnum" style="display:block;font-family:var(--font-display);font-size:18px;font-weight:800;">₹2.48 Cr</strong>
+      <span style="font-size:11.5px;color:var(--muted-ink);">Direct Owner · 3 BHK</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-sm btn-outline-slate" id="mobPdpVisitBtn">Visit</button>
+      <button type="button" class="btn btn-sm btn-primary" id="mobPdpEnqBtn">Enquire Now</button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer (Radix Sheet Pattern) -->
+  <div class="overlay-sheet" id="mobNavSheet" role="dialog" aria-modal="true" aria-labelledby="mobNavH" hidden>
+    <div class="sheet-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--soft-gray);padding-bottom:12px;">
+        <span id="mobNavH" class="p25-wordmark">property<span>25</span></span>
+        <button type="button" class="btn-icon" id="closeMobNavBtn" aria-label="Close navigation menu">✕</button>
+      </div>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="home">Homepage</button>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="srp" data-preset-cat="Residential">Buy Residential</button>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="srp" data-preset-intent="rent">Rent Homes &amp; PG</button>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="srp" data-preset-cat="Commercial">Commercial Spaces</button>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="srp" data-preset-cat="Plots & Land">Plots &amp; Land</button>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="pdp">Sample Property Details</button>
+      <button type="button" class="btn btn-outline" style="justify-content:flex-start;" data-go="account">Saved &amp; Account</button>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--soft-gray);padding-top:14px;">
+        <button type="button" class="btn btn-primary" id="mobDrawerPostBtn">Post Property (₹25 / ₹99)</button>
+        <button type="button" class="btn btn-outline-slate" data-go="auth">Sign In / Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Filter Sheet -->
+  <div class="overlay-sheet" id="mobFilterSheet" role="dialog" aria-modal="true" aria-labelledby="mobFilterH" hidden>
+    <div class="sheet-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--soft-gray);padding-bottom:12px;">
+        <h3 id="mobFilterH" style="font-family:var(--font-display);font-size:18px;font-weight:800;">Filter Properties</h3>
+        <button type="button" class="btn-icon" id="closeMobFilterBtn" aria-label="Close filters">✕</button>
+      </div>
+      <div id="mobFilterMount" style="display:flex;flex-direction:column;gap:14px;"></div>
+      <div style="margin-top:auto;display:flex;gap:8px;border-top:1px solid var(--soft-gray);padding-top:12px;">
+        <button type="button" class="btn btn-outline" id="mobFilterResetBtn" style="flex:1;">Reset</button>
+        <button type="button" class="btn btn-primary" id="mobFilterApplyBtn" style="flex:1.5;">Show Results</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Keyboard-Accessible Gallery Lightbox -->
+  <div class="modal-overlay" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lbCaption" hidden>
+    <div class="modal-box" style="background:var(--deep-slate);color:#FFFFFF;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span id="lbCaption" style="font-weight:700;font-size:14px;">Photo 1 of 4</span>
+        <button type="button" class="btn btn-sm btn-ivory" id="closeLbBtn">Close (Esc)</button>
+      </div>
+      <div style="position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0F1720;">
+        <img id="lbImg" src="../../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Property Photo" style="width:100%;height:100%;object-fit:contain;" />
+        <button type="button" class="carousel-btn prev" id="lbPrev" aria-label="Previous photo">‹</button>
+        <button type="button" class="carousel-btn next" id="lbNext" aria-label="Next photo">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Genuine ₹25 Early Access Offer Dialog -->
+  <div class="modal-overlay" id="offerModal" role="dialog" aria-modal="true" aria-labelledby="offerModalH" hidden>
+    <div class="modal-box" style="max-width:500px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="offer-tag" style="margin:0;">Genuine Early Access Offer</span>
+        <button type="button" class="btn-icon" id="closeOfferModalBtn" aria-label="Close offer dialog">✕</button>
+      </div>
+      <h3 id="offerModalH" style="font-family:var(--font-display);font-size:22px;font-weight:800;">Introductory 30-Day Listing Rates</h3>
+      <p style="font-size:13.5px;color:var(--muted-ink);margin:8px 0 14px;">Brokers: ₹25 per property (5–100 pack) · Self Owners: ₹99 per property. Interest registration only — no payment is collected while waitlist mode is active.</p>
+      <label style="display:flex;gap:8px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--ivory);border:1px solid var(--soft-gray);font-size:12.5px;margin-bottom:14px;cursor:pointer;">
+        <input type="checkbox" id="offerConsentBox" style="width:17px;height:17px;margin-top:2px;accent-color:var(--burgundy);" />
+        <span>I agree to be notified by Property25 when self-serve listing slots open.</span>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-outline" id="cancelOfferBtn">Continue Browsing</button>
+        <button type="button" class="btn btn-primary" id="confirmOfferBtn">Register Interest (Demo)</button>
+      </div>
+      <p id="offerFeedback" style="font-size:12.5px;font-weight:700;color:var(--success);margin-top:10px;" hidden>✓ Interest recorded in prototype state only (zero production call).</p>
+    </div>
+  </div>
+
+  <script type="module" src="./recommended-app.js"></script>
+</body>
+</html>

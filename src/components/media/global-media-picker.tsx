@@ -181,8 +181,8 @@ export function GlobalMediaPicker({
               onClick={() => setTab("LIBRARY")}
               className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
                 tab === "LIBRARY"
-                  ? "bg-brand-primary text-white"
-                  : "border border-slate-200 text-slate-700"
+                  ? "bg-burgundy-700 text-white"
+                  : "border border-p25-neutral-200 text-p25-neutral-700"
               }`}
             >
               Existing Library
@@ -192,8 +192,8 @@ export function GlobalMediaPicker({
               onClick={() => setTab("UPLOAD")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
                 tab === "UPLOAD"
-                  ? "bg-brand-primary text-white"
-                  : "border border-slate-200 text-slate-700"
+                  ? "bg-burgundy-700 text-white"
+                  : "border border-p25-neutral-200 text-p25-neutral-700"
               }`}
             >
               <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
@@ -234,8 +234,8 @@ export function GlobalMediaPicker({
                   onClick={() => setFolderId("")}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold ${
                     folderId === ""
-                      ? "bg-blue-50 text-brand-primary"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-burgundy-50 text-burgundy-700"
+                      : "text-p25-neutral-700 hover:bg-ivory-50"
                   }`}
                 >
                   <span>All Permitted Assets</span>
@@ -247,8 +247,8 @@ export function GlobalMediaPicker({
                     onClick={() => setFolderId(f.id)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs ${
                       folderId === f.id
-                        ? "bg-blue-50 font-bold text-brand-primary"
-                        : "text-slate-700 hover:bg-slate-50"
+                        ? "bg-burgundy-50 font-bold text-burgundy-700"
+                        : "text-p25-neutral-700 hover:bg-ivory-50"
                     }`}
                   >
                     <span className="flex items-center gap-1.5 truncate">
@@ -272,7 +272,7 @@ export function GlobalMediaPicker({
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder="Search existing images, city scenes, categories, brochures..."
-                    className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-brand-primary focus:outline-none"
+                    className="w-full rounded-xl border border-p25-neutral-300 py-2 pl-9 pr-3 text-xs text-p25-neutral-900 focus:border-burgundy-700 focus:outline-none focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
 
@@ -313,8 +313,8 @@ export function GlobalMediaPicker({
                           onClick={() => toggleSelection(asset.id)}
                           className={`group relative overflow-hidden rounded-xl border text-left transition ${
                             chosen
-                              ? "border-brand-primary ring-2 ring-brand-primary"
-                              : "border-slate-200 hover:border-slate-300"
+                              ? "border-burgundy-700 ring-2 ring-burgundy-700"
+                              : "border-p25-neutral-200 hover:border-p25-neutral-300"
                           }`}
                         >
                           <div className="relative aspect-[4/3] w-full bg-slate-100">
@@ -338,7 +338,7 @@ export function GlobalMediaPicker({
                             )}
 
                             {chosen ? (
-                              <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-primary text-white shadow">
+                              <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-burgundy-700 text-white shadow">
                                 <Check className="h-3.5 w-3.5" />
                               </span>
                             ) : null}
@@ -381,7 +381,7 @@ export function GlobalMediaPicker({
               type="button"
               disabled={selectedIds.length === 0}
               onClick={confirmSelection}
-              className="rounded-xl bg-brand-primary px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-50"
+              className="rounded-xl bg-burgundy-700 px-5 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800 disabled:opacity-50"
             >
               Confirm Selection
             </button>
@@ -412,7 +412,7 @@ export function MediaPickerTriggerButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-brand-primary hover:text-brand-primary"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-p25-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-p25-neutral-800 hover:border-burgundy-700 hover:text-burgundy-700"
       >
         <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{label}</span>

@@ -1,3 +1,5 @@
+@import "../design-system/styles/index.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,70 +9,72 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-    /* Compatibility theme for private app surfaces pending migration. */
-    --background: 0 0% 100%; /* #FFFFFF */
-    --section-bg: 36 45% 96%; /* #FAF6F0 Silk Cream */
-    --foreground: 315 13% 6%; /* #110D10 Pitch Noir */
-    --ink-slate: 342 15% 30%; /* #584148 */
-    --supporting: var(--ink-slate);
+    /* Unified Property25 Production Brand Palette (Approved 5-Color System):
+     * Burgundy Prime (#6B0F29), Slate Blue (#2F4A64), Soft Gray (#D5D9DD),
+     * Ivory Creme (#F8F4EA), Deep Slate (#1E2936). */
+    --background: var(--brand-background-hsl); /* #F8F4EA Ivory Creme */
+    --section-bg: var(--brand-background-hsl);
+    --foreground: var(--brand-dark-hsl); /* #1E2936 Deep Slate */
+    --ink-slate: 210 17.2043% 36.4706%; /* #4D5D6D */
+    --supporting: var(--brand-secondary-hsl); /* #2F4A64 Slate Blue */
 
     --surface: 0 0% 100%; /* #FFFFFF */
-    --surface-muted: 36 45% 96%; /* #FAF6F0 Silk Cream */
-    --surface-warm: 38 44% 91%; /* #F3EADA Warm Silk Cream */
+    --surface-muted: 210 15.3846% 94.902%; /* #F0F2F4 */
+    --surface-warm: var(--brand-background-hsl); /* #F8F4EA Ivory Creme */
     --surface-elevated: 0 0% 100%;
 
     --card: 0 0% 100%;
-    --card-foreground: 315 13% 6%;
+    --card-foreground: var(--brand-dark-hsl);
 
     --popover: 0 0% 100%;
-    --popover-foreground: 315 13% 6%;
+    --popover-foreground: var(--brand-dark-hsl);
 
-    /* Pitch Noir (#110D10) & Velvet Merlot (#6B1D2F) + Champagne Gold (#D4AF37) */
-    --primary: 315 13% 6%; /* #110D10 Pitch Noir */
-    --primary-foreground: 36 45% 96%; /* #FAF6F0 */
+    /* Primary Brand Action: Burgundy Prime (#6B0F29) & Supporting: Slate Blue (#2F4A64) */
+    --primary: var(--brand-primary-hsl); /* #6B0F29 Burgundy Prime */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --secondary: 38 44% 91%; /* #F3EADA Silk Cream */
-    --secondary-foreground: 315 13% 6%;
+    --secondary: var(--brand-secondary-hsl); /* #2F4A64 Slate Blue */
+    --secondary-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --accent: 346 57% 27%; /* #6B1D2F Velvet Merlot */
-    --accent-hover: 346 60% 21%; /* #541524 Deep Merlot */
-    --accent-foreground: 36 45% 96%;
-    --accent-subtle: 44 62% 92%; /* #F9F2D9 Soft Champagne */
+    --accent: var(--brand-primary-hsl); /* #6B0F29 Burgundy Prime */
+    --accent-hover: 342.973 75.5102% 19.2157%; /* #560C21 Deep Burgundy */
+    --accent-foreground: 0 0% 100%;
+    --accent-subtle: 341.5385 33.3333% 92.3529%; /* #F2E5E9 Soft Burgundy Tint */
 
-    --muted: 36 30% 94%;
-    --muted-foreground: 342 10% 44%; /* #7B656C */
+    --muted: 210 15.3846% 94.902%; /* #F0F2F4 */
+    --muted-foreground: 210 17.2043% 36.4706%; /* #4D5D6D */
 
-    /* Semantic Status Colors (WCAG AA Checked on Light Surfaces) */
-    --destructive: 0 72% 46%; /* #DC2626 / high-contrast red */
+    /* Semantic Status Colors (WCAG 2.2 AA Verified on Light Surfaces) */
+    --destructive: 4.23 76.47% 40%; /* #B42318 */
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 72% 29%; /* #15803D */
+    --success: 153.4 66.9% 28.43%; /* #18794E */
     --success-foreground: 0 0% 100%;
 
-    --warning: 32 95% 40%; /* #B45309 / #D97706 high-contrast amber */
+    --warning: 34.69 100% 28.82%; /* #935500 */
     --warning-foreground: 0 0% 100%;
 
-    --info: 346 57% 27%; /* #6B1D2F Velvet Merlot */
+    --info: var(--brand-secondary-hsl); /* #2F4A64 Slate Blue */
     --info-foreground: 0 0% 100%;
 
-    --border: 35 28% 86%; /* #E6DDD0 */
-    --input: 35 22% 78%; /* #D3C8B8 */
-    --ring: 346 57% 27%; /* #6B1D2F Velvet Merlot */
+    --border: var(--brand-neutral-hsl); /* #D5D9DD Soft Gray */
+    --input: 211.0345 11.8367% 51.9608%; /* #768493 WCAG 3:1 Field Border */
+    --ring: var(--brand-primary-hsl); /* #6B0F29 Burgundy Prime */
 
-    --radius: 0.625rem;
-    --control-height: 2.5rem;
-    --primary-hover: 320 17.65% 3.33%;
-    --primary-active: var(--primary-hover);
-    --primary-subtle: var(--accent-subtle);
-    --secondary-hover: 214 31.82% 91.37%;
-    --secondary-active: var(--muted);
-    --secondary-subtle: var(--section-bg);
-    --border-strong: 215 20.22% 82.55%;
+    --radius: 0.75rem;
+    --control-height: 2.75rem;
+    --primary-hover: 342.973 75.5102% 19.2157%; /* #560C21 */
+    --primary-active: 344.2105 74.026% 15.098%; /* #430A19 */
+    --primary-subtle: 341.5385 33.3333% 92.3529%; /* #F2E5E9 */
+    --secondary-hover: 209.3023 36.1345% 23.3333%; /* #263C51 */
+    --secondary-active: 209.2683 42.268% 19.0196%; /* #1C3145 */
+    --secondary-subtle: 207.2727 31.4286% 93.1373%; /* #E8EEF3 */
+    --border-strong: 211.0345 11.8367% 51.9608%; /* #768493 */
     --overlay: var(--foreground);
-    --inverse: var(--primary);
-    --inverse-foreground: var(--primary-foreground);
-    --disabled: var(--muted);
-    --disabled-foreground: var(--muted-foreground);
+    --inverse: var(--foreground);
+    --inverse-foreground: var(--background);
+    --disabled: var(--border);
+    --disabled-foreground: var(--foreground);
 
     /* Restrained Architectural Motion Tokens */
     --motion-fast: 140ms;
@@ -167,6 +171,78 @@
     --motion-slow: 240ms;
   }
 
+  /* Scoped SaaS workspace tokens for Broker Business Dashboard (Phase 7 / Prompt 29) */
+  :is(.property25-broker-shell, body:has(.property25-broker-shell)) {
+    --background: 40 24% 96.5%; /* #F8F6F1 quiet architectural workspace canvas */
+    --broker-canvas: 40 24% 96.5%;
+    --broker-sidebar-bg: 0 0% 100%;
+    --broker-sidebar-border: var(--brand-neutral-hsl);
+    --broker-sidebar-width: 15.75rem; /* 252px */
+    --broker-sidebar-collapsed-width: 4.5rem; /* 72px */
+    --broker-header-height: 4rem; /* 64px */
+    --broker-header-bg: 0 0% 100%;
+    --broker-row-hover: 210 18% 97%;
+    --broker-table-header: 40 22% 97%;
+    --broker-chart-primary: var(--brand-primary-hsl); /* Burgundy Prime #6B0F29 */
+    --broker-chart-secondary: var(--brand-secondary-hsl); /* Slate Blue #2F4A64 */
+    --broker-chart-grid: var(--brand-neutral-hsl); /* Soft Gray #D5D9DD */
+    --public-header-height: 4rem;
+    --public-header-offset: calc(var(--broker-header-height) + var(--safe-top) + 1px);
+  }
+
+  /* Scoped Property-First Workspace tokens for Property Owner Dashboard (Phase 8 / Prompt 36) */
+  :is(.property25-owner-shell, body:has(.property25-owner-shell)) {
+    --background: 42 52% 94.5%; /* #F8F4EA warm Ivory Creme owner workspace canvas */
+    --owner-canvas: 42 52% 94.5%;
+    --owner-sidebar-bg: 0 0% 100%;
+    --owner-sidebar-border: var(--brand-neutral-hsl);
+    --owner-sidebar-width: 15.25rem; /* 244px */
+    --owner-sidebar-collapsed-width: 4.5rem; /* 72px */
+    --owner-header-height: 4rem; /* 64px */
+    --owner-header-bg: 0 0% 100%;
+    --owner-chart-primary: var(--brand-primary-hsl); /* Burgundy Prime #6B0F29 */
+    --owner-chart-secondary: var(--brand-secondary-hsl); /* Slate Blue #2F4A64 */
+    --owner-chart-grid: var(--brand-neutral-hsl); /* Soft Gray #D5D9DD */
+    --public-header-height: 4rem;
+    --public-header-offset: calc(var(--owner-header-height) + var(--safe-top) + 1px);
+  }
+
+  /* Self-scoped Property25 brand portal tokens for Super Admin dialogs & sheets
+   * without mutating legacy :root admin pages behind the backdrop before Prompts 41–47. */
+  .property25-admin-portal {
+    --background: var(--brand-background-hsl);
+    --foreground: var(--brand-dark-hsl);
+    --ink-slate: var(--muted-foreground);
+    --surface: 0 0% 100%;
+    --surface-elevated: var(--surface);
+    --surface-muted: 210 15.3846% 94.902%;
+    --section-bg: var(--background);
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+    --popover: var(--surface-elevated);
+    --popover-foreground: var(--foreground);
+    --primary: var(--brand-primary-hsl);
+    --primary-hover: 342.973 75.5102% 19.2157%;
+    --primary-active: 344.2105 74.026% 15.098%;
+    --primary-subtle: 341.5385 33.3333% 92.3529%;
+    --primary-foreground: var(--surface);
+    --secondary: var(--brand-secondary-hsl);
+    --supporting: var(--secondary);
+    --secondary-foreground: var(--surface);
+    --accent: var(--primary);
+    --accent-hover: var(--primary-hover);
+    --accent-foreground: var(--primary-foreground);
+    --accent-subtle: var(--primary-subtle);
+    --muted: var(--surface-muted);
+    --muted-foreground: 210 17.2043% 36.4706%;
+    --border: var(--brand-neutral-hsl);
+    --border-strong: 211.0345 11.8367% 51.9608%;
+    --input: var(--border-strong);
+    --ring: var(--primary);
+    --shadow-subtle: 0 1px 2px hsl(var(--brand-dark-hsl) / 0.05);
+    --shadow-modal: 0 16px 48px hsl(var(--brand-dark-hsl) / 0.18);
+  }
+
   :where(.property25-theme, body:has(.property25-theme)) :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
@@ -212,7 +288,7 @@
   h2,
   h3,
   h4 {
-    @apply tracking-tight text-primary;
+    @apply font-display tracking-tight text-foreground;
   }
 
   :where(.property25-theme, body:has(.property25-theme)) :is(h1, h2, h3, h4) {
@@ -253,8 +329,11 @@
     --ring: var(--inverse-foreground);
   }
 
-  :where(.property25-theme, body:has(.property25-theme)) .p25-button:disabled {
+  :where(.property25-theme, body:has(.property25-theme)) .p25-button:disabled:not([aria-busy="true"]) {
     @apply border-border bg-disabled text-disabled-foreground opacity-100;
+  }
+  :where(.property25-theme, body:has(.property25-theme)) .p25-button[aria-busy="true"] {
+    @apply opacity-85 cursor-wait;
   }
 
   /* ==========================================================================
@@ -271,21 +350,21 @@
 
   .lsf-page-display,
   .lsf-h1 {
-    @apply font-display text-[26px] font-bold leading-[1.18] tracking-[-0.025em] text-primary sm:text-[32px] lg:text-[38px] lg:leading-[1.12];
+    @apply font-display text-[26px] font-bold leading-[1.18] tracking-[-0.025em] text-foreground sm:text-[32px] lg:text-[38px] lg:leading-[1.12];
   }
 
   .lsf-section-heading,
   .lsf-h2 {
-    @apply font-display text-[22px] font-bold leading-[1.22] tracking-[-0.022em] text-primary sm:text-[26px] lg:text-[32px] lg:leading-[1.16];
+    @apply font-display text-[22px] font-bold leading-[1.22] tracking-[-0.022em] text-foreground sm:text-[26px] lg:text-[32px] lg:leading-[1.16];
   }
 
   .lsf-page-heading {
-    @apply font-display text-xl font-bold leading-[1.25] tracking-[-0.02em] text-primary sm:text-2xl;
+    @apply font-display text-xl font-bold leading-[1.25] tracking-[-0.02em] text-foreground sm:text-2xl;
   }
 
   .lsf-card-title,
   .lsf-h3 {
-    @apply font-display text-base font-bold leading-[1.3] tracking-[-0.016em] text-primary sm:text-lg;
+    @apply font-display text-base font-bold leading-[1.3] tracking-[-0.016em] text-foreground sm:text-lg;
   }
 
   .lsf-subtitle,
@@ -318,11 +397,11 @@
 
   /* Tabular numerals for INR Crore/Lakh prices, area sq.ft., and admin KPIs */
   .lsf-price-figure {
-    @apply font-display font-extrabold tracking-[-0.022em] text-primary tabular-nums;
+    @apply font-display font-extrabold tracking-[-0.022em] text-foreground tabular-nums;
   }
 
   .lsf-kpi-number {
-    @apply font-display text-2xl font-extrabold tracking-[-0.025em] text-primary tabular-nums sm:text-[26px];
+    @apply font-display text-2xl font-extrabold tracking-[-0.025em] text-foreground tabular-nums sm:text-[26px];
   }
 
   /* Signature Architectural Eyebrow Rule */
@@ -339,15 +418,15 @@
    * Section Rhythm, Architectural Surfaces & Editorial Reading Primitives
    * ========================================================================== */
   .lsf-section-white {
-    @apply border-b border-border/80 bg-background py-14 sm:py-16 lg:py-20;
+    @apply border-b border-border/80 bg-background py-10 sm:py-14 lg:py-16;
   }
 
   .lsf-section-slate {
-    @apply border-b border-border/80 bg-section py-14 sm:py-16 lg:py-20;
+    @apply border-b border-border/80 bg-section py-10 sm:py-14 lg:py-16;
   }
 
   .lsf-section-warm {
-    @apply border-b border-[#E7E2D8] bg-warm py-14 sm:py-16 lg:py-20;
+    @apply border-b border-border bg-warm py-10 sm:py-14 lg:py-16;
   }
 
   .lsf-card {
@@ -470,9 +549,39 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
+
+  /* Property25 Restrained 1.7s Neutral Skeleton Shimmer (Zero Harsh Flash) */
+  .p25-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #e6e9ed;
+  }
+
+  .p25-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.52) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: p25-shimmer 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes p25-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .p25-skeleton::after {
+    display: none;
+  }
   *,
   *::before,
   *::after {

@@ -1,4 +1,5 @@
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
+import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
 import type {
   DiscoveryDatasetResult,
   PropertySummary,
@@ -454,7 +455,12 @@ export async function searchActiveProperties(
                 ? { state: { equals: filters.state, mode: "insensitive" } }
                 : {}),
               ...(filters.city
-                ? { city: { equals: filters.city, mode: "insensitive" } }
+                ? (() => {
+                    const variants = getVerifiedCityAliasVariants(filters.city);
+                    return variants.length > 1
+                      ? { city: { in: variants, mode: "insensitive" } }
+                      : { city: { equals: filters.city, mode: "insensitive" } };
+                  })()
                 : {}),
               ...(filters.district && !filters.city
                 ? {

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -20,6 +21,14 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import {
+  buildDefaultSuperAdminActorContext,
+  getSuperAdminCategoryById,
+  resolveAdminPanelEffectiveStatus,
+  SUPER_ADMIN_COMPLETE_REGISTRY,
+  type AdminActorPermissionContext,
+  type AdminPanelDefinition,
+} from "@/lib/admin/super-admin-feature-registry";
 import { cn } from "@/lib/utils/cn";
 import type { CommandSearchItem } from "@/app/api/admin/command-search/route";
 
@@ -176,13 +185,18 @@ interface ResolvedPaletteEntry {
   title: string;
   subtitle: string;
   badge?: string;
-  href: string;
+  href?: string;
+  comingSoonPanel?: AdminPanelDefinition;
 }
 
 export function AdminCommandCenter({
   activeFeatureKeys,
+  actorPermissionContext,
+  onSelectComingSoonPanel,
 }: {
   activeFeatureKeys: ReadonlySet<string>;
+  actorPermissionContext?: AdminActorPermissionContext;
+  onSelectComingSoonPanel?: (panel: AdminPanelDefinition) => void;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -193,6 +207,11 @@ export function AdminCommandCenter({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [recentIds, setRecentIds] = React.useState<string[]>([]);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const effectivePermissionContext = React.useMemo(
+    () => actorPermissionContext ?? buildDefaultSuperAdminActorContext(),
+    [actorPermissionContext]
+  );
 
   // Hydrate recent navigation command IDs from browser storage
   React.useEffect(() => {
@@ -291,6 +310,7 @@ export function AdminCommandCenter({
   const flatEntries = React.useMemo<ResolvedPaletteEntry[]>(() => {
     const q = query.trim().toLowerCase();
     const entries: ResolvedPaletteEntry[] = [];
+    const seenHrefs = new Set<string>();
 
     if (!q && recentIds.length > 0) {
       for (const id of recentIds) {
@@ -317,6 +337,7 @@ export function AdminCommandCenter({
     });
 
     for (const cmd of matchingNav.slice(0, q ? 6 : 8)) {
+      seenHrefs.add(cmd.href);
       entries.push({
         id: cmd.id,
         groupLabel: cmd.group === "QUICK_ACTIONS" ? "Quick Actions" : "Admin Navigation",
@@ -344,8 +365,67 @@ export function AdminCommandCenter({
       });
     }
 
+    // Only surface Command Center registry matches when the admin actively
+    // searches (>= 2 chars) so empty state remains focused on live operations
+    // and restricted modules NEVER appear.
+    if (q.length >= 2) {
+      const matchedLivePanels: ResolvedPaletteEntry[] = [];
+      const matchedPlannedPanels: ResolvedPaletteEntry[] = [];
+
+      for (const panel of SUPER_ADMIN_COMPLETE_REGISTRY) {
+        const effective = resolveAdminPanelEffectiveStatus(
+          panel,
+          effectivePermissionContext
+        );
+        if (effective === "RESTRICTED") continue;
+
+        const matches =
+          panel.name.toLowerCase().includes(q) ||
+          panel.shortName.toLowerCase().includes(q) ||
+          panel.description.toLowerCase().includes(q) ||
+          panel.keywords.some((kw) => kw.toLowerCase().includes(q));
+
+        if (!matches) continue;
+
+        const category = getSuperAdminCategoryById(panel.category);
+        const categoryPrefix = category ? `${category.name} · ` : "";
+
+        if (effective === "AVAILABLE" && panel.existingRoute) {
+          if (seenHrefs.has(panel.existingRoute)) continue;
+          seenHrefs.add(panel.existingRoute);
+          matchedLivePanels.push({
+            id: `registry-${panel.id}`,
+            groupLabel: "Admin Panels",
+            title: panel.name,
+            subtitle: `${categoryPrefix}${panel.description}`,
+            badge: "LIVE",
+            href: panel.existingRoute,
+          });
+        } else if (onSelectComingSoonPanel) {
+          matchedPlannedPanels.push({
+            id: `planned-${panel.id}`,
+            groupLabel: "Planned Modules (Coming Soon)",
+            title: panel.name,
+            subtitle: `${categoryPrefix}${panel.description}`,
+            badge: effective === "PARTIAL" ? "PARTIAL · COMING SOON" : "COMING SOON",
+            comingSoonPanel: panel,
+          });
+        }
+      }
+
+      entries.push(...matchedLivePanels.slice(0, 4));
+      entries.push(...matchedPlannedPanels.slice(0, 6));
+    }
+
     return entries;
-  }, [query, recentIds, permittedStaticCommands, remoteResults]);
+  }, [
+    query,
+    recentIds,
+    permittedStaticCommands,
+    remoteResults,
+    effectivePermissionContext,
+    onSelectComingSoonPanel,
+  ]);
 
   React.useEffect(() => {
     setActiveIndex(0);
@@ -353,6 +433,13 @@ export function AdminCommandCenter({
 
   const executeEntry = React.useCallback(
     (entry: ResolvedPaletteEntry) => {
+      if (entry.comingSoonPanel && onSelectComingSoonPanel) {
+        setOpen(false);
+        setQuery("");
+        onSelectComingSoonPanel(entry.comingSoonPanel);
+        return;
+      }
+
       const staticId = entry.id.replace(/^recent-/, "");
       if (ADMIN_STATIC_COMMANDS.some((c) => c.id === staticId)) {
         const nextRecent = [staticId, ...recentIds.filter((x) => x !== staticId)].slice(0, 4);
@@ -365,9 +452,11 @@ export function AdminCommandCenter({
       }
       setOpen(false);
       setQuery("");
-      router.push(entry.href);
+      if (entry.href) {
+        router.push(entry.href);
+      }
     },
-    [recentIds, router]
+    [onSelectComingSoonPanel, recentIds, router]
   );
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -405,33 +494,34 @@ export function AdminCommandCenter({
         onClick={() => setOpen(true)}
         data-testid="admin-command-trigger"
         aria-label="Open Global Command Center (Cmd+K)"
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-section/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-accent/50 hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:px-3"
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-p25-neutral-200 bg-ivory-50/70 px-2.5 text-xs font-medium text-slate-blue-700 transition-colors hover:border-burgundy-300 hover:bg-surface hover:text-p25-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       >
-        <Search className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+        <Search className="h-3.5 w-3.5 shrink-0 text-burgundy-700" aria-hidden="true" />
         <span className="hidden md:inline">Search admin...</span>
-        <kbd className="hidden items-center gap-0.5 rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground sm:inline-flex">
+        <kbd className="hidden items-center gap-0.5 rounded border border-p25-neutral-200 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-blue-700 sm:inline-flex">
           <Command className="h-2.5 w-2.5" aria-hidden="true" />
           <span>K</span>
         </kbd>
       </button>
 
-      {open ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Global Admin Command Center"
-          data-testid="admin-command-dialog"
-          className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 px-3 pt-12 backdrop-blur-sm sm:pt-20"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-        >
-          <div className="flex max-h-[80dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-modal">
-            <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Global Admin Command Center"
+              data-testid="admin-command-dialog"
+              className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 px-3 pt-12 backdrop-blur-sm sm:pt-20"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setOpen(false);
+              }}
+            >
+              <div className="flex max-h-[80dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border border-p25-neutral-200 bg-white shadow-modal">
+            <div className="flex items-center gap-2.5 border-b border-p25-neutral-200 px-4 py-3">
               {loading ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-burgundy-700" aria-hidden="true" />
               ) : (
-                <Search className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <Search className="h-4 w-4 shrink-0 text-burgundy-700" aria-hidden="true" />
               )}
               <input
                 ref={inputRef}
@@ -440,8 +530,8 @@ export function AdminCommandCenter({
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleInputKeyDown}
                 aria-label="Search admin navigation, properties, enquiries, locations, or CMS pages"
-                placeholder="Search properties, enquiries, cities, pages, or commands..."
-                className="h-9 flex-1 bg-transparent text-sm text-primary outline-none placeholder:text-muted-foreground"
+                placeholder="Search properties, enquiries, cities, pages, or 174 command modules..."
+                className="h-10 flex-1 bg-transparent text-sm text-p25-neutral-900 outline-none placeholder:text-slate-blue-600/80"
               />
               {query ? (
                 <button
@@ -492,6 +582,7 @@ export function AdminCommandCenter({
                       <div className="space-y-0.5">
                         {groupItems.map(({ entry, index }) => {
                           const isSelected = index === activeIndex;
+                          const isPlanned = Boolean(entry.comingSoonPanel);
                           return (
                             <button
                               key={entry.id}
@@ -503,15 +594,20 @@ export function AdminCommandCenter({
                               className={cn(
                                 "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
                                 isSelected
-                                  ? "bg-accent-subtle text-primary"
-                                  : "text-foreground hover:bg-section"
+                                  ? "bg-burgundy-50 text-burgundy-900"
+                                  : "text-p25-neutral-900 hover:bg-ivory-50"
                               )}
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
-                                {groupLabel === "Recent" ? (
-                                  <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                {isPlanned ? (
+                                  <Lock
+                                    className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                                    aria-hidden="true"
+                                  />
+                                ) : groupLabel === "Recent" ? (
+                                  <Clock className="h-3.5 w-3.5 shrink-0 text-slate-blue-600" aria-hidden="true" />
                                 ) : (
-                                  <Search className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                                  <Search className="h-3.5 w-3.5 shrink-0 text-burgundy-700" aria-hidden="true" />
                                 )}
                                 <div className="min-w-0">
                                   <p className="truncate text-xs font-semibold text-primary sm:text-sm">
@@ -523,7 +619,14 @@ export function AdminCommandCenter({
                                 </div>
                               </div>
                               {entry.badge ? (
-                                <span className="shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                                <span
+                                  className={cn(
+                                    "shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                                    isPlanned
+                                      ? "border-slate-blue-200 bg-slate-blue-50 text-slate-blue-700"
+                                      : "border-border bg-surface text-muted-foreground"
+                                  )}
+                                >
                                   {entry.badge}
                                 </span>
                               ) : null}
@@ -542,8 +645,10 @@ export function AdminCommandCenter({
               <span>Server-authorized search · No destructive shortcuts</span>
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }

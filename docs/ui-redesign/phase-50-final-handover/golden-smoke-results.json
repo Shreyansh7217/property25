@@ -1,0 +1,70 @@
+{
+  "capturedAt": "2026-12-17T10:28:05.288Z",
+  "goldenJourneyA_PublicBuyer": {
+    "passed": true,
+    "finalUrl": "/property/lodha-world-towers-worli-mumbai",
+    "detailOpenHoverMs": 1323,
+    "enquiryModalOpened": true,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0
+  },
+  "goldenJourneyE_Rs25Campaign": {
+    "passed": true,
+    "hasOffer": true,
+    "closed": true
+  },
+  "goldenJourneyG_AccessControl": {
+    "passed": true,
+    "denials": [
+      {
+        "ep": "/api/admin/properties",
+        "status": 401,
+        "blocked": true
+      },
+      {
+        "ep": "/api/admin/users",
+        "status": 401,
+        "blocked": true
+      },
+      {
+        "ep": "/api/admin/cms/audit-logs",
+        "status": 401,
+        "blocked": true
+      },
+      {
+        "ep": "/api/admin/security/mfa-status",
+        "status": 401,
+        "blocked": true
+      },
+      {
+        "ep": "/api/owner/overview",
+        "status": 401,
+        "blocked": true
+      },
+      {
+        "ep": "/api/broker/leads",
+        "status": 401,
+        "blocked": true
+      },
+      {
+        "ep": "/api/payments/history",
+        "status": 401,
+        "blocked": true
+      }
+    ],
+    "mediaProxyStatus": 403,
+    "webhookInvalidSigStatus": 400
+  },
+  "postPropertyCaptures": [
+    {
+      "file": "01-post-property-desktop-1440.png",
+      "viewport": "1440x900",
+      "overflowPx": 0
+    },
+    {
+      "file": "02-post-property-mobile-390.png",
+      "viewport": "390x844",
+      "overflowPx": 0
+    }
+  ]
+}

@@ -35,7 +35,8 @@ const LISTING_STATUS_CONFIG: Record<
 };
 
 /**
- * Displays verification, RERA registration, possession, or lifecycle status badges.
+ * Displays verification, RERA registration, possession, or lifecycle status badges
+ * strictly from real property/project metadata.
  */
 export function PropertyStatusBadge({
   status,
@@ -53,7 +54,7 @@ export function PropertyStatusBadge({
         className={className}
         {...props}
       >
-        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+        <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
         <span>RERA Registered</span>
       </Badge>
     );
@@ -61,8 +62,16 @@ export function PropertyStatusBadge({
 
   if (isVerified) {
     return (
-      <Badge variant="accent" className={className} {...props}>
-        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+      <Badge
+        variant="secondary"
+        className={
+          className
+            ? `border-slate-blue-200 bg-secondary-subtle text-slate-blue-800 ${className}`
+            : "border-slate-blue-200 bg-secondary-subtle text-slate-blue-800"
+        }
+        {...props}
+      >
+        <CheckCircle2 className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
         <span>Verified Listing</span>
       </Badge>
     );
@@ -75,16 +84,16 @@ export function PropertyStatusBadge({
           possessionStatus === "READY_TO_MOVE"
             ? "outline"
             : possessionStatus === "NEW_LAUNCH"
-              ? "accent"
+              ? "warm"
               : "secondary"
         }
         className={className}
         {...props}
       >
         {possessionStatus === "NEW_LAUNCH" ? (
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
+          <Sparkles className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
         ) : (
-          <Clock className="h-3 w-3" aria-hidden="true" />
+          <Clock className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
         )}
         <span>{POSSESSION_LABELS[possessionStatus]}</span>
       </Badge>
@@ -102,4 +111,3 @@ export function PropertyStatusBadge({
 
   return null;
 }
-

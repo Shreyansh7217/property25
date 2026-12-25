@@ -778,6 +778,9 @@ export function serializeAdvancedSearchUrl(
   if (filters.page && filters.page > 1) {
     params.set("page", String(filters.page));
   }
+  if (filters.pageSize && filters.pageSize !== 12) {
+    params.set("pageSize", String(filters.pageSize));
+  }
 
   const qs = params.toString();
   return qs ? `${basePath}?${qs}` : basePath;

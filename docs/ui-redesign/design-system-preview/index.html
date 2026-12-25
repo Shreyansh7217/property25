@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Production Brand Design System Preview (Phase 04)</title>
+  <!-- CONSUMES ACTUAL PRODUCTION CSS TOKEN FILES DIRECTLY (ZERO DUPLICATE VALUES) -->
+  <link rel="stylesheet" href="../../../src/design-system/styles/primitives.css" />
+  <link rel="stylesheet" href="../../../src/design-system/styles/semantic.css" />
+  <link rel="stylesheet" href="../../../src/design-system/styles/typography.css" />
+  <link rel="stylesheet" href="../../../src/design-system/styles/components.css" />
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("../../../src/app/fonts/Inter-Variable.ttf") format("truetype");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Manrope";
+      src: url("../../../src/app/fonts/Manrope-Variable.ttf") format("truetype");
+      font-weight: 500 800;
+      font-display: swap;
+    }
+    :root {
+      --font-sans: "Inter";
+      --font-display: "Manrope";
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      font-family: var(--font-sans), -apple-system, sans-serif;
+      background-color: var(--surface-muted-neutral);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.sim-reduced-motion *, body.sim-reduced-motion *::before, body.sim-reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    code { overflow-wrap: anywhere; word-break: break-word; }
+    [hidden] { display: none !important; }
+
+    .ds-wrap { max-width: var(--container-standard); margin: 0 auto; padding-inline: 24px; }
+    .ds-hero {
+      background-color: var(--surface-dark);
+      color: var(--text-inverse);
+      padding: 40px 0 36px;
+      border-bottom: 3px solid var(--brand-burgundy);
+    }
+    .ds-nav-bar {
+      position: sticky; top: 0; z-index: var(--layer-header);
+      background-color: var(--nav-surface);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .ds-nav-inner {
+      max-width: var(--container-standard); margin: 0 auto; padding: 8px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .ds-nav-inner::-webkit-scrollbar { display: none; }
+    .ds-jump-list { display: flex; gap: 6px; flex-shrink: 0; }
+    .ds-jump {
+      min-height: 36px; padding: 0 11px; border-radius: var(--radius-md-token);
+      font-size: 13px; font-weight: 600; color: var(--text-secondary);
+      display: inline-flex; align-items: center; white-space: nowrap;
+    }
+    .ds-jump:hover { background-color: var(--surface-selected); color: var(--brand-burgundy); }
+
+    .ds-main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 28px; }
+    .ds-panel {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl-token);
+      box-shadow: var(--elevation-1);
+      overflow: hidden;
+      scroll-margin-top: 72px;
+    }
+    .ds-panel-head {
+      padding: 20px 24px;
+      background-color: var(--surface-warm-brand);
+      border-bottom: 1px solid var(--border-default);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+    }
+    .ds-panel-body { padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+
+    /* Swatches & Scales */
+    .brand-5-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .swatch-card {
+      border: 1px solid var(--border-default); border-radius: var(--radius-lg-token); overflow: hidden; background: var(--surface-card);
+    }
+    .swatch-chip { height: 76px; }
+    .swatch-meta { padding: 10px 12px; border-top: 1px solid var(--border-subtle); font-size: 12px; }
+    .scale-row { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+    .scale-cell {
+      border: 1px solid var(--border-default); border-radius: var(--radius-sm-token); overflow: hidden; background: var(--surface-card); font-size: 10.5px;
+    }
+    .scale-color { height: 40px; }
+    .scale-info { padding: 5px 6px; font-family: ui-monospace, SFMono-Regular, monospace; }
+
+    .semantic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .sem-item {
+      border: 1px solid var(--border-default); border-radius: var(--radius-control); padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px; background: var(--surface-card);
+    }
+    .sem-dot { width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border-default); flex-shrink: 0; }
+
+    /* Layout / Spacing / Radius / Elevation */
+    .space-row { display: flex; align-items: center; gap: 12px; font-size: 12.5px; }
+    .space-bar { height: 14px; background-color: var(--brand-slate-blue); border-radius: 4px; }
+    .grid-demo-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+    .grid-demo-cell {
+      background-color: var(--surface-selected); color: var(--brand-burgundy);
+      border: 1px solid var(--burgundy-200); border-radius: 6px; padding: 10px 4px;
+      text-align: center; font-size: 11px; font-weight: 800;
+    }
+
+    .rad-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .elev-box {
+      padding: 20px; background: var(--surface-card); border: 1px solid var(--border-default);
+      border-radius: var(--radius-card); display: flex; flex-direction: column; gap: 6px;
+    }
+
+    /* Cards & Search Reference */
+    .ref-2-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .ref-3-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .p-media { position: relative; aspect-ratio: var(--card-media-ratio); background: var(--surface-muted-neutral); overflow: hidden; }
+    .p-media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--motion-moderate) var(--motion-ease-standard); }
+    .p25-surface-card:hover .p-media img { transform: scale(1.03); }
+    .p-heart {
+      position: absolute; top: 8px; right: 8px; width: var(--card-wishlist-size); height: var(--card-wishlist-size);
+      border-radius: var(--radius-full); background: rgba(255,255,255,0.95); color: var(--text-primary);
+      display: inline-flex; align-items: center; justify-content: center; border: none; cursor: pointer;
+    }
+    .p-heart[aria-pressed="true"] { color: var(--brand-burgundy); }
+    .p-heart[aria-pressed="true"] svg { fill: var(--brand-burgundy); }
+
+    .phone-grp { display: flex; }
+    .phone-pre {
+      min-height: var(--control-h-default); padding: 0 12px; display: inline-flex; align-items: center;
+      background-color: var(--surface-warm-brand); border: 1px solid var(--border-strong-hex); border-right: none;
+      border-radius: var(--radius-control) 0 0 var(--radius-control); font-size: 13.5px; font-weight: 700;
+    }
+    .phone-grp .p25-input { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+    .otp-row { display: grid; grid-template-columns: repeat(6, minmax(0, 44px)); max-width: 304px; width: 100%; gap: 8px; }
+    .otp-box {
+      height: 46px; text-align: center; font-family: var(--font-display), sans-serif; font-size: 18px; font-weight: 800;
+      border: 1px solid var(--border-strong-hex); border-radius: var(--radius-control); background: var(--surface-card);
+    }
+    .otp-box:focus-visible { outline: none; border-color: var(--border-focus); box-shadow: var(--focus-ring-shadow); }
+
+    /* Density preview container */
+    .density-demo {
+      border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-warm-brand);
+      padding: var(--density-section-y) 20px; transition: padding var(--motion-default) var(--motion-ease-standard);
+    }
+    .density-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--density-grid-gap); }
+    .density-card {
+      background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg-token);
+      padding: var(--density-card-pad);
+    }
+
+    @media (max-width: 1024px) {
+      .brand-5-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scale-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .semantic-grid, .rad-grid, .ref-3-col, .density-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ref-2-col { grid-template-columns: 1fr; }
+      .grid-demo-12 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .ds-wrap, .ds-nav-inner { padding-inline: 16px; }
+      .ds-panel-head, .ds-panel-body { padding: 16px; }
+      .brand-5-grid, .semantic-grid, .rad-grid, .ref-3-col, .density-cards { grid-template-columns: 1fr; }
+      .scale-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-demo-12 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="p25-density-comfortable">
+  <header class="ds-hero">
+    <div class="ds-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
+        <div style="display:inline-flex;align-items:center;gap:10px;">
+          <img src="../../../public/branding/property25-mark.png" alt="property25 mark" width="34" height="34" />
+          <span style="font-family:var(--font-display),sans-serif;font-size:21px;font-weight:800;letter-spacing:-0.03em;">property<span style="color:var(--brand-ivory);">25</span></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="../research/design-studio/recommended/index.html" class="p25-btn p25-btn-compact p25-btn-outline" style="background:rgba(255,255,255,0.1);color:#FFFFFF;border-color:rgba(255,255,255,0.22);">Phase 03 Prototype</a>
+          <button type="button" id="toggleMotionBtn" class="p25-btn p25-btn-compact p25-btn-primary">Reduced Motion: Off</button>
+        </div>
+      </div>
+      <p style="font-size:11.5px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--brand-ivory);margin-bottom:6px;">Phase 04 / 50 · Production Token Architecture</p>
+      <h1 class="p25-display-l" style="color:var(--text-inverse);">Property25 Brand Design System</h1>
+      <p style="margin-top:8px;max-width:740px;font-size:15px;color:rgba(255,255,255,0.86);">Live preview directly consuming <code>src/design-system/styles/index.css</code> (<code>primitives</code>, <code>semantic</code>, <code>typography</code>, <code>components</code>) — zero hardcoded fallback overrides. Built for the public marketplace, customer account, and future Broker, Owner &amp; Super Admin dashboards.</p>
+    </div>
+  </header>
+
+  <nav class="ds-nav-bar" aria-label="Design system sections">
+    <div class="ds-nav-inner">
+      <div class="ds-jump-list">
+        <a href="#colors" class="ds-jump">Colors &amp; Scales</a>
+        <a href="#typography" class="ds-jump">Typography &amp; INR</a>
+        <a href="#layout" class="ds-jump">Spacing, Grid &amp; Density</a>
+        <a href="#radius-elevation" class="ds-jump">Radius &amp; Elevation</a>
+        <a href="#buttons" class="ds-jump">Buttons &amp; Badges</a>
+        <a href="#forms" class="ds-jump">Forms &amp; Search</a>
+        <a href="#cards" class="ds-jump">Property &amp; Project Cards</a>
+        <a href="#states" class="ds-jump">States &amp; Motion</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="ds-wrap ds-main">
+    <!-- 1. Brand Colors, Tonal Scales & Semantic Tokens -->
+    <section id="colors" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">01 · Color Architecture</p>
+          <h2 class="p25-h2">Approved Brand Palette, Tonal Scales &amp; Semantic Roles</h2>
+        </div>
+        <span class="p25-badge p25-badge-success">30 / 30 WCAG 2.2 AA Contrast Verified</span>
+      </div>
+      <div class="ds-panel-body">
+        <div class="brand-5-grid">
+          <div class="swatch-card"><div class="swatch-chip" style="background:var(--brand-burgundy)"></div><div class="swatch-meta"><strong>Burgundy Prime</strong><div class="p25-caption">#6B0F29 · 40% Emphasis</div><code>--brand-burgundy</code></div></div>
+          <div class="swatch-card"><div class="swatch-chip" style="background:var(--brand-slate-blue)"></div><div class="swatch-meta"><strong>Slate Blue</strong><div class="p25-caption">#2F4A64 · 25% Secondary</div><code>--brand-slate-blue</code></div></div>
+          <div class="swatch-card"><div class="swatch-chip" style="background:var(--brand-soft-gray)"></div><div class="swatch-meta"><strong>Soft Gray</strong><div class="p25-caption">#D5D9DD · 15% Borders Only</div><code>--brand-soft-gray</code></div></div>
+          <div class="swatch-card"><div class="swatch-chip" style="background:var(--brand-ivory)"></div><div class="swatch-meta"><strong>Ivory Creme</strong><div class="p25-caption">#F8F4EA · 15% Warm Surface</div><code>--brand-ivory</code></div></div>
+          <div class="swatch-card"><div class="swatch-chip" style="background:var(--brand-deep-slate)"></div><div class="swatch-meta"><strong>Deep Slate</strong><div class="p25-caption">#1E2936 · 5% Dark + Primary Ink</div><code>--brand-deep-slate</code></div></div>
+        </div>
+
+        <div>
+          <h3 class="p25-h4" style="margin-bottom:8px;">Burgundy Prime Scale (50–950 · 700 = Exact #6B0F29)</h3>
+          <div class="scale-row" id="burgundyScaleMount"></div>
+        </div>
+        <div>
+          <h3 class="p25-h4" style="margin-bottom:8px;">Slate Blue Scale (50–950 · 700 = Exact #2F4A64)</h3>
+          <div class="scale-row" id="slateScaleMount"></div>
+        </div>
+        <div>
+          <h3 class="p25-h4" style="margin-bottom:8px;">Neutral Scale (50–950 · 200 = Exact #D5D9DD · 900 = Exact #1E2936)</h3>
+          <div class="scale-row" id="neutralScaleMount"></div>
+        </div>
+        <div>
+          <h3 class="p25-h4" style="margin-bottom:10px;">Semantic Role Tokens</h3>
+          <div class="semantic-grid" id="semanticMount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Typography & Indian Currency System -->
+    <section id="typography" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">02 · Typography &amp; INR Formatting</p>
+          <h2 class="p25-h2">Local Manrope (Display) + Inter (UI &amp; Tabular Numerals)</h2>
+        </div>
+        <span class="p25-badge p25-badge-info">OFL Bundled · Zero External CDN</span>
+      </div>
+      <div class="ds-panel-body">
+        <div style="display:flex;flex-direction:column;gap:14px;border-bottom:1px solid var(--border-subtle);padding-bottom:18px;">
+          <div><span class="p25-caption">Display XL · .p25-display-xl (34→56px / 800)</span><div class="p25-display-xl">Find your next property with clarity.</div></div>
+          <div><span class="p25-caption">Display L · .p25-display-l (30→48px / 800)</span><div class="p25-display-l">Verified Indian Homes &amp; Spaces</div></div>
+          <div><span class="p25-caption">Heading 1 · .p25-h1 (26→36px / 800)</span><div class="p25-h1">3 BHK Lake-View Residence, Whitefield</div></div>
+          <div><span class="p25-caption">Heading 2 · .p25-h2 (22→30px / 700)</span><div class="p25-h2">Featured Residential Projects</div></div>
+          <div><span class="p25-caption">Heading 3 · .p25-h3 (19→22px / 700)</span><div class="p25-h3">Building, Carpet Area &amp; RERA Specifications</div></div>
+          <div><span class="p25-caption">Heading 4 · .p25-h4 (16→18px / 700)</span><div class="p25-h4">2 BHK Corner Township Apartment, Panathur</div></div>
+          <div><span class="p25-caption">Body Default · .p25-body (14→15px / 400)</span><p class="p25-body">Compare structured carpet areas, RERA registration disclosures, and direct advertiser contact details across Indian residential, commercial, and land verticals.</p></div>
+          <div><span class="p25-caption">Caption Floor · .p25-caption (12px / 500)</span><p class="p25-caption">Listed 3 days ago · ITPL Main Road, Whitefield, Bengaluru · Illustrative prototype fixture</p></div>
+        </div>
+        <div>
+          <h3 class="p25-h4" style="margin-bottom:10px;">Indian Real Estate Price &amp; Unit Tabular Alignment (<code>font-variant-numeric: tabular-nums</code>)</h3>
+          <div class="semantic-grid">
+            <div class="elev-box" style="padding:14px;"><span class="p25-caption">Affordable / Mid Sale</span><span class="p25-price">₹45 L</span><span class="p25-body-sm p25-tnum">₹6,500 / sq.ft.</span></div>
+            <div class="elev-box" style="padding:14px;"><span class="p25-caption">Mid-Segment Flat</span><span class="p25-price">₹85 L</span><span class="p25-body-sm p25-tnum">1,120 sq.ft. Carpet</span></div>
+            <div class="elev-box" style="padding:14px;"><span class="p25-caption">Family Residence</span><span class="p25-price">₹1.25 Cr</span><span class="p25-body-sm p25-tnum">Est. EMI ₹86.6k/mo</span></div>
+            <div class="elev-box" style="padding:14px;"><span class="p25-caption">Monthly Rental</span><span class="p25-price">₹25,000/mo</span><span class="p25-body-sm p25-tnum">Deposit ₹1.25 L</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Spacing, Container Widths, 12-Col Grid & Density Switcher -->
+    <section id="layout" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">03 · Layout, Spacing &amp; Responsive Density</p>
+          <h2 class="p25-h2">4px Spacing Scale, 12-Col Grid &amp; 3 Density Modes</h2>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" role="tablist" aria-label="Density mode switcher">
+          <button type="button" class="p25-btn p25-btn-compact p25-btn-primary" data-density="comfortable">Comfortable (Home/PDP)</button>
+          <button type="button" class="p25-btn p25-btn-compact p25-btn-outline" data-density="efficient">Efficient (SRP)</button>
+          <button type="button" class="p25-btn p25-btn-compact p25-btn-outline" data-density="operational">Operational (Dashboards)</button>
+        </div>
+      </div>
+      <div class="ds-panel-body">
+        <div class="ref-2-col">
+          <div style="display:flex;flex-direction:column;gap:8px;" id="spacingMount"></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <strong class="p25-h4">Container Primitives (<code>src/design-system/foundations/layout.tsx</code>)</strong>
+            <div class="p25-surface-warm" style="padding:10px 14px;border-radius:8px;font-size:13px;"><strong>Standard</strong> (<code>1280px</code> / <code>80rem</code>): Homepage, PDP, Cities, Categories, Footer</div>
+            <div class="p25-surface-warm" style="padding:10px 14px;border-radius:8px;font-size:13px;"><strong>Wide</strong> (<code>1400px</code> / <code>87.5rem</code>): Search Results, Filters, Split-Map, Compare</div>
+            <div class="p25-surface-warm" style="padding:10px 14px;border-radius:8px;font-size:13px;"><strong>Narrow</strong> (<code>672px</code> / <code>42rem</code>): Auth, Enquiries, Account Settings</div>
+          </div>
+        </div>
+        <div>
+          <span class="p25-caption" style="display:block;margin-bottom:8px;">Responsive Grid (12-col Desktop · 6-col Tablet · 4-col Mobile)</span>
+          <div class="grid-demo-12">
+            <div class="grid-demo-cell">1</div><div class="grid-demo-cell">2</div><div class="grid-demo-cell">3</div><div class="grid-demo-cell">4</div>
+            <div class="grid-demo-cell">5</div><div class="grid-demo-cell">6</div><div class="grid-demo-cell">7</div><div class="grid-demo-cell">8</div>
+            <div class="grid-demo-cell">9</div><div class="grid-demo-cell">10</div><div class="grid-demo-cell">11</div><div class="grid-demo-cell">12</div>
+          </div>
+        </div>
+        <div class="density-demo" id="densityPreviewBox">
+          <div class="p25-caption" style="margin-bottom:10px;font-weight:700;color:var(--brand-slate-blue);">Live Density Mode Preview (Switch buttons above to see padding &amp; gap tokens adapt)</div>
+          <div class="density-cards">
+            <div class="density-card"><strong>Card A</strong><p class="p25-body-sm">Uses <code>--density-card-pad</code> &amp; <code>--density-grid-gap</code>.</p></div>
+            <div class="density-card"><strong>Card B</strong><p class="p25-body-sm">Shared tokens govern public &amp; dashboard densities.</p></div>
+            <div class="density-card"><strong>Card C</strong><p class="p25-body-sm">Zero duplicated themes across interfaces.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Radius & Elevation -->
+    <section id="radius-elevation" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">04 · Borders, Radius &amp; Elevation</p>
+          <h2 class="p25-h2">Restrained Neutral Shadows &amp; Intentional Radii</h2>
+        </div>
+      </div>
+      <div class="ds-panel-body">
+        <div class="rad-grid">
+          <div class="elev-box" style="box-shadow:var(--elevation-0);border-radius:var(--radius-sm-token);"><strong>Elevation 0 · 6px</strong><span class="p25-body-sm">Flat badges &amp; inline tags</span></div>
+          <div class="elev-box" style="box-shadow:var(--elevation-1);border-radius:var(--radius-control);"><strong>Elevation 1 · 10px</strong><span class="p25-body-sm">Buttons, inputs &amp; resting cards</span></div>
+          <div class="elev-box" style="box-shadow:var(--elevation-2);border-radius:var(--radius-card);"><strong>Elevation 2 · 14px</strong><span class="p25-body-sm">Dropdowns, popovers &amp; card hover</span></div>
+          <div class="elev-box" style="box-shadow:var(--elevation-3);border-radius:var(--radius-xl-token);"><strong>Elevation 3 · 16px</strong><span class="p25-body-sm">Omnibox, modals &amp; drawers</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Buttons, Tabs & Semantic Badges -->
+    <section id="buttons" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">05 · Actions, Tabs &amp; Status Badges</p>
+          <h2 class="p25-h2">Button Hierarchy, Interactive States &amp; Real Workflow Badges</h2>
+        </div>
+      </div>
+      <div class="ds-panel-body">
+        <div>
+          <span class="p25-caption" style="display:block;margin-bottom:8px;font-weight:700;">Semantic Variants</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button type="button" class="p25-btn p25-btn-primary">Primary (Burgundy)</button>
+            <button type="button" class="p25-btn p25-btn-secondary">Secondary (Slate Blue)</button>
+            <button type="button" class="p25-btn p25-btn-outline">Outline</button>
+            <button type="button" class="p25-btn p25-btn-outline-slate">Outline Slate</button>
+            <button type="button" class="p25-btn p25-btn-ghost">Ghost Action</button>
+            <button type="button" class="p25-btn p25-btn-destructive">Destructive</button>
+            <button type="button" class="p25-btn p25-btn-primary" disabled>Disabled</button>
+          </div>
+        </div>
+        <div>
+          <span class="p25-caption" style="display:block;margin-bottom:8px;font-weight:700;">Control Height Scale &amp; Action Sizes (WCAG 2.2 AA Touch-Safe)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button type="button" class="p25-btn p25-btn-compact p25-btn-primary">Compact 36px</button>
+            <button type="button" class="p25-btn p25-btn-primary">Default 44px</button>
+            <button type="button" class="p25-btn p25-btn-lg p25-btn-primary">Large 48px</button>
+            <button type="button" class="p25-btn p25-btn-primary" style="min-height:var(--control-h-search);padding-inline:24px;">Search CTA 52px</button>
+            <button type="button" class="p25-btn p25-btn-outline" style="width:44px;padding:0;" aria-label="Icon action">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
+            <a href="#cards" class="p25-btn p25-btn-ghost" style="color:var(--text-link);text-decoration:underline;text-underline-offset:3px;">Link Action →</a>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="p25-badge p25-badge-success">✓ RERA Recorded</span>
+          <span class="p25-badge p25-badge-info">New Launch</span>
+          <span class="p25-badge p25-badge-brand">Featured</span>
+          <span class="p25-badge p25-badge-warning">Pending Verification</span>
+          <span class="p25-badge p25-badge-error">Rejected</span>
+          <span class="p25-badge p25-badge-neutral">Ready to Move</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Form Controls & Search Omnibox Foundation -->
+    <section id="forms" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">06 · Form Controls &amp; Search Tokens</p>
+          <h2 class="p25-h2">Accessible Inputs, +91 Phone Group, OTP, Slider &amp; Search Bar</h2>
+        </div>
+      </div>
+      <div class="ds-panel-body">
+        <div class="ref-2-col">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div><label for="f-name" class="p25-nav-label" style="display:block;margin-bottom:5px;">Full Name *</label><input id="f-name" class="p25-input" placeholder="e.g. Aarav Sharma" /></div>
+            <div><label for="f-phone" class="p25-nav-label" style="display:block;margin-bottom:5px;">Mobile / WhatsApp *</label><div class="phone-grp"><span class="phone-pre">+91</span><input id="f-phone" class="p25-input p25-tnum" placeholder="9876543210" /></div></div>
+            <div><label for="f-err" class="p25-nav-label" style="display:block;margin-bottom:5px;">Validation Error State</label><input id="f-err" class="p25-input" value="invalid@" aria-invalid="true" /><span style="font-size:12px;font-weight:600;color:var(--status-error);display:block;margin-top:4px;">Please enter a valid email address.</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <span class="p25-nav-label" style="display:block;margin-bottom:6px;">6-Digit SMS OTP Control</span>
+              <div class="otp-row" role="group" aria-label="6-digit OTP">
+                <input class="otp-box p25-tnum" value="4" maxlength="1" aria-label="Digit 1" />
+                <input class="otp-box p25-tnum" value="8" maxlength="1" aria-label="Digit 2" />
+                <input class="otp-box p25-tnum" value="2" maxlength="1" aria-label="Digit 3" />
+                <input class="otp-box p25-tnum" value="9" maxlength="1" aria-label="Digit 4" />
+                <input class="otp-box p25-tnum" value="1" maxlength="1" aria-label="Digit 5" />
+                <input class="otp-box p25-tnum" value="5" maxlength="1" aria-label="Digit 6" />
+              </div>
+            </div>
+            <div>
+              <label for="f-budget" class="p25-nav-label" style="display:block;margin-bottom:6px;">Budget Range Slider (INR): <span id="budgetRead" class="p25-tnum" style="color:var(--brand-slate-blue);">Up to ₹2.50 Cr</span></label>
+              <input id="f-budget" type="range" min="40" max="500" step="10" value="250" style="width:100%;accent-color:var(--brand-burgundy);" />
+            </div>
+            <div style="padding:12px;border-radius:var(--radius-xl-token);border:1px solid var(--border-default);background:var(--surface-warm-brand);">
+              <span class="p25-caption" style="display:block;margin-bottom:6px;font-weight:700;">Search Omnibox Token Reference</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input class="p25-input" style="flex:1;min-width:160px;" placeholder="City, locality, or project..." aria-label="Search reference" />
+                <button type="button" class="p25-btn p25-btn-primary">Search</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Property & Project Card References -->
+    <section id="cards" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">07 · Property &amp; Project Card Tokens</p>
+          <h2 class="p25-h2">Token-Driven Marketplace Card References (Illustrative Data)</h2>
+        </div>
+      </div>
+      <div class="ds-panel-body">
+        <div class="ref-2-col">
+          <article class="p25-surface-card" style="overflow:hidden;display:flex;flex-direction:column;">
+            <div class="p-media">
+              <img src="../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Residence Illustrative" />
+              <span class="p25-badge p25-badge-success" style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.96);">✓ RERA Recorded</span>
+              <button type="button" class="p-heart" id="demoHeartBtn" aria-label="Save property" aria-pressed="false">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </button>
+            </div>
+            <div style="padding:var(--card-padding);display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--brand-slate-blue);text-transform:uppercase;"><span>Residential · Apartment</span><span>Ready to Move</span></div>
+              <div style="display:flex;align-items:baseline;gap:8px;"><span class="p25-price">₹2.48 Cr</span><span class="p25-caption p25-tnum">₹15,500 / sq.ft.</span></div>
+              <h3 class="p25-h4">3 BHK Lake-View Residence, Whitefield</h3>
+              <p class="p25-body-sm">ITPL Main Road, Whitefield, Bengaluru · Illustrative</p>
+              <div style="padding-top:10px;margin-top:4px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="p25-body-sm" style="font-weight:700;color:var(--text-primary);">1,185 sq.ft. · 3 BHK · Direct Owner</span>
+                <button type="button" class="p25-btn p25-btn-compact p25-btn-primary">Details →</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="p25-surface-card" style="overflow:hidden;display:flex;flex-direction:column;">
+            <div class="p-media">
+              <img src="../../../public/images/properties/dlf-the-camellias.jpg" alt="Meridian Greens Project Illustrative" />
+              <span class="p25-badge p25-badge-info" style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.96);">New Launch · Project</span>
+            </div>
+            <div style="padding:var(--card-padding);display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--brand-slate-blue);text-transform:uppercase;"><span>New Project</span><span>Possession Dec 2028</span></div>
+              <span class="p25-price">₹1.35 – ₹2.95 Cr</span>
+              <h3 class="p25-h4">Meridian Greens Township (Illustrative)</h3>
+              <p class="p25-body-sm">Sarjapur Road, Bengaluru · By Sample Developers</p>
+              <div style="padding-top:10px;margin-top:4px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="p25-body-sm" style="font-weight:700;color:var(--text-primary);">2, 3 &amp; 4 BHK · 4 Towers · 12 Acres</span>
+                <button type="button" class="p25-btn p25-btn-compact p25-btn-secondary">Explore →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Loading Skeleton, Empty, Error & Motion Tokens -->
+    <section id="states" class="ds-panel">
+      <div class="ds-panel-head">
+        <div>
+          <p class="p25-eyebrow">08 · States &amp; Motion Tokens</p>
+          <h2 class="p25-h2">Skeletons, Actionable Empty/Error States &amp; Reduced Motion</h2>
+        </div>
+      </div>
+      <div class="ds-panel-body">
+        <div class="ref-3-col">
+          <div class="p25-surface-card" style="overflow:hidden;">
+            <div class="p25-skeleton" style="aspect-ratio:16/10;border-radius:0;"></div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+              <div class="p25-skeleton" style="height:14px;width:45%;"></div>
+              <div class="p25-skeleton" style="height:22px;width:55%;"></div>
+              <div class="p25-skeleton" style="height:16px;width:88%;"></div>
+            </div>
+          </div>
+          <div class="p25-surface-warm" style="border-radius:var(--radius-card);padding:20px;display:flex;flex-direction:column;justify-content:center;gap:8px;">
+            <strong class="p25-h4">No matching listings</strong>
+            <p class="p25-body-sm">Concise, actionable empty state without oversized stock illustrations.</p>
+            <button type="button" class="p25-btn p25-btn-compact p25-btn-outline-slate" style="align-self:flex-start;">Reset Filters</button>
+          </div>
+          <div style="border-radius:var(--radius-card);padding:20px;background:var(--status-error-background);border:1px solid #F4C4C0;display:flex;flex-direction:column;justify-content:center;gap:8px;">
+            <strong class="p25-h4" style="color:var(--status-error);">Unable to load listings</strong>
+            <p class="p25-body-sm" style="color:var(--text-primary);">Check your connection and retry safely without losing active filters.</p>
+            <button type="button" class="p25-btn p25-btn-compact p25-btn-destructive" style="align-self:flex-start;">Retry Search</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const stops = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    const renderScale = (mountId, prefix) => {
+      const style = getComputedStyle(document.documentElement);
+      document.getElementById(mountId).innerHTML = stops.map(s => {
+        const val = style.getPropertyValue(`--${prefix}-${s}`).trim();
+        return `<div class="scale-cell"><div class="scale-color" style="background:var(--${prefix}-${s})"></div><div class="scale-info"><strong>${s}</strong><div>${val}</div></div></div>`;
+      }).join("");
+    };
+    renderScale("burgundyScaleMount", "burgundy");
+    renderScale("slateScaleMount", "slate-blue");
+    renderScale("neutralScaleMount", "neutral");
+
+    const semantics = [
+      ["action-primary", "Primary Action"], ["action-secondary", "Secondary Action"],
+      ["text-primary", "Primary Ink"], ["text-muted", "Muted Ink"],
+      ["surface-warm-brand", "Warm Surface"], ["surface-selected", "Selected Surface"],
+      ["border-default", "Default Border"], ["border-strong-hex", "Input Border"],
+      ["status-success", "Success"], ["status-warning", "Warning"],
+      ["status-error", "Error"], ["status-info", "Info"],
+    ];
+    const rootStyle = getComputedStyle(document.documentElement);
+    document.getElementById("semanticMount").innerHTML = semantics.map(([tok, label]) => `
+      <div class="sem-item">
+        <div class="sem-dot" style="background:var(--${tok})"></div>
+        <div><strong style="font-size:12.5px;display:block;">${label}</strong><code style="font-size:11px;color:var(--text-muted);">--${tok}</code></div>
+      </div>
+    `).join("");
+
+    const spaces = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80];
+    document.getElementById("spacingMount").innerHTML = spaces.map(px => `
+      <div class="space-row"><code style="width:76px;font-weight:700;">${px}px</code><div class="space-bar" style="width:${Math.min(px * 2.2, 220)}px;"></div></div>
+    `).join("");
+
+    document.getElementById("f-budget").addEventListener("input", (e) => {
+      document.getElementById("budgetRead").textContent = `Up to ₹${(Number(e.target.value) / 100).toFixed(2)} Cr`;
+    });
+    document.getElementById("demoHeartBtn").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("aria-pressed") !== "true"));
+    });
+    document.getElementById("toggleMotionBtn").addEventListener("click", (e) => {
+      const on = document.body.classList.toggle("sim-reduced-motion");
+      e.currentTarget.textContent = `Reduced Motion: ${on ? "On" : "Off"}`;
+    });
+    document.querySelectorAll("[data-density]").forEach(btn => btn.addEventListener("click", () => {
+      const d = btn.dataset.density;
+      const box = document.getElementById("densityPreviewBox");
+      box.className = `density-demo p25-density-${d}`;
+      document.querySelectorAll("[data-density]").forEach(b => {
+        b.className = b === btn ? "p25-btn p25-btn-compact p25-btn-primary" : "p25-btn p25-btn-compact p25-btn-outline";
+      });
+    }));
+  </script>
+</body>
+</html>

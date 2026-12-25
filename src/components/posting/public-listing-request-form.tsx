@@ -143,7 +143,7 @@ export function PublicListingRequestForm({
             >
               Submit Another Property Request
             </Button>
-            <Button asChild variant="accent">
+            <Button asChild variant="primary">
               <Link href="/properties">Browse Live Properties</Link>
             </Button>
           </div>
@@ -158,7 +158,7 @@ export function PublicListingRequestForm({
       <Card className="border-border bg-surface shadow-elevated lg:col-span-8">
         <CardContent className="p-6 sm:p-8">
           <div className="mb-6 space-y-1.5 border-b border-border pb-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
               Assisted Property Onboarding
             </p>
             <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
@@ -204,8 +204,8 @@ export function PublicListingRequestForm({
                       onClick={() => setIntention(item.code)}
                       className={`rounded-xl border p-3 text-left transition ${
                         active
-                          ? "border-accent bg-accent-subtle/80 shadow-subtle"
-                          : "border-border bg-surface hover:bg-surface-muted/60"
+                          ? "border-primary bg-primary-subtle/60 ring-1 ring-primary shadow-subtle"
+                          : "border-border bg-surface hover:bg-warm/40"
                       }`}
                     >
                       <span className="block text-xs font-bold text-foreground sm:text-sm">
@@ -389,7 +389,7 @@ export function PublicListingRequestForm({
               </p>
               <Button
                 type="submit"
-                variant="accent"
+                variant="primary"
                 size="lg"
                 disabled={submitting}
                 className="gap-2 font-semibold"
@@ -416,7 +416,7 @@ export function PublicListingRequestForm({
         <Card className="border-border bg-surface shadow-subtle">
           <CardContent className="space-y-4 p-6">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle text-primary">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
@@ -463,22 +463,22 @@ export function PublicListingRequestForm({
             <p className="font-semibold text-foreground">Supported Property Categories</p>
             <ul className="space-y-2">
               <li className="flex items-center gap-2">
-                <Building2 className="h-3.5 w-3.5 text-accent" />
+                <Building2 className="h-3.5 w-3.5 text-primary" />
                 <span>Residential Apartments, Villas &amp; Builder Floors</span>
               </li>
               <li className="flex items-center gap-2">
-                <Building2 className="h-3.5 w-3.5 text-accent" />
+                <Building2 className="h-3.5 w-3.5 text-primary" />
                 <span>Commercial Offices, Retail &amp; Warehouses</span>
               </li>
               <li className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-accent" />
+                <MapPin className="h-3.5 w-3.5 text-primary" />
                 <span>Residential Plots, Land &amp; PG / Co-living</span>
               </li>
             </ul>
             <div className="border-t border-border pt-3">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
               >
                 <PhoneCall className="h-3.5 w-3.5" />
                 <span>Need direct assistance? Contact our support desk</span>

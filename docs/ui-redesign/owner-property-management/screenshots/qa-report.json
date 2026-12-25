@@ -1,0 +1,153 @@
+{
+  "baseUrl": "http://127.0.0.1:3098/design-system/showroom/owner-property-management",
+  "timestamp": "2026-12-17T02:10:47.766Z",
+  "captures": [
+    {
+      "file": "desktop/01-inventory-grid-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/02-inventory-list-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/03-inventory-action-menu-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/04-inventory-confirm-dialog-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/05-inventory-empty-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/06-inventory-error-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/07-inventory-skeleton-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/08-inventory-1920.png",
+      "viewport": "1920x1080",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/09-inventory-1366.png",
+      "viewport": "1366x768",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "desktop/10-inventory-1280.png",
+      "viewport": "1280x800",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "cockpit/11-cockpit-active-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "cockpit/12-cockpit-changes-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "cockpit/13-cockpit-lightbox-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "editor-media/14-media-manager-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "editor-media/15-live-preview-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "tablet/16-inventory-1024.png",
+      "viewport": "1024x768",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "tablet/17-cockpit-820.png",
+      "viewport": "820x1180",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "tablet/18-media-768.png",
+      "viewport": "768x1024",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "mobile/19-inventory-430.png",
+      "viewport": "430x932",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "mobile/20-inventory-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "mobile/21-inventory-filters-sheet-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "mobile/22-cockpit-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "mobile/23-media-360.png",
+      "viewport": "360x800",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "file": "mobile/24-inventory-320.png",
+      "viewport": "320x720",
+      "docOverflow": false,
+      "mainOverflow": false
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "brokenImages": []
+}

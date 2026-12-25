@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Home Loan EMI, Amortization & Prepayment Calculator | property25",
+  title: "Home Loan EMI, Amortization & Prepayment Calculator",
   description:
     "Calculate monthly Indian home loan EMI, principal vs interest breakdown, expandable monthly amortization schedule, and part-prepayment interest savings.",
   alternates: { canonical: "/resources/emi-calculator" },

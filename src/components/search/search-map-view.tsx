@@ -155,8 +155,8 @@ export function PropertyMapPreview({
       className="w-full max-w-[390px] overflow-hidden rounded-xl border border-border bg-surface shadow-modal"
     >
       {clusterPeers.length > 1 && onSelectPeer ? (
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-section/80 px-3 py-1.5">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-warm/70 px-3 py-1.5">
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
             {clusterPeers.length} here:
           </span>
           {clusterPeers.map((peer, idx) => (
@@ -167,8 +167,8 @@ export function PropertyMapPreview({
               className={cn(
                 "shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors",
                 peer.id === property.id
-                  ? "bg-primary text-white"
-                  : "bg-surface text-primary hover:bg-accent-subtle hover:text-accent"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-surface text-foreground hover:bg-primary-subtle hover:text-primary"
               )}
             >
               #{idx + 1} · {formatMapMarkerPriceLabel(peer)}
@@ -196,14 +196,14 @@ export function PropertyMapPreview({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center rounded bg-accent-subtle px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+            <span className="inline-flex items-center rounded bg-secondary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700">
               {purposeLabel} · {typeLabel}
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close property map preview"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-section hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -215,31 +215,31 @@ export function PropertyMapPreview({
             size="sm"
           />
 
-          <p className="line-clamp-1 font-display text-xs font-bold text-primary">
+          <p className="line-clamp-1 font-display text-xs font-bold text-foreground">
             <Link
               href={`/property/${property.slug}`}
-              className="hover:text-accent hover:underline"
+              className="hover:text-primary hover:underline"
             >
               {property.title}
             </Link>
           </p>
 
           <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
-            <MapPin className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+            <MapPin className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
             <span className="truncate">
               {property.location.locality}, {property.location.city}
             </span>
           </p>
 
           {specs.length > 0 ? (
-            <p className="truncate text-[11px] font-medium text-ink-slate">
+            <p className="truncate text-[11px] font-medium text-muted-foreground">
               {specs.map((s) => s.value).join(" · ")}
             </p>
           ) : null}
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-section/65 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-warm/55 px-3 py-2">
         {publicReadOnly && property.status === "ACTIVE" ? (
           <Button
             type="button"
@@ -247,7 +247,7 @@ export function PropertyMapPreview({
             size="sm"
             disabled
             title="Contact actions are locked during launch"
-            className="h-7 gap-1 border-border bg-section px-2.5 text-[11px] font-semibold text-muted-foreground"
+            className="h-7 gap-1 border-border bg-surface-muted px-2.5 text-[11px] font-semibold text-muted-foreground"
           >
             <LockKeyhole className="h-3 w-3" aria-hidden="true" />
             <span>Locked</span>
@@ -258,7 +258,7 @@ export function PropertyMapPreview({
             variant="outline"
             size="sm"
             onClick={() => onContactAdvertiser(property)}
-            className="h-7 gap-1 border-accent/30 bg-surface px-2.5 text-[11px] font-semibold text-accent hover:bg-accent-subtle"
+            className="h-7 gap-1 border-border bg-surface px-2.5 text-[11px] font-semibold text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
           >
             <MessageSquare className="h-3 w-3" aria-hidden="true" />
             <span>Enquire</span>
@@ -270,7 +270,7 @@ export function PropertyMapPreview({
         )}
         <Link
           href={`/property/${property.slug}`}
-          className="inline-flex h-7 items-center gap-1 rounded-md bg-accent px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-accent-hover"
+          className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           <span>View Details</span>
           <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -392,7 +392,7 @@ export function SearchMapView({
     return (
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8">
         <div className="mx-auto max-w-lg space-y-3 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-accent/20 bg-accent-subtle text-accent">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary-subtle text-primary">
             <MapIcon className="h-6 w-6" aria-hidden="true" />
           </div>
           <h2 className="font-display text-lg font-bold text-foreground">
@@ -405,7 +405,7 @@ export function SearchMapView({
           <div className="pt-2">
             <Button
               type="button"
-              variant="accent"
+              variant="primary"
               size="sm"
               onClick={onReturnToList}
             >
@@ -504,7 +504,7 @@ export function SearchMapView({
               onClick={handleClearAllSpatial}
               className="h-8 gap-1 rounded-full border-border bg-surface/95 px-3 text-[11px] font-semibold text-primary shadow-card backdrop-blur-sm hover:bg-section"
             >
-              <RotateCcw className="h-3 w-3 text-accent" aria-hidden="true" />
+              <RotateCcw className="h-3 w-3 text-primary" aria-hidden="true" />
               <span>
                 {activePolygon?.length
                   ? "Clear Drawn Area"
@@ -543,9 +543,9 @@ export function SearchMapView({
         data-testid="mobile-fullscreen-map"
         className="fixed inset-0 z-50 flex flex-col bg-surface pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2.5 shadow-subtle">
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/75 px-3.5 py-2.5 shadow-subtle">
           <div className="min-w-0">
-            <p className="truncate font-display text-sm font-bold text-primary">
+            <p className="truncate font-display text-sm font-bold text-foreground">
               {geocodedItems.length}{" "}
               {geocodedItems.length === 1 ? "Property" : "Properties"} on Map
             </p>
@@ -563,21 +563,21 @@ export function SearchMapView({
                   setFullscreenMobile(false);
                   onOpenMobileFilters();
                 }}
-                className="h-8 gap-1 px-2.5 text-xs"
+                className="h-9 gap-1 px-2.5 text-xs"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                 <span>Filters</span>
               </Button>
             ) : null}
             <Button
               type="button"
               size="sm"
-              variant="accent"
+              variant="primary"
               onClick={() => {
                 setFullscreenMobile(false);
                 onReturnToList();
               }}
-              className="h-8 gap-1 px-2.5 text-xs"
+              className="h-9 gap-1 px-3 text-xs"
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
               <span>List</span>
@@ -588,7 +588,7 @@ export function SearchMapView({
               variant="ghost"
               aria-label="Exit fullscreen map"
               onClick={() => setFullscreenMobile(false)}
-              className="h-8 w-8 p-0"
+              className="h-9 w-9 p-0"
             >
               <Minimize2 className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -603,10 +603,10 @@ export function SearchMapView({
   return (
     <div className="space-y-3" data-testid="search-map-view">
       {/* Map Status, Straight-Line Radius Control & Privacy Notice Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs shadow-subtle sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-warm/65 px-3.5 py-2.5 text-xs shadow-subtle sm:px-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Compass className="h-4 w-4 text-accent" aria-hidden="true" />
-          <span className="font-semibold text-primary">
+          <Compass className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />
+          <span className="font-semibold text-foreground">
             Showing {geocodedItems.length} geocoded{" "}
             {geocodedItems.length === 1 ? "listing" : "listings"}
             {distinctCities.length > 0
@@ -615,9 +615,9 @@ export function SearchMapView({
           </span>
           <Badge
             variant="outline"
-            className="gap-1 border-border bg-section text-[10px] font-medium text-muted-foreground"
+            className="gap-1 border-border bg-surface text-[10px] font-medium text-slate-blue-700"
           >
-            <Shield className="h-3 w-3 text-accent" aria-hidden="true" />
+            <Shield className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
             <span>Approximate locality pins · Privacy protected</span>
           </Badge>
         </div>
@@ -628,10 +628,14 @@ export function SearchMapView({
             <div className="relative">
               <Button
                 type="button"
-                variant={activeRadius ? "accent" : "outline"}
+                variant={activeRadius ? "primary" : "outline"}
                 size="sm"
                 onClick={() => setRadiusMenuOpen((prev) => !prev)}
-                className="h-7 gap-1 px-2.5 text-[11px]"
+                className={cn(
+                  "h-7 gap-1 px-2.5 text-[11px]",
+                  !activeRadius &&
+                    "border-border bg-surface text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
+                )}
                 aria-expanded={radiusMenuOpen}
               >
                 <CircleDot className="h-3 w-3" aria-hidden="true" />
@@ -656,8 +660,8 @@ export function SearchMapView({
                         className={cn(
                           "rounded-lg border px-2 py-1 text-[11px] font-semibold transition",
                           activeRadius?.radiusKm === km
-                            ? "border-accent bg-accent text-white"
-                            : "border-border bg-section text-primary hover:border-accent"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-surface-muted text-foreground hover:border-primary/40 hover:text-primary"
                         )}
                       >
                         {km} km
@@ -671,7 +675,7 @@ export function SearchMapView({
                         onClearRadius();
                         setRadiusMenuOpen(false);
                       }}
-                      className="mt-2 w-full rounded-md border border-border py-1 text-[11px] font-medium text-muted-foreground hover:bg-section hover:text-primary"
+                      className="mt-2 w-full rounded-md border border-border py-1 text-[11px] font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                     >
                       Clear Radius
                     </button>
@@ -758,8 +762,8 @@ export function SearchMapView({
                   className={cn(
                     "cursor-pointer rounded-xl border bg-surface p-3.5 transition-all duration-fast",
                     isSelected
-                      ? "border-accent bg-accent-subtle/30 shadow-card ring-1 ring-accent/30"
-                      : "border-border shadow-subtle hover:border-slate-300"
+                      ? "border-primary bg-primary-subtle/50 shadow-card ring-1 ring-primary/25"
+                      : "border-border shadow-subtle hover:border-slate-blue-300"
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -768,21 +772,21 @@ export function SearchMapView({
                       transactionType={property.transactionType}
                       size="sm"
                     />
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[10px] text-slate-blue-700">
                       {property.location.city}
                     </Badge>
                   </div>
-                  <p className="mt-1.5 line-clamp-1 font-display text-sm font-bold text-primary">
+                  <p className="mt-1.5 line-clamp-1 font-display text-sm font-bold text-foreground">
                     {property.title}
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                    <MapPin className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                    <MapPin className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
                     <span className="truncate">
                       {property.location.locality}, {property.location.city}
                     </span>
                   </p>
                   <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/60 pt-2">
-                    <span className="text-[11px] font-medium text-ink-slate">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                       {resolveCardSpecifications(property)
                         .slice(0, 2)
                         .map((s) => s.value)
@@ -791,7 +795,7 @@ export function SearchMapView({
                     <Link
                       href={`/property/${property.slug}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                     >
                       <span>Details</span>
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

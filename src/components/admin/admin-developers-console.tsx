@@ -12,15 +12,18 @@ import {
   PlusCircle,
   ShieldCheck,
 } from "lucide-react";
+import {
+  AdminFamilyStatusBadge,
+  AdminMetricCard,
+} from "@/components/admin/admin-enterprise-primitives";
+import { AdminPeopleSubnav } from "@/components/admin/people-management-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
 import {
   AdminDataTableToolbar,
   AdminEmptyState,
   AdminErrorState,
-  AdminKpiCard,
   AdminTableSkeleton,
 } from "@/components/admin/admin-primitives";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -85,12 +88,18 @@ const EMPTY_FORM: DeveloperFormState = {
   confirmDistinctFromSimilar: false,
 };
 
-export function AdminDevelopersConsole() {
-  const [items, setItems] = React.useState<AdminDeveloperDto[]>([]);
-  const [totalCount, setTotalCount] = React.useState(0);
+export function AdminDevelopersConsole({
+  initialItems,
+  skipShell = false,
+}: {
+  initialItems?: AdminDeveloperDto[];
+  skipShell?: boolean;
+} = {}) {
+  const [items, setItems] = React.useState<AdminDeveloperDto[]>(initialItems ?? []);
+  const [totalCount, setTotalCount] = React.useState(initialItems?.length ?? 0);
   const [q, setQ] = React.useState("");
   const [status, setStatus] = React.useState("ALL");
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(!initialItems);
   const [error, setError] = React.useState("");
   const [notice, setNotice] = React.useState("");
 
@@ -119,7 +128,13 @@ export function AdminDevelopersConsole() {
     }
   }, [q, status]);
 
+  const skipFirstRef = React.useRef(Boolean(initialItems));
+
   React.useEffect(() => {
+    if (skipFirstRef.current) {
+      skipFirstRef.current = false;
+      return;
+    }
     void loadDevelopers();
   }, [loadDevelopers]);
 
@@ -234,27 +249,10 @@ export function AdminDevelopersConsole() {
   const verifiedCount = items.filter((d) => d.status === "VERIFIED").length;
   const totalPublishedProjects = items.reduce((s, d) => s + d.publishedProjectsCount, 0);
 
-  return (
-    <AdminShell
-      title="Developers & Builders"
-      eyebrow="Project Ecosystem"
-      description="Manage verified real estate developer organizations, legal entity details, media branding, and live project associations."
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <Link href="/admin/projects">
-              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Projects</span>
-            </Link>
-          </Button>
-          <Button type="button" variant="accent" size="sm" onClick={openCreate} className="gap-1.5">
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Add Developer</span>
-          </Button>
-        </div>
-      }
-    >
+  const bodyContent = (
+    <>
       <div className="space-y-5">
+        <AdminPeopleSubnav active="builders" />
         {error ? (
           <AdminErrorState
             title="Developer operation failed"
@@ -274,24 +272,26 @@ export function AdminDevelopersConsole() {
         ) : null}
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-          <AdminKpiCard
+          <AdminMetricCard
             label="Total Developers"
             value={totalCount.toLocaleString("en-IN")}
-            detail="Registered developer organizations"
-            icon={Building2}
+            supportingText="Registered developer organizations"
+            icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
+            tone="brand"
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="Verified Developers"
             value={verifiedCount.toLocaleString("en-IN")}
-            detail="Eligible for public project pages"
-            icon={ShieldCheck}
+            supportingText="Eligible for public project pages"
+            icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
             tone="success"
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="Published Projects"
             value={totalPublishedProjects.toLocaleString("en-IN")}
-            detail="Computed strictly from live records"
-            icon={CheckCircle2}
+            supportingText="Computed strictly from live records"
+            icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+            tone="slate"
           />
         </div>
 
@@ -349,32 +349,30 @@ export function AdminDevelopersConsole() {
                   {items.map((dev) => (
                     <tr key={dev.id} className="hover:bg-section/40">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-primary">{dev.name}</p>
+                        <p className="font-semibold text-p25-neutral-900">{dev.name}</p>
                         {dev.legalName && dev.legalName !== dev.name ? (
-                          <p className="text-xs text-muted-foreground">Legal: {dev.legalName}</p>
+                          <p className="text-xs text-slate-blue-700">Legal: {dev.legalName}</p>
                         ) : null}
-                        <p className="font-mono text-[11px] text-muted-foreground">/{dev.slug}</p>
+                        <p className="font-mono text-[11px] text-slate-blue-600">
+                          /{dev.slug}
+                          {dev.reraRegistrationNo ? ` · RERA: ${dev.reraRegistrationNo}` : ""}
+                        </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
-                        <p className="font-medium">{dev.headquartersCity || "—"}</p>
+                      <td className="px-4 py-3 text-xs text-slate-blue-700">
+                        <p className="font-medium text-p25-neutral-900">{dev.headquartersCity || "—"}</p>
                         {dev.operatingCities.length > 0 ? (
-                          <p className="text-muted-foreground">
+                          <p className="text-slate-blue-700">
                             {dev.operatingCities.slice(0, 4).join(", ")}
                           </p>
                         ) : null}
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        <p className="font-semibold text-primary">
+                        <p className="font-semibold text-p25-neutral-900 tabular-nums">
                           {dev.publishedProjectsCount} published / {dev.totalProjectsCount} total
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <Badge
-                          variant={dev.status === "VERIFIED" ? "success" : "outline"}
-                          className="text-[11px]"
-                        >
-                          {dev.status}
-                        </Badge>
+                        <AdminFamilyStatusBadge status={dev.status} family="verification" />
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
@@ -563,7 +561,11 @@ export function AdminDevelopersConsole() {
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="accent" disabled={saving}>
+              <Button
+                type="submit"
+                disabled={saving}
+                className="bg-burgundy-700 text-white hover:bg-burgundy-800"
+              >
                 {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
                 <span>{form.id ? "Save Changes" : "Create Developer"}</span>
               </Button>
@@ -571,6 +573,39 @@ export function AdminDevelopersConsole() {
           </form>
         </DialogContent>
       </Dialog>
+    </>
+  );
+
+  if (skipShell) {
+    return bodyContent;
+  }
+
+  return (
+    <AdminShell
+      title="Builders & Developers"
+      eyebrow="People Management"
+      description="Manage verified real estate developer organizations, RERA registration identifiers where supplied, legal entity details, and live project associations."
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Link href="/admin/projects">
+              <Building2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+              <span>Projects</span>
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            onClick={openCreate}
+            className="gap-1.5 bg-burgundy-700 text-white hover:bg-burgundy-800"
+          >
+            <PlusCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Add Developer</span>
+          </Button>
+        </div>
+      }
+    >
+      {bodyContent}
     </AdminShell>
   );
 }

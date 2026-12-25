@@ -7,7 +7,7 @@ import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Report a Suspicious or Inaccurate Listing | property25 Trust & Safety",
+  title: { absolute: "Report a Suspicious or Inaccurate Listing | property25 Trust & Safety" },
   description:
     "Flag inaccurate property pricing, duplicate listings, unauthorized photographs, or policy violations on property25.",
   alternates: { canonical: "/report-listing" },

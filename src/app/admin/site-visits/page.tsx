@@ -17,6 +17,7 @@ export default async function AdminSiteVisitsPage() {
       <AdminCrmWorkspace
         initialData={overview}
         initialTab="visits"
+        activeSubnav="visits"
         title="Site Visit Operations & Verification"
         description="Monitor requested, confirmed, rescheduled, and completed site visits across all live listings."
       />

@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Gross & Net Rental Yield Calculator | property25",
+  title: "Gross & Net Rental Yield Calculator",
   description:
     "Calculate gross rental yield vs unlevered net rental yield in India with transparent vacancy, maintenance, municipal property tax, and optional acquisition cost assumptions.",
   alternates: { canonical: "/resources/rental-yield-calculator" },

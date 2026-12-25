@@ -486,10 +486,7 @@ describe("Prompt 08 Tests A-H: Property Detail Architecture, Privacy, Auth, Spec
       bedrooms: 2,
       price: 18_500_000,
     });
-    mockedPrisma.property.findMany
-      .mockResolvedValueOnce([relatedRow])
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([]);
+    mockedPrisma.property.findMany.mockResolvedValueOnce([relatedRow]);
 
     const res = await getRelatedRoute(
       new Request("http://localhost:3000/api/properties/luxury-3-bhk-indiranagar-bengaluru/related?limit=4"),
@@ -502,10 +499,7 @@ describe("Prompt 08 Tests A-H: Property Detail Architecture, Privacy, Auth, Spec
 
     // Direct helper verification
     const detailDto = await getPublicPropertyDetailBySlug("luxury-3-bhk-indiranagar-bengaluru");
-    mockedPrisma.property.findMany
-      .mockResolvedValueOnce([relatedRow])
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([]);
+    mockedPrisma.property.findMany.mockResolvedValueOnce([relatedRow]);
     const list = await getRelatedPropertiesForDetail(detailDto, 3);
     expect(list).toHaveLength(1);
     expect(mockedPrisma.property.findMany).toHaveBeenCalledWith(

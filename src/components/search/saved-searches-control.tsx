@@ -135,9 +135,14 @@ export function SavedSearchesControl({
 
   if (!isAuthenticated) {
     return (
-      <Button asChild variant="outline" size="sm" className="h-9 gap-1.5">
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        className="h-8 gap-1.5 rounded-lg border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-slate-blue-400 hover:bg-surface-muted/60"
+      >
         <Link href={`/login?redirectTo=${encodeURIComponent(currentUrl)}`}>
-          <BookmarkPlus className="h-4 w-4 text-accent" aria-hidden="true" />
+          <BookmarkPlus className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
           <span>Sign in to Save Search</span>
         </Link>
       </Button>
@@ -148,8 +153,13 @@ export function SavedSearchesControl({
     <div className="flex flex-wrap items-center gap-2">
       <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
         <DialogTrigger asChild>
-          <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5">
-            <BookmarkPlus className="h-4 w-4 text-accent" aria-hidden="true" />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 rounded-lg border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-slate-blue-400 hover:bg-surface-muted/60"
+          >
+            <BookmarkPlus className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
             <span>Save Search</span>
           </Button>
         </DialogTrigger>

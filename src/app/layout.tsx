@@ -1,5 +1,7 @@
+import * as React from "react";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { GlobalNavigationProgress } from "@/components/loading/navigation-progress";
 import { BRAND_ASSETS, BRAND_NAME } from "@/lib/constants/brand";
 import "@/styles/globals.css";
 
@@ -78,7 +80,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#110D10",
+  themeColor: "#1E2936",
 };
 
 export default function RootLayout({
@@ -89,6 +91,9 @@ export default function RootLayout({
   return (
     <html lang="en-IN" className={`${inter.variable} ${manrope.variable}`}>
       <body className="flex min-h-screen min-h-[100dvh] flex-col bg-background text-foreground font-sans antialiased">
+        <React.Suspense fallback={null}>
+          <GlobalNavigationProgress />
+        </React.Suspense>
         {children}
       </body>
     </html>

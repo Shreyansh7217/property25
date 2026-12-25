@@ -1,5 +1,10 @@
-import { DashboardSkeleton } from "@/components/ui/skeleton-patterns";
+import { OwnerRouteSkeleton } from "@/components/owner/owner-route-skeleton";
 
 export default function OwnerDashboardLoading() {
-  return <DashboardSkeleton metricCount={4} showChart tableRows={5} label="Loading owner dashboard..." />;
+  return (
+    <OwnerRouteSkeleton
+      variant="overview"
+      label="Loading your property owner dashboard..."
+    />
+  );
 }

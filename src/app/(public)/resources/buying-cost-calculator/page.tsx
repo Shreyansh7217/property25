@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Complete Property Buying Cost Breakdown Calculator | property25",
+  title: "Complete Property Buying Cost Breakdown Calculator",
   description:
     "Calculate total Indian property acquisition cost and required upfront cash across agreement price, verified state stamp duty and registration, brokerage, GST, and closing charges.",
   alternates: { canonical: "/resources/buying-cost-calculator" },

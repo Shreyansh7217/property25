@@ -2,20 +2,23 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Landmark, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronRight, Landmark, SlidersHorizontal } from "lucide-react";
 import {
   AssumptionDisclosure,
   CalculationErrorState,
   CalculatorActionBar,
   CalculatorResetButton,
+  CalculatorResultHero,
   CalculatorShell,
   HowThisWorksSection,
   NumericFieldWithSlider,
   type PropertyPrefillContext,
 } from "@/components/calculators/calculator-primitives";
 import {
+  AnnualPrincipalInterestChart,
   FinancialDonutChart,
   LoanBalanceCurveChart,
+  P25_CHART_COLORS,
 } from "@/components/calculators/financial-charts";
 import {
   calculateDetailedEmi,
@@ -33,6 +36,29 @@ import {
 const DEFAULT_PRINCIPAL = "7500000";
 const DEFAULT_RATE = "8.5";
 const DEFAULT_TENURE_YEARS = "20";
+
+const PRINCIPAL_PRESETS = [
+  { label: "₹30 L", value: "3000000" },
+  { label: "₹50 L", value: "5000000" },
+  { label: "₹75 L", value: "7500000" },
+  { label: "₹1 Cr", value: "10000000" },
+  { label: "₹2 Cr", value: "20000000" },
+] as const;
+
+const RATE_PRESETS = [
+  { label: "7.5%", value: "7.5" },
+  { label: "8.5%", value: "8.5" },
+  { label: "9.5%", value: "9.5" },
+  { label: "10.5%", value: "10.5" },
+] as const;
+
+const TENURE_YEAR_PRESETS = [
+  { label: "10 Yrs", value: "10" },
+  { label: "15 Yrs", value: "15" },
+  { label: "20 Yrs", value: "20" },
+  { label: "25 Yrs", value: "25" },
+  { label: "30 Yrs", value: "30" },
+] as const;
 
 export function EmiCalculatorClient({
   initialPrefill,
@@ -53,6 +79,9 @@ export function EmiCalculatorClient({
   const [startMonthIso, setStartMonthIso] = React.useState("");
   const [showAllYears, setShowAllYears] = React.useState(false);
   const [expandedYears, setExpandedYears] = React.useState<Record<number, boolean>>({});
+  const [scheduleChartMode, setScheduleChartMode] = React.useState<"BALANCE" | "ANNUAL_SPLIT">(
+    "BALANCE"
+  );
 
   // Prepayment scenario state
   const [prepayEnabled, setPrepayEnabled] = React.useState(false);
@@ -208,7 +237,9 @@ export function EmiCalculatorClient({
       if (nextUnit === "MONTHS") {
         setTenureRaw(String(Math.min(480, Math.round(parsedTenure.value * 12))));
       } else {
-        setTenureRaw(String(Math.max(1, Math.min(40, Math.round(parsedTenure.value / 12)))));
+        setTenureRaw(
+          String(Math.max(1, Math.min(40, Math.round(parsedTenure.value / 12))))
+        );
       }
     }
   };
@@ -236,7 +267,7 @@ export function EmiCalculatorClient({
         prepayByYear.set(row.year, row.closingBalanceInr);
       }
     }
-    const pts = [
+    return [
       {
         year: 0,
         baselineBalance: emiResult.principalAmountInr,
@@ -245,12 +276,9 @@ export function EmiCalculatorClient({
       ...emiResult.yearlySchedule.map((row) => ({
         year: row.year,
         baselineBalance: row.closingBalanceInr,
-        comparisonBalance: prepaymentResult
-          ? prepayByYear.get(row.year) ?? 0
-          : null,
+        comparisonBalance: prepaymentResult ? prepayByYear.get(row.year) ?? 0 : null,
       })),
     ];
-    return pts;
   }, [emiResult, prepaymentResult]);
 
   const displayedYears = emiResult
@@ -272,19 +300,22 @@ export function EmiCalculatorClient({
     <CalculatorShell
       activeHref="/resources/emi-calculator"
       badge="Home Loan Planning"
-      badgeIcon={<Landmark className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+      badgeIcon={<Landmark className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />}
       breadcrumbLabel="Home Loan EMI Calculator"
       title="Home Loan EMI, Amortization & Prepayment Calculator"
-      description="Estimate monthly reducing-balance home loan EMIs, visualize principal vs interest over time, inspect month-by-month repayment schedules, and model part-prepayments."
+      description="Estimate monthly reducing-balance home loan EMIs, compare principal vs interest share, inspect year-by-year amortization schedules, and model part-prepayment savings."
       prefill={initialPrefill}
       onClearPrefill={handleReset}
+      workspaceLayout="balanced"
       inputsSlot={
         <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-foreground">Loan Parameters</h2>
+              <h2 className="font-display text-lg font-bold text-foreground">
+                Loan Parameters
+              </h2>
               <p className="text-xs text-muted-foreground">
-                Type exact figures or drag sliders for instant updates
+                Enter exact values or drag sliders for instantaneous calculation
               </p>
             </div>
             <CalculatorResetButton onReset={handleReset} />
@@ -305,11 +336,14 @@ export function EmiCalculatorClient({
             compactDisplayMode="INR_COMPACT"
             error={parsedPrincipal.error}
             sliderAriaLabel="Loan Principal Slider"
+            presets={PRINCIPAL_PRESETS}
           />
 
           {prefillPrice ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-section/60 px-3 py-2 text-[11px]">
-              <span className="font-semibold text-muted-foreground">Quick LTV presets:</span>
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-warm/50 px-3.5 py-2.5 text-[11px]">
+              <span className="font-semibold text-foreground">
+                Listing price LTV presets ({formatIndianCompactInr(prefillPrice)}):
+              </span>
               {[
                 { label: "80% Loan", factor: 0.8 },
                 { label: "75% Loan", factor: 0.75 },
@@ -318,8 +352,10 @@ export function EmiCalculatorClient({
                 <button
                   key={preset.label}
                   type="button"
-                  onClick={() => setPrincipalRaw(String(Math.round(prefillPrice * preset.factor)))}
-                  className="rounded-lg border border-border bg-surface px-2.5 py-1 font-semibold text-primary transition hover:border-accent hover:text-accent"
+                  onClick={() =>
+                    setPrincipalRaw(String(Math.round(prefillPrice * preset.factor)))
+                  }
+                  className="rounded-md border border-border bg-surface px-2.5 py-1 font-semibold text-foreground transition hover:border-primary hover:text-primary"
                 >
                   {preset.label}
                 </button>
@@ -341,20 +377,21 @@ export function EmiCalculatorClient({
             sliderMaxLabel="18%"
             compactDisplayMode="PERCENT"
             error={parsedRate.error}
-            helperText="Assumes a constant fixed nominal annual rate. Adjust manually to test lender quotes."
+            helperText="Illustrative constant nominal annual rate — not a bank offer. Edit to test any lender quote."
             sliderAriaLabel="Interest Rate Slider"
+            presets={RATE_PRESETS}
           />
 
           {/* Tenure + Years/Months Toggle */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                 Tenure Unit
               </span>
               <div
                 role="group"
                 aria-label="Tenure unit"
-                className="inline-flex rounded-lg border border-border bg-section p-0.5"
+                className="inline-flex rounded-[10px] border border-border bg-section p-0.5"
               >
                 {(["YEARS", "MONTHS"] as const).map((unit) => (
                   <button
@@ -362,10 +399,10 @@ export function EmiCalculatorClient({
                     type="button"
                     aria-pressed={tenureUnit === unit}
                     onClick={() => handleTenureUnitSwitch(unit)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                       tenureUnit === unit
-                        ? "bg-primary text-white"
-                        : "text-muted-foreground hover:text-primary"
+                        ? "bg-primary text-white shadow-subtle"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {unit === "YEARS" ? "Years" : "Months"}
@@ -376,7 +413,9 @@ export function EmiCalculatorClient({
 
             <NumericFieldWithSlider
               id="emi-tenure"
-              label={tenureUnit === "YEARS" ? "Loan Tenure (Years)" : "Loan Tenure (Months)"}
+              label={
+                tenureUnit === "YEARS" ? "Loan Tenure (Years)" : "Loan Tenure (Months)"
+              }
               rawValue={tenureRaw}
               onRawChange={setTenureRaw}
               numericValue={parsedTenure.value}
@@ -388,6 +427,7 @@ export function EmiCalculatorClient({
               sliderMaxLabel={tenureUnit === "YEARS" ? "30 Yrs" : "360 Mos"}
               error={parsedTenure.error}
               sliderAriaLabel="Loan Tenure Slider"
+              presets={tenureUnit === "YEARS" ? TENURE_YEAR_PRESETS : undefined}
             />
           </div>
 
@@ -395,7 +435,7 @@ export function EmiCalculatorClient({
           <div className="space-y-1.5 border-t border-border pt-4">
             <label
               htmlFor="emi-start-month"
-              className="block text-xs font-semibold uppercase tracking-wider text-primary"
+              className="block text-[13px] font-semibold text-foreground"
             >
               Optional First EMI Month
             </label>
@@ -404,10 +444,10 @@ export function EmiCalculatorClient({
               type="month"
               value={startMonthIso}
               onChange={(e) => setStartMonthIso(e.target.value)}
-              className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm font-medium text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+              className="h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-sm font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
-            <p className="text-[11px] text-muted-foreground">
-              Adds calendar month labels (e.g., Jan 2027) to your repayment schedule.
+            <p className="text-[11.5px] text-muted-foreground">
+              Adds calendar month labels (e.g., Jan 2027) to the amortization schedule below.
             </p>
           </div>
         </div>
@@ -415,68 +455,62 @@ export function EmiCalculatorClient({
       resultsSlot={
         emiResult ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            {/* Primary EMI Hero Box */}
-            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
-                    Estimated Monthly EMI
-                  </p>
-                  <p
-                    data-testid="emi-monthly-value"
-                    className="mt-1.5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl"
-                  >
-                    {formatInrExact(emiResult.monthlyEmiInr)}
-                  </p>
-                  <p className="mt-1.5 text-xs text-slate-300">
-                    {formatTenureLabel(emiResult.totalMonths)} ({emiResult.totalMonths} monthly
-                    instalments) at {parsedRate.value}% p.a. fixed nominal rate
-                  </p>
-                </div>
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-inverse-foreground">
-                  Monthly Reducing Balance
-                </span>
-              </div>
-            </div>
+            {/* Primary EMI Hero Surface (Warm Ivory Creme + Burgundy Prime Typography) */}
+            <CalculatorResultHero
+              eyebrow="Estimated Monthly EMI"
+              value={formatInrExact(emiResult.monthlyEmiInr)}
+              valueTestId="emi-monthly-value"
+              badge="Monthly Reducing Balance"
+              subtitle={
+                <>
+                  {formatTenureLabel(emiResult.totalMonths)} ({emiResult.totalMonths}{" "}
+                  monthly instalments) at{" "}
+                  <strong className="font-semibold text-foreground">
+                    {parsedRate.value}% p.a.
+                  </strong>{" "}
+                  fixed nominal rate
+                </>
+              }
+            />
 
-            {/* 3 Summary Metrics */}
+            {/* 3 Financial Summary Metrics (Deep Slate + Slate Blue — Zero Rainbow Clutter) */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Principal
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-primary">
+                <p className="mt-1 font-display text-base font-bold text-foreground tabular-nums">
                   {formatInrExact(emiResult.principalAmountInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] font-medium text-primary tabular-nums">
                   {emiResult.principalSharePct}% of total
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Interest
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-amber-700">
+                <p className="mt-1 font-display text-base font-bold text-slate-blue-700 tabular-nums">
                   {formatInrExact(emiResult.totalInterestInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                   {emiResult.interestSharePct}% of total
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-warm/45 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Repayment
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-primary">
+                <p className="mt-1 font-display text-base font-extrabold text-foreground tabular-nums">
                   {formatInrExact(emiResult.totalRepaymentInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                   {formatIndianCompactInr(emiResult.totalRepaymentInr)}
                 </p>
               </div>
             </div>
 
-            {/* Accessible SVG Donut Chart */}
+            {/* Locked Property25 Brand Donut Chart (Burgundy Prime + Slate Blue) */}
             <FinancialDonutChart
               title="Loan Repayment Breakdown"
               centerLabel="Total Payable"
@@ -485,28 +519,24 @@ export function EmiCalculatorClient({
                 {
                   label: "Loan Principal",
                   value: emiResult.principalAmountInr,
-                  color: "#2563EB",
+                  color: P25_CHART_COLORS.primary,
                   sublabel: "Original borrowed amount",
                 },
                 {
                   label: "Total Interest",
                   value: emiResult.totalInterestInr,
-                  color: "#D97706",
-                  sublabel: `At ${parsedRate.value}% p.a. constant rate`,
+                  color: P25_CHART_COLORS.secondary,
+                  sublabel: `At ${parsedRate.value}% p.a. fixed nominal rate`,
                 },
               ]}
             />
 
-            {/* Loan Balance Curve (automatically overlays Prepayment when enabled!) */}
-            <LoanBalanceCurveChart
-              title="Remaining Loan Principal Curve"
-              baselineLabel="Standard Schedule"
-              comparisonLabel={prepaymentResult ? "With Prepayment" : undefined}
-              points={balancePoints}
-            />
-
-            <AssumptionDisclosure title="Fixed Nominal Rate & Rounding Assumption">
-              <p>{emiResult.assumptions.explanation}</p>
+            <AssumptionDisclosure title="Fixed Nominal Rate & Excluded Costs">
+              <p>
+                {emiResult.assumptions.explanation} Estimates assume the stated loan
+                amount, interest rate, and repayment period. Actual loan terms, processing
+                fees, insurance, and floating-rate resets may differ.
+              </p>
             </AssumptionDisclosure>
 
             <CalculatorActionBar
@@ -520,7 +550,80 @@ export function EmiCalculatorClient({
         )
       }
     >
-      {/* PHASE 11 — INTEGRATED PREPAYMENT SCENARIO PLANNER */}
+      {/* FULL-WIDTH REPAYMENT TRAJECTORY VISUALIZATION */}
+      {emiResult ? (
+        <section
+          aria-labelledby="repayment-trajectory-heading"
+          className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                Repayment Visualization
+              </p>
+              <h2
+                id="repayment-trajectory-heading"
+                className="mt-1 font-display text-xl font-bold text-foreground"
+              >
+                Loan Balance &amp; Yearly Payment Mix
+              </h2>
+            </div>
+            <div
+              role="group"
+              aria-label="Chart visualization mode"
+              className="inline-flex rounded-[10px] border border-border bg-section p-0.5 print:hidden"
+            >
+              <button
+                type="button"
+                aria-pressed={scheduleChartMode === "BALANCE"}
+                onClick={() => setScheduleChartMode("BALANCE")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  scheduleChartMode === "BALANCE"
+                    ? "bg-primary text-white shadow-subtle"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Remaining Balance
+              </button>
+              <button
+                type="button"
+                aria-pressed={scheduleChartMode === "ANNUAL_SPLIT"}
+                onClick={() => setScheduleChartMode("ANNUAL_SPLIT")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  scheduleChartMode === "ANNUAL_SPLIT"
+                    ? "bg-primary text-white shadow-subtle"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Principal vs Interest / Yr
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            {scheduleChartMode === "BALANCE" ? (
+              <LoanBalanceCurveChart
+                title="Remaining Loan Principal Curve"
+                baselineLabel="Standard Schedule"
+                comparisonLabel={prepaymentResult ? "With Prepayment" : undefined}
+                points={balancePoints}
+              />
+            ) : (
+              <AnnualPrincipalInterestChart
+                rows={emiResult.yearlySchedule.map((r) => ({
+                  year: r.year,
+                  label: r.label,
+                  principalPaidInr: r.principalPaidInr,
+                  interestPaidInr: r.interestPaidInr,
+                  closingBalanceInr: r.closingBalanceInr,
+                }))}
+              />
+            )}
+          </div>
+        </section>
+      ) : null}
+
+      {/* INTEGRATED PART-PREPAYMENT SCENARIO SIMULATOR */}
       {emiResult ? (
         <section
           aria-labelledby="prepayment-heading"
@@ -528,8 +631,8 @@ export function EmiCalculatorClient({
         >
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Part-Prepayment Scenario Simulator</span>
               </p>
               <h2
@@ -546,10 +649,10 @@ export function EmiCalculatorClient({
               type="button"
               aria-pressed={prepayEnabled}
               onClick={() => setPrepayEnabled((prev) => !prev)}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              className={`rounded-[10px] px-4 py-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 prepayEnabled
-                  ? "bg-primary text-white"
-                  : "border border-accent bg-accent-subtle text-accent hover:bg-accent hover:text-white"
+                  ? "bg-primary text-white shadow-subtle"
+                  : "border border-primary/35 bg-primary/5 text-primary hover:bg-primary hover:text-white"
               }`}
             >
               {prepayEnabled ? "Hide Prepayment Simulator" : "Model a Prepayment Scenario"}
@@ -567,7 +670,10 @@ export function EmiCalculatorClient({
                   numericValue={parsedOneTime.value}
                   prefix="₹"
                   sliderMin={0}
-                  sliderMax={Math.max(100_000, Math.round(emiResult.principalAmountInr * 0.5))}
+                  sliderMax={Math.max(
+                    100_000,
+                    Math.round(emiResult.principalAmountInr * 0.5)
+                  )}
                   sliderStep={50_000}
                   sliderMinLabel="₹0"
                   sliderMaxLabel={formatIndianCompactInr(
@@ -610,7 +716,7 @@ export function EmiCalculatorClient({
                 />
 
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-primary">
+                  <span className="block text-[13px] font-semibold text-foreground">
                     Prepayment Strategy
                   </span>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -635,11 +741,11 @@ export function EmiCalculatorClient({
                         onClick={() => setPrepayStrategy(opt.value)}
                         className={`rounded-xl border p-3 text-left transition ${
                           prepayStrategy === opt.value
-                            ? "border-accent bg-accent-subtle/60 text-primary"
-                            : "border-border bg-section/50 text-muted-foreground hover:border-slate-300"
+                            ? "border-primary bg-primary/5 text-foreground"
+                            : "border-border bg-surface text-muted-foreground hover:border-border-strong"
                         }`}
                       >
-                        <p className="text-xs font-bold text-primary">{opt.title}</p>
+                        <p className="text-xs font-bold text-foreground">{opt.title}</p>
                         <p className="mt-0.5 text-[11px]">{opt.desc}</p>
                       </button>
                     ))}
@@ -651,43 +757,44 @@ export function EmiCalculatorClient({
                 {prepaymentResult ? (
                   <>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                      <div className="rounded-xl border border-primary/25 bg-warm/70 p-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-blue-700">
                           Estimated Interest Saved
                         </p>
                         <p
                           data-testid="prepay-interest-saved"
-                          className="mt-1 font-display text-xl font-bold text-emerald-900"
+                          className="mt-1 font-display text-xl font-bold text-primary tabular-nums"
                         >
                           {formatInrExact(prepaymentResult.estimatedInterestSavedInr)}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-border bg-section p-4">
+                      <div className="rounded-xl border border-border bg-surface p-4">
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                           {prepayStrategy === "REDUCE_TENURE"
                             ? "Revised Tenure"
                             : "Revised Monthly EMI"}
                         </p>
-                        <p className="mt-1 font-display text-xl font-bold text-primary">
+                        <p className="mt-1 font-display text-xl font-bold text-foreground tabular-nums">
                           {prepayStrategy === "REDUCE_TENURE"
                             ? formatTenureLabel(prepaymentResult.revised.totalMonths)
                             : formatInrExact(prepaymentResult.revised.revisedMonthlyEmiInr)}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-emerald-700">
+                        <p className="mt-0.5 text-[11px] font-semibold text-slate-blue-700">
                           {prepayStrategy === "REDUCE_TENURE"
                             ? `${prepaymentResult.monthsSaved} months saved`
                             : `${formatInrExact(prepaymentResult.monthlyEmiReductionInr)}/mo lower`}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-border bg-section p-4">
+                      <div className="rounded-xl border border-border bg-surface p-4">
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                           Revised Total Interest
                         </p>
-                        <p className="mt-1 font-display text-xl font-bold text-primary">
+                        <p className="mt-1 font-display text-xl font-bold text-slate-blue-700 tabular-nums">
                           {formatInrExact(prepaymentResult.revised.totalInterestInr)}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          Down from {formatInrExact(prepaymentResult.original.totalInterestInr)}
+                        <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                          Down from{" "}
+                          {formatInrExact(prepaymentResult.original.totalInterestInr)}
                         </p>
                       </div>
                     </div>
@@ -695,51 +802,61 @@ export function EmiCalculatorClient({
                     {/* Before vs After Table */}
                     <div className="overflow-x-auto rounded-xl border border-border">
                       <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-                        <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <thead className="bg-warm/50 text-[11px] uppercase tracking-wider text-muted-foreground">
                           <tr>
-                            <th className="px-4 py-2.5 font-semibold text-primary">Metric</th>
-                            <th className="px-4 py-2.5 font-semibold text-primary">Before</th>
-                            <th className="px-4 py-2.5 font-semibold text-accent">
+                            <th className="px-4 py-2.5 font-semibold text-foreground">
+                              Metric
+                            </th>
+                            <th className="px-4 py-2.5 font-semibold text-foreground">
+                              Before
+                            </th>
+                            <th className="px-4 py-2.5 font-semibold text-primary">
                               After Prepayment
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-border/70">
+                        <tbody className="divide-y divide-border/70 tabular-nums">
                           <tr>
-                            <td className="px-4 py-2.5 font-medium text-primary">Monthly EMI</td>
-                            <td className="px-4 py-2.5">
+                            <td className="px-4 py-2.5 font-medium text-foreground">
+                              Monthly EMI
+                            </td>
+                            <td className="px-4 py-2.5 text-muted-foreground">
                               {formatInrExact(prepaymentResult.original.monthlyEmiInr)}
                             </td>
-                            <td className="px-4 py-2.5 font-semibold text-primary">
+                            <td className="px-4 py-2.5 font-semibold text-foreground">
                               {formatInrExact(prepaymentResult.revised.revisedMonthlyEmiInr)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="px-4 py-2.5 font-medium text-primary">Loan Duration</td>
-                            <td className="px-4 py-2.5">
+                            <td className="px-4 py-2.5 font-medium text-foreground">
+                              Loan Duration
+                            </td>
+                            <td className="px-4 py-2.5 text-muted-foreground">
                               {formatTenureLabel(prepaymentResult.original.totalMonths)}
                             </td>
-                            <td className="px-4 py-2.5 font-semibold text-primary">
+                            <td className="px-4 py-2.5 font-semibold text-foreground">
                               {formatTenureLabel(prepaymentResult.revised.totalMonths)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="px-4 py-2.5 font-medium text-primary">Total Interest</td>
-                            <td className="px-4 py-2.5 text-amber-700">
+                            <td className="px-4 py-2.5 font-medium text-foreground">
+                              Total Interest
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-blue-700">
                               {formatInrExact(prepaymentResult.original.totalInterestInr)}
                             </td>
-                            <td className="px-4 py-2.5 font-semibold text-emerald-700">
+                            <td className="px-4 py-2.5 font-bold text-primary">
                               {formatInrExact(prepaymentResult.revised.totalInterestInr)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="px-4 py-2.5 font-medium text-primary">
+                            <td className="px-4 py-2.5 font-medium text-foreground">
                               Total Cash Outflow
                             </td>
-                            <td className="px-4 py-2.5">
+                            <td className="px-4 py-2.5 text-muted-foreground">
                               {formatInrExact(prepaymentResult.original.totalRepaymentInr)}
                             </td>
-                            <td className="px-4 py-2.5 font-semibold text-primary">
+                            <td className="px-4 py-2.5 font-semibold text-foreground">
                               {formatInrExact(prepaymentResult.revised.totalRepaymentInr)}
                             </td>
                           </tr>
@@ -767,7 +884,7 @@ export function EmiCalculatorClient({
         </section>
       ) : null}
 
-      {/* PHASE 10 — EXPANDABLE ANNUAL + MONTHLY AMORTIZATION SCHEDULE */}
+      {/* EXPANDABLE ANNUAL + MONTHLY AMORTIZATION SCHEDULE */}
       {emiResult ? (
         <section
           aria-labelledby="amortization-heading"
@@ -775,14 +892,17 @@ export function EmiCalculatorClient({
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                Repayment Schedule
+              </p>
               <h2
                 id="amortization-heading"
-                className="font-display text-xl font-bold text-foreground"
+                className="mt-1 font-display text-xl font-bold text-foreground"
               >
                 Yearly &amp; Monthly Amortization Schedule
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Click any year row to expand monthly principal, interest, and closing balance breakdown.
+                Select any year row to expand month-by-month opening balance, EMI, principal, interest, and closing balance.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -790,7 +910,7 @@ export function EmiCalculatorClient({
                 <button
                   type="button"
                   onClick={() => setShowAllYears((prev) => !prev)}
-                  className="rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-primary transition hover:border-accent/40 hover:text-accent"
+                  className="rounded-[10px] border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-foreground transition hover:border-border-strong hover:bg-warm/50 hover:text-primary"
                 >
                   {showAllYears
                     ? "Show First 6 Years"
@@ -799,7 +919,7 @@ export function EmiCalculatorClient({
               ) : null}
               <Link
                 href="/resources/home-loan-comparison"
-                className="rounded-xl border border-border bg-section px-3.5 py-2 text-xs font-semibold text-primary transition hover:border-accent hover:text-accent"
+                className="rounded-[10px] border border-border bg-warm/50 px-3.5 py-2 text-xs font-semibold text-foreground transition hover:border-border-strong hover:text-primary"
               >
                 Compare Multiple Loan Offers →
               </Link>
@@ -808,22 +928,35 @@ export function EmiCalculatorClient({
 
           <div className="mt-5 overflow-x-auto rounded-xl border border-border">
             <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-              <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="bg-warm/55 text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 font-semibold text-primary">Period</th>
-                  <th className="px-4 py-3 font-semibold text-primary">Principal Paid</th>
-                  <th className="px-4 py-3 font-semibold text-primary">Interest Paid</th>
-                  <th className="px-4 py-3 font-semibold text-primary">Total Payment</th>
-                  <th className="px-4 py-3 font-semibold text-primary">Closing Balance</th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Period
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Opening Balance
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Total Payment
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-primary">
+                    Principal Paid
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-slate-blue-700">
+                    Interest Paid
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Closing Balance
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/70">
+              <tbody className="divide-y divide-border/70 tabular-nums">
                 {displayedYears.map((row) => {
                   const isOpen = Boolean(expandedYears[row.year]);
                   return (
                     <React.Fragment key={row.year}>
-                      <tr className="bg-surface hover:bg-section/60">
-                        <td className="px-4 py-3 font-semibold text-primary">
+                      <tr className="bg-surface transition-colors hover:bg-warm/30">
+                        <td className="whitespace-nowrap px-4 py-3 font-semibold text-foreground">
                           <button
                             type="button"
                             aria-expanded={isOpen}
@@ -833,26 +966,35 @@ export function EmiCalculatorClient({
                                 [row.year]: !prev[row.year],
                               }))
                             }
-                            className="inline-flex items-center gap-1.5 text-left font-semibold text-primary hover:text-accent"
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap text-left font-semibold text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             {isOpen ? (
-                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                              <ChevronDown
+                                className="h-3.5 w-3.5 text-slate-blue-700"
+                                aria-hidden="true"
+                              />
                             ) : (
-                              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              <ChevronRight
+                                className="h-3.5 w-3.5 text-slate-blue-700"
+                                aria-hidden="true"
+                              />
                             )}
                             <span>{row.label}</span>
                           </button>
                         </td>
-                        <td className="px-4 py-3 font-medium text-emerald-700">
-                          {formatInrExact(row.principalPaidInr)}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-amber-700">
-                          {formatInrExact(row.interestPaidInr)}
-                        </td>
                         <td className="px-4 py-3 text-muted-foreground">
+                          {formatInrExact(row.openingBalanceInr)}
+                        </td>
+                        <td className="px-4 py-3 text-foreground">
                           {formatInrExact(row.totalPaidInr)}
                         </td>
                         <td className="px-4 py-3 font-semibold text-primary">
+                          {formatInrExact(row.principalPaidInr)}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-slate-blue-700">
+                          {formatInrExact(row.interestPaidInr)}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-foreground">
                           {formatInrExact(row.closingBalanceInr)}
                         </td>
                       </tr>
@@ -860,19 +1002,24 @@ export function EmiCalculatorClient({
                         ? row.months.map((m) => (
                             <tr
                               key={m.monthNumber}
-                              className="bg-section/40 text-xs text-muted-foreground"
+                              className="bg-section/65 text-xs text-muted-foreground"
                             >
-                              <td className="py-2 pl-10 pr-4 font-medium text-primary">
+                              <td className="py-2 pl-10 pr-4 font-medium text-foreground">
                                 {m.periodLabel}
                               </td>
-                              <td className="px-4 py-2 text-emerald-700">
+                              <td className="px-4 py-2">
+                                {formatInrExact(m.openingBalanceInr)}
+                              </td>
+                              <td className="px-4 py-2">
+                                {formatInrExact(m.emiPaidInr)}
+                              </td>
+                              <td className="px-4 py-2 font-medium text-primary">
                                 {formatInrExact(m.principalPaidInr)}
                               </td>
-                              <td className="px-4 py-2 text-amber-700">
+                              <td className="px-4 py-2 text-slate-blue-700">
                                 {formatInrExact(m.interestPaidInr)}
                               </td>
-                              <td className="px-4 py-2">{formatInrExact(m.emiPaidInr)}</td>
-                              <td className="px-4 py-2 font-medium text-primary">
+                              <td className="px-4 py-2 font-semibold text-foreground">
                                 {formatInrExact(m.closingBalanceInr)}
                               </td>
                             </tr>
@@ -892,7 +1039,7 @@ export function EmiCalculatorClient({
         items={[
           {
             title: "Standard Reducing-Balance Formula",
-            body: "Monthly EMI = P × r × (1 + r)^n / ((1 + r)^n − 1), where P is loan principal, r is monthly nominal interest rate (annual rate / 12), and n is total monthly instalments. At 0% interest, EMI equals P / n.",
+            body: "Monthly EMI = P × r × (1 + r)^n / ((1 + r)^n − 1), where P is loan principal, r is monthly nominal interest rate (annual rate / 1200), and n is total monthly instalments. At 0% interest, EMI equals P / n.",
           },
           {
             title: "Early-Year Interest Weighting",

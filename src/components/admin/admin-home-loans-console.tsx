@@ -62,7 +62,7 @@ export function AdminHomeLoansOverview({
           </Link>
           <Link
             href="/admin/home-loans/applications"
-            className="inline-flex h-9 items-center rounded-lg bg-accent px-3 text-xs font-semibold text-accent-foreground hover:bg-brand-primary-hover"
+            className="inline-flex h-9 items-center rounded-lg bg-burgundy-700 px-3 text-xs font-semibold text-white hover:bg-burgundy-800"
           >
             Applications Queue
           </Link>

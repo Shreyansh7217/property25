@@ -1,0 +1,166 @@
+/* ==========================================================================
+ * Property25 — Component Visual Foundation Classes (Token-Driven, Framework-Safe)
+ * Shared by production Tailwind/React components and the live Design System Preview.
+ * ========================================================================== */
+
+/* ---- Standardized Button Visual Tokens ---- */
+.p25-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--control-h-default);
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans), -apple-system, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-quick) var(--motion-ease-standard),
+    border-color var(--motion-quick) var(--motion-ease-standard),
+    color var(--motion-quick) var(--motion-ease-standard),
+    box-shadow var(--motion-quick) var(--motion-ease-standard);
+}
+.p25-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.p25-btn:disabled,
+.p25-btn[aria-disabled="true"] {
+  background-color: var(--action-disabled);
+  color: var(--action-disabled-foreground);
+  border-color: var(--border-default);
+  cursor: not-allowed;
+}
+.p25-btn-compact { min-height: var(--control-h-compact); padding: 0 14px; font-size: 0.8125rem; }
+.p25-btn-lg { min-height: var(--control-h-large); padding: 0 22px; font-size: 0.9375rem; }
+.p25-btn-icon { width: var(--control-h-default); height: var(--control-h-default); padding: 0; flex-shrink: 0; }
+
+.p25-btn-primary { background-color: var(--action-primary); color: var(--action-primary-foreground); }
+.p25-btn-primary:hover:not(:disabled) { background-color: var(--action-primary-hover); }
+.p25-btn-primary:active:not(:disabled) { background-color: var(--action-primary-pressed); }
+
+.p25-btn-secondary { background-color: var(--action-secondary); color: var(--action-secondary-foreground); }
+.p25-btn-secondary:hover:not(:disabled) { background-color: var(--action-secondary-hover); }
+.p25-btn-secondary:active:not(:disabled) { background-color: var(--action-secondary-pressed); }
+
+.p25-btn-outline {
+  background-color: var(--action-outline);
+  color: var(--action-outline-foreground);
+  border-color: var(--border-default);
+}
+.p25-btn-outline:hover:not(:disabled) {
+  border-color: var(--border-interactive);
+  background-color: var(--slate-blue-100);
+  color: var(--brand-slate-blue);
+}
+
+.p25-btn-outline-slate {
+  background-color: var(--action-outline);
+  color: var(--brand-slate-blue);
+  border-color: var(--brand-slate-blue);
+}
+.p25-btn-outline-slate:hover:not(:disabled) { background-color: var(--slate-blue-100); }
+
+.p25-btn-ghost { background-color: transparent; color: var(--text-primary); }
+.p25-btn-ghost:hover:not(:disabled) { background-color: var(--surface-muted-neutral); color: var(--brand-burgundy); }
+
+.p25-btn-destructive { background-color: var(--status-error); color: var(--neutral-white); }
+.p25-btn-destructive:hover:not(:disabled) { background-color: #911B12; }
+
+/* ---- Form Control Visual Foundations ---- */
+.p25-input {
+  width: 100%;
+  min-height: var(--control-h-default);
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong-hex);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  transition: border-color var(--motion-quick), box-shadow var(--motion-quick);
+}
+.p25-input::placeholder { color: var(--text-muted); }
+.p25-input:hover:not(:disabled) { border-color: var(--border-interactive); }
+.p25-input:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring-shadow);
+}
+.p25-input[aria-invalid="true"] {
+  border-color: var(--status-error);
+  background-color: var(--status-error-background);
+}
+.p25-input:disabled {
+  background-color: var(--surface-muted-neutral);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* ---- Status Badges ---- */
+.p25-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+.p25-badge-neutral { background-color: var(--surface-muted-neutral); color: var(--text-primary); border-color: var(--border-default); }
+.p25-badge-brand { background-color: var(--surface-selected); color: var(--brand-burgundy); border-color: var(--burgundy-200); }
+.p25-badge-info { background-color: var(--status-info-background); color: var(--status-info); border-color: var(--slate-blue-200); }
+.p25-badge-success { background-color: var(--status-success-background); color: var(--status-success); border-color: #B7E4CE; }
+.p25-badge-warning { background-color: var(--status-warning-background); color: var(--status-warning); border-color: #F8D49D; }
+.p25-badge-error { background-color: var(--status-error-background); color: var(--status-error); border-color: #F4C4C0; }
+
+/* ---- Property Card Visual Foundation ---- */
+.p25-surface-card {
+  background-color: var(--card-surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--elevation-1);
+}
+.p25-surface-warm {
+  background-color: var(--surface-warm-brand);
+  border: 1px solid var(--border-default);
+}
+
+/* ---- Dimension-Stable Skeleton Shimmer ---- */
+@keyframes p25SkeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.p25-skeleton {
+  border-radius: var(--radius-md-token);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-background) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-background) 75%
+  );
+  background-size: 200% 100%;
+  animation: p25SkeletonShimmer 1.6s infinite linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .p25-skeleton { animation: none; }
+}
+
+/* ---- Visually Hidden Accessibility Utility ---- */
+.p25-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

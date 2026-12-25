@@ -12,12 +12,16 @@ import {
   CalculationErrorState,
   CalculatorActionBar,
   CalculatorResetButton,
+  CalculatorResultHero,
   CalculatorShell,
   HowThisWorksSection,
   NumericFieldWithSlider,
   type PropertyPrefillContext,
 } from "@/components/calculators/calculator-primitives";
-import { HorizontalComparisonBars } from "@/components/calculators/financial-charts";
+import {
+  HorizontalComparisonBars,
+  P25_CHART_COLORS,
+} from "@/components/calculators/financial-charts";
 import {
   formatIndianCompactInr,
   formatInrExact,
@@ -359,26 +363,21 @@ export function StampDutyCalculatorClient({
           <CalculationErrorState messages={errors} onReset={handleReset} />
         ) : result && result.status === "OFFICIAL_RULE_ESTIMATE" ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
-                  Estimated Statutory Government Charges ({result.jurisdiction.stateName})
-                </p>
-                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                  Verified Official Rule
-                </span>
-              </div>
-              <p
-                data-testid="stamp-duty-total"
-                className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl"
-              >
-                {formatInrExact(result.totalStatutoryEstimateInr ?? 0)}
-              </p>
-              <p className="mt-1 text-xs text-slate-300">
-                Computed on chargeable value of {formatInrExact(result.chargeableValueInr)} (
-                {formatIndianCompactInr(result.chargeableValueInr)})
-              </p>
-            </div>
+            <CalculatorResultHero
+              eyebrow={`Estimated Statutory Government Charges (${result.jurisdiction.stateName})`}
+              value={formatInrExact(result.totalStatutoryEstimateInr ?? 0)}
+              valueTestId="stamp-duty-total"
+              badge="Verified Official Rule"
+              subtitle={
+                <>
+                  Computed on chargeable value of{" "}
+                  <strong className="font-semibold text-foreground tabular-nums">
+                    {formatInrExact(result.chargeableValueInr)}
+                  </strong>{" "}
+                  ({formatIndianCompactInr(result.chargeableValueInr)})
+                </>
+              }
+            />
 
             {result.valuationWarning ? (
               <AssumptionDisclosure title="Chargeable Valuation Notice" tone="amber">
@@ -388,17 +387,17 @@ export function StampDutyCalculatorClient({
 
             {/* Separate Stamp Duty & Registration Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Stamp Duty Estimate
                 </p>
                 <p
                   data-testid="stamp-duty-amount"
-                  className="mt-1 font-display text-2xl font-bold text-primary"
+                  className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums"
                 >
                   {formatInrExact(result.stampDutyTotalInr ?? 0)}
                 </p>
-                <p className="mt-0.5 text-xs font-medium text-accent">
+                <p className="mt-0.5 text-xs font-semibold text-slate-blue-700 tabular-nums">
                   Effective {result.stampDutyEffectivePct}% of chargeable value
                 </p>
                 <ul className="mt-3 space-y-1.5 border-t border-border pt-2.5 text-xs">
@@ -411,7 +410,7 @@ export function StampDutyCalculatorClient({
                         {line.label}{" "}
                         <span className="text-[11px]">({line.rateDescription})</span>
                       </span>
-                      <span className="shrink-0 font-semibold text-primary">
+                      <span className="shrink-0 font-semibold text-foreground tabular-nums">
                         {formatInrExact(line.amountInr)}
                       </span>
                     </li>
@@ -419,13 +418,13 @@ export function StampDutyCalculatorClient({
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Registration Fee Estimate (Separate)
                 </p>
                 <p
                   data-testid="registration-fee-amount"
-                  className="mt-1 font-display text-2xl font-bold text-primary"
+                  className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums"
                 >
                   {formatInrExact(result.registrationFeeInr ?? 0)}
                 </p>
@@ -433,7 +432,7 @@ export function StampDutyCalculatorClient({
                   {result.registrationFeeBasis}
                 </p>
                 {result.registrationCapApplied ? (
-                  <p className="mt-2 inline-flex rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
+                  <p className="mt-2 inline-flex rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-[11px] font-semibold text-slate-blue-700">
                     Statutory ₹30,000 Maximum Cap Applied
                   </p>
                 ) : null}
@@ -441,15 +440,15 @@ export function StampDutyCalculatorClient({
             </div>
 
             {/* Source, Effective Date, Conditions & Exclusions */}
-            <div className="space-y-3 rounded-xl border border-border bg-section/60 p-4 text-xs">
+            <div className="space-y-3 rounded-xl border border-border bg-warm/35 p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold text-primary">Official Rule Citation &amp; Conditions</p>
+                <p className="font-semibold text-foreground">Official Rule Citation &amp; Conditions</p>
                 {result.jurisdiction.officialSourceUrl ? (
                   <a
                     href={result.jurisdiction.officialSourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                   >
                     <span>Verify on Official Portal</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -1124,31 +1123,31 @@ export function BuyingCostCalculatorClient({
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:grid-cols-2 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-warm/65 p-5 sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Illustrative Total Acquisition Cost
                 </p>
                 <p
                   data-testid="buying-cost-total"
-                  className="mt-1.5 font-display text-3xl font-bold text-white"
+                  className="mt-1.5 font-display text-3xl font-extrabold text-primary tabular-nums"
                 >
                   {formatInrExact(result.totalEstimatedAcquisitionCostInr)}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {result.hasExcludedUnavailableStatutory
                     ? "Excludes unverified state statutory duties (not ₹0)"
                     : formatIndianCompactInr(result.totalEstimatedAcquisitionCostInr)}
                 </p>
               </div>
-              <div className="border-t border-white/15 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
+              <div className="border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Estimated Upfront Cash Required
                 </p>
-                <p className="mt-1.5 font-display text-3xl font-bold text-white">
+                <p className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums">
                   {formatInrExact(result.estimatedUpfrontCashRequiredInr)}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Down payment ({formatIndianCompactInr(result.downPaymentOnPropertyInr)}) + closing charges
                 </p>
               </div>
@@ -1157,30 +1156,30 @@ export function BuyingCostCalculatorClient({
             {/* Detailed Line-by-Line Table with Source Badges */}
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-                <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-warm/55 text-[11px] uppercase tracking-wider text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3 font-semibold text-primary">Cost Component</th>
-                    <th className="px-4 py-3 font-semibold text-primary">Source Basis</th>
-                    <th className="px-4 py-3 text-right font-semibold text-primary">
+                    <th className="px-4 py-3 font-semibold text-foreground">Cost Component</th>
+                    <th className="px-4 py-3 font-semibold text-foreground">Source Basis</th>
+                    <th className="px-4 py-3 text-right font-semibold text-foreground">
                       Estimated Amount
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/70">
+                <tbody className="divide-y divide-border/70 tabular-nums">
                   {result.lineItems.map((item) => (
                     <tr key={item.id}>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-primary">{item.label}</p>
+                        <p className="font-semibold text-foreground">{item.label}</p>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">{item.note}</p>
                       </td>
                       <td className="px-4 py-3">
                         <SourceTagBadge tag={item.sourceTag} />
                       </td>
-                      <td className="px-4 py-3 text-right font-display font-bold text-primary">
+                      <td className="px-4 py-3 text-right font-display font-bold text-foreground">
                         {item.amountInr !== null ? (
                           formatInrExact(item.amountInr)
                         ) : (
-                          <span className="text-xs font-semibold text-amber-700">
+                          <span className="text-xs font-semibold text-amber-800">
                             Unavailable
                           </span>
                         )}
@@ -1199,14 +1198,14 @@ export function BuyingCostCalculatorClient({
                   label: "Estimated Upfront Cash (Down Payment + Known Closing Charges)",
                   value: result.estimatedUpfrontCashRequiredInr,
                   displayValue: formatInrExact(result.estimatedUpfrontCashRequiredInr),
-                  colorClass: "bg-primary",
+                  colorHex: P25_CHART_COLORS.primary,
                 },
                 {
                   id: "loan",
                   label: "Planned Home Loan Principal",
                   value: result.loanAmountInr,
                   displayValue: formatInrExact(result.loanAmountInr),
-                  colorClass: "bg-accent",
+                  colorHex: P25_CHART_COLORS.secondary,
                 },
               ]}
             />

@@ -17,41 +17,35 @@ import {
   ShieldAlert,
   Users,
 } from "lucide-react";
+import {
+  dispatchNotificationCountSync,
+  formatRelativeNotificationTime,
+  isSafeNotificationDestination,
+  NOTIFICATION_SYNC_EVENT,
+} from "@/components/customer-account/customer-account-utils";
 import type { NotificationItemDto } from "@/modules/notifications/service";
 import { cn } from "@/lib/utils/cn";
-
-function formatRelativeTime(isoString: string): string {
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
-  if (diffSec < 60) return "Just now";
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDay = Math.floor(diffHr / 24);
-  if (diffDay < 7) return `${diffDay}d ago`;
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "short" }).format(new Date(isoString));
-}
 
 function CategoryIcon({ category }: { category: string }) {
   switch (category) {
     case "PROPERTIES":
-      return <Building2 className="h-4 w-4 text-blue-600" aria-hidden="true" />;
+      return <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />;
     case "ENQUIRIES":
     case "LEADS":
-      return <MessageSquare className="h-4 w-4 text-emerald-600" aria-hidden="true" />;
+      return <MessageSquare className="h-4 w-4 text-success" aria-hidden="true" />;
     case "SITE_VISITS":
     case "FOLLOW_UPS":
-      return <CalendarClock className="h-4 w-4 text-amber-600" aria-hidden="true" />;
+      return <CalendarClock className="h-4 w-4 text-warning" aria-hidden="true" />;
     case "SAVED_SEARCHES":
-      return <Search className="h-4 w-4 text-indigo-600" aria-hidden="true" />;
+      return <Search className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />;
     case "AGENCY":
-      return <Users className="h-4 w-4 text-purple-600" aria-hidden="true" />;
+      return <Users className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />;
     case "SUPPORT":
-      return <LifeBuoy className="h-4 w-4 text-teal-600" aria-hidden="true" />;
+      return <LifeBuoy className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />;
     case "ACCOUNT":
-      return <ShieldAlert className="h-4 w-4 text-rose-600" aria-hidden="true" />;
+      return <ShieldAlert className="h-4 w-4 text-destructive" aria-hidden="true" />;
     default:
-      return <Bell className="h-4 w-4 text-slate-600" aria-hidden="true" />;
+      return <Bell className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />;
   }
 }
 
@@ -59,6 +53,8 @@ export interface GlobalNotificationBellProps {
   initialUnreadCount?: number;
   pollIntervalMs?: number;
   showDashboardLinks?: boolean;
+  notificationsHref?: string;
+  preferencesHref?: string;
   renderPopover?: (props: {
     trigger: React.ReactElement;
     panel: React.ReactNode;
@@ -71,12 +67,16 @@ export function GlobalNotificationBell({
   initialUnreadCount,
   pollIntervalMs = 45_000,
   showDashboardLinks = true,
+  notificationsHref = "/dashboard/notifications",
+  preferencesHref = "/dashboard/settings/notifications",
   renderPopover,
 }: GlobalNotificationBellProps) {
   const publicHeader = Boolean(renderPopover);
   const hasServerInitialCount = initialUnreadCount !== undefined;
   const [open, setOpen] = React.useState(false);
-  const [unreadCount, setUnreadCount] = React.useState<number>(initialUnreadCount ?? 0);
+  const [unreadCount, setUnreadCount] = React.useState<number>(
+    initialUnreadCount ?? 0
+  );
   const [items, setItems] = React.useState<NotificationItemDto[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [busyAction, setBusyAction] = React.useState(false);
@@ -94,6 +94,18 @@ export function GlobalNotificationBell({
       mountedRef.current = false;
       abortControllerRef.current?.abort();
     };
+  }, []);
+
+  // Cross-component unread synchronization from NotificationCenterWorkspace
+  React.useEffect(() => {
+    const onSync = (event: Event) => {
+      const detail = (event as CustomEvent<{ unreadCount?: number }>).detail;
+      if (typeof detail?.unreadCount === "number" && mountedRef.current) {
+        setUnreadCount(Math.max(0, detail.unreadCount));
+      }
+    };
+    window.addEventListener(NOTIFICATION_SYNC_EVENT, onSync);
+    return () => window.removeEventListener(NOTIFICATION_SYNC_EVENT, onSync);
   }, []);
 
   const fetchSummary = React.useCallback(async (showSpinner = false) => {
@@ -115,7 +127,8 @@ export function GlobalNotificationBell({
       });
       if (!mountedRef.current) return;
       if (res.ok) {
-        const readableRes = typeof res.clone === "function" ? res.clone() : res;
+        const readableRes =
+          typeof res.clone === "function" ? res.clone() : res;
         const body = await readableRes.json();
         if (mountedRef.current && body?.data) {
           setUnreadCount(Number(body.data.unreadCount ?? 0));
@@ -142,7 +155,7 @@ export function GlobalNotificationBell({
     }
   }, []);
 
-  // Controlled visibility-aware polling with exponential backoff on failures
+  // Visibility-aware polling with exponential backoff on failures
   React.useEffect(() => {
     if (!hasServerInitialCount) {
       void fetchSummary(false);
@@ -156,7 +169,10 @@ export function GlobalNotificationBell({
       const backoffMultiplier = Math.min(8, Math.pow(2, failureCountRef.current));
       const delay = pollIntervalMs * backoffMultiplier;
       timer = setTimeout(async () => {
-        if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        if (
+          typeof document !== "undefined" &&
+          document.visibilityState === "visible"
+        ) {
           await fetchSummary(false);
         }
         scheduleNext();
@@ -166,7 +182,10 @@ export function GlobalNotificationBell({
     scheduleNext();
 
     const handleVisibilityChange = () => {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "visible"
+      ) {
         void fetchSummary(false);
       }
     };
@@ -191,7 +210,10 @@ export function GlobalNotificationBell({
       if (e.key === "Escape") setOpen(false);
     };
     const onMouseDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -223,10 +245,14 @@ export function GlobalNotificationBell({
       if (res.ok) {
         setItems((prev) =>
           prev.map((item) =>
-            item.id === id ? { ...item, readAt: new Date().toISOString() } : item
+            item.id === id
+              ? { ...item, readAt: new Date().toISOString() }
+              : item
           )
         );
-        setUnreadCount((c) => Math.max(0, c - 1));
+        const nextCount = Math.max(0, unreadCount - 1);
+        setUnreadCount(nextCount);
+        dispatchNotificationCountSync(nextCount);
       } else {
         setActionError("Unable to mark notification as read.");
       }
@@ -244,8 +270,11 @@ export function GlobalNotificationBell({
       const res = await fetch("/api/notifications", { method: "PATCH" });
       if (res.ok) {
         const nowIso = new Date().toISOString();
-        setItems((prev) => prev.map((item) => ({ ...item, readAt: item.readAt ?? nowIso })));
+        setItems((prev) =>
+          prev.map((item) => ({ ...item, readAt: item.readAt ?? nowIso }))
+        );
         setUnreadCount(0);
+        dispatchNotificationCountSync(0);
       } else {
         setActionError("Unable to mark all notifications as read.");
       }
@@ -268,27 +297,29 @@ export function GlobalNotificationBell({
       aria-expanded={open}
       aria-haspopup="dialog"
       className={cn(
-        "relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        publicHeader && "size-11 rounded-md border-transparent text-supporting hover:bg-secondary-subtle",
+        "relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition hover:bg-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        publicHeader &&
+          "size-11 rounded-md border-transparent text-supporting hover:bg-secondary-subtle"
       )}
     >
       <Bell className="h-4 w-4" aria-hidden="true" />
       {unreadCount > 0 ? (
-        <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-primary px-1 text-[10px] font-bold text-white shadow-sm">
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground shadow-subtle">
           {unreadCount > 99 ? "99+" : unreadCount}
         </span>
       ) : null}
     </button>
   );
+
   const panel = (
-    <>
-      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+    <div className="property25-theme text-foreground">
+      <div className="flex items-center justify-between border-b border-border bg-warm/70 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="font-heading text-sm font-bold text-slate-900">
+          <span className="font-display text-sm font-bold text-foreground">
             Notifications
           </span>
           {unreadCount > 0 ? (
-            <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold text-brand-primary", publicHeader ? "bg-primary-subtle" : "bg-blue-100")}>
+            <span className="rounded-md border border-primary/20 bg-primary-subtle px-2 py-0.5 text-[11px] font-bold tabular-nums text-primary">
               {unreadCount} new
             </span>
           ) : null}
@@ -298,7 +329,7 @@ export function GlobalNotificationBell({
             type="button"
             disabled={busyAction}
             onClick={() => void handleMarkAllRead()}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline disabled:opacity-50"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
           >
             <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mark all read</span>
@@ -307,63 +338,83 @@ export function GlobalNotificationBell({
       </div>
 
       {actionError ? (
-        <div role="alert" className="border-b border-destructive/20 bg-destructive/10 px-4 py-2 text-[11px] font-medium text-destructive">
+        <div
+          role="alert"
+          className="border-b border-destructive/20 bg-destructive/10 px-4 py-2 text-[11px] font-medium text-destructive"
+        >
           {actionError}
         </div>
       ) : null}
 
-      <div className="max-h-[360px] divide-y divide-slate-100 overflow-y-auto">
+      <div className="max-h-[380px] divide-y divide-border overflow-y-auto">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-primary" />
+          <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
+            <Loader2
+              className="h-4 w-4 animate-spin text-primary"
+              aria-hidden="true"
+            />
             <span>Loading recent notifications...</span>
           </div>
         ) : items.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <Bell className="mx-auto h-7 w-7 text-slate-300" aria-hidden="true" />
-            <p className="mt-2 text-xs font-semibold text-slate-800">
+            <Bell
+              className="mx-auto h-7 w-7 text-muted-foreground/50"
+              aria-hidden="true"
+            />
+            <p className="mt-2 text-xs font-semibold text-foreground">
               No recent notifications
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
               Listing updates, enquiries, and site visit reminders appear here.
             </p>
           </div>
         ) : (
           items.map((item) => {
             const isUnread = !item.readAt;
+            const safeUrl = isSafeNotificationDestination(item.actionUrl)
+              ? item.actionUrl
+              : null;
+
             return (
               <div
                 key={item.id}
                 className={cn(
-                  "flex items-start gap-3 px-4 py-3 transition-colors",
-                  isUnread && (publicHeader ? "bg-primary-subtle/50" : "bg-blue-50/40"),
-                  !isUnread && (publicHeader ? "bg-surface hover:bg-surface-muted" : "bg-white hover:bg-slate-50"),
+                  "flex items-start gap-3 px-4 py-3.5 transition-colors",
+                  isUnread
+                    ? "bg-primary-subtle/35"
+                    : "bg-surface hover:bg-warm/40"
                 )}
               >
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100">
+                <div className="relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface">
                   <CategoryIcon category={item.category ?? "SYSTEM"} />
+                  {isUnread ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-surface"
+                    />
+                  ) : null}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-bold text-slate-900">
+                    <span className="truncate text-xs font-bold text-foreground">
                       {item.title}
                     </span>
-                    <span className={cn("shrink-0 text-[10px]", publicHeader ? "text-muted-foreground" : "text-slate-400")}>
-                      {formatRelativeTime(item.createdAt)}
+                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                      {formatRelativeNotificationTime(item.createdAt)}
                     </span>
                   </div>
-                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-600">
+                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
                     {item.body}
                   </p>
                   <div className="mt-2 flex items-center gap-3 text-[11px]">
-                    {item.actionUrl ? (
+                    {safeUrl ? (
                       <Link
-                        href={item.actionUrl}
+                        href={safeUrl}
                         onClick={() => {
                           if (isUnread) void handleMarkRead(item.id);
                           setOpen(false);
                         }}
-                        className="inline-flex items-center gap-1 font-semibold text-brand-primary hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
                       >
                         <span>Open</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -374,7 +425,7 @@ export function GlobalNotificationBell({
                         type="button"
                         disabled={busyAction}
                         onClick={() => void handleMarkRead(item.id)}
-                        className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-slate-800"
+                        className="inline-flex items-center gap-1 font-medium text-slate-blue-700 hover:text-foreground"
                       >
                         <Check className="h-3 w-3" aria-hidden="true" />
                         <span>Mark read</span>
@@ -388,24 +439,26 @@ export function GlobalNotificationBell({
         )}
       </div>
 
-      {showDashboardLinks && <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs">
-        <Link
-          href="/dashboard/notifications"
-          onClick={() => setOpen(false)}
-          className="font-bold text-brand-primary hover:underline"
-        >
-          View All Notifications
-        </Link>
-        <Link
-          href="/dashboard/settings/notifications"
-          onClick={() => setOpen(false)}
-          className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900"
-        >
-          <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Preferences</span>
-        </Link>
-      </div>}
-    </>
+      {showDashboardLinks ? (
+        <div className="flex items-center justify-between border-t border-border bg-warm/60 px-4 py-2.5 text-xs">
+          <Link
+            href={notificationsHref}
+            onClick={() => setOpen(false)}
+            className="font-bold text-primary underline-offset-4 hover:underline"
+          >
+            View All Notifications
+          </Link>
+          <Link
+            href={preferencesHref}
+            onClick={() => setOpen(false)}
+            className="inline-flex items-center gap-1 font-medium text-slate-blue-700 hover:text-foreground"
+          >
+            <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Preferences</span>
+          </Link>
+        </div>
+      ) : null}
+    </div>
   );
 
   if (renderPopover) {
@@ -423,15 +476,15 @@ export function GlobalNotificationBell({
   return (
     <div ref={containerRef} className="relative inline-block">
       {trigger}
-      {open && (
+      {open ? (
         <div
           role="dialog"
           aria-label="Recent notifications"
-          className="absolute right-0 z-50 mt-2 w-[340px] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:w-[380px]"
+          className="absolute right-0 z-50 mt-2 w-[360px] max-w-[92vw] overflow-hidden rounded-2xl border border-border bg-surface shadow-floating sm:w-[400px]"
         >
           {panel}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

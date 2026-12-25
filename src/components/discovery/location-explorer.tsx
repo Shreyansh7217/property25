@@ -18,6 +18,7 @@ import {
 } from "@/components/compare/compare-context";
 import { MAX_COMPARE_PROPERTIES } from "@/lib/compare/comparison-engine";
 import { CardContactAdvertiserModal } from "@/components/search/card-contact-modal";
+import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import type { PropertySummary } from "@/types";
 import type {
   DiscoveryCityItem,
@@ -119,16 +120,16 @@ export function LocationExplorer({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-accent">
-              <Compass className="h-4 w-4" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+              <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
               <span>{title}</span>
             </span>
             <Badge variant="outline" className="text-[10px] font-medium">
-              <Shield className="mr-1 h-3 w-3 text-accent" aria-hidden="true" />
+              <Shield className="mr-1 h-3 w-3 text-slate-blue-700" aria-hidden="true" />
               Privacy Protected
             </Badge>
           </div>
-          <p className="text-sm font-semibold text-primary">
+          <p className="text-sm font-semibold text-foreground">
             {[localityName, cityName, stateName, pincode ? `PIN ${pincode}` : null]
               .filter(Boolean)
               .join(" · ")}
@@ -162,8 +163,8 @@ export function LocationExplorer({
               </a>
             </Button>
           ) : null}
-          <Button asChild variant="accent" size="sm" className="gap-1.5">
-            <Link href={searchHref}>
+          <Button asChild variant="primary" size="sm" className="gap-1.5">
+            <Link href={searchHref} onClick={() => startNavigationProgress(searchHref)}>
               <span>View Matching Listings</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -210,21 +211,27 @@ export function RelatedLocations({
   if (items.length === 0) return null;
 
   return (
-    <section aria-label={heading} className="space-y-3">
-      <h2 className="font-display text-lg font-bold tracking-tight text-foreground">
+    <section aria-label={heading} className="space-y-3.5">
+      <h2 className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
         {heading}
       </h2>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {items.map((item) => (
           <Link
             key={item.id}
             href={item.href}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-primary shadow-subtle transition-colors hover:border-accent/40 hover:text-accent"
+            onClick={() => startNavigationProgress(item.href)}
+            className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs font-semibold text-foreground shadow-subtle transition-colors hover:border-primary/40 hover:bg-warm/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            <span>{item.name}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <MapPin
+                className="h-3.5 w-3.5 shrink-0 text-slate-blue-700 group-hover:text-primary"
+                aria-hidden="true"
+              />
+              <span className="truncate">{item.name}</span>
+            </span>
             {item.activePropertyCount > 0 ? (
-              <span className="rounded-full bg-section px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-primary tabular-nums">
                 {item.activePropertyCount}
               </span>
             ) : null}

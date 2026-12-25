@@ -7,7 +7,7 @@ import { FAQAccordion } from "@/components/home/faq-accordion";
 import { PropertyCard } from "@/components/property/property-card";
 import { CardContactAdvertiserModal } from "@/components/search/card-contact-modal";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils/cn";
 import type { PropertySummary } from "@/types";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
 
@@ -27,13 +27,29 @@ export function PropertyRelatedSection({
   const [contactProperty, setContactProperty] =
     React.useState<PropertySummary | null>(null);
 
+  const visibleItems = items.slice(0, config.relatedConfig.maxCards);
+  // Prevent single orphan card on row 2 when exactly 4 similar properties are returned
+  const gridColsClass =
+    visibleItems.length >= 4
+      ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4"
+      : visibleItems.length === 2
+        ? "grid-cols-1 md:grid-cols-2"
+        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+
   return (
-    <section id="related" aria-labelledby="related-heading" className="scroll-mt-24 space-y-5">
+    <section
+      id="related"
+      aria-labelledby="related-heading"
+      className="scroll-mt-32 space-y-6"
+    >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+            Continue Exploring
+          </p>
           <h2
             id="related-heading"
-            className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+            className="mt-1 font-display text-xl font-bold tracking-[-0.018em] text-foreground sm:text-2xl"
           >
             {config.headings.relatedHeading}
           </h2>
@@ -43,21 +59,26 @@ export function PropertyRelatedSection({
             </p>
           ) : null}
         </div>
-        <Button asChild size="sm" variant="outline" className="w-fit gap-1.5 bg-surface">
+        <Button
+          asChild
+          size="sm"
+          variant="outline"
+          className="w-fit gap-1.5 border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm/60"
+        >
           <Link
             href={`/properties?city=${encodeURIComponent(
               citySlugOrName.toLowerCase().replace(/\s+/g, "-")
             )}`}
           >
             <span>Browse All in {citySlugOrName}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
           </Link>
         </Button>
       </div>
 
-      {items.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {items.slice(0, config.relatedConfig.maxCards).map((item) => (
+      {visibleItems.length > 0 ? (
+        <div className={cn("grid gap-5", gridColsClass)}>
+          {visibleItems.map((item) => (
             <PropertyCard
               key={item.id}
               property={item}
@@ -72,16 +93,19 @@ export function PropertyRelatedSection({
           ))}
         </div>
       ) : (
-        <Card className="border-border bg-surface shadow-subtle">
-          <CardContent className="flex flex-col items-start justify-between gap-3 p-6 sm:flex-row sm:items-center">
-            <p className="text-sm text-muted-foreground">
-              {config.relatedConfig.emptyRelatedMessage}
-            </p>
-            <Button asChild size="sm" variant="outline" className="shrink-0">
-              <Link href="/properties">Explore Property Search</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-border bg-surface p-6 sm:flex-row sm:items-center">
+          <p className="text-sm text-muted-foreground">
+            {config.relatedConfig.emptyRelatedMessage}
+          </p>
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="shrink-0 border-border bg-surface text-foreground hover:bg-warm/60"
+          >
+            <Link href="/properties">Explore Property Search</Link>
+          </Button>
+        </div>
       )}
 
       <CardContactAdvertiserModal
@@ -116,28 +140,27 @@ export function PropertyFaqsAndCompliance({
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 border-t border-border pt-7">
       {showFaqs ? (
-        <Card className="border-border bg-surface shadow-subtle">
-          <CardHeader className="border-b border-border/70 pb-4">
-            <CardTitle className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              <HelpCircle className="h-5 w-5 text-accent" aria-hidden="true" />
-              <span>Frequently Asked Questions</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-5">
-            <FAQAccordion items={accordionItems} className="shadow-none" />
-          </CardContent>
-        </Card>
+        <section aria-labelledby="property-faq-heading" className="space-y-4">
+          <h2
+            id="property-faq-heading"
+            className="flex items-center gap-2 font-display text-xl font-bold tracking-[-0.018em] text-foreground sm:text-[23px]"
+          >
+            <HelpCircle className="h-5 w-5 text-slate-blue-700" aria-hidden="true" />
+            <span>Frequently Asked Questions</span>
+          </h2>
+          <FAQAccordion items={accordionItems} className="shadow-none" />
+        </section>
       ) : null}
 
       {showCompliance ? (
         <div
           role="note"
-          className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-muted-foreground shadow-subtle"
+          className="flex items-start gap-3 rounded-xl border border-border/80 bg-warm/35 p-4 text-xs leading-relaxed text-muted-foreground"
         >
           <ShieldAlert
-            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+            className="mt-0.5 h-4 w-4 shrink-0 text-slate-blue-700"
             aria-hidden="true"
           />
           <p>{config.complianceDisclaimer}</p>

@@ -872,8 +872,9 @@ describe("Prompt 12 Broker & Agency Management APIs & Security Controls", () => 
         _count: { enquiries: 2, savedBy: 4 },
       },
     ]);
+    const recentAnalyticsDate = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000);
     mockedPrisma.propertyAnalyticsDaily.findMany.mockResolvedValue([
-      { date: new Date("2026-11-15T00:00:00Z"), viewsCount: 12, uniqueViewsCount: 9, enquiriesCount: 1, favoritesCount: 2 },
+      { date: recentAnalyticsDate, viewsCount: 12, uniqueViewsCount: 9, enquiriesCount: 1, favoritesCount: 2 },
     ]);
     const analyticsRes = await brokerAnalyticsGet(
       new Request("http://localhost:3000/api/broker/analytics?rangeDays=30")

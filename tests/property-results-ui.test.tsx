@@ -222,7 +222,7 @@ describe("Prompt 07 Tests B, C, E & G: Results Grid/List, Pagination, CMS Overri
     expect(fetchSpy).not.toHaveBeenCalled();
 
     // Click Page 2 triggers paginated search query
-    fireEvent.click(screen.getByRole("button", { name: "2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
         expect.stringContaining("page=2"),

@@ -40,24 +40,29 @@ export function BudgetSelector({
   const brackets = isRental ? RENT_BUDGET_BRACKETS : BUY_BUDGET_BRACKETS;
 
   return (
-    <div className={cn("grid w-full min-w-0 grid-cols-2 gap-1.5 sm:w-[19rem]", className)}>
+    <div
+      className={cn(
+        "grid w-full min-w-0 shrink-0 grid-cols-2 gap-1.5 sm:w-[19.5rem] sm:min-w-[18.5rem]",
+        className,
+      )}
+    >
       <Select
         value={minBudget !== undefined ? String(minBudget) : "ANY"}
         onValueChange={(value) => {
           const parsed = value === "ANY" ? undefined : Number(value);
           onMinBudgetChange(
-            parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined
+            parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined,
           );
         }}
       >
         <SelectTrigger
           aria-label="Minimum Budget"
-          className="h-9 min-w-0 rounded-lg border-border bg-surface text-xs font-medium text-primary shadow-subtle transition-colors duration-fast hover:border-slate-300"
+          className="tnum h-9 min-h-0 min-w-0 rounded-lg border-border bg-surface px-2.5 text-xs font-semibold text-foreground shadow-subtle transition-colors duration-fast hover:border-border-strong"
         >
           <SelectValue placeholder="Min budget" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="ANY">No minimum</SelectItem>
+          <SelectItem value="ANY">Min budget</SelectItem>
           {brackets.map((bracket) => (
             <SelectItem key={bracket.value} value={String(bracket.value)}>
               From {bracket.label}
@@ -71,18 +76,18 @@ export function BudgetSelector({
         onValueChange={(value) => {
           const parsed = value === "ANY" ? undefined : Number(value);
           onMaxBudgetChange(
-            parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined
+            parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined,
           );
         }}
       >
         <SelectTrigger
           aria-label="Maximum Budget"
-          className="h-9 min-w-0 rounded-lg border-border bg-surface text-xs font-medium text-primary shadow-subtle transition-colors duration-fast hover:border-slate-300"
+          className="tnum h-9 min-h-0 min-w-0 rounded-lg border-border bg-surface px-2.5 text-xs font-semibold text-foreground shadow-subtle transition-colors duration-fast hover:border-border-strong"
         >
           <SelectValue placeholder="Max budget" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="ANY">No maximum</SelectItem>
+          <SelectItem value="ANY">Max budget</SelectItem>
           {brackets.map((bracket) => (
             <SelectItem key={bracket.value} value={String(bracket.value)}>
               Up to {bracket.label}

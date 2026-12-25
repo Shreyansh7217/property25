@@ -173,7 +173,7 @@ export default async function PublicLayout({
         </main>
         <React.Suspense fallback={null}>
           <LaunchWaitlistGate
-            enabled={waitlistMode && earlyAccessCampaign.enabled}
+            enabled={!isAdmin && earlyAccessCampaign.enabled}
             config={earlyAccessCampaign}
             cityOptions={[...new Set(initialCities.map((city) => city.name))]}
           />

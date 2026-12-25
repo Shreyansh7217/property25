@@ -2,25 +2,26 @@
 
 import * as React from "react";
 import Link from "next/link";
+import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
   Building2,
   Calendar,
-  Download,
+  ChevronLeft,
+  ChevronRight,
   Expand,
+  Home,
   Layers,
-  LockKeyhole,
-  MessageSquare,
-  Ruler,
+  Maximize2,
+  RotateCcw,
   X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
 import type {
   ProjectFloorPlanItemDto,
@@ -28,23 +29,43 @@ import type {
   ProjectUnitDto,
 } from "@/modules/discovery/service";
 import type { PropertySummary } from "@/types";
+import type { PossessionStatusValue } from "@/validations/search";
 
-interface NormalizedConfigRow {
+interface ConfigurationDisplayRow {
   id: string;
-  bhkKey: number | null;
-  configurationLabel: string;
-  areaBasis: string;
-  areaLabel: string;
+  bhk: number | null;
+  label: string;
+  unitOrSource: string;
+  carpetAreaSqft: number | null;
+  builtUpAreaSqft: number | null;
+  superBuiltUpAreaSqft: number | null;
+  priceInr: number | null;
   priceLabel: string;
   availabilityLabel: string;
-  availabilityTone: "success" | "warning" | "outline";
-  towerOrRefLabel: string | null;
+  availabilityVariant: "success" | "secondary" | "warning" | "outline";
+  facing: string | null;
+  floorLabel: string | null;
   floorPlanUrl: string | null;
   propertyHref: string | null;
-  sourceKind: "UNIT" | "LISTING";
 }
 
-function formatMonthYear(iso: string | null | undefined): string | null {
+const AVAILABILITY_META: Record<
+  ProjectUnitDto["availabilityStatus"],
+  { label: string; variant: "success" | "secondary" | "warning" | "outline" }
+> = {
+  AVAILABLE: { label: "Available", variant: "success" },
+  BOOKED: { label: "Booked", variant: "warning" },
+  SOLD: { label: "Sold", variant: "secondary" },
+  HOLD: { label: "On Hold", variant: "outline" },
+};
+
+const POSSESSION_LABELS: Record<PossessionStatusValue, string> = {
+  READY_TO_MOVE: "Ready to Move",
+  UNDER_CONSTRUCTION: "Under Construction",
+  NEW_LAUNCH: "New Launch",
+};
+
+function formatDateShort(iso: string | null): string | null {
   if (!iso) return null;
   try {
     return new Intl.DateTimeFormat("en-IN", {
@@ -57,155 +78,158 @@ function formatMonthYear(iso: string | null | undefined): string | null {
 }
 
 /**
- * Responsive Project Configurations & Pricing Section (UI-12 Phases 15 & 20)
- * - Cleanly distinguishes recorded developer Units and active linked Property listings.
- * - Never fabricates availability or pricing: displays "Price on Request" when price <= 0.
- * - Desktop structured table + Mobile compact stacked configuration cards.
+ * Interactive Configurations, Pricing & Unit Matrix Section (Property25 Phase 21)
+ * - Strictly displays real database Unit records and linked published Property listings.
+ * - Zero-price / missing-price rows honestly display "Price on Request".
+ * - Syncs selected configuration label + price with project enquiry & EMI calculator.
  */
 export function ProjectConfigurationsSection({
   projectName,
   units,
   linkedProperties,
   onSelectConfigurationForEnquiry,
+  onSelectConfigurationPrice,
 }: {
   projectName: string;
   units: readonly ProjectUnitDto[];
   linkedProperties: readonly PropertySummary[];
   onSelectConfigurationForEnquiry?: (configLabel: string) => void;
+  onSelectConfigurationPrice?: (priceInr: number | null) => void;
 }) {
-  const publicReadOnly = usePublicReadOnly();
-  const rows: NormalizedConfigRow[] = React.useMemo(() => {
-    const unitRows: NormalizedConfigRow[] = units.map((u) => {
-      const areaParts: string[] = [];
-      if (u.carpetAreaSqft > 0) {
-        areaParts.push(`${formatAreaSqft(u.carpetAreaSqft)} Carpet`);
-      }
-      if (u.superBuiltUpAreaSqft && u.superBuiltUpAreaSqft > 0) {
-        areaParts.push(`${formatAreaSqft(u.superBuiltUpAreaSqft)} Super Built-up`);
-      } else if (u.builtUpAreaSqft && u.builtUpAreaSqft > 0) {
-        areaParts.push(`${formatAreaSqft(u.builtUpAreaSqft)} Built-up`);
-      }
+  const [selectedBhk, setSelectedBhk] = React.useState<string>("ALL");
+  const [previewPlan, setPreviewPlan] = React.useState<{
+    title: string;
+    url: string;
+    subtitle: string;
+  } | null>(null);
+  const [previewZoomed, setPreviewZoomed] = React.useState(false);
 
-      const statusMap: Record<
-        ProjectUnitDto["availabilityStatus"],
-        { label: string; tone: "success" | "warning" | "outline" }
-      > = {
-        AVAILABLE: { label: "Available", tone: "success" },
-        HOLD: { label: "On Hold", tone: "warning" },
-        BOOKED: { label: "Booked", tone: "outline" },
-        SOLD: { label: "Sold", tone: "outline" },
+  const rows: ConfigurationDisplayRow[] = React.useMemo(() => {
+    const mappedUnits: ConfigurationDisplayRow[] = units.map((u) => {
+      const avail = AVAILABILITY_META[u.availabilityStatus] ?? {
+        label: u.availabilityStatus,
+        variant: "outline" as const,
       };
-
       return {
         id: `unit-${u.id}`,
-        bhkKey: u.bhkConfig,
-        configurationLabel: u.bhkConfig
-          ? `${u.bhkConfig} BHK Residence`
-          : `Unit ${u.unitNumber}`,
-        areaBasis: u.carpetAreaSqft > 0 ? "Carpet Area" : "Recorded Area",
-        areaLabel: areaParts.length > 0 ? areaParts.join(" · ") : "Area on request",
+        bhk: u.bhkConfig,
+        label: u.bhkConfig ? `${u.bhkConfig} BHK Residence` : "Residential Unit",
+        unitOrSource: u.towerName ? `${u.towerName} · Unit ${u.unitNumber}` : `Unit ${u.unitNumber}`,
+        carpetAreaSqft: u.carpetAreaSqft,
+        builtUpAreaSqft: u.builtUpAreaSqft,
+        superBuiltUpAreaSqft: u.superBuiltUpAreaSqft,
+        priceInr: u.basePrice && u.basePrice > 0 ? u.basePrice : null,
         priceLabel:
-          u.basePrice > 0
+          u.basePrice && u.basePrice > 0
             ? formatIndianPrice(u.basePrice).compactFormatted
             : "Price on Request",
-        availabilityLabel: statusMap[u.availabilityStatus].label,
-        availabilityTone: statusMap[u.availabilityStatus].tone,
-        towerOrRefLabel: u.towerName
-          ? `Tower ${u.towerName} · Unit ${u.unitNumber}`
-          : `Unit ${u.unitNumber}`,
+        availabilityLabel: avail.label,
+        availabilityVariant: avail.variant,
+        facing: u.facing ? u.facing.replaceAll("_", " ") : null,
+        floorLabel: typeof u.floorNumber === "number" ? `Floor ${u.floorNumber}` : null,
         floorPlanUrl: u.floorPlanUrl,
         propertyHref: null,
-        sourceKind: "UNIT",
       };
     });
 
-    const propRows: NormalizedConfigRow[] = linkedProperties.map((prop) => {
-      const configLabel = prop.bedrooms
-        ? `${prop.bedrooms} BHK ${prop.propertyType.replaceAll("_", " ")}`
-        : prop.propertyType.replaceAll("_", " ");
-      const areaBasis = prop.carpetAreaSqft
-        ? "Carpet Area"
-        : prop.plotAreaSqft
-          ? "Plot Area"
-          : prop.builtUpAreaSqft
-            ? "Built-up Area"
-            : prop.superBuiltUpAreaSqft
-              ? "Super Built-up"
-              : "Recorded Area";
-      const areaSqft =
-        prop.carpetAreaSqft ??
-        prop.plotAreaSqft ??
-        prop.builtUpAreaSqft ??
-        prop.superBuiltUpAreaSqft;
-
+    const mappedProperties: ConfigurationDisplayRow[] = linkedProperties.map((p) => {
+      const typeLabel = p.propertyType.replaceAll("_", " ");
       return {
-        id: `prop-${prop.id}`,
-        bhkKey: prop.bedrooms ?? null,
-        configurationLabel: configLabel,
-        areaBasis,
-        areaLabel: areaSqft ? `${formatAreaSqft(areaSqft)} (${areaBasis})` : "Area on request",
+        id: `prop-${p.id}`,
+        bhk: p.bedrooms ?? null,
+        label: p.bedrooms ? `${p.bedrooms} BHK ${typeLabel}` : typeLabel,
+        unitOrSource: p.referenceCode ? `Listing ${p.referenceCode}` : "Published Unit Listing",
+        carpetAreaSqft: p.carpetAreaSqft ?? null,
+        builtUpAreaSqft: p.builtUpAreaSqft ?? null,
+        superBuiltUpAreaSqft: p.plotAreaSqft ?? null,
+        priceInr: p.price > 0 ? p.price : null,
         priceLabel:
-          prop.price > 0
-            ? formatIndianPrice(prop.price).compactFormatted
-            : "Price on Request",
-        availabilityLabel: prop.status === "ACTIVE" ? "Active Listing" : prop.status,
-        availabilityTone: prop.status === "ACTIVE" ? "success" : "outline",
-        towerOrRefLabel: prop.referenceCode ? `Ref ${prop.referenceCode}` : null,
+          p.price > 0 ? formatIndianPrice(p.price).compactFormatted : "Price on Request",
+        availabilityLabel: "Published Listing",
+        availabilityVariant: "success",
+        facing: null,
+        floorLabel: null,
         floorPlanUrl: null,
-        propertyHref: `/property/${encodeURIComponent(prop.slug)}`,
-        sourceKind: "LISTING",
+        propertyHref: `/property/${encodeURIComponent(p.slug)}`,
       };
     });
 
-    return [...unitRows, ...propRows];
+    return [...mappedUnits, ...mappedProperties];
   }, [units, linkedProperties]);
 
-  const bhkFilters = React.useMemo(() => {
-    const unique = Array.from(
-      new Set(
-        rows
-          .map((r) => r.bhkKey)
-          .filter((b): b is number => typeof b === "number" && b > 0)
-      )
-    ).sort((a, b) => a - b);
-    return unique;
+  const bhkTabs = React.useMemo(() => {
+    const distinct = new Set<number>();
+    for (const row of rows) {
+      if (row.bhk && row.bhk > 0) distinct.add(row.bhk);
+    }
+    return Array.from(distinct).sort((a, b) => a - b);
   }, [rows]);
 
-  const [selectedBhk, setSelectedBhk] = React.useState<number | "ALL">("ALL");
-  const [previewPlanUrl, setPreviewPlanUrl] = React.useState<{
-    url: string;
-    label: string;
-  } | null>(null);
+  const filteredRows = React.useMemo(() => {
+    if (selectedBhk === "ALL") return rows;
+    const target = Number(selectedBhk);
+    return rows.filter((r) => r.bhk === target);
+  }, [rows, selectedBhk]);
 
-  if (rows.length === 0) return null;
-
-  const visibleRows =
-    selectedBhk === "ALL"
-      ? rows
-      : rows.filter((r) => r.bhkKey === selectedBhk);
+  if (rows.length === 0) {
+    return (
+      <section id="configurations" className="scroll-mt-32">
+        <Card className="border-border bg-surface shadow-subtle">
+          <CardHeader className="border-b border-border/70 pb-4">
+            <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Unit Configurations &amp; Pricing
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-5 sm:p-6">
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-border/80 bg-warm/50 p-5 sm:flex-row sm:items-center">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">
+                  Detailed unit schedule is available directly from the developer.
+                </p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Request the latest carpet-area sheet and configuration price list for{" "}
+                  {projectName}.
+                </p>
+              </div>
+              {onSelectConfigurationForEnquiry ? (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => onSelectConfigurationForEnquiry("Configuration & Price Sheet")}
+                  className="shrink-0 rounded-[10px] font-semibold"
+                >
+                  Request Price Sheet
+                </Button>
+              ) : null}
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+    );
+  }
 
   return (
     <section id="configurations" className="scroll-mt-32">
       <Card className="border-border bg-surface shadow-subtle">
         <CardHeader className="border-b border-border/70 pb-4">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                Configurations &amp; Transparent Pricing
+                Configurations, Areas &amp; Pricing
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
-                Verified configurations and active published units in {projectName}.
-                Prices reflect base quoted figures excluding statutory taxes unless noted.
+                Verified unit inventory and published residences recorded for {projectName}.
               </p>
             </div>
-            <Badge variant="secondary" className="w-fit text-xs font-semibold">
-              {rows.length} {rows.length === 1 ? "Configuration" : "Configurations"}
+            <Badge variant="secondary" className="text-xs font-semibold tabular-nums">
+              {filteredRows.length} {filteredRows.length === 1 ? "Record" : "Records"}
             </Badge>
           </div>
 
-          {bhkFilters.length > 1 ? (
+          {bhkTabs.length > 1 ? (
             <div
-              className="mt-3 flex flex-wrap items-center gap-2"
+              className="mt-3 flex flex-wrap items-center gap-1.5"
               role="tablist"
               aria-label="Filter configurations by BHK"
             >
@@ -214,87 +238,105 @@ export function ProjectConfigurationsSection({
                 role="tab"
                 aria-selected={selectedBhk === "ALL"}
                 onClick={() => setSelectedBhk("ALL")}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
                   selectedBhk === "ALL"
                     ? "border-primary bg-primary text-white"
-                    : "border-border bg-section text-primary hover:border-slate-300"
+                    : "border-border bg-surface text-foreground hover:border-slate-blue-400 hover:bg-warm/50"
                 }`}
               >
                 All ({rows.length})
               </button>
-              {bhkFilters.map((bhk) => (
+              {bhkTabs.map((b) => (
                 <button
-                  key={bhk}
+                  key={b}
                   type="button"
                   role="tab"
-                  aria-selected={selectedBhk === bhk}
-                  onClick={() => setSelectedBhk(bhk)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                    selectedBhk === bhk
+                  aria-selected={selectedBhk === String(b)}
+                  onClick={() => setSelectedBhk(String(b))}
+                  className={`rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    selectedBhk === String(b)
                       ? "border-primary bg-primary text-white"
-                      : "border-border bg-section text-primary hover:border-slate-300"
+                      : "border-border bg-surface text-foreground hover:border-slate-blue-400 hover:bg-warm/50"
                   }`}
                 >
-                  {bhk} BHK
+                  {b} BHK
                 </button>
               ))}
             </div>
           ) : null}
         </CardHeader>
 
-        <CardContent className="p-0 sm:p-6">
-          {/* Desktop / Tablet Table */}
-          <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[540px] text-left text-sm">
+        <CardContent className="p-5 sm:p-6">
+          {/* Desktop Structured Table */}
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[600px] text-left text-sm">
               <thead>
-                <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <th className="pb-3 pr-4">Configuration</th>
-                  <th className="pb-3 pr-4">Area Disclosure</th>
-                  <th className="pb-3 pr-4">Quoted Price</th>
-                  <th className="pb-3 pr-4">Status</th>
-                  <th className="pb-3 text-right">Actions</th>
+                <tr className="border-b border-border bg-warm/50 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <th className="px-3 py-2.5">Configuration</th>
+                  <th className="px-3 py-2.5">Area Breakdown</th>
+                  <th className="px-3 py-2.5">Quoted Price</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                {visibleRows.map((row) => (
-                  <tr key={row.id} className="transition-colors hover:bg-section/50">
-                    <td className="py-3.5 pr-4">
-                      <p className="font-semibold text-primary">
-                        {row.configurationLabel}
+                {filteredRows.map((row) => (
+                  <tr key={row.id} className="transition-colors hover:bg-warm/30">
+                    <td className="px-3 py-3.5 align-top">
+                      <p className="font-semibold text-foreground">{row.label}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {row.unitOrSource}
+                        {row.floorLabel ? ` · ${row.floorLabel}` : ""}
+                        {row.facing ? ` · ${row.facing} Facing` : ""}
                       </p>
-                      {row.towerOrRefLabel ? (
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          {row.towerOrRefLabel}
+                    </td>
+                    <td className="px-3 py-3.5 align-top text-xs text-muted-foreground tabular-nums">
+                      {row.carpetAreaSqft ? (
+                        <p className="font-semibold text-foreground">
+                          Carpet: {formatAreaSqft(row.carpetAreaSqft)}
                         </p>
                       ) : null}
+                      {row.builtUpAreaSqft ? (
+                        <p>Built-up: {formatAreaSqft(row.builtUpAreaSqft)}</p>
+                      ) : null}
+                      {!row.carpetAreaSqft && !row.builtUpAreaSqft && row.superBuiltUpAreaSqft ? (
+                        <p className="font-semibold text-foreground">
+                          Area: {formatAreaSqft(row.superBuiltUpAreaSqft)}
+                        </p>
+                      ) : null}
+                      {!row.carpetAreaSqft &&
+                      !row.builtUpAreaSqft &&
+                      !row.superBuiltUpAreaSqft ? (
+                        <span>Area on request</span>
+                      ) : null}
                     </td>
-                    <td className="py-3.5 pr-4 text-xs text-slate-700">
-                      {row.areaLabel}
-                    </td>
-                    <td className="py-3.5 pr-4 font-display text-sm font-bold text-primary">
+                    <td className="px-3 py-3.5 align-top font-display text-base font-bold text-foreground tabular-nums">
                       {row.priceLabel}
                     </td>
-                    <td className="py-3.5 pr-4">
-                      <Badge variant={row.availabilityTone} className="text-[11px]">
+                    <td className="px-3 py-3.5 align-top">
+                      <Badge variant={row.availabilityVariant} className="text-[11px]">
                         {row.availabilityLabel}
                       </Badge>
                     </td>
-                    <td className="py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
+                    <td className="px-3 py-3.5 text-right align-top">
+                      <div className="inline-flex flex-wrap items-center justify-end gap-2">
                         {row.floorPlanUrl ? (
                           <Button
                             type="button"
                             size="sm"
                             variant="outline"
-                            onClick={() =>
-                              setPreviewPlanUrl({
+                            onClick={() => {
+                              setPreviewZoomed(false);
+                              setPreviewPlan({
+                                title: `${row.label} — Floor Plan`,
+                                subtitle: `${row.unitOrSource}${row.carpetAreaSqft ? ` · ${formatAreaSqft(row.carpetAreaSqft)}` : ""}`,
                                 url: row.floorPlanUrl!,
-                                label: row.configurationLabel,
-                              })
-                            }
-                            className="h-8 text-xs"
+                              });
+                            }}
+                            className="h-8 gap-1 rounded-[8px] border-border text-xs text-foreground"
                           >
-                            Floor Plan
+                            <Expand className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
+                            <span>Floor Plan</span>
                           </Button>
                         ) : null}
                         {row.propertyHref ? (
@@ -302,31 +344,29 @@ export function ProjectConfigurationsSection({
                             asChild
                             size="sm"
                             variant="outline"
-                            className="h-8 gap-1 text-xs"
+                            className="h-8 gap-1 rounded-[8px] border-border text-xs text-foreground"
                           >
-                            <Link href={row.propertyHref}>
+                            <Link
+                              href={row.propertyHref}
+                              onClick={() => startNavigationProgress()}
+                            >
                               <span>View Unit</span>
                               <ArrowRight className="h-3 w-3" aria-hidden="true" />
                             </Link>
                           </Button>
                         ) : null}
-                        {publicReadOnly ? (
-                          <Button type="button" size="sm" variant="outline" disabled className="h-8 gap-1 text-xs">
-                            <LockKeyhole className="h-3 w-3" aria-hidden="true" />
-                            <span>Locked</span>
-                          </Button>
-                        ) : onSelectConfigurationForEnquiry ? (
+                        {onSelectConfigurationForEnquiry ? (
                           <Button
                             type="button"
                             size="sm"
-                            variant="accent"
-                            onClick={() =>
-                              onSelectConfigurationForEnquiry(row.configurationLabel)
-                            }
-                            className="h-8 gap-1 text-xs"
+                            variant="primary"
+                            onClick={() => {
+                              onSelectConfigurationPrice?.(row.priceInr);
+                              onSelectConfigurationForEnquiry(row.label);
+                            }}
+                            className="h-8 rounded-[8px] text-xs font-semibold"
                           >
-                            <MessageSquare className="h-3 w-3" aria-hidden="true" />
-                            <span>Enquire</span>
+                            Enquire
                           </Button>
                         ) : null}
                       </div>
@@ -337,71 +377,96 @@ export function ProjectConfigurationsSection({
             </table>
           </div>
 
-          {/* Mobile Compact Cards */}
-          <div className="divide-y divide-border/80 sm:hidden">
-            {visibleRows.map((row) => (
-              <div key={row.id} className="space-y-3 p-4">
+          {/* Mobile Stacked Configuration Cards */}
+          <div className="space-y-3 md:hidden">
+            {filteredRows.map((row) => (
+              <div
+                key={row.id}
+                className="space-y-3 rounded-xl border border-border bg-warm/35 p-4"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-display text-sm font-bold text-primary">
-                      {row.configurationLabel}
+                    <p className="font-display text-base font-bold text-foreground">
+                      {row.label}
                     </p>
-                    {row.towerOrRefLabel ? (
-                      <p className="text-[11px] text-muted-foreground">
-                        {row.towerOrRefLabel}
-                      </p>
-                    ) : null}
+                    <p className="text-xs text-muted-foreground">{row.unitOrSource}</p>
                   </div>
-                  <Badge variant={row.availabilityTone} className="shrink-0 text-[10px]">
+                  <Badge variant={row.availabilityVariant} className="text-[10px]">
                     {row.availabilityLabel}
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 rounded-xl border border-border/70 bg-section/60 p-3 text-xs">
-                  <div>
+                <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
+                  <div className="rounded-lg border border-border/70 bg-surface p-2.5">
                     <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {row.areaBasis}
+                      Price
                     </span>
-                    <span className="mt-0.5 block font-medium text-primary">
-                      {row.areaLabel}
+                    <span className="mt-0.5 block font-display text-sm font-bold text-foreground">
+                      {row.priceLabel}
                     </span>
                   </div>
-                  <div>
+                  <div className="rounded-lg border border-border/70 bg-surface p-2.5">
                     <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      Quoted Price
+                      Recorded Area
                     </span>
-                    <span className="mt-0.5 block font-display text-sm font-bold text-primary">
-                      {row.priceLabel}
+                    <span className="mt-0.5 block font-semibold text-foreground">
+                      {row.carpetAreaSqft
+                        ? formatAreaSqft(row.carpetAreaSqft)
+                        : row.builtUpAreaSqft
+                          ? formatAreaSqft(row.builtUpAreaSqft)
+                          : "On request"}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {row.floorPlanUrl ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setPreviewZoomed(false);
+                        setPreviewPlan({
+                          title: `${row.label} — Floor Plan`,
+                          subtitle: row.unitOrSource,
+                          url: row.floorPlanUrl!,
+                        });
+                      }}
+                      className="h-9 flex-1 gap-1 rounded-[8px] border-border bg-surface text-xs text-foreground"
+                    >
+                      <Expand className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                      <span>Floor Plan</span>
+                    </Button>
+                  ) : null}
                   {row.propertyHref ? (
                     <Button
                       asChild
                       size="sm"
                       variant="outline"
-                      className="min-h-[40px] flex-1 text-xs"
+                      className="h-9 flex-1 gap-1 rounded-[8px] border-border bg-surface text-xs text-foreground"
                     >
-                      <Link href={row.propertyHref}>View Unit Details</Link>
+                      <Link
+                        href={row.propertyHref}
+                        onClick={() => startNavigationProgress()}
+                      >
+                        <span>View Unit</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </Link>
                     </Button>
                   ) : null}
-                  {publicReadOnly ? (
-                    <Button type="button" size="sm" variant="outline" disabled className="min-h-[40px] flex-1 gap-1 text-xs">
-                      <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" /> Locked
-                    </Button>
-                  ) : onSelectConfigurationForEnquiry ? (
+                  {onSelectConfigurationForEnquiry ? (
                     <Button
                       type="button"
                       size="sm"
-                      variant="accent"
-                      onClick={() =>
-                        onSelectConfigurationForEnquiry(row.configurationLabel)
-                      }
-                      className="min-h-[40px] flex-1 text-xs font-semibold"
+                      variant="primary"
+                      onClick={() => {
+                        onSelectConfigurationPrice?.(row.priceInr);
+                        onSelectConfigurationForEnquiry(row.label);
+                      }}
+                      className="h-9 flex-1 rounded-[8px] text-xs font-semibold"
                     >
-                      Request Price Breakup
+                      Enquire
                     </Button>
                   ) : null}
                 </div>
@@ -411,49 +476,89 @@ export function ProjectConfigurationsSection({
         </CardContent>
       </Card>
 
-      {/* Quick Unit Floor Plan Modal */}
-      {previewPlanUrl ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Floor plan for ${previewPlanUrl.label}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setPreviewPlanUrl(null);
-          }}
-        >
-          <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface shadow-modal">
-            <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-              <p className="font-display text-sm font-bold text-primary">
-                Floor Plan — {previewPlanUrl.label}
-              </p>
-              <button
-                type="button"
-                onClick={() => setPreviewPlanUrl(null)}
-                aria-label="Close floor plan preview"
-                className="rounded-lg border border-border p-1.5 text-primary hover:bg-section"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-section p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewPlanUrl.url}
-                alt={`Floor plan for ${previewPlanUrl.label}`}
-                className="max-h-[65vh] max-w-full rounded-lg object-contain"
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {/* Accessible Radix Unit Floor Plan Preview Dialog */}
+      <Dialog.Root
+        open={Boolean(previewPlan)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPreviewPlan(null);
+            setPreviewZoomed(false);
+          }
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-inverse/85 backdrop-blur-sm" />
+          <Dialog.Content
+            aria-label={previewPlan?.title ?? "Floor plan preview"}
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border border-border bg-surface shadow-modal focus:outline-none"
+          >
+            {previewPlan ? (
+              <>
+                <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+                  <div className="min-w-0">
+                    <Dialog.Title className="truncate font-display text-base font-bold text-foreground">
+                      {previewPlan.title}
+                    </Dialog.Title>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {previewPlan.subtitle}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewZoomed((z) => !z)}
+                      aria-label={previewZoomed ? "Reset floor plan zoom" : "Zoom floor plan"}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-border bg-surface px-3 text-xs font-semibold text-foreground hover:bg-warm/50"
+                    >
+                      {previewZoomed ? (
+                        <>
+                          <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>100%</span>
+                        </>
+                      ) : (
+                        <>
+                          <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Zoom</span>
+                        </>
+                      )}
+                    </button>
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Close floor plan preview"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground hover:bg-section"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
+                  </div>
+                </div>
+                <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-warm/45 p-5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={previewPlan.url}
+                    alt={previewPlan.title}
+                    onClick={() => setPreviewZoomed((z) => !z)}
+                    className={`rounded-lg border border-border bg-surface object-contain transition-transform duration-300 ${
+                      previewZoomed
+                        ? "max-h-none scale-150 cursor-zoom-out"
+                        : "max-h-[66vh] cursor-zoom-in"
+                    }`}
+                  />
+                </div>
+              </>
+            ) : null}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
 }
 
 /**
- * Interactive Floor Plans Viewer (UI-12 Phase 17)
- * Renders strictly when genuine floor plan assets exist; cleanly returns null when none are recorded.
+ * Interactive Floor Plans Gallery Section with Radix Fullscreen Zoom & Prev/Next Viewer
+ * Strictly renders ONLY real uploaded floor plan assets. Returns null if none exist.
  */
 export function ProjectFloorPlansSection({
   projectName,
@@ -462,14 +567,47 @@ export function ProjectFloorPlansSection({
   projectName: string;
   floorPlans: readonly ProjectFloorPlanItemDto[];
 }) {
-  const [selectedId, setSelectedId] = React.useState(floorPlans[0]?.id ?? "");
-  const [zoomed, setZoomed] = React.useState(false);
-  const [modalOpen, setModalOpen] = React.useState(false);
+  const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
+  const [zoomScale, setZoomScale] = React.useState<number>(1);
 
-  if (floorPlans.length === 0) return null;
+  const count = floorPlans.length;
+  const activePlan =
+    activeIndex !== null && activeIndex >= 0 && activeIndex < count
+      ? floorPlans[activeIndex]!
+      : null;
 
-  const active =
-    floorPlans.find((fp) => fp.id === selectedId) ?? floorPlans[0]!;
+  const goPrev = React.useCallback(() => {
+    if (count <= 1) return;
+    setZoomScale(1);
+    setActiveIndex((prev) =>
+      prev === null ? 0 : prev === 0 ? count - 1 : prev - 1
+    );
+  }, [count]);
+
+  const goNext = React.useCallback(() => {
+    if (count <= 1) return;
+    setZoomScale(1);
+    setActiveIndex((prev) =>
+      prev === null ? 0 : prev === count - 1 ? 0 : prev + 1
+    );
+  }, [count]);
+
+  React.useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, goPrev, goNext]);
+
+  if (count === 0) return null;
 
   return (
     <section id="floor-plans" className="scroll-mt-32">
@@ -478,189 +616,201 @@ export function ProjectFloorPlansSection({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                Floor Plans &amp; Unit Layouts
+                Floor Plans &amp; Master Layouts
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
-                Submitted floor plan layouts for {projectName}. Verify final
-                carpet dimensions against sanctioned RERA drawings.
+                Published architectural plans uploaded for {projectName}. Click any layout to inspect fullscreen.
               </p>
             </div>
-            <Badge variant="outline" className="text-xs font-medium">
-              {floorPlans.length} {floorPlans.length === 1 ? "Plan" : "Plans"}
+            <Badge variant="outline" className="text-xs font-semibold tabular-nums">
+              {count} {count === 1 ? "Plan" : "Plans"}
             </Badge>
           </div>
-
-          {floorPlans.length > 1 ? (
-            <div
-              className="mt-3 flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="Select floor plan"
-            >
-              {floorPlans.map((plan) => (
-                <button
-                  key={plan.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active.id === plan.id}
-                  onClick={() => {
-                    setSelectedId(plan.id);
-                    setZoomed(false);
-                  }}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                    active.id === plan.id
-                      ? "border-primary bg-primary text-white"
-                      : "border-border bg-section text-primary hover:border-slate-300"
-                  }`}
-                >
-                  {plan.bhkLabel}
-                </button>
-              ))}
-            </div>
-          ) : null}
         </CardHeader>
 
-        <CardContent className="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-12">
-          <div className="relative overflow-hidden rounded-xl border border-border bg-section p-3 lg:col-span-8">
-            <div className="flex aspect-[16/10] items-center justify-center overflow-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={active.imageUrl}
-                alt={`${active.label} floor plan`}
-                className={`max-h-full max-w-full rounded-lg object-contain transition-transform duration-300 ${
-                  zoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
-                }`}
-                onClick={() => setZoomed((z) => !z)}
-              />
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-              <span className="text-[11px] text-muted-foreground">
-                {active.sourceNote}
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setZoomed((z) => !z)}
-                  className="h-8 gap-1 text-xs"
-                >
-                  {zoomed ? (
-                    <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{zoomed ? "Reset" : "Zoom"}</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setModalOpen(true)}
-                  className="h-8 gap-1 text-xs"
-                >
-                  <Expand className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Fullscreen</span>
-                </Button>
+        <CardContent className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-6">
+          {floorPlans.map((plan, idx) => (
+            <button
+              key={plan.id}
+              type="button"
+              onClick={() => {
+                setZoomScale(1);
+                setActiveIndex(idx);
+              }}
+              className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface text-left transition-all hover:border-border-strong hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-border bg-warm/45">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={plan.imageUrl}
+                  alt={plan.label}
+                  className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-[8px] border border-border bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-subtle">
+                  <Maximize2 className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
+                  <span>Inspect</span>
+                </span>
               </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between gap-4 rounded-xl border border-border/80 bg-section/60 p-4 lg:col-span-4">
-            <div className="space-y-3">
-              <Badge variant="secondary" className="text-xs font-semibold">
-                {active.bhkLabel}
-              </Badge>
-              <h3 className="font-display text-base font-bold text-foreground">
-                {active.label}
-              </h3>
-              {active.areaLabel ? (
-                <div className="flex items-center gap-2 text-xs text-slate-700">
-                  <Ruler className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>{active.areaLabel}</span>
+              <div className="space-y-1.5 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display text-sm font-bold text-foreground">
+                    {plan.label}
+                  </p>
+                  {plan.priceLabel ? (
+                    <span className="font-display text-xs font-bold text-primary tabular-nums">
+                      {plan.priceLabel}
+                    </span>
+                  ) : null}
                 </div>
-              ) : null}
-              {active.priceLabel ? (
-                <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Quoted Base Price
-                  </span>
-                  <span className="font-display text-lg font-bold text-primary">
-                    {active.priceLabel}
-                  </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                  {plan.bhkLabel ? (
+                    <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                      <Home className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
+                      {plan.bhkLabel}
+                    </span>
+                  ) : null}
+                  {plan.areaLabel ? <span>{plan.areaLabel}</span> : null}
                 </div>
-              ) : null}
-            </div>
-
-            <div className="space-y-2 border-t border-border/70 pt-3">
-              <Button asChild size="sm" variant="outline" className="w-full gap-1.5 text-xs">
-                <a href={active.imageUrl} target="_blank" rel="noopener noreferrer">
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Open High-Res Plan</span>
-                </a>
-              </Button>
-              {active.unitHref ? (
-                <Button asChild size="sm" variant="accent" className="w-full gap-1.5 text-xs">
-                  <Link href={active.unitHref}>
-                    <span>Inspect Unit Listing</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </Button>
-              ) : null}
-            </div>
-          </div>
+                {plan.sourceNote ? (
+                  <p className="text-[11px] text-muted-foreground">{plan.sourceNote}</p>
+                ) : null}
+              </div>
+            </button>
+          ))}
         </CardContent>
       </Card>
 
-      {modalOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Fullscreen floor plan ${active.label}`}
-          className="fixed inset-0 z-50 flex flex-col bg-slate-950/95 p-4 text-white backdrop-blur-sm"
-        >
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <p className="font-display text-sm font-bold">{active.label}</p>
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              aria-label="Close fullscreen floor plan"
-              className="rounded-lg border border-white/20 p-1.5 text-white hover:bg-white/10"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="flex flex-1 items-center justify-center overflow-auto py-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={active.imageUrl}
-              alt={`${active.label} fullscreen floor plan`}
-              className="max-h-[82vh] max-w-[94vw] rounded-lg object-contain"
-            />
-          </div>
-        </div>
-      ) : null}
+      {/* Accessible Radix Fullscreen Floor Plan Viewer with Zoom & Cycling */}
+      <Dialog.Root
+        open={Boolean(activePlan)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActiveIndex(null);
+            setZoomScale(1);
+          }
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-inverse/85 backdrop-blur-sm" />
+          <Dialog.Content
+            aria-label={activePlan?.label ?? "Floor plan viewer"}
+            aria-labelledby={undefined}
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-modal focus:outline-none"
+          >
+            {activePlan && activeIndex !== null ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+                  <div className="min-w-0">
+                    <Dialog.Title className="truncate font-display text-base font-bold text-foreground">
+                      {activePlan.label}
+                    </Dialog.Title>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      Plan {activeIndex + 1} of {count}
+                      {activePlan.areaLabel ? ` · ${activePlan.areaLabel}` : ""}
+                      {activePlan.priceLabel ? ` · ${activePlan.priceLabel}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setZoomScale((s) => Math.max(1, Number((s - 0.5).toFixed(1))))}
+                      disabled={zoomScale <= 1}
+                      aria-label="Zoom out floor plan"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground transition hover:bg-warm/50 disabled:opacity-40"
+                    >
+                      <ZoomOut className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoomScale((s) => Math.min(2, Number((s + 0.5).toFixed(1))))}
+                      disabled={zoomScale >= 2}
+                      aria-label="Zoom in floor plan"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground transition hover:bg-warm/50 disabled:opacity-40"
+                    >
+                      <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    {zoomScale > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => setZoomScale(1)}
+                        aria-label="Reset floor plan zoom"
+                        className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:bg-warm/50"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Reset</span>
+                      </button>
+                    ) : null}
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Close floor plan viewer"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground hover:bg-section"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
+                  </div>
+                </div>
+
+                <div className="relative flex flex-1 items-center justify-center overflow-auto bg-warm/45 p-5">
+                  {count > 1 ? (
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous floor plan"
+                      className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/95 text-foreground shadow-card hover:bg-surface"
+                    >
+                      <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activePlan.imageUrl}
+                    alt={activePlan.label}
+                    style={{ transform: `scale(${zoomScale})` }}
+                    className="max-h-[68vh] rounded-lg border border-border bg-surface object-contain transition-transform duration-200"
+                  />
+
+                  {count > 1 ? (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next floor plan"
+                      className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/95 text-foreground shadow-card hover:bg-surface"
+                    >
+                      <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+              </>
+            ) : null}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
 }
 
 /**
- * Towers & Blocks Presentation (UI-12 Phase 16)
- * - Displays real Tower records when populated.
- * - Falls back cleanly to a factual summary of recorded totalTowers/totalUnits without fabricating tower rows.
+ * Towers & Blocks Overview Section (Property25 Phase 21)
+ * Displays structured Tower records when populated, or honest scale summary when only counts exist.
  */
 export function ProjectTowersSection({
   projectName,
   towers,
   totalTowers,
   totalUnits,
+  totalAreaAcres,
 }: {
   projectName: string;
   towers: readonly ProjectTowerDto[];
   totalTowers?: number | null;
   totalUnits?: number | null;
+  totalAreaAcres?: number | null;
 }) {
-  if (towers.length === 0 && !totalTowers && !totalUnits) {
+  if (towers.length === 0 && !totalTowers && !totalUnits && !totalAreaAcres) {
     return null;
   }
 
@@ -674,109 +824,107 @@ export function ProjectTowersSection({
                 Towers, Blocks &amp; Development Scale
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
-                Structural layout recorded for {projectName}.
+                Documented structural breakdown of {projectName}.
               </p>
             </div>
             {totalTowers ? (
-              <Badge variant="outline" className="text-xs font-semibold">
+              <Badge variant="outline" className="text-xs font-semibold tabular-nums">
                 {totalTowers} {totalTowers === 1 ? "Tower" : "Towers"}
               </Badge>
             ) : null}
           </div>
         </CardHeader>
 
-        <CardContent className="p-5 sm:p-6">
+        <CardContent className="space-y-4 p-5 sm:p-6">
           {towers.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {towers.map((tower) => {
-                const possession = formatMonthYear(tower.possessionDate);
+                const possLabel = formatDateShort(tower.possessionDate);
                 return (
                   <div
                     key={tower.id}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-section/60 p-4"
+                    className="space-y-2.5 rounded-xl border border-border bg-warm/40 p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-slate-blue-700">
                           <Building2 className="h-4 w-4" aria-hidden="true" />
                         </div>
-                        <div>
-                          <h3 className="font-display text-sm font-bold text-foreground">
-                            {tower.name}
-                          </h3>
-                          <p className="text-xs text-muted-foreground">
-                            {tower.totalFloors}{" "}
-                            {tower.totalFloors === 1 ? "Floor" : "Floors"}
-                          </p>
-                        </div>
+                        <p className="font-display text-sm font-bold text-foreground">
+                          {tower.name}
+                        </p>
                       </div>
-                      <PropertyStatusBadge possessionStatus={tower.possessionStatus} />
+                      <Badge variant="outline" className="bg-surface text-[10px] font-semibold">
+                        {POSSESSION_LABELS[tower.possessionStatus]}
+                      </Badge>
                     </div>
 
-                    <dl className="grid grid-cols-2 gap-2 border-t border-border/70 pt-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                      {tower.totalFloors ? (
+                        <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                          <Layers className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          {tower.totalFloors} Floors
+                        </span>
+                      ) : null}
                       {tower.totalUnits ? (
-                        <div>
-                          <dt className="text-muted-foreground">Total Units</dt>
-                          <dd className="font-semibold text-primary">
-                            {tower.totalUnits.toLocaleString("en-IN")}
-                          </dd>
-                        </div>
+                        <span>{tower.totalUnits.toLocaleString("en-IN")} Total Units</span>
                       ) : null}
                       {tower.availableUnitCount > 0 ? (
-                        <div>
-                          <dt className="text-muted-foreground">Available Units</dt>
-                          <dd className="font-semibold text-emerald-700">
-                            {tower.availableUnitCount}
-                          </dd>
-                        </div>
+                        <span className="font-semibold text-primary">
+                          {tower.availableUnitCount} Recorded Available
+                        </span>
                       ) : null}
-                      {possession ? (
-                        <div className="col-span-2 flex items-center gap-1.5 text-muted-foreground">
-                          <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                          <span>Estimated Possession: {possession}</span>
-                        </div>
+                      {possLabel ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          Est. {possLabel}
+                        </span>
                       ) : null}
-                    </dl>
+                    </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="flex flex-col gap-4 rounded-xl border border-border/80 bg-section/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-5">
-                {totalTowers ? (
-                  <div className="flex items-center gap-2.5">
-                    <Building2 className="h-5 w-5 text-accent" aria-hidden="true" />
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                        Planned Towers / Blocks
-                      </p>
-                      <p className="font-display text-base font-bold text-primary">
-                        {totalTowers} {totalTowers === 1 ? "Tower" : "Towers"}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-                {totalUnits ? (
-                  <div className="flex items-center gap-2.5">
-                    <Layers className="h-5 w-5 text-accent" aria-hidden="true" />
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                        Total Residences
-                      </p>
-                      <p className="font-display text-base font-bold text-primary">
-                        {totalUnits.toLocaleString("en-IN")} Units
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-              <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                Individual tower floor-plate schedules will display here once
-                published by the developer.
-              </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
+              {totalTowers ? (
+                <div className="rounded-xl border border-border bg-warm/45 p-4">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Planned Towers
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-bold text-foreground">
+                    {totalTowers} {totalTowers === 1 ? "Tower" : "Towers"}
+                  </span>
+                </div>
+              ) : null}
+              {totalUnits ? (
+                <div className="rounded-xl border border-border bg-warm/45 p-4">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Total Residences
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-bold text-foreground">
+                    {totalUnits.toLocaleString("en-IN")} Units
+                  </span>
+                </div>
+              ) : null}
+              {totalAreaAcres ? (
+                <div className="rounded-xl border border-border bg-warm/45 p-4">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Land Parcel
+                  </span>
+                  <span className="mt-1 block font-display text-lg font-bold text-foreground">
+                    {totalAreaAcres} Acres
+                  </span>
+                </div>
+              ) : null}
             </div>
           )}
+
+          {towers.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Individual tower floor-plate schedules will display here once published by the developer.
+            </p>
+          ) : null}
         </CardContent>
       </Card>
     </section>

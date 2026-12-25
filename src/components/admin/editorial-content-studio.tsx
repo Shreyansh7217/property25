@@ -1014,7 +1014,7 @@ export function EditorialContentStudio({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
             >
               Save Category
             </button>
@@ -1028,7 +1028,7 @@ export function EditorialContentStudio({
               {categories.map((c) => (
                 <div key={c.id} className="flex items-center justify-between py-3 text-xs">
                   <div>
-                    <span className="rounded bg-blue-50 px-2 py-0.5 font-bold text-brand-primary">
+                    <span className="rounded bg-burgundy-50 px-2 py-0.5 font-bold text-burgundy-700">
                       {c.contentType}
                     </span>
                     <span className="ml-2 font-bold text-slate-900">{c.name}</span>
@@ -1071,7 +1071,7 @@ export function EditorialContentStudio({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
             >
               Save Tag
             </button>
@@ -1140,7 +1140,7 @@ export function EditorialContentStudio({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
             >
               Publish FAQ Entry
             </button>

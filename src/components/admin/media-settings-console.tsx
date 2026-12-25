@@ -45,7 +45,7 @@ export function MediaSettingsConsole({
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+        <span className="text-xs font-bold uppercase tracking-wider text-burgundy-700">
           Media Infrastructure & Quotas
         </span>
         <h2 className="mt-1 font-heading text-2xl font-bold text-slate-900">
@@ -324,7 +324,7 @@ export function MediaSettingsConsole({
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl bg-brand-primary px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-60"
+            className="rounded-xl bg-burgundy-700 px-6 py-2.5 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800 disabled:opacity-60"
           >
             {busy ? "Saving Settings..." : "Save Media Settings"}
           </button>

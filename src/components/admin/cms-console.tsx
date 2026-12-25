@@ -29,6 +29,7 @@ import {
   Upload,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminCmsSubnav } from "@/components/admin/platform-ops-primitives";
 import { CmsNavigationManager } from "@/components/admin/cms-navigation-manager";
 import {
   HomepageCategoryCmsEditor,
@@ -173,8 +174,12 @@ export function CmsConsole() {
         </div>
       }
     >
+      <div className="mb-5">
+        <AdminCmsSubnav active="homepage-cms" />
+      </div>
+
       <nav
-        className="mb-6 flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5 shadow-subtle"
+        className="mb-6 flex flex-wrap gap-1.5 rounded-xl border border-p25-neutral-200 bg-surface p-1.5 shadow-subtle"
         aria-label="Content Editor Tabs"
       >
         {tabs.map((item) => (
@@ -184,8 +189,8 @@ export function CmsConsole() {
             onClick={() => setTab(item.id)}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
               tab === item.id
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                ? "bg-burgundy-700 text-white shadow-subtle"
+                : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
             }`}
           >
             {item.icon}

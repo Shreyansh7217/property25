@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import * as Dialog from "@radix-ui/react-dialog";
 import {
   Camera,
   ChevronLeft,
@@ -59,10 +60,11 @@ function SafeMediaImage({
 }
 
 /**
- * Immersive Architectural Project Gallery & Accessible Fullscreen Lightbox (UI-12)
- * - Explicitly labels architectural renderings/elevations vs published property photos.
- * - Supports keyboard navigation (ArrowLeft, ArrowRight, Escape), zoom toggle,
- *   mobile touch swipe, and on-demand video walkthrough modal.
+ * Architectural Project Gallery & Accessible Radix Fullscreen Lightbox (Property25 Phase 21)
+ * - Explicitly distinguishes architectural renderings/elevations from published property photos.
+ * - Radix Dialog focus trap & focus restoration, keyboard ArrowLeft/ArrowRight/Escape,
+ *   zoom toggle, category tabs (when multiple media categories exist), touch swipe,
+ *   and on-demand video walkthrough modal (zero autoplay).
  */
 export function ProjectGalleryLightbox({
   projectName,
@@ -70,15 +72,38 @@ export function ProjectGalleryLightbox({
   videos = [],
   badges,
 }: ProjectGalleryLightboxProps) {
+  const [activeCategory, setActiveCategory] = React.useState<"ALL" | "ELEVATION" | "SITE_PHOTO">(
+    "ALL"
+  );
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [zoomed, setZoomed] = React.useState(false);
   const [activeVideo, setActiveVideo] = React.useState<ProjectGalleryItemDto | null>(null);
   const touchStartX = React.useRef<number | null>(null);
 
-  const count = images.length;
+  const elevationCount = React.useMemo(
+    () => images.filter((img) => img.category === "ELEVATION").length,
+    [images]
+  );
+  const sitePhotoCount = React.useMemo(
+    () => images.filter((img) => img.category !== "ELEVATION").length,
+    [images]
+  );
+  const showCategoryTabs = elevationCount > 0 && sitePhotoCount > 0;
+
+  const visibleImages = React.useMemo(() => {
+    if (activeCategory === "ELEVATION") {
+      return images.filter((img) => img.category === "ELEVATION");
+    }
+    if (activeCategory === "SITE_PHOTO") {
+      return images.filter((img) => img.category !== "ELEVATION");
+    }
+    return images;
+  }, [images, activeCategory]);
+
+  const count = visibleImages.length;
   const safeIndex = count > 0 ? Math.min(activeIndex, count - 1) : 0;
-  const activeItem = count > 0 ? images[safeIndex]! : null;
+  const activeItem = count > 0 ? visibleImages[safeIndex]! : null;
 
   const goPrev = React.useCallback(() => {
     if (count <= 1) return;
@@ -93,26 +118,19 @@ export function ProjectGalleryLightbox({
   }, [count]);
 
   React.useEffect(() => {
-    if (!lightboxOpen && !activeVideo) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!lightboxOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setLightboxOpen(false);
-        setActiveVideo(null);
-        setZoomed(false);
-      } else if (lightboxOpen && event.key === "ArrowLeft") {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
         goPrev();
-      } else if (lightboxOpen && event.key === "ArrowRight") {
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
         goNext();
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [lightboxOpen, activeVideo, goPrev, goNext]);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [lightboxOpen, goPrev, goNext]);
 
   const handleTouchStart = (event: React.TouchEvent) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -129,9 +147,9 @@ export function ProjectGalleryLightbox({
     }
   };
 
-  if (count === 0) {
+  if (images.length === 0) {
     return (
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border bg-section">
+      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-warm/40">
         <MediaFallbackSurface
           variant="property"
           label={`${projectName} — Project imagery pending upload`}
@@ -143,15 +161,54 @@ export function ProjectGalleryLightbox({
     );
   }
 
-  const secondaryThumbnails = images.slice(1, 5);
+  const secondaryThumbnails = visibleImages.slice(1, 5);
 
   return (
     <div className="space-y-3">
-      {/* Desktop Mosaic / Mobile Swipeable Hero */}
-      <div className="grid grid-cols-1 gap-2.5 overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-12">
+      {/* Media Category Tabs (rendered strictly when multiple real categories exist) */}
+      {showCategoryTabs ? (
+        <div
+          role="tablist"
+          aria-label="Filter project media by category"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {(
+            [
+              { id: "ALL", label: `All Media (${images.length})` },
+              { id: "ELEVATION", label: `Architectural Renderings (${elevationCount})` },
+              { id: "SITE_PHOTO", label: `Site & Unit Photos (${sitePhotoCount})` },
+            ] as const
+          ).map((tab) => {
+            const isSelected = activeCategory === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setActiveCategory(tab.id);
+                  setActiveIndex(0);
+                  setZoomed(false);
+                }}
+                className={`rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+                  isSelected
+                    ? "border-primary bg-primary text-white"
+                    : "border-border bg-surface text-foreground hover:border-slate-blue-400 hover:bg-warm/50"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* Desktop Architectural Mosaic / Mobile Swipeable Hero */}
+      <div className="grid grid-cols-1 gap-2.5 overflow-hidden rounded-xl border border-border bg-surface shadow-subtle lg:grid-cols-12">
         {/* Primary Visual */}
         <div
-          className={`group relative aspect-[16/10] w-full overflow-hidden bg-slate-900 ${
+          className={`group relative aspect-[16/10] w-full overflow-hidden bg-inverse ${
             secondaryThumbnails.length > 0
               ? "lg:col-span-8 lg:aspect-[16/10]"
               : "lg:col-span-12 lg:aspect-[21/9]"
@@ -164,7 +221,7 @@ export function ProjectGalleryLightbox({
               type="button"
               onClick={() => setLightboxOpen(true)}
               aria-label={`Open fullscreen gallery for ${projectName}`}
-              className="relative block h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="relative block h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <SafeMediaImage
                 src={activeItem.url}
@@ -173,7 +230,7 @@ export function ProjectGalleryLightbox({
                 sizes="(max-width: 1024px) 100vw, 66vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-inverse/85 via-inverse/30 to-transparent" />
             </button>
           ) : null}
 
@@ -187,20 +244,20 @@ export function ProjectGalleryLightbox({
           {/* Top-right media origin disclosure pill */}
           {activeItem ? (
             <div className="pointer-events-none absolute right-3.5 top-3.5">
-              <Badge className="border border-white/20 bg-slate-950/75 text-[11px] font-medium text-white backdrop-blur-sm">
+              <Badge className="border border-white/20 bg-inverse/80 text-[11px] font-medium text-white backdrop-blur-sm">
                 {activeItem.mediaOriginLabel}
               </Badge>
             </div>
           ) : null}
 
-          {/* Mobile & Multi-image prev/next arrows */}
+          {/* Prev / Next arrows */}
           {count > 1 ? (
             <>
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous project image"
-                className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/65 text-white transition hover:bg-slate-950/85"
+                className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-inverse/70 text-white transition hover:bg-inverse"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -208,14 +265,14 @@ export function ProjectGalleryLightbox({
                 type="button"
                 onClick={goNext}
                 aria-label="Next project image"
-                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/65 text-white transition hover:bg-slate-950/85"
+                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-inverse/70 text-white transition hover:bg-inverse"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </>
           ) : null}
 
-          {/* Bottom bar: Caption + Gallery & Video triggers */}
+          {/* Bottom Bar: Caption + Gallery & Video triggers */}
           <div className="absolute inset-x-3.5 bottom-3.5 flex flex-wrap items-end justify-between gap-2">
             <div className="min-w-0 max-w-xl">
               {activeItem?.caption ? (
@@ -223,7 +280,7 @@ export function ProjectGalleryLightbox({
                   {activeItem.caption}
                 </p>
               ) : null}
-              <p className="text-[11px] text-slate-200">
+              <p className="text-[11px] text-white/80 tabular-nums">
                 Photo {safeIndex + 1} of {count}
               </p>
             </div>
@@ -235,7 +292,7 @@ export function ProjectGalleryLightbox({
                   size="sm"
                   variant="outline"
                   onClick={() => setActiveVideo(videos[0]!)}
-                  className="h-8 gap-1.5 border-white/30 bg-slate-950/75 text-xs font-semibold text-white hover:bg-slate-900 hover:text-white"
+                  className="h-8 gap-1.5 rounded-[8px] border-white/30 bg-inverse/80 text-xs font-semibold text-white hover:bg-inverse hover:text-white"
                 >
                   <Film className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Video ({videos.length})</span>
@@ -246,7 +303,7 @@ export function ProjectGalleryLightbox({
                 size="sm"
                 variant="outline"
                 onClick={() => setLightboxOpen(true)}
-                className="h-8 gap-1.5 border-white/30 bg-slate-950/75 text-xs font-semibold text-white hover:bg-slate-900 hover:text-white"
+                className="h-8 gap-1.5 rounded-[8px] border-white/30 bg-inverse/80 text-xs font-semibold text-white hover:bg-inverse hover:text-white"
               >
                 <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>View Gallery ({count})</span>
@@ -279,10 +336,10 @@ export function ProjectGalleryLightbox({
                     setActiveIndex(realIndex);
                     if (isLastThumbWithMore) setLightboxOpen(true);
                   }}
-                  className={`group/thumb relative min-h-[120px] w-full overflow-hidden rounded-xl border bg-section text-left transition ${
+                  className={`group/thumb relative min-h-[120px] w-full overflow-hidden rounded-[10px] border bg-section text-left transition ${
                     isSelected
-                      ? "border-accent ring-2 ring-accent/25"
-                      : "border-border hover:border-slate-300"
+                      ? "border-primary ring-2 ring-primary/25"
+                      : "border-border hover:border-border-strong"
                   }`}
                 >
                   <SafeMediaImage
@@ -291,11 +348,11 @@ export function ProjectGalleryLightbox({
                     sizes="22vw"
                     className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
                   />
-                  <span className="absolute bottom-2 left-2 rounded-md bg-slate-950/70 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  <span className="absolute bottom-2 left-2 rounded bg-inverse/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
                     {img.category === "ELEVATION" ? "Rendering" : "Photo"}
                   </span>
                   {isLastThumbWithMore ? (
-                    <span className="absolute inset-0 flex items-center justify-center bg-slate-950/60 font-display text-sm font-bold text-white">
+                    <span className="absolute inset-0 flex items-center justify-center bg-inverse/70 font-display text-sm font-bold text-white">
                       +{count - 5} More
                     </span>
                   ) : null}
@@ -313,16 +370,16 @@ export function ProjectGalleryLightbox({
           role="tablist"
           aria-label="Project photo thumbnails"
         >
-          {images.map((img, idx) => (
+          {visibleImages.map((img, idx) => (
             <button
               key={img.id}
               type="button"
               role="tab"
               aria-selected={safeIndex === idx}
               onClick={() => setActiveIndex(idx)}
-              className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition ${
+              className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[8px] border transition ${
                 safeIndex === idx
-                  ? "border-accent ring-2 ring-accent/25"
+                  ? "border-primary ring-2 ring-primary/25"
                   : "border-border opacity-75"
               }`}
             >
@@ -337,179 +394,199 @@ export function ProjectGalleryLightbox({
         </div>
       ) : null}
 
-      {/* Accessible Fullscreen Image Lightbox */}
-      {lightboxOpen && activeItem ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${projectName} media gallery`}
-          className="fixed inset-0 z-50 flex flex-col bg-slate-950/95 text-white backdrop-blur-sm"
-        >
-          {/* Top Bar */}
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6">
-            <div className="min-w-0">
-              <p className="truncate font-display text-sm font-bold text-white sm:text-base">
-                {projectName}
-              </p>
-              <p className="text-xs text-slate-300">
-                {activeItem.mediaOriginLabel} · Image {safeIndex + 1} of {count}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setZoomed((z) => !z)}
-                aria-label={zoomed ? "Reset zoom" : "Zoom in image"}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20"
-              >
-                {zoomed ? (
-                  <>
-                    <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">100%</span>
-                  </>
-                ) : (
-                  <>
-                    <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">Zoom</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLightboxOpen(false);
-                  setZoomed(false);
-                }}
-                aria-label="Close gallery lightbox"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* Main Stage */}
-          <div
-            className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
+      {/* Accessible Radix Fullscreen Image Lightbox */}
+      <Dialog.Root
+        open={lightboxOpen && Boolean(activeItem)}
+        onOpenChange={(open) => {
+          setLightboxOpen(open);
+          if (!open) setZoomed(false);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-inverse/95 backdrop-blur-sm" />
+          <Dialog.Content
+            aria-label={`${projectName} media gallery`}
+            aria-labelledby={undefined}
+            aria-describedby={undefined}
+            className="fixed inset-0 z-50 flex flex-col text-white focus:outline-none"
           >
-            {count > 1 ? (
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label="Previous image"
-                className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-900/80 text-white transition hover:bg-slate-800 sm:left-6"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-            ) : null}
-
-            <div
-              className={`relative transition-transform duration-300 ${
-                zoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
-              }`}
-              onClick={() => setZoomed((z) => !z)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activeItem.url}
-                alt={activeItem.altText}
-                className="max-h-[70vh] max-w-[90vw] rounded-lg object-contain shadow-modal"
-              />
-            </div>
-
-            {count > 1 ? (
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label="Next image"
-                className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-900/80 text-white transition hover:bg-slate-800 sm:right-6"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
-
-          {/* Caption & Thumbnails */}
-          <div className="border-t border-white/10 bg-slate-950/90 px-4 py-3 sm:px-6">
-            <div className="mx-auto flex max-w-4xl flex-col items-center gap-3">
-              {activeItem.caption ? (
-                <p className="text-center text-xs text-slate-200">{activeItem.caption}</p>
-              ) : null}
-              {count > 1 ? (
-                <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-1">
-                  {images.map((img, idx) => (
+            {activeItem ? (
+              <>
+                {/* Top Bar */}
+                <div className="flex items-center justify-between gap-3 border-b border-white/15 px-4 py-3 sm:px-6">
+                  <div className="min-w-0">
+                    <Dialog.Title className="truncate font-display text-sm font-bold text-white sm:text-base">
+                      {projectName} <span className="sr-only">media gallery</span>
+                    </Dialog.Title>
+                    <p className="text-xs text-white/75 tabular-nums">
+                      {activeItem.mediaOriginLabel} · Image {safeIndex + 1} of {count}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
                     <button
-                      key={img.id}
                       type="button"
-                      onClick={() => {
-                        setZoomed(false);
-                        setActiveIndex(idx);
-                      }}
-                      aria-label={`View image ${idx + 1}`}
-                      className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-md border transition ${
-                        safeIndex === idx
-                          ? "border-accent ring-2 ring-accent/50"
-                          : "border-white/20 opacity-60 hover:opacity-100"
-                      }`}
+                      onClick={() => setZoomed((z) => !z)}
+                      aria-label={zoomed ? "Reset zoom" : "Zoom in image"}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={img.url}
-                        alt={img.altText}
-                        className="h-full w-full object-cover"
-                      />
+                      {zoomed ? (
+                        <>
+                          <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="hidden sm:inline">100%</span>
+                        </>
+                      ) : (
+                        <>
+                          <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="hidden sm:inline">Zoom</span>
+                        </>
+                      )}
                     </button>
-                  ))}
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Close gallery lightbox"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
+                  </div>
                 </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
 
-      {/* On-Demand Video Walkthrough Modal (No Autoplay) */}
-      {activeVideo ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${projectName} walkthrough video`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setActiveVideo(null);
-          }}
-        >
-          <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-slate-950 text-white shadow-modal">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <Film className="h-4 w-4 text-accent" aria-hidden="true" />
-                <span className="font-display text-sm font-bold">
-                  {activeVideo.caption || `${projectName} Walkthrough`}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveVideo(null)}
-                aria-label="Close video dialog"
-                className="rounded-lg border border-white/15 p-1.5 text-white hover:bg-white/10"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="p-4">
-              <video
-                src={activeVideo.url}
-                controls
-                preload="metadata"
-                className="max-h-[65vh] w-full rounded-xl bg-black"
-              >
-                Your browser does not support embedded video playback.
-              </video>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                {/* Main Stage */}
+                <div
+                  className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8"
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                >
+                  {count > 1 ? (
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous image"
+                      className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-inverse/85 text-white transition hover:bg-inverse sm:left-6"
+                    >
+                      <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+
+                  <div
+                    className={`relative transition-transform duration-300 ${
+                      zoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
+                    }`}
+                    onClick={() => setZoomed((z) => !z)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeItem.url}
+                      alt={activeItem.altText}
+                      className="max-h-[70vh] max-w-[90vw] rounded-lg object-contain shadow-modal"
+                    />
+                  </div>
+
+                  {count > 1 ? (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next image"
+                      className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-inverse/85 text-white transition hover:bg-inverse sm:right-6"
+                    >
+                      <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+
+                {/* Caption & Thumbnail Strip */}
+                <div className="border-t border-white/15 bg-inverse/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+                  <div className="mx-auto flex max-w-4xl flex-col items-center gap-3">
+                    {activeItem.caption ? (
+                      <p className="text-center text-xs text-white/90">
+                        {activeItem.caption}
+                      </p>
+                    ) : null}
+                    {count > 1 ? (
+                      <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-1">
+                        {visibleImages.map((img, idx) => (
+                          <button
+                            key={img.id}
+                            type="button"
+                            onClick={() => {
+                              setZoomed(false);
+                              setActiveIndex(idx);
+                            }}
+                            aria-label={`View image ${idx + 1}`}
+                            className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-md border transition ${
+                              safeIndex === idx
+                                ? "border-primary ring-2 ring-primary/60"
+                                : "border-white/20 opacity-60 hover:opacity-100"
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={img.url}
+                              alt={img.altText}
+                              className="h-full w-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      {/* Accessible Radix On-Demand Video Walkthrough Modal (Zero Autoplay) */}
+      <Dialog.Root
+        open={Boolean(activeVideo)}
+        onOpenChange={(open) => {
+          if (!open) setActiveVideo(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-inverse/85 backdrop-blur-sm" />
+          <Dialog.Content
+            aria-label={`${projectName} walkthrough video`}
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border border-white/15 bg-inverse text-white shadow-modal focus:outline-none"
+          >
+            {activeVideo ? (
+              <>
+                <div className="flex items-center justify-between border-b border-white/15 px-5 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <Film className="h-4 w-4 text-warm" aria-hidden="true" />
+                    <Dialog.Title className="font-display text-sm font-bold text-white">
+                      {activeVideo.caption || `${projectName} Walkthrough`}
+                    </Dialog.Title>
+                  </div>
+                  <Dialog.Close asChild>
+                    <button
+                      type="button"
+                      aria-label="Close video dialog"
+                      className="rounded-[8px] border border-white/20 p-1.5 text-white hover:bg-white/10"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </Dialog.Close>
+                </div>
+                <div className="p-4">
+                  <video
+                    src={activeVideo.url}
+                    controls
+                    preload="metadata"
+                    className="max-h-[65vh] w-full rounded-lg bg-black"
+                  >
+                    Your browser does not support embedded video playback.
+                  </video>
+                </div>
+              </>
+            ) : null}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

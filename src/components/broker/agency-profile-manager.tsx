@@ -13,7 +13,10 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import {
+  BrokerStatusBadge,
+  DashboardPageHeader,
+} from "@/components/broker/broker-dashboard-primitives";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -117,55 +120,58 @@ export function AgencyProfileManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:flex-row sm:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-              {agency ? "Agency Profile & Verification" : "Multi-Agent Brokerage Setup"}
-            </p>
-            {agency ? (
-              <Badge variant={agency.status === "VERIFIED" ? "success" : agency.status === "SUSPENDED" ? "destructive" : "warning"}>
-                {agency.status.replaceAll("_", " ")}
-              </Badge>
-            ) : null}
-          </div>
-          <h1 className="mt-1.5 font-display text-2xl font-bold text-foreground">
-            {agency ? agency.name : "Create Your Real Estate Agency"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {agency
-              ? `Role: ${agency.callerMembership.roleLabel} · ${agency.memberCount} members · ${agency.propertyCount} properties`
-              : "Operating as an agency allows you to invite licensed agents, share inventory safely, and assign properties cleanly."}
-          </p>
-        </div>
-
-        {agency ? (
-          <div className="flex flex-wrap gap-2">
-            {agency.callerMembership.canManageTeam ? (
-              <Button asChild size="sm" variant="outline" className="gap-1.5">
-                <Link href="/dashboard/broker/agency/team">
-                  <Users className="h-4 w-4" />
-                  <span>Manage Team</span>
-                </Link>
-              </Button>
-            ) : null}
-            {agency.status === "VERIFIED" && agency.publicIdentifier ? (
-              <Button asChild size="sm" variant="accent" className="gap-1.5">
-                <Link href={`/agency/${encodeURIComponent(agency.publicIdentifier)}`} target="_blank">
-                  <span>Public Agency Page</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+      <DashboardPageHeader
+        eyebrow={agency ? "Agency Profile & Verification" : "Multi-Agent Brokerage Setup"}
+        title={agency ? agency.name : "Create Your Real Estate Agency"}
+        description={
+          agency
+            ? `Role: ${agency.callerMembership.roleLabel} · ${agency.memberCount} members · ${agency.propertyCount} properties`
+            : "Operating as an agency allows you to invite licensed agents, share inventory safely, and assign properties cleanly."
+        }
+        badges={
+          agency ? (
+            <BrokerStatusBadge
+              status={agency.status === "VERIFIED" ? "ACTIVE" : agency.status}
+              customLabel={agency.status.replaceAll("_", " ")}
+            />
+          ) : undefined
+        }
+        actions={
+          agency ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {agency.callerMembership.canManageTeam ? (
+                <Button asChild size="compact" variant="outline" className="h-10 gap-1.5 text-xs">
+                  <Link href="/dashboard/broker/agency/team">
+                    <Users className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                    <span>Manage Team</span>
+                  </Link>
+                </Button>
+              ) : null}
+              {agency.callerMembership.canAssignProperties ? (
+                <Button asChild size="compact" variant="outline" className="h-10 gap-1.5 text-xs">
+                  <Link href="/dashboard/broker/agency/assignments">
+                    <span>Assignments</span>
+                  </Link>
+                </Button>
+              ) : null}
+              {agency.status === "VERIFIED" && agency.publicIdentifier ? (
+                <Button asChild size="compact" className="h-10 gap-1.5 text-xs">
+                  <Link href={`/agency/${encodeURIComponent(agency.publicIdentifier)}`} target="_blank">
+                    <span>Public Agency Page</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          ) : undefined
+        }
+      />
 
       {agency && agency.status === "VERIFIED" ? (
         <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4 text-sm text-success">
           <ShieldCheck className="h-5 w-5 shrink-0" />
           <span>
-            Verified Real Estate Agency on property25. Your agency may post and manage shared inventory.
+            Verified Real Estate Agency on Property25. Your agency may post and manage shared inventory.
           </span>
         </div>
       ) : agency ? (
@@ -177,10 +183,10 @@ export function AgencyProfileManager({
       ) : null}
 
       <form onSubmit={(e) => void submitForm(e)}>
-        <Card className="border-border bg-surface shadow-subtle">
+        <Card className="rounded-2xl border-border bg-surface shadow-subtle">
           <CardHeader className="border-b border-border pb-4">
             <CardTitle className="flex items-center gap-2 font-display text-lg">
-              {agency ? <Building2 className="h-4 w-4 text-accent" /> : <Briefcase className="h-4 w-4 text-accent" />}
+              {agency ? <Building2 className="h-4 w-4 text-primary" /> : <Briefcase className="h-4 w-4 text-primary" />}
               <span>Business Identity &amp; Compliance Credentials</span>
             </CardTitle>
           </CardHeader>
@@ -205,7 +211,7 @@ export function AgencyProfileManager({
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-foreground">
-                Public Handle (`/agency/handle`)
+                Public Handle (<span className="font-mono text-primary">/agency/handle</span>)
               </label>
               <Input
                 disabled={readOnly}

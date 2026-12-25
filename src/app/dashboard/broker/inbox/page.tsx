@@ -8,7 +8,7 @@ import { listAuthorizedInboxConversations } from "@/modules/whatsapp-ai/whatsapp
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "WhatsApp Shared Inbox | property25",
+  title: "WhatsApp Shared Inbox | Property25",
   robots: { index: false, follow: false },
 };
 

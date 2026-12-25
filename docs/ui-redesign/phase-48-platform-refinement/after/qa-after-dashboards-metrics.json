@@ -1,0 +1,97 @@
+[
+  {
+    "name": "20-customer-account-1440",
+    "viewport": "1440x900",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "21-broker-dashboard-1440",
+    "viewport": "1440x900",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "22-broker-dashboard-390",
+    "viewport": "390x844",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "23-owner-dashboard-1440",
+    "viewport": "1440x900",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "24-owner-dashboard-390",
+    "viewport": "390x844",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "25-super-admin-exec-1440",
+    "viewport": "1440x900",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": [],
+    "extra": {
+      "moderationTableOverflowPx": 0,
+      "moderationTableClientW": 731,
+      "moderationTableScrollW": 731
+    }
+  },
+  {
+    "name": "26-super-admin-exec-1024",
+    "viewport": "1024x768",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "27-super-admin-exec-390",
+    "viewport": "390x844",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  },
+  {
+    "name": "28-super-admin-security-1440",
+    "viewport": "1440x900",
+    "overflowPx": 0,
+    "h1Count": 1,
+    "consoleErrorsCount": 0,
+    "pageErrorsCount": 0,
+    "failedReqCount": 0,
+    "failedReq": []
+  }
+]

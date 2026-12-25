@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft, BarChart3, Lock, ShieldAlert } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import {
+  AdminCommsSupportSubnav,
+  LockedPlatformOpsCapabilitiesCard,
+} from "@/components/admin/platform-ops-primitives";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -18,10 +22,13 @@ export function AdminMarketIntelligenceLockedScreen({
       eyebrow="Analytics Governance"
       description="Automated property valuation foundation, historical market snapshots, and internal business intelligence implemented behind property25's default-deny feature governance."
     >
-      <div
-        className="mx-auto max-w-2xl py-8"
-        data-testid="market-intelligence-locked-screen"
-      >
+      <div className="space-y-6">
+        <AdminCommsSupportSubnav active="analytics" />
+
+        <div
+          className="mx-auto max-w-3xl py-2"
+          data-testid="market-intelligence-locked-screen"
+        >
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
@@ -62,7 +69,7 @@ export function AdminMarketIntelligenceLockedScreen({
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/admin"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-brand-primary-hover"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-burgundy-700 px-5 text-sm font-semibold text-white shadow-subtle transition hover:bg-burgundy-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to Admin Dashboard
@@ -76,6 +83,9 @@ export function AdminMarketIntelligenceLockedScreen({
             </Link>
           </div>
         </div>
+        </div>
+
+        <LockedPlatformOpsCapabilitiesCard domain="analytics" />
       </div>
     </AdminShell>
   );

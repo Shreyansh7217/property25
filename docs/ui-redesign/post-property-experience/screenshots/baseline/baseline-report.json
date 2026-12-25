@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-12-15T13:29:40.209Z",
+  "shots": [
+    {
+      "path": "/post-property",
+      "viewport": "1440x900",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Post Your Residential, Commercial, PG or Land Listing"
+    },
+    {
+      "path": "/post-property?register=1",
+      "viewport": "1440x900",
+      "file": "offer-25-popup-desktop-1440.png"
+    },
+    {
+      "path": "/post-property",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  ]
+}

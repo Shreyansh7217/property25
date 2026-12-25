@@ -300,7 +300,7 @@ describe("Super Admin Feature Lock / Unlock Management System (MongoDB + Mongoos
       </AdminShell>
     );
 
-    expect(screen.getAllByText("Admin Dashboard").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Executive Dashboard").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Property Management").length).toBeGreaterThan(0);
 
     const buyerLockedBtn = screen.getByTestId(

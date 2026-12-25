@@ -23,7 +23,25 @@ export default async function OwnerProfilePage() {
 
   try {
     const profile = await getOwnerProfileAndSettings(actor);
-    return <OwnerProfileEditor initialProfile={profile} />;
+    const latestVerification = Array.isArray(profile.verification)
+      ? (profile.verification[0] ?? null)
+      : (profile.verification ?? null);
+    return (
+      <OwnerProfileEditor
+        initialProfile={{
+          ...profile,
+          verification: latestVerification
+            ? {
+                type: latestVerification.type,
+                status: latestVerification.status,
+                submittedAt: latestVerification.submittedAt?.toISOString() ?? null,
+                reviewedAt: latestVerification.reviewedAt?.toISOString() ?? null,
+                decisionReason: latestVerification.decisionReason ?? null,
+              }
+            : null,
+        }}
+      />
+    );
   } catch (error) {
     if (error instanceof AuthorizationError) {
       redirect("/dashboard");

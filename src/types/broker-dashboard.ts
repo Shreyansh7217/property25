@@ -19,6 +19,19 @@ export type BrokerDashboardOverview = Omit<RawBrokerDashboardOverview, "summary"
   };
 };
 
-export type BrokerPropertyDetail = Awaited<
+type RawBrokerPropertyDetail = Awaited<
   ReturnType<typeof getBrokerPropertyDetail>
 >;
+
+export type BrokerPropertyModerationEvent = {
+  id: string;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string;
+  reason: string | null;
+  createdAt: string;
+};
+
+export type BrokerPropertyDetail = Omit<RawBrokerPropertyDetail, "moderationHistory"> & {
+  moderationHistory: BrokerPropertyModerationEvent[];
+};

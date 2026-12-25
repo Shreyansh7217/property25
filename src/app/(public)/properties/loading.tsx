@@ -1,5 +1,5 @@
-import { PropertySearchSkeleton } from "@/components/ui/skeleton-patterns";
+import { SearchResultsLoadingState } from "@/components/loading/property-skeletons";
 
 export default function PropertiesLoading() {
-  return <PropertySearchSkeleton cardCount={6} label="Loading property marketplace..." />;
+  return <SearchResultsLoadingState cardCount={5} label="Loading property marketplace..." />;
 }

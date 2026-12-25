@@ -1,12 +1,18 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Loader2,
   MapPin,
   RotateCcw,
   Search,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
+import { startNavigationProgress } from "@/components/loading/navigation-progress";
+import { saveRecentSearch } from "@/lib/search/recent-searches";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -71,15 +77,18 @@ export interface HeroSearchProps {
   defaultPgSharing?: PgSharingValue;
   availableCities?: readonly string[];
   onSearchNavigate?: (targetUrl: string) => void;
+  onSubmitted?: () => void;
   className?: string;
 }
 
 /**
- * Interactive Property Search Widget (UI-10 / UI-11 Signature Search Bar)
- * - Floating white architectural card with sleek horizontally-scrollable SearchIntentTabs.
- * - Uncluttered primary row: City + Pan-India Location/Project/Landmark Autocomplete + solid blue CTA.
- * - Calm recessed refinement strip for Budget, Property Types, BHK, Possession, and PG Sharing.
- * - Preserves canonical location slugs (homonym-safe), state/district/region scope, and URL parameters.
+ * Property25 Signature Search Omnibox (Phase 07)
+ * - Clean elevated white container anchored cleanly onto the Ivory Creme hero horizon.
+ * - Accessible horizontal Transaction Intent Tabs with Burgundy Prime active bar.
+ * - Dominant primary row: City Select + Pan-India Location Autocomplete + Burgundy Prime Search CTA.
+ * - Structured Ivory Creme refinement tray for Budget, BHK / Possession / Sharing, Property Types,
+ *   progressive Advanced Filters link, and one-click Reset.
+ * - Preserves 100% of existing canonical location slugs, URL serializers, and Zod validation.
  */
 export function HeroSearch({
   initialDbStatus: _initialDbStatus,
@@ -96,6 +105,7 @@ export function HeroSearch({
   defaultPgSharing,
   availableCities,
   onSearchNavigate,
+  onSubmitted,
   className,
 }: HeroSearchProps) {
   const router = useRouter();
@@ -107,13 +117,13 @@ export function HeroSearch({
   const [intent, setIntent] = React.useState<SearchIntentValue>(defaultIntent);
   const [city, setCity] = React.useState<string>(defaultCity);
   const [selectedCitySlug, setSelectedCitySlug] = React.useState<string | undefined>(
-    undefined
+    undefined,
   );
   const [selectedRegionSlug, setSelectedRegionSlug] = React.useState<
     string | undefined
   >(undefined);
   const [selectedState, setSelectedState] = React.useState<string | undefined>(
-    defaultState
+    defaultState,
   );
   const [selectedDistrict, setSelectedDistrict] = React.useState<
     string | undefined
@@ -123,10 +133,10 @@ export function HeroSearch({
     PropertyTypeValue[]
   >([...defaultPropertyTypes]);
   const [minBudget, setMinBudget] = React.useState<number | undefined>(
-    defaultMinBudget
+    defaultMinBudget,
   );
   const [maxBudget, setMaxBudget] = React.useState<number | undefined>(
-    defaultMaxBudget
+    defaultMaxBudget,
   );
   const [selectedBedrooms, setSelectedBedrooms] = React.useState<number[]>([
     ...defaultBedrooms,
@@ -135,11 +145,21 @@ export function HeroSearch({
     PossessionStatusValue | undefined
   >(defaultPossession);
   const [pgSharing, setPgSharing] = React.useState<PgSharingValue | undefined>(
-    defaultPgSharing
+    defaultPgSharing,
   );
   const [validationError, setValidationError] = React.useState<string | null>(
-    null
+    null,
   );
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const submitResetTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (submitResetTimerRef.current !== null) {
+        window.clearTimeout(submitResetTimerRef.current);
+      }
+    };
+  }, []);
 
   React.useEffect(() => {
     setCity(defaultCity);
@@ -165,6 +185,40 @@ export function HeroSearch({
     selectedBedrooms.length > 0 ||
     possessionStatus !== undefined ||
     pgSharing !== undefined;
+
+  const advancedFiltersHref = React.useMemo(() => {
+    if (intent === "projects") {
+      return city && city !== "ALL_INDIA"
+        ? `/projects?city=${encodeURIComponent(city)}`
+        : "/projects";
+    }
+    const purposeMap = {
+      buy: "buy",
+      rent: "rent",
+      commercial: "lease",
+      pg: "rent",
+      plots: "buy",
+    } as const;
+    const categoryMap = {
+      buy: "residential",
+      rent: "residential",
+      commercial: "commercial",
+      pg: "pg-coliving",
+      plots: "land-plots",
+    } as const;
+
+    return serializeAdvancedSearchUrl(
+      {
+        purpose: purposeMap[intent],
+        category: categoryMap[intent],
+        city: city === "ALL_INDIA" ? undefined : selectedCitySlug ?? city,
+        region: selectedRegionSlug,
+        state: selectedState,
+        district: selectedDistrict,
+      },
+      "/properties",
+    );
+  }, [intent, city, selectedCitySlug, selectedRegionSlug, selectedState, selectedDistrict]);
 
   const handleIntentChange = (nextIntent: SearchIntentValue) => {
     const nextConfig =
@@ -192,13 +246,13 @@ export function HeroSearch({
     setSelectedPropertyTypes((prev) =>
       prev.includes(type)
         ? prev.filter((item) => item !== type)
-        : [...prev, type]
+        : [...prev, type],
     );
   };
 
   const handleToggleBedroom = (bhk: number) => {
     setSelectedBedrooms((prev) =>
-      prev.includes(bhk) ? prev.filter((item) => item !== bhk) : [...prev, bhk]
+      prev.includes(bhk) ? prev.filter((item) => item !== bhk) : [...prev, bhk],
     );
   };
 
@@ -240,7 +294,11 @@ export function HeroSearch({
       return;
     }
     if (suggestion.kind === "PROJECT") {
-      setCity(suggestion.city && suggestion.city !== "India" ? suggestion.city : "ALL_INDIA");
+      setCity(
+        suggestion.city && suggestion.city !== "India"
+          ? suggestion.city
+          : "ALL_INDIA",
+      );
       setSelectedCitySlug(undefined);
       setSelectedRegionSlug(undefined);
       setSelectedState(undefined);
@@ -294,7 +352,7 @@ export function HeroSearch({
 
     if (!parsed.success) {
       setValidationError(
-        parsed.error.issues[0]?.message ?? "Invalid search parameters."
+        parsed.error.issues[0]?.message ?? "Invalid search parameters.",
       );
       return;
     }
@@ -333,7 +391,7 @@ export function HeroSearch({
       } as const;
 
       const mappedTypeSlugs = parsed.data.propertyTypes.map(
-        (t) => HERO_LEGACY_TYPE_TO_SLUG[t]
+        (t) => HERO_LEGACY_TYPE_TO_SLUG[t],
       );
 
       targetUrl = serializeAdvancedSearchUrl(
@@ -365,10 +423,37 @@ export function HeroSearch({
               ? [parsed.data.pgSharing]
               : undefined,
         },
-        "/properties"
+        "/properties",
       );
     }
 
+    const summaryParts = [
+      activeTabConfig.label,
+      selectedState
+        ? selectedDistrict
+          ? `${selectedDistrict}, ${selectedState}`
+          : selectedState
+        : city && city !== "ALL_INDIA"
+          ? city
+          : "All India",
+      parsed.data.localityQuery || null,
+      activeTabConfig.supportsBhk && parsed.data.bedrooms.length > 0
+        ? parsed.data.bedrooms.map((b) => (b === 0 ? "Studio" : `${b} BHK`)).join("/")
+        : null,
+    ].filter(Boolean);
+    saveRecentSearch(targetUrl, summaryParts.join(" · "));
+
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    startNavigationProgress(targetUrl);
+    if (submitResetTimerRef.current !== null) {
+      window.clearTimeout(submitResetTimerRef.current);
+    }
+    submitResetTimerRef.current = window.setTimeout(() => {
+      setIsSubmitting(false);
+    }, 6000);
+
+    onSubmitted?.();
     if (onSearchNavigate) {
       onSearchNavigate(targetUrl);
     } else {
@@ -380,11 +465,11 @@ export function HeroSearch({
     <div
       id="discovery-search"
       className={cn(
-        "w-full min-w-0 max-w-full overflow-visible rounded-2xl border border-white/25 bg-surface text-foreground shadow-floating",
-        className
+        "w-full min-w-0 max-w-full overflow-visible rounded-2xl border border-border bg-surface text-foreground shadow-elevated",
+        className,
       )}
     >
-      {/* Search Mode Tabs (Scrollable on Mobile, Refined Architectural Underline on Desktop) */}
+      {/* Search Mode Tabs */}
       <div
         role="tablist"
         aria-label="Property search categories"
@@ -404,7 +489,7 @@ export function HeroSearch({
               data-search-intent={tab.intent}
               onKeyDown={(event) => {
                 const currentIndex = SEARCH_INTENT_TABS.findIndex(
-                  (item) => item.intent === tab.intent
+                  (item) => item.intent === tab.intent,
                 );
                 let nextIndex: number | null = null;
                 if (event.key === "ArrowRight") {
@@ -426,7 +511,7 @@ export function HeroSearch({
                     handleIntentChange(nextTab.intent);
                     event.currentTarget.parentElement
                       ?.querySelector<HTMLButtonElement>(
-                        `[data-search-intent="${nextTab.intent}"]`
+                        `[data-search-intent="${nextTab.intent}"]`,
                       )
                       ?.focus();
                   }
@@ -434,10 +519,10 @@ export function HeroSearch({
               }}
               onClick={() => handleIntentChange(tab.intent)}
               className={cn(
-                "relative shrink-0 whitespace-nowrap border-b-2 px-3.5 pb-3 pt-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:text-sm",
+                "relative shrink-0 whitespace-nowrap border-b-[2.5px] px-3.5 pb-3 pt-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:text-sm",
                 isActive
-                  ? "border-accent text-accent"
-                  : "border-transparent text-muted-foreground hover:text-primary"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
               {tab.label}
@@ -455,13 +540,13 @@ export function HeroSearch({
         action={intent === "projects" ? "/search" : "/properties"}
         method="GET"
         onSubmit={handleSearchSubmit}
-        className="space-y-4 p-4 sm:p-6"
+        className="space-y-3.5 p-4 sm:p-5 lg:px-6 lg:py-5"
       >
         <input type="hidden" name="intent" value={intent} />
 
-        {/* Uncluttered Primary Row: City + Location Autocomplete + Search Properties CTA */}
+        {/* Primary Search Row: City + Pan-India Autocomplete + Burgundy Search CTA */}
         <div className="flex min-w-0 flex-col gap-2.5 lg:flex-row lg:items-center">
-          {/* City Dropdown */}
+          {/* City Scope Select */}
           <div className="w-full min-w-0 shrink-0 lg:w-44">
             <Select
               value={city}
@@ -475,11 +560,11 @@ export function HeroSearch({
             >
               <SelectTrigger
                 aria-label="Select City"
-                className="h-12 rounded-xl border-input bg-section/70 text-left text-sm font-semibold text-primary transition-colors duration-fast hover:border-slate-300 focus:bg-surface"
+                className="h-12 rounded-xl border-border bg-warm/75 text-left text-sm font-semibold text-foreground transition-colors duration-fast hover:border-border-strong focus:bg-surface lg:h-[52px]"
               >
                 <div className="flex min-w-0 items-center gap-2 truncate">
                   <MapPin
-                    className="h-4 w-4 shrink-0 text-accent"
+                    className="h-4 w-4 shrink-0 text-primary"
                     aria-hidden="true"
                   />
                   <SelectValue placeholder="All India" />
@@ -499,55 +584,119 @@ export function HeroSearch({
             </Select>
           </div>
 
-          {/* Location / Project / Landmark Autocomplete */}
+          {/* Pan-India Location / Locality / Project Autocomplete */}
           <LocationAutocomplete
             city={city}
             value={localityQuery}
             onChange={setLocalityQuery}
             onSelectSuggestion={handleSelectSuggestion}
+            onRestoreRecentSearch={(url) => {
+              onSubmitted?.();
+              if (onSearchNavigate) {
+                onSearchNavigate(url);
+              } else {
+                router.push(url);
+              }
+            }}
+            onBroadenToAllIndia={() => {
+              setCity("ALL_INDIA");
+              setSelectedCitySlug(undefined);
+              setSelectedRegionSlug(undefined);
+              setSelectedState(undefined);
+              setSelectedDistrict(undefined);
+            }}
             placeholder={activeTabConfig.searchPlaceholder}
             className="min-w-0"
-            inputClassName="h-12 rounded-xl border-input bg-surface text-sm shadow-subtle focus-visible:border-accent"
+            inputClassName="h-12 rounded-xl border-input bg-surface text-sm shadow-subtle focus-visible:border-primary lg:h-[52px]"
           />
 
-          {/* Primary Blue CTA */}
+          {/* Primary Burgundy Prime CTA */}
           <Button
             type="submit"
-            variant="accent"
-            className="h-12 w-full shrink-0 rounded-xl px-6 text-sm font-semibold shadow-card lg:w-auto"
+            variant="primary"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting || undefined}
+            className="h-12 w-full shrink-0 gap-2 rounded-xl px-6 text-sm font-semibold shadow-card lg:h-[52px] lg:w-auto"
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            <span>Search Properties</span>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Searching…</span>
+              </>
+            ) : (
+              <>
+                <Search className="h-4 w-4" aria-hidden="true" />
+                <span>Search Properties</span>
+              </>
+            )}
           </Button>
         </div>
 
-        {/* Secondary Filter Strip: Calm Architectural Tray for Budget, BHK/Status & Property Types */}
-        <div className="flex flex-col gap-3 rounded-xl border border-border/75 bg-section/65 p-3 sm:p-3.5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        {/* Active Geographic Scope Indicator (State / District / Search Region) */}
+        {(selectedState || selectedDistrict || selectedRegionSlug) ? (
+          <div
+            aria-label="Selected geographic area"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            <span className="inline-flex min-h-7 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary-subtle pl-2.5 pr-1 text-xs font-semibold text-primary">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>
+                {selectedDistrict && selectedState
+                  ? `${selectedDistrict} District, ${selectedState}`
+                  : selectedState
+                    ? selectedState
+                    : `${city} (Region)`}
+              </span>
+              <button
+                type="button"
+                aria-label="Clear selected geographic area"
+                onClick={() => {
+                  setCity("ALL_INDIA");
+                  setSelectedCitySlug(undefined);
+                  setSelectedRegionSlug(undefined);
+                  setSelectedState(undefined);
+                  setSelectedDistrict(undefined);
+                }}
+                className="inline-flex h-5 w-5 items-center justify-center rounded text-primary hover:bg-primary/15"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+        ) : null}
+
+        {/* Structured Ivory Refinement Tray */}
+        <div className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-warm/65 p-3 sm:p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
             {/* Budget Selector */}
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto sm:flex-row sm:items-center sm:gap-2.5">
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.11em] text-slate-blue-700">
                 Budget
               </span>
               <BudgetSelector
                 transactionType={activeTabConfig.transactionType}
                 minBudget={minBudget}
                 maxBudget={maxBudget}
-                onMinBudgetChange={setMinBudget}
-                onMaxBudgetChange={setMaxBudget}
-                className="sm:w-[18.5rem]"
+                onMinBudgetChange={(nextMin) => {
+                  setMinBudget(nextMin);
+                  setValidationError(null);
+                }}
+                onMaxBudgetChange={(nextMax) => {
+                  setMaxBudget(nextMax);
+                  setValidationError(null);
+                }}
               />
             </div>
 
             {/* Contextual BHK / Possession / Sharing Filters */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               {activeTabConfig.supportsBhk ? (
                 <div
                   role="group"
                   aria-label="BHK Configuration"
                   className="flex flex-wrap items-center gap-1.5"
                 >
-                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                     BHK
                   </span>
                   {BHK_OPTIONS.map((bhk) => {
@@ -559,10 +708,10 @@ export function HeroSearch({
                         aria-pressed={active}
                         onClick={() => handleToggleBedroom(bhk.value)}
                         className={cn(
-                          "rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           active
                             ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                            : "border-border bg-surface text-primary hover:border-slate-300 hover:bg-warm/60"
+                            : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
                         )}
                       >
                         {bhk.label}
@@ -578,7 +727,7 @@ export function HeroSearch({
                   aria-label="Possession Status"
                   className="flex flex-wrap items-center gap-1.5"
                 >
-                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                     Status
                   </span>
                   {POSSESSION_OPTIONS.map((opt) => {
@@ -592,10 +741,10 @@ export function HeroSearch({
                           setPossessionStatus(active ? undefined : opt.value)
                         }
                         className={cn(
-                          "rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           active
                             ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                            : "border-border bg-surface text-primary hover:border-slate-300 hover:bg-warm/60"
+                            : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
                         )}
                       >
                         {opt.label}
@@ -611,7 +760,7 @@ export function HeroSearch({
                   aria-label="Sharing Preference"
                   className="flex flex-wrap items-center gap-1.5"
                 >
-                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                     Sharing
                   </span>
                   {PG_SHARING_OPTIONS.map((opt) => {
@@ -625,10 +774,10 @@ export function HeroSearch({
                           setPgSharing(active ? undefined : opt.value)
                         }
                         className={cn(
-                          "rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           active
                             ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                            : "border-border bg-surface text-primary hover:border-slate-300 hover:bg-warm/60"
+                            : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
                         )}
                       >
                         {opt.label}
@@ -640,33 +789,57 @@ export function HeroSearch({
             </div>
           </div>
 
-          {/* Property Type Quick Chips + Reset */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 pt-2.5">
-            <PropertyTypeSelector
-              transactionType={activeTabConfig.transactionType}
-              intent={intent}
-              selectedTypes={selectedPropertyTypes}
-              onToggleType={handleTogglePropertyType}
-            />
+          {/* Property Type Quick Chips + Progressive Advanced Filters Entry + Reset */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-2.5 lg:flex-nowrap">
+            <div className="relative min-w-0 flex-1">
+              <div className="overflow-x-auto pr-12 no-scrollbar">
+                <PropertyTypeSelector
+                  transactionType={activeTabConfig.transactionType}
+                  intent={intent}
+                  selectedTypes={selectedPropertyTypes}
+                  onToggleType={handleTogglePropertyType}
+                  className="lg:flex-nowrap"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-warm via-warm/90 to-transparent"
+              />
+            </div>
 
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                hasActiveRefinements
-                  ? "text-accent hover:bg-accent-subtle"
-                  : "text-muted-foreground hover:text-primary"
-              )}
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Reset</span>
-            </button>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:border-l lg:border-border/70 lg:pl-3">
+              <Link
+                href={advancedFiltersHref}
+                prefetch={false}
+                onClick={() => onSubmitted?.()}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-slate-blue-700 transition-colors duration-fast hover:border-primary hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Advanced Filters</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className={cn(
+                  "inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  hasActiveRefinements
+                    ? "bg-primary-subtle text-primary hover:bg-primary/15"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
         </div>
 
         {validationError ? (
-          <p role="alert" className="text-xs font-medium text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive"
+          >
             {validationError}
           </p>
         ) : null}

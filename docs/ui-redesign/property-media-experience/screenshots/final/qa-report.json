@@ -1,0 +1,154 @@
+{
+  "pass": "final",
+  "journeys": {
+    "desktopLightbox": {
+      "openLatencyMs": 104,
+      "counterOn2nd": "2 / 3",
+      "counterAfterRight": "3 / 3",
+      "counterAfterThumb": "1 / 3",
+      "zoomValue": "1.75",
+      "zoomAfterReset": "1",
+      "gridVisible": true,
+      "counterAfterGridPick": "3 / 3",
+      "closedByEsc": true,
+      "scrollRestored": true
+    },
+    "mobileLightbox": {
+      "mobileSlide2": true,
+      "mobileHeaderCheck": {
+        "headerHeight": 61,
+        "counterSingleLine": true,
+        "noOverlapCloseCounter": true,
+        "overflowX": false
+      },
+      "landscapeOverflow": false
+    }
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowX": false,
+      "lightboxHeaderHeight": 61,
+      "closeVisible": true
+    }
+  ],
+  "perf": {
+    "imageOptimization": {
+      "count": 3,
+      "optimizedCount": 3,
+      "allNaturalLoaded": true
+    },
+    "desktopGalleryVitals": {
+      "lcpMs": 192,
+      "cls": 0
+    }
+  },
+  "consoleErrorCount": 0,
+  "pageErrorCount": 19,
+  "consoleErrors": [],
+  "pageErrors": [
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')"
+  ]
+}

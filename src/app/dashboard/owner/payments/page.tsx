@@ -1,15 +1,44 @@
+import type { Metadata } from "next";
 import { assertRole, getCurrentActor } from "@/lib/auth/session";
-import { requireListingCustomer } from "@/modules/listing-payments/service";
-export const dynamic = "force-dynamic";
+import {
+  listingPaymentHistory,
+  requireListingCustomer,
+} from "@/modules/listing-payments/service";
+import { listManagedProperties } from "@/modules/properties/posting-service";
 import { ListingPaymentHistory } from "@/components/broker/listing-payment-history";
-import { listingPaymentHistory } from "@/modules/listing-payments/service";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Listing Plan & Payments | Owner Workspace | Property25",
+  robots: { index: false, follow: false },
+};
+
 export default async function Page() {
   const actor = await getCurrentActor();
-  assertRole(actor,["OWNER"]);
+  assertRole(actor, ["OWNER"]);
   await requireListingCustomer(actor);
+  const [history, managed] = await Promise.all([
+    listingPaymentHistory(actor),
+    listManagedProperties(actor, {
+      statuses: ["ACTIVE", "PAUSED", "EXPIRED"],
+      pageSize: 20,
+    }),
+  ]);
+  const expiringProperties = managed.items.map((item) => ({
+    id: item.id,
+    title: item.title,
+    locality: item.locality,
+    city: item.city,
+    status: item.status,
+    expiresAt: item.expiresAt ?? null,
+  }));
+
   return (
-    <ListingPaymentHistory workspace="owner"
-      initial={JSON.parse(JSON.stringify(await listingPaymentHistory(actor)))}
+    <ListingPaymentHistory
+      workspace="owner"
+      initial={JSON.parse(JSON.stringify(history))}
+      expiringProperties={expiringProperties}
     />
   );
 }

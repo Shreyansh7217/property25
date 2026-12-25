@@ -578,7 +578,7 @@ export function CitySelector({
                 setSelectedStateId(e.target.value);
                 setHighlightedIndex(0);
               }}
-              className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-section/70 px-2.5 text-xs font-medium text-foreground focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
+              className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-muted/70 px-2.5 text-xs font-medium text-foreground focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/25"
             >
               <option value="">All 28 States &amp; 8 Union Territories</option>
               <optgroup label={`States (${groupedStates.states.length})`}>
@@ -600,7 +600,7 @@ export function CitySelector({
               <button
                 type="button"
                 onClick={() => setSelectedStateId("")}
-                className="shrink-0 text-[11px] font-semibold text-accent hover:underline"
+                className="shrink-0 text-[11px] font-semibold text-primary hover:underline"
               >
                 Reset
               </button>
@@ -614,7 +614,7 @@ export function CitySelector({
             type="button"
             onClick={handleDetectLocation}
             disabled={detectState.status === "detecting"}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-accent/25 bg-accent-subtle/80 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           >
             {detectState.status === "detecting" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -627,7 +627,7 @@ export function CitySelector({
           <div className="flex items-center gap-2 text-xs">
             <span className="text-muted-foreground">
               Selected:{" "}
-              <strong className="font-semibold text-primary">
+              <strong className="font-semibold text-foreground">
                 {displayLabel}
               </strong>
             </span>
@@ -635,7 +635,7 @@ export function CitySelector({
               <button
                 type="button"
                 onClick={() => handleChooseCity("ALL_INDIA")}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-slate-300 hover:bg-section hover:text-foreground"
+                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-warm hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>All India</span>
@@ -666,7 +666,7 @@ export function CitySelector({
         {/* Recent Picks */}
         {validRecentCities.length > 0 ? (
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               <Clock className="h-3 w-3" aria-hidden="true" />
               <span>Recent Selections</span>
             </div>
@@ -683,8 +683,8 @@ export function CitySelector({
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                       isSelected
-                        ? "border-accent bg-accent-subtle text-accent"
-                        : "border-border bg-surface text-foreground hover:border-slate-300 hover:bg-section"
+                        ? "border-primary bg-primary-subtle text-primary"
+                        : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm"
                     )}
                   >
                     <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -705,16 +705,16 @@ export function CitySelector({
             className={cn(
               "flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors",
               !selectedCity || selectedCity === "ALL_INDIA"
-                ? "border-accent bg-accent-subtle/60 text-primary"
-                : "border-border bg-section/60 text-foreground hover:border-slate-300 hover:bg-section"
+                ? "border-primary bg-primary-subtle/75 text-foreground"
+                : "border-border bg-warm/50 text-foreground hover:border-border-strong hover:bg-warm"
             )}
           >
             <span className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-accent shadow-subtle">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 bg-surface text-primary shadow-subtle">
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-sm font-semibold text-primary">
+                <span className="block text-sm font-semibold text-foreground">
                   All Supported Markets (All India)
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
@@ -723,7 +723,7 @@ export function CitySelector({
               </span>
             </span>
             {!selectedCity || selectedCity === "ALL_INDIA" ? (
-              <Check className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             ) : null}
           </button>
         ) : null}
@@ -731,10 +731,10 @@ export function CitySelector({
         {/* Popular Cities Grid */}
         {popularCities.length > 0 ? (
           <div className="space-y-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               Popular Cities &amp; Regions
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
               {popularCities.map((city, idx) => {
                 const isSelected =
                   selectedCity.toLowerCase() === city.name.toLowerCase();
@@ -751,23 +751,24 @@ export function CitySelector({
                     className={cn(
                       "group relative flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
-                        ? "border-accent bg-accent-subtle/60 shadow-subtle"
+                        ? "border-primary bg-primary-subtle/75 shadow-subtle"
                         : isHighlighted
-                          ? "border-slate-300 bg-section"
-                          : "border-border bg-surface hover:border-slate-300 hover:bg-section/70"
+                          ? "border-border-strong bg-warm/80"
+                          : "border-border bg-surface hover:border-border-strong hover:bg-warm/60"
                     )}
                   >
-                    <div className="relative h-10 w-10 overflow-hidden rounded-lg border border-border/80 bg-section">
+                    <div className="relative h-10 w-10 overflow-hidden rounded-lg border border-border/80 bg-warm">
                       {cityImage ? (
                         <Image
                           src={cityImage}
                           alt=""
                           fill
                           sizes="48px"
+                          loading="eager"
                           className="object-cover transition-transform duration-200 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-accent">
+                        <div className="flex h-full w-full items-center justify-center text-slate-blue-700">
                           {city.kind === "SEARCH_REGION" ? (
                             <Compass className="h-4 w-4" aria-hidden="true" />
                           ) : (
@@ -779,7 +780,7 @@ export function CitySelector({
                     <span
                       className={cn(
                         "line-clamp-1 text-xs font-semibold",
-                        isSelected ? "text-accent" : "text-primary"
+                        isSelected ? "text-primary" : "text-foreground"
                       )}
                     >
                       {city.name}
@@ -788,7 +789,7 @@ export function CitySelector({
                       {city.stateName ?? "Search Region"}
                     </span>
                     {isSelected ? (
-                      <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white">
+                      <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
                         <Check className="h-2.5 w-2.5" aria-hidden="true" />
                       </span>
                     ) : null}
@@ -802,7 +803,7 @@ export function CitySelector({
         {/* Matching / Other Supported Cities & Towns */}
         {otherCities.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               {isFilteringRemote
                 ? `Matching Cities & Towns (${otherCities.length})`
                 : "Other Supported Cities"}
@@ -837,22 +838,22 @@ export function CitySelector({
                     className={cn(
                       "flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm transition-colors",
                       isSelected
-                        ? "bg-accent-subtle/60 font-semibold text-accent"
+                        ? "bg-primary-subtle/75 font-semibold text-primary"
                         : isHighlighted
-                          ? "bg-section text-primary"
-                          : "text-foreground hover:bg-section"
+                          ? "bg-warm text-foreground"
+                          : "text-foreground hover:bg-warm/70"
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <MapPin
-                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                        className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
                         aria-hidden="true"
                       />
                       <span className="min-w-0">
                         <span className="block truncate font-medium">
                           {city.name}
                           {city.matchedAlias ? (
-                            <span className="ml-1.5 rounded bg-section px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                            <span className="ml-1.5 rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
                               {city.matchedAlias}
                             </span>
                           ) : null}
@@ -866,12 +867,12 @@ export function CitySelector({
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       {city.settlementTypeLabel && isFilteringRemote ? (
-                        <span className="hidden rounded border border-border bg-section px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline">
+                        <span className="hidden rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline">
                           {city.settlementTypeLabel}
                         </span>
                       ) : null}
                       {isSelected ? (
-                        <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+                        <Check className="h-4 w-4 text-primary" aria-hidden="true" />
                       ) : null}
                     </span>
                   </button>
@@ -883,8 +884,8 @@ export function CitySelector({
 
         {/* No Results State */}
         {filteredCities.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-section/60 px-4 py-7 text-center">
-            <p className="text-sm font-semibold text-primary">
+          <div className="rounded-xl border border-dashed border-border bg-warm/50 px-4 py-7 text-center">
+            <p className="text-sm font-semibold text-foreground">
               No supported cities match &ldquo;{searchQuery}&rdquo;
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -901,7 +902,7 @@ export function CitySelector({
               </Button>
               <Button
                 type="button"
-                variant="accent"
+                variant="primary"
                 size="sm"
                 onClick={() => handleChooseCity("ALL_INDIA")}
               >
@@ -923,14 +924,25 @@ export function CitySelector({
           aria-label={triggerAriaLabel}
           aria-describedby={`${panelId}-current-city`}
           className={cn(
-            "size-11 shrink-0 gap-1.5 border border-border bg-surface px-0 text-sm font-semibold min-[430px]:w-auto min-[430px]:max-w-[6.25rem] min-[430px]:px-2.5 sm:max-w-[8.5rem] sm:px-3 lg:max-w-[9.5rem]",
+            "h-10 min-h-0 w-10 shrink-0 gap-1.5 rounded-[10px] border border-border bg-warm/75 px-0 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm min-[420px]:w-auto min-[420px]:max-w-[9rem] min-[420px]:px-3 sm:max-w-[10rem] sm:px-3.5 lg:max-w-[11rem]",
             open && "border-primary bg-primary-subtle text-primary",
             className,
           )}
         >
-          <MapPin size={16} className="shrink-0 text-supporting" aria-hidden="true" />
-          <span className="hidden min-w-0 truncate min-[430px]:inline">{displayLabel}</span>
-          <ChevronDown size={14} className="hidden shrink-0 text-supporting min-[430px]:inline" aria-hidden="true" />
+          <MapPin
+            size={15}
+            className="shrink-0 text-primary transition-colors"
+            aria-hidden="true"
+          />
+          <span className="hidden min-w-0 truncate min-[420px]:inline">{displayLabel}</span>
+          <ChevronDown
+            size={13}
+            className={cn(
+              "hidden shrink-0 text-slate-blue-700 transition-transform duration-base min-[420px]:inline",
+              open && "rotate-180 text-primary",
+            )}
+            aria-hidden="true"
+          />
         </Button>
       </DialogTrigger>
       <span id={`${panelId}-current-city`} className="sr-only">Current location {displayLabel}</span>
@@ -941,9 +953,13 @@ export function CitySelector({
         }}
         className="flex h-[min(40rem,var(--dialog-max-height,88dvh))] max-w-2xl flex-col gap-0 overflow-hidden p-0 max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-safe"
       >
-        <DialogHeader className="shrink-0 border-b border-border bg-surface px-4 py-4 pr-14 text-left sm:px-5 sm:pr-14">
-          <DialogTitle>Select Your City</DialogTitle>
-          <DialogDescription>Choose the location for your property search.</DialogDescription>
+        <DialogHeader className="shrink-0 border-b border-border bg-warm/60 px-4 py-4 pr-14 text-left sm:px-5 sm:pr-14">
+          <DialogTitle className="font-display text-lg font-bold tracking-tight text-foreground">
+            Select Your City
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Scope marketplace listings, projects, and searches across India.
+          </DialogDescription>
         </DialogHeader>
         {panelBody}
       </DialogContent>

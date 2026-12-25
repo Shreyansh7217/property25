@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BuyerEnquiriesView } from "@/components/buyer/buyer-enquiries-view";
 import { getCurrentActor } from "@/lib/auth/session";
+import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { getPublishedCrmPortalsCmsConfig } from "@/modules/cms/service";
 import { listBuyerEnquiriesAndVisits } from "@/modules/crm/enquiry-service";
 import { isFeatureEnabledServer } from "@/modules/features/service";
@@ -35,9 +36,15 @@ export default async function BuyerEnquiriesPage({
   const initialPurposeFilter =
     sp.purpose === "rent" ? "rent" : sp.purpose === "buy" ? "buy" : "all";
 
-  const [data, cmsBundle] = await Promise.all([
+  const dbReady = isDatabaseConfigured() && Boolean(actor.userId);
+  const [data, cmsBundle, unreadNotifications] = await Promise.all([
     listBuyerEnquiriesAndVisits(actor),
     getPublishedCrmPortalsCmsConfig(),
+    dbReady
+      ? prisma.notification.count({
+          where: { userId: actor.userId, readAt: null, archivedAt: null },
+        })
+      : Promise.resolve(0),
   ]);
 
   return (
@@ -45,6 +52,7 @@ export default async function BuyerEnquiriesPage({
       initialItems={data.items}
       cms={cmsBundle.config}
       initialPurposeFilter={initialPurposeFilter}
+      unreadNotifications={unreadNotifications}
     />
   );
 }

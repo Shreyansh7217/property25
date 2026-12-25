@@ -411,10 +411,10 @@ export function LeafletMapCanvas({
     if (boundaryGeoJson) {
       L.geoJSON(boundaryGeoJson, {
         style: {
-          color: "#0F172A",
+          color: "#1E2936",
           weight: 2,
           dashArray: "6 4",
-          fillColor: "#2563EB",
+          fillColor: "#2F4A64",
           fillOpacity: 0.08,
         },
       }).addTo(layer);
@@ -424,9 +424,9 @@ export function LeafletMapCanvas({
       L.polygon(
         activePolygon.map((p) => [p.lat, p.lng] as [number, number]),
         {
-          color: "#2563EB",
+          color: "#6B0F29",
           weight: 2.5,
-          fillColor: "#2563EB",
+          fillColor: "#6B0F29",
           fillOpacity: 0.14,
         }
       ).addTo(layer);
@@ -435,10 +435,10 @@ export function LeafletMapCanvas({
     if (activeRadius) {
       L.circle([activeRadius.lat, activeRadius.lng], {
         radius: activeRadius.radiusKm * 1000,
-        color: "#2563EB",
+        color: "#6B0F29",
         weight: 2,
         dashArray: "6 5",
-        fillColor: "#3B82F6",
+        fillColor: "#6B0F29",
         fillOpacity: 0.1,
       }).addTo(layer);
 
@@ -446,7 +446,7 @@ export function LeafletMapCanvas({
         radius: 5,
         color: "#FFFFFF",
         weight: 2,
-        fillColor: "#2563EB",
+        fillColor: "#6B0F29",
         fillOpacity: 1,
       }).addTo(layer);
     }
@@ -454,10 +454,10 @@ export function LeafletMapCanvas({
     if (privacyZoneCircle) {
       L.circle([privacyZoneCircle.lat, privacyZoneCircle.lng], {
         radius: privacyZoneCircle.radiusMeters,
-        color: "#2563EB",
+        color: "#2F4A64",
         weight: 1.75,
         dashArray: "5 5",
-        fillColor: "#2563EB",
+        fillColor: "#2F4A64",
         fillOpacity: 0.12,
       }).addTo(layer);
     }
@@ -475,15 +475,15 @@ export function LeafletMapCanvas({
 
     if (latLngs.length >= 3) {
       L.polygon(latLngs, {
-        color: "#2563EB",
+        color: "#6B0F29",
         weight: 2.5,
         dashArray: "6 4",
-        fillColor: "#2563EB",
-        fillOpacity: 0.18,
+        fillColor: "#6B0F29",
+        fillOpacity: 0.16,
       }).addTo(layer);
     } else if (latLngs.length === 2) {
       L.polyline(latLngs, {
-        color: "#2563EB",
+        color: "#6B0F29",
         weight: 2.5,
         dashArray: "6 4",
       }).addTo(layer);
@@ -494,7 +494,7 @@ export function LeafletMapCanvas({
         radius: 6,
         color: "#FFFFFF",
         weight: 2,
-        fillColor: idx === 0 ? "#0F172A" : "#2563EB",
+        fillColor: idx === 0 ? "#1E2936" : "#6B0F29",
         fillOpacity: 1,
       }).addTo(layer);
     });
@@ -540,8 +540,8 @@ export function LeafletMapCanvas({
           iconAnchor: [0, 0],
           html: `<button type="button" data-cluster-count="${node.count}" aria-label="${node.count} properties in this area. Activate to expand." style="transform:translate(-50%,-50%)" class="lsf-map-cluster ${
             containsSelected
-              ? "bg-blue-600 text-white ring-2 ring-white scale-105"
-              : "bg-slate-900 text-white hover:bg-blue-600"
+              ? "bg-[#6B0F29] text-white ring-2 ring-white scale-105"
+              : "bg-[#1E2936] text-white hover:bg-[#6B0F29]"
           } inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/90 px-3 py-1.5 text-xs font-bold shadow-md transition cursor-pointer">
             <span class="tabular-nums">${node.count}</span>
             <span class="text-[10px] font-medium opacity-90">listings</span>
@@ -575,32 +575,32 @@ export function LeafletMapCanvas({
         if (pin.kind === "compare") {
           pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" aria-pressed="${isSelected}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold shadow-md transition cursor-pointer ${
             isSelected
-              ? "border-white bg-slate-900 text-white scale-110"
-              : "border-blue-500/40 bg-white text-slate-900 hover:border-blue-600"
+              ? "border-white bg-[#1E2936] text-white scale-110"
+              : "border-[#2F4A64]/40 bg-white text-[#1E2936] hover:border-[#6B0F29]"
           }">
-            <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">${pin.indexNumber ?? "•"}</span>
+            <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#6B0F29] text-[10px] font-bold text-white">${pin.indexNumber ?? "•"}</span>
             <span>${escapeHtml(pin.priceLabel)}</span>
           </button>`;
         } else if (pin.kind === "poi") {
-          pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-600/30 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 shadow-sm cursor-pointer">
+          pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 shadow-sm cursor-pointer">
             <span>${escapeHtml(pin.priceLabel)}</span>
           </button>`;
         } else if (pin.kind === "project") {
           pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" aria-pressed="${isSelected}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-md transition cursor-pointer ${
             isSelected
-              ? "border-white bg-indigo-700 text-white scale-105"
-              : "border-indigo-500/40 bg-indigo-50 text-indigo-950 hover:bg-indigo-600 hover:text-white"
+              ? "border-white bg-[#2F4A64] text-white scale-105"
+              : "border-[#2F4A64]/35 bg-[#F8F4EA] text-[#1E2936] hover:bg-[#2F4A64] hover:text-white"
           }">
             <span>${escapeHtml(pin.priceLabel)}</span>
           </button>`;
         } else {
-          // Property Price Pill (Phase 16)
+          // Property Price Pill (Phase 14 — Burgundy Prime selected, crisp White/Deep Slate unselected)
           pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" aria-pressed="${isSelected}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold tabular-nums shadow-md transition cursor-pointer ${
             isSelected
-              ? "border-white bg-blue-600 text-white scale-110 ring-2 ring-blue-600/30"
+              ? "border-white bg-[#6B0F29] text-white scale-110 ring-2 ring-[#6B0F29]/30"
               : isHovered
-                ? "border-blue-600 bg-slate-900 text-white scale-105"
-                : "border-slate-900/20 bg-white text-slate-900 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+                ? "border-[#6B0F29] bg-[#1E2936] text-white scale-105"
+                : "border-[#1E2936]/25 bg-white text-[#1E2936] hover:border-[#6B0F29] hover:bg-[#6B0F29] hover:text-white"
           }">
             <span>${escapeHtml(pin.priceLabel)}</span>
           </button>`;

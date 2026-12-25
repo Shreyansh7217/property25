@@ -9,7 +9,10 @@ import {
   CalculatorShell,
   HowThisWorksSection,
 } from "@/components/calculators/calculator-primitives";
-import { HorizontalComparisonBars } from "@/components/calculators/financial-charts";
+import {
+  HorizontalComparisonBars,
+  P25_CHART_COLORS,
+} from "@/components/calculators/financial-charts";
 import {
   compareHomeLoanOffers,
   type LoanRateType,
@@ -198,10 +201,11 @@ export function HomeLoanComparisonClient() {
     <CalculatorShell
       activeHref="/resources/home-loan-comparison"
       badge="Manual Offer Comparison"
-      badgeIcon={<Scale className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+      badgeIcon={<Scale className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />}
       breadcrumbLabel="Home Loan Comparison"
       title="Home Loan Offer Comparison Workspace"
       description="Compare 2 to 4 manually entered home loan quotes side by side across monthly EMI, total interest, upfront processing fees, and floating-rate sensitivity."
+      workspaceLayout="balanced"
       inputsSlot={
         <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
@@ -218,7 +222,7 @@ export function HomeLoanComparisonClient() {
                 <button
                   type="button"
                   onClick={addOffer}
-                  className="inline-flex h-9 items-center gap-1 rounded-xl bg-accent px-3 text-xs font-semibold text-white hover:bg-accent/90"
+                  className="inline-flex h-9 items-center gap-1 rounded-[10px] bg-primary px-3 text-xs font-semibold text-white shadow-subtle transition hover:bg-primary/90"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Offer</span>
@@ -232,7 +236,7 @@ export function HomeLoanComparisonClient() {
             {drafts.map((draft, idx) => (
               <div
                 key={draft.id}
-                className="space-y-3 rounded-xl border border-border bg-section/50 p-4"
+                className="space-y-3 rounded-xl border border-border bg-warm/35 p-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <input
@@ -240,7 +244,7 @@ export function HomeLoanComparisonClient() {
                     type="text"
                     value={draft.label}
                     onChange={(e) => updateDraft(draft.id, { label: e.target.value })}
-                    className="h-9 flex-1 rounded-lg border border-border bg-surface px-2.5 text-sm font-bold text-primary focus:border-accent focus:outline-none"
+                    className="h-9 flex-1 rounded-[10px] border border-border bg-surface px-2.5 text-sm font-bold text-foreground focus:border-primary focus:outline-none"
                   />
                   {drafts.length > 2 ? (
                     <button
@@ -447,38 +451,38 @@ export function HomeLoanComparisonClient() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-medium text-primary">Loan Principal</td>
+                    <td className="px-4 py-2.5 font-medium text-foreground">Loan Principal</td>
                     {result.offers.map((o) => (
-                      <td key={o.id} className="px-4 py-2.5">
+                      <td key={o.id} className="px-4 py-2.5 tabular-nums">
                         {formatIndianCompactInr(o.principalInr)}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-medium text-primary">Total Interest</td>
+                    <td className="px-4 py-2.5 font-medium text-foreground">Total Interest</td>
                     {result.offers.map((o) => (
-                      <td key={o.id} className="px-4 py-2.5 font-semibold text-amber-700">
+                      <td key={o.id} className="px-4 py-2.5 font-semibold text-slate-blue-700 tabular-nums">
                         {formatInrExact(o.totalInterestInr)}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-medium text-primary">Upfront Fees</td>
+                    <td className="px-4 py-2.5 font-medium text-foreground">Upfront Fees</td>
                     {result.offers.map((o) => (
-                      <td key={o.id} className="px-4 py-2.5">
+                      <td key={o.id} className="px-4 py-2.5 tabular-nums">
                         {formatInrExact(o.totalUpfrontChargesInr)}
                       </td>
                     ))}
                   </tr>
-                  <tr className="bg-section/50">
-                    <td className="px-4 py-3 font-bold text-primary">
+                  <tr className="bg-warm/45">
+                    <td className="px-4 py-3 font-bold text-foreground">
                       Comparable Total Cost
                     </td>
                     {result.offers.map((o) => (
-                      <td key={o.id} className="px-4 py-3 font-display font-bold text-primary">
+                      <td key={o.id} className="px-4 py-3 font-display font-bold text-foreground tabular-nums">
                         {formatInrExact(o.comparableTotalCostInr)}
                         {o.id === result.lowestTotalCostOfferId ? (
-                          <span className="ml-1.5 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          <span className="ml-1.5 inline-block rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                             Lowest Total
                           </span>
                         ) : null}
@@ -487,11 +491,11 @@ export function HomeLoanComparisonClient() {
                   </tr>
                   {showFloatingSensitivity ? (
                     <tr>
-                      <td className="px-4 py-2.5 font-medium text-primary">
+                      <td className="px-4 py-2.5 font-medium text-foreground">
                         Hypothetical +1% EMI
                       </td>
                       {result.offers.map((o) => (
-                        <td key={o.id} className="px-4 py-2.5 text-xs text-muted-foreground">
+                        <td key={o.id} className="px-4 py-2.5 text-xs text-muted-foreground tabular-nums">
                           {o.floatingSensitivity
                             ? `${formatInrExact(o.floatingSensitivity.plusOnePctEmiInr)} /mo`
                             : "Fixed rate entered"}
@@ -594,8 +598,10 @@ export function HomeLoanComparisonClient() {
                 value: o.comparableTotalCostInr,
                 displayValue: formatInrExact(o.comparableTotalCostInr),
                 sublabel: `EMI: ${formatInrExact(o.monthlyEmiInr)}/mo · Interest: ${formatIndianCompactInr(o.totalInterestInr)} · Fees: ${formatInrExact(o.totalUpfrontChargesInr)}`,
-                colorClass:
-                  o.id === result.lowestTotalCostOfferId ? "bg-emerald-600" : "bg-accent",
+                colorHex:
+                  o.id === result.lowestTotalCostOfferId
+                    ? P25_CHART_COLORS.primary
+                    : P25_CHART_COLORS.secondary,
               }))}
             />
 

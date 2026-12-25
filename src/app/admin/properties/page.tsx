@@ -24,12 +24,41 @@ export default async function AdminPropertiesPage({
   }
 
   const sp = await searchParams;
-  const rawStatus = Array.isArray(sp.status) ? sp.status[0] : sp.status;
+  const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+  const rawStatus = pick(sp.status);
   const validStatuses = new Set<string>(["ALL", ...LISTING_STATUS_VALUES]);
   const initialStatus =
     rawStatus && validStatuses.has(rawStatus.toUpperCase())
       ? rawStatus.toUpperCase()
       : "ALL";
 
-  return <AdminPropertiesConsole initialStatus={initialStatus} />;
+  const rawCategory = pick(sp.category)?.toUpperCase();
+  const validCategories = new Set(["ALL", "RESIDENTIAL", "COMMERCIAL", "PLOT_LAND", "PG_COLIVING"]);
+  const initialCategory = rawCategory && validCategories.has(rawCategory) ? rawCategory : "ALL";
+
+  const rawTx = pick(sp.transactionType)?.toUpperCase();
+  const validTx = new Set(["ALL", "BUY", "RENT", "LEASE", "PG", "PLOT", "COMMERCIAL"]);
+  const initialTransactionType = rawTx && validTx.has(rawTx) ? rawTx : "ALL";
+
+  const rawFeatured = pick(sp.featured) ?? pick(sp.featuredOnly);
+  const initialFeaturedOnly =
+    rawFeatured === "true" || rawFeatured === "false" ? rawFeatured : "ALL";
+
+  const rawVerified = pick(sp.verified) ?? pick(sp.verifiedOnly);
+  const initialVerifiedOnly =
+    rawVerified === "true" || rawVerified === "false" ? rawVerified : "ALL";
+
+  const initialQuery = (pick(sp.q) ?? "").slice(0, 120);
+
+  return (
+    <AdminPropertiesConsole
+      initialStatus={initialStatus}
+      initialCategory={initialCategory}
+      initialTransactionType={initialTransactionType}
+      initialFeaturedOnly={initialFeaturedOnly}
+      initialVerifiedOnly={initialVerifiedOnly}
+      initialQuery={initialQuery}
+    />
+  );
 }

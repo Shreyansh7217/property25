@@ -144,16 +144,16 @@ const INTENT_BREADCRUMB_LABELS: Record<SearchIntentValue, string> = {
 
 const PROPERTY_SORT_OPTIONS: readonly { value: SortOptionValue; label: string }[] = [
   { value: "RELEVANCE", label: "Relevance" },
-  { value: "NEWEST", label: "Newest First" },
+  { value: "NEWEST", label: "Newest Listings" },
   { value: "PRICE_ASC", label: "Price: Low to High" },
   { value: "PRICE_DESC", label: "Price: High to Low" },
-  { value: "AREA_DESC", label: "Area: Largest" },
-  { value: "AREA_ASC", label: "Area: Smallest" },
+  { value: "AREA_DESC", label: "Area: Largest First" },
+  { value: "AREA_ASC", label: "Area: Smallest First" },
 ];
 
 const PROJECT_SORT_OPTIONS: readonly { value: SortOptionValue; label: string }[] = [
   { value: "RELEVANCE", label: "Relevance" },
-  { value: "NEWEST", label: "Newest First" },
+  { value: "NEWEST", label: "Newest Listings" },
   { value: "PRICE_ASC", label: "Price: Low to High" },
   { value: "PRICE_DESC", label: "Price: High to Low" },
 ];
@@ -316,14 +316,76 @@ export default async function SearchResultsPage({
   }
 
   const totalPages = Math.max(1, Math.ceil(totalCount / filters.pageSize));
+  const currentItemCount = isProjectsIntent
+    ? (projectResults?.items.length ?? 0)
+    : (propertyResults?.items.length ?? 0);
+  const rangeStart =
+    totalCount === 0 || currentItemCount === 0
+      ? 0
+      : (filters.page - 1) * filters.pageSize + 1;
+  const rangeEnd =
+    totalCount === 0 || currentItemCount === 0
+      ? 0
+      : Math.min(totalCount, rangeStart + currentItemCount - 1);
+
+  const sortControlsNode = (
+    <div
+      role="group"
+      aria-label="Sort listings"
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      <span className="mr-1 text-xs font-semibold text-slate-blue-700">
+        Sort by:
+      </span>
+      {(isProjectsIntent ? PROJECT_SORT_OPTIONS : PROPERTY_SORT_OPTIONS).map((option) => {
+        const isActive = filters.sortBy === option.value;
+        return (
+          <Link
+            key={option.value}
+            href={buildFilteredHref({ sort: option.value, page: 1 })}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isActive
+                ? "border-primary bg-primary text-primary-foreground shadow-subtle"
+                : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted/60"
+            )}
+          >
+            {option.label}
+          </Link>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <div className="min-h-[82vh] bg-section pb-16 pt-6 sm:pt-8">
-      <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb & Quick Actions */}
+    <div className="min-h-[82vh] bg-warm/25 pb-16">
+      {/* Compact Search Refinement Band (Aligned to 1280px Rail) */}
+      <div className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1280px] px-4 py-2.5 sm:px-6 lg:px-8">
+          <HeroSearch
+            initialDbStatus={dbStatus}
+            defaultIntent={intent}
+            defaultCity={filters.city ?? "ALL_INDIA"}
+            defaultLocality={filters.localityQuery ?? ""}
+            defaultState={filters.state}
+            defaultDistrict={filters.district}
+            defaultMinBudget={filters.minBudget}
+            defaultMaxBudget={filters.maxBudget}
+            defaultBedrooms={filters.bedrooms}
+            defaultPropertyTypes={filters.propertyTypes}
+            defaultPossession={filters.possessionStatus}
+            defaultPgSharing={filters.pgSharing}
+            className="border-border/80 shadow-subtle"
+          />
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1280px] space-y-4 px-4 pt-5 sm:px-6 lg:px-8">
+        {/* Semantic Breadcrumb & Quick Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Breadcrumb>
-            <BreadcrumbList>
+            <BreadcrumbList className="text-xs">
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <Link href="/">Home</Link>
@@ -331,11 +393,15 @@ export default async function SearchResultsPage({
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href={`/search?intent=${intent}`}>
-                    {INTENT_BREADCRUMB_LABELS[intent]}
-                  </Link>
-                </BreadcrumbLink>
+                {filters.city ? (
+                  <BreadcrumbLink asChild>
+                    <Link href={`/search?intent=${intent}`}>
+                      {INTENT_BREADCRUMB_LABELS[intent]}
+                    </Link>
+                  </BreadcrumbLink>
+                ) : (
+                  <BreadcrumbPage>{INTENT_BREADCRUMB_LABELS[intent]}</BreadcrumbPage>
+                )}
               </BreadcrumbItem>
               {filters.city ? (
                 <>
@@ -350,7 +416,12 @@ export default async function SearchResultsPage({
 
           <div className="flex items-center gap-2">
             {!isProjectsIntent ? (
-              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-8 rounded-lg border-border bg-surface text-xs font-semibold text-foreground hover:border-border-strong"
+              >
                 <Link
                   href={
                     filters.city
@@ -358,12 +429,17 @@ export default async function SearchResultsPage({
                       : "/properties"
                   }
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                   <span>Advanced Filters</span>
                 </Link>
               </Button>
             ) : null}
-            <Button asChild variant="ghost" size="sm" className="h-8 text-xs">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="h-8 text-xs font-semibold text-slate-blue-700 hover:text-foreground"
+            >
               <Link href="/">
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Home</span>
@@ -371,22 +447,6 @@ export default async function SearchResultsPage({
             </Button>
           </div>
         </div>
-
-        {/* Interactive Search Refinement Bar */}
-        <HeroSearch
-          initialDbStatus={dbStatus}
-          defaultIntent={intent}
-          defaultCity={filters.city ?? "ALL_INDIA"}
-          defaultLocality={filters.localityQuery ?? ""}
-          defaultState={filters.state}
-          defaultDistrict={filters.district}
-          defaultMinBudget={filters.minBudget}
-          defaultMaxBudget={filters.maxBudget}
-          defaultBedrooms={filters.bedrooms}
-          defaultPropertyTypes={filters.propertyTypes}
-          defaultPossession={filters.possessionStatus}
-          defaultPgSharing={filters.pgSharing}
-        />
 
         {/* Validation Notice if Invalid Query Parameters Were Sanitized */}
         {validationErrors.length > 0 ? (
@@ -411,87 +471,68 @@ export default async function SearchResultsPage({
           </div>
         ) : null}
 
-        {/* Results Header, Sort & Removable Filter Chips */}
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <div className="space-y-1">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {headingTitle}
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                {INTENT_SUBHEADINGS[intent]} ·{" "}
-                <strong className="font-semibold text-primary">
-                  {totalCount}{" "}
-                  {isProjectsIntent
-                    ? totalCount === 1
-                      ? "project"
-                      : "projects"
-                    : totalCount === 1
-                      ? "property"
-                      : "properties"}{" "}
-                  found
-                </strong>
-              </p>
-            </div>
+        {/* Contextual Results Header & Honest Count */}
+        <header className="space-y-1">
+          <h1 className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-foreground sm:text-[26px] lg:text-[28px]">
+            {headingTitle}
+          </h1>
+          <p className="text-xs text-muted-foreground sm:text-[13px]">
+            {INTENT_SUBHEADINGS[intent]} ·{" "}
+            <strong className="font-bold text-foreground tabular-nums">
+              {totalCount}{" "}
+              {isProjectsIntent
+                ? totalCount === 1
+                  ? "project"
+                  : "projects"
+                : totalCount === 1
+                  ? "property"
+                  : "properties"}{" "}
+              found
+            </strong>
+            {totalPages > 1 && rangeStart > 0 ? (
+              <span className="tabular-nums"> · Showing {rangeStart}–{rangeEnd}</span>
+            ) : null}
+          </p>
+        </header>
 
-            {/* Sort Controls */}
-            <div
-              role="group"
-              aria-label="Sort listings"
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              <span className="mr-1 text-xs font-semibold text-muted-foreground">
-                Sort by:
-              </span>
-              {(isProjectsIntent ? PROJECT_SORT_OPTIONS : PROPERTY_SORT_OPTIONS).map((option) => {
-                const isActive = filters.sortBy === option.value;
-                return (
-                  <Link
-                    key={option.value}
-                    href={buildFilteredHref({ sort: option.value, page: 1 })}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isActive
-                        ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                        : "border-border bg-section/60 text-primary hover:border-slate-300 hover:bg-section"
-                    )}
-                  >
-                    {option.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Removable Applied Filter Chips */}
-          {appliedFilterChips.length > 0 ? (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/80 pt-4">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                <Filter className="h-3 w-3" aria-hidden="true" />
-                <span>Applied Filters:</span>
-              </span>
-              {appliedFilterChips.map((chip) => (
-                <Link
-                  key={chip.key}
-                  href={chip.removeHref}
-                  aria-label={`Remove ${chip.label} filter`}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full border border-accent/25 bg-accent-subtle px-3 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-white"
-                >
-                  <span>{chip.label}</span>
-                  <X className="h-3 w-3 shrink-0" aria-hidden="true" />
-                </Link>
-              ))}
+        {/* Removable Applied Filter Chips */}
+        {appliedFilterChips.length > 0 ? (
+          <div
+            role="region"
+            aria-label="Applied filters"
+            className="flex flex-wrap items-center gap-2 py-0.5"
+          >
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+              <Filter className="h-3 w-3" aria-hidden="true" />
+              <span>Active ({appliedFilterChips.length})</span>
+            </span>
+            {appliedFilterChips.map((chip) => (
               <Link
-                href={`/search?intent=${intent}`}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary hover:underline"
+                key={chip.key}
+                href={chip.removeHref}
+                aria-label={`Remove ${chip.label} filter`}
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-primary/25 bg-primary-subtle px-2.5 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
               >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>Clear all</span>
+                <span>{chip.label}</span>
+                <X className="h-3 w-3 shrink-0" aria-hidden="true" />
               </Link>
-            </div>
-          ) : null}
-        </div>
+            ))}
+            <Link
+              href={`/search?intent=${intent}`}
+              className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-slate-blue-700 hover:text-primary hover:underline"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Clear all</span>
+            </Link>
+          </div>
+        ) : null}
+
+        {/* Compact Sort Control Toolbar (Unified with View Switcher for active Property results) */}
+        {isProjectsIntent || !(propertyResults && propertyResults.items.length > 0) ? (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-subtle">
+            {sortControlsNode}
+          </div>
+        ) : null}
 
         {/* Results Feed OR Honest Empty / Error State */}
         {isProjectsIntent ? (
@@ -550,7 +591,7 @@ export default async function SearchResultsPage({
               description="No published residential developments match your current city or filter criteria. Try clearing filters or exploring all supported cities."
               actions={
                 <>
-                  <Button asChild variant="accent" size="sm">
+                  <Button asChild variant="primary" size="sm">
                     <Link href="/search?intent=projects">
                       Reset Project Filters
                     </Link>
@@ -563,10 +604,11 @@ export default async function SearchResultsPage({
             />
           )
         ) : propertyResults && propertyResults.items.length > 0 ? (
-          <div className="space-y-8">
+          <div className="space-y-6">
             <SearchResultsInteractiveList
               items={propertyResults.items}
               defaultView="list"
+              toolbarLeft={sortControlsNode}
             />
 
             {totalPages > 1 ? (
@@ -603,17 +645,17 @@ export default async function SearchResultsPage({
             <EmptyState
               icon={Building2}
               badge="No Matching Results"
-              title="No properties match these filters."
+              title="No properties match your current search."
               description="Try a different budget, location, or property type to explore available listings across India."
               actions={
                 <>
-                  <Button asChild variant="accent" size="sm">
+                  <Button asChild variant="primary" size="sm">
                     <Link href={`/search?intent=${intent}`}>
                       Clear Filters
                     </Link>
                   </Button>
                   <Button asChild variant="outline" size="sm">
-                    <Link href="/properties">Modify Search</Link>
+                    <Link href="/properties">Explore All Properties</Link>
                   </Button>
                 </>
               }

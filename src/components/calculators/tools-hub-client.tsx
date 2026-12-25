@@ -4,6 +4,7 @@ import {
   BookOpen,
   Building2,
   Calculator,
+  ChevronRight,
   FileSpreadsheet,
   HelpCircle,
   Home,
@@ -15,10 +16,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { FAQAccordion } from "@/components/home/faq-accordion";
-import {
-  EditorialCTASection,
-  EditorialPageHero,
-} from "@/components/website/editorial-primitives";
 import type { PublicEditorialArticleSummary } from "@/modules/website/service";
 
 export interface ToolsHubCmsContent {
@@ -32,84 +29,61 @@ const TOOL_GROUPS = [
   {
     id: "financial-tools",
     eyebrow: "Home Loans & Borrowing",
-    title: "Financial & Mortgage Planning Tools",
+    title: "Financial Planning Tools",
+    colsClass: "md:grid-cols-2 lg:grid-cols-4",
     items: [
       {
-        title: "Home Loan EMI & Prepayment Calculator",
+        title: "Home Loan EMI Calculator",
         href: "/resources/emi-calculator",
-        badge: "Featured",
+        badge: "EMI & Prepayment",
         icon: Landmark,
         description:
-          "Calculate monthly EMI, principal vs interest donut chart, expandable monthly amortization schedule, and one-time or recurring part-prepayment savings.",
+          "Estimate monthly reducing-balance payments, principal vs interest breakdown, amortization schedules, and prepayment savings.",
         cta: "Open EMI Calculator",
       },
       {
-        title: "Property Affordability & Budget Planner",
+        title: "Affordability Calculator",
         href: "/resources/affordability-calculator",
-        badge: "Budgeting",
+        badge: "Budget Planning",
         icon: Home,
         description:
-          "Estimate an indicative property price range from household income, existing EMIs, down payment, and your own comfortable debt ratio.",
+          "Estimate an indicative property budget from monthly income, existing debt EMIs, down payment, and your comfort ratio.",
         cta: "Open Affordability Planner",
       },
       {
-        title: "Down Payment & LTV Planner",
+        title: "Down Payment Planner",
         href: "/resources/down-payment-calculator",
         badge: "Upfront Equity",
         icon: Wallet,
         description:
-          "Model down payment by percentage or exact ₹ amount to see how upfront equity changes loan principal, LTV ratio, EMI, and total interest.",
-        cta: "Open Down Payment Planner",
+          "Model upfront equity by percentage or exact ₹ amount to inspect loan principal, LTV ratio, and monthly EMI trade-offs.",
+        cta: "Plan Down Payment",
       },
       {
-        title: "Home Loan Offer Comparison",
+        title: "Home Loan Comparison",
         href: "/resources/home-loan-comparison",
-        badge: "2–4 Manual Offers",
+        badge: "2–4 Offers",
         icon: Scale,
         description:
-          "Compare manually entered quotes from multiple lenders across EMI, total interest, upfront fees, and hypothetical floating-rate sensitivity.",
-        cta: "Compare Loan Offers",
-      },
-    ],
-  },
-  {
-    id: "cost-tools",
-    eyebrow: "Statutory & Closing Costs",
-    title: "Purchase Cost & Stamp Duty Estimators",
-    items: [
-      {
-        title: "Complete Property Buying Cost Breakdown",
-        href: "/resources/buying-cost-calculator",
-        badge: "Total Outlay",
-        icon: FileSpreadsheet,
-        description:
-          "Plan full acquisition cost and upfront cash needed across agreement price, verified state duties, brokerage, GST, loan processing, and legal fees.",
-        cta: "Estimate Buying Cost",
-      },
-      {
-        title: "State-Wise Stamp Duty & Registration Estimator",
-        href: "/resources/stamp-duty-calculator",
-        badge: "Verified State Rules",
-        icon: ShieldCheck,
-        description:
-          "Calculate stamp duty and separate registration fees strictly for jurisdictions with verified official government rules, citations, and valuation basis.",
-        cta: "Open Stamp Duty Estimator",
+          "Compare manually entered lender offers side by side across EMI, lifetime interest, upfront fees, and +1% rate sensitivity.",
+        cta: "Compare Offers",
       },
     ],
   },
   {
     id: "measurement-investment-tools",
     eyebrow: "Measurements & Cashflow",
-    title: "Area Conversion & Rental Yield Tools",
+    title: "Property Measurement & Rental Yield Tools",
+    colsClass: "md:grid-cols-2",
     items: [
       {
-        title: "Area Converter & Price-per-Area Calculator",
+        title: "Land Area Converter & Price-per-Area",
         href: "/resources/area-converter",
-        badge: "RERA & Regional Units",
+        badge: "Standard & Regional Units",
         icon: Ruler,
         description:
-          "Convert Square Feet, Square Metres, Gaj, Acres, Hectares, Guntha, Ground, Cent, Marla, Kanal, Katha, Biswa, and state-specific Bigha—plus compare rates per sq.ft. by area type.",
-        cta: "Open Area Converter",
+          "Convert Square Feet, Square Metres, Gaj (Sq. Yards), Acres, Hectares, Guntha, Ground, Cent, Marla, Kanal, Katha, Biswa, and state-explicit Bigha — plus compute price per sq.ft. by area basis.",
+        cta: "Open Land Area Converter",
       },
       {
         title: "Gross & Net Rental Yield Calculator",
@@ -117,8 +91,34 @@ const TOOL_GROUPS = [
         badge: "Unlevered Cashflow",
         icon: TrendingUp,
         description:
-          "Evaluate gross rental yield vs unlevered net yield after society maintenance, municipal property tax, vacancy months, and optional acquisition costs.",
+          "Evaluate gross rental yield vs unlevered net operating yield after society maintenance, municipal property tax, vacancy allowance, and optional acquisition costs.",
         cta: "Open Rental Yield Calculator",
+      },
+    ],
+  },
+  {
+    id: "cost-tools",
+    eyebrow: "Statutory & Closing Costs",
+    title: "Stamp Duty & Acquisition Cost Estimators",
+    colsClass: "md:grid-cols-2",
+    items: [
+      {
+        title: "State Stamp Duty & Registration Estimator",
+        href: "/resources/stamp-duty-calculator",
+        badge: "Verified State Rules",
+        icon: ShieldCheck,
+        description:
+          "Estimate stamp duty and separate registration fees strictly for Indian states with verified government rules, official portal citations, and valuation basis.",
+        cta: "Open Stamp Duty Estimator",
+      },
+      {
+        title: "Complete Property Buying Cost Breakdown",
+        href: "/resources/buying-cost-calculator",
+        badge: "Total Outlay",
+        icon: FileSpreadsheet,
+        description:
+          "Estimate total acquisition cost and upfront liquid cash across agreement price, verified statutory duties, brokerage, GST, processing, and legal charges.",
+        cta: "Estimate Buying Cost",
       },
     ],
   },
@@ -149,65 +149,81 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
   const heroTitle = cms?.heroTitle || "Make Smarter Property Decisions.";
   const heroDescription =
     cms?.heroDescription ||
-    "Explore home loan estimates, property acquisition costs, exact area conversions, and transparent financial planning tools built for Indian real estate.";
+    "Explore practical tools to estimate monthly home loan EMIs, check indicative affordability, evaluate rental yields, and convert Indian land measurement units.";
   const faqs = cms?.faqs && cms.faqs.length > 0 ? cms.faqs : DEFAULT_HUB_FAQS;
   const guides = cms?.guides ?? [];
 
   return (
     <div className="min-h-[65vh] bg-section pb-16">
-      <EditorialPageHero
-        breadcrumbs={[{ label: "Property Tools & Calculators" }]}
-        badge="Property Financial Tools"
-        badgeIcon={<Calculator className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
-        title={heroTitle}
-        description={heroDescription}
-      />
+      {/* Compact Architectural Introduction Header */}
+      <header className="border-b border-border/80 bg-warm/50">
+        <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <Link href="/" className="transition-colors hover:text-primary">
+              Home
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-border-strong" aria-hidden="true" />
+            <span className="font-semibold text-foreground">
+              Property Tools &amp; Calculators
+            </span>
+          </nav>
 
-      <div className="mx-auto max-w-[1440px] space-y-12 px-4 pt-8 sm:px-6 lg:px-8">
-        {/* Featured Calculator Spotlight */}
-        <section
-          aria-labelledby="featured-tool-heading"
-          className="overflow-hidden rounded-2xl border border-border p25-inverse bg-inverse p-6 text-inverse-foreground shadow-card sm:p-8"
-        >
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl space-y-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-inverse-foreground/90">
-                <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Featured Calculator</span>
-              </span>
-              <h2
-                id="featured-tool-heading"
-                className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl"
-              >
-                Home Loan EMI, Amortization &amp; Prepayment Simulator
-              </h2>
-              <p className="text-sm leading-relaxed text-slate-300">
-                Calculate reducing-balance EMIs in years or months, inspect expandable monthly repayment schedules, and simulate how lump-sum or recurring prepayments cut lifetime interest.
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Property Financial &amp; Measurement Utilities</span>
+              </p>
+              <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                {heroTitle}
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                {heroDescription}
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
+
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/resources/emi-calculator"
-                className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white shadow-subtle transition hover:bg-accent/90"
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
+                <Landmark className="h-4 w-4" aria-hidden="true" />
                 <span>Open EMI Calculator</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/resources/buying-cost-calculator"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                href="/resources/area-converter"
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span>Buying Cost Breakdown</span>
+                <Ruler className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />
+                <span>Land Area Converter</span>
               </Link>
             </div>
           </div>
-        </section>
 
-        {/* Categorized Real Tool Cards */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">8 Deterministic Utilities</span>
+            <span aria-hidden="true" className="text-border-strong">
+              ·
+            </span>
+            <span>Instant local calculation — zero login or phone number required</span>
+            <span aria-hidden="true" className="text-border-strong">
+              ·
+            </span>
+            <span>Personal income and financial figures stay strictly in your browser</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[1280px] space-y-12 px-4 pt-8 sm:px-6 lg:px-8">
+        {/* Categorized Real Tool Discovery Cards */}
         {TOOL_GROUPS.map((group) => (
           <section key={group.id} aria-labelledby={group.id} className="space-y-5">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 {group.eyebrow}
               </p>
               <h2
@@ -218,35 +234,35 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-5 ${group.colsClass}`}>
               {group.items.map((tool) => {
                 const Icon = tool.icon;
                 return (
                   <Link
                     key={tool.href}
                     href={tool.href}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card"
+                    className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-warm/65 text-slate-blue-700 transition-colors group-hover:border-primary/30 group-hover:text-primary">
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </span>
-                        <span className="rounded-full border border-border bg-section px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+                        <span className="rounded-md border border-border bg-section px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                           {tool.badge}
                         </span>
                       </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-foreground transition-colors group-hover:text-accent sm:text-xl">
+                      <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
                         {tool.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
                         {tool.description}
                       </p>
                     </div>
-                    <div className="mt-5 flex items-center gap-1.5 border-t border-border pt-4 text-sm font-semibold text-accent">
+                    <div className="mt-5 flex items-center gap-1.5 border-t border-border/80 pt-4 text-xs font-semibold text-primary">
                       <span>{tool.cta}</span>
                       <ArrowRight
-                        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
                     </div>
@@ -261,7 +277,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         <section aria-labelledby="hub-guides-heading" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Published Guides &amp; Resources
               </p>
               <h2
@@ -273,9 +289,10 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
             </div>
             <Link
               href="/guides"
-              className="text-xs font-semibold text-accent hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
-              View All Guides →
+              <span>View All Guides</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -285,21 +302,21 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                 <Link
                   key={guide.id}
                   href={`/guides/${encodeURIComponent(guide.slug)}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition hover:border-accent/40"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition hover:border-border-strong hover:shadow-card"
                 >
                   <div>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{guide.category?.name ?? "Buying Guide"}</span>
                     </span>
-                    <h3 className="mt-2.5 font-display text-base font-bold text-foreground group-hover:text-accent">
+                    <h3 className="mt-2.5 font-display text-base font-bold text-foreground group-hover:text-primary">
                       {guide.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                       {guide.excerpt}
                     </p>
                   </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                     <span>Read Guide</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
@@ -333,20 +350,20 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition hover:border-accent/40"
+                    className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition hover:border-border-strong hover:shadow-card"
                   >
                     <div>
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-section text-primary">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-warm/60 text-slate-blue-700">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <h3 className="mt-3 font-display text-base font-bold text-foreground group-hover:text-accent">
+                      <h3 className="mt-3 font-display text-base font-bold text-foreground group-hover:text-primary">
                         {item.title}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         {item.desc}
                       </p>
                     </div>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                       <span>Explore</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
@@ -357,32 +374,59 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
           )}
         </section>
 
-        {/* FAQs */}
-        <section aria-labelledby="hub-faq-heading" className="space-y-4">
-          <h2
-            id="hub-faq-heading"
-            className="font-display text-xl font-bold text-foreground"
-          >
-            Frequently Asked Questions
-          </h2>
-          <FAQAccordion
-            items={faqs.map((f) => ({
-              id: f.id,
-              question: f.question,
-              answer: f.answer,
-            }))}
-          />
+        {/* Frequently Asked Questions */}
+        <section aria-labelledby="hub-faqs-heading" className="space-y-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              Transparency &amp; Methodology
+            </p>
+            <h2
+              id="hub-faqs-heading"
+              className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl"
+            >
+              Frequently Asked Questions
+            </h2>
+          </div>
+          <FAQAccordion items={faqs} />
         </section>
 
-        {/* Property Discovery Bridge */}
-        <EditorialCTASection
-          eyebrow="From Financial Clarity to Property Discovery"
-          title="Ready to shortlist verified properties matching your budget?"
-          description="Explore live residential apartments, villas, plots, and commercial workspaces across India on property25."
-          primaryAction={{ label: "Search Properties", href: "/search" }}
-          secondaryAction={{ label: "Explore Localities", href: "/cities" }}
-          variant="navy"
-        />
+        {/* Restrained Property Discovery Strip (Warm Ivory Surface — No Clunky Dark Slab) */}
+        <section
+          aria-labelledby="tools-discovery-cta-heading"
+          className="rounded-2xl border border-border bg-warm/65 p-6 shadow-subtle sm:p-8"
+        >
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                From Financial Planning to Discovery
+              </p>
+              <h2
+                id="tools-discovery-cta-heading"
+                className="font-display text-2xl font-bold tracking-tight text-foreground"
+              >
+                Ready to browse properties matching your budget?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Explore live residential homes, commercial offices, warehouses, and plotted land across supported Indian cities.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link
+                href="/properties"
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-primary/90"
+              >
+                <span>Search Properties</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/categories"
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
+              >
+                <span>Browse Categories</span>
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

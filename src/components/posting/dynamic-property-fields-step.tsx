@@ -119,17 +119,17 @@ export function DynamicPropertyFieldsStep({
   return (
     <div className="space-y-6">
       {/* Core Asset-Appropriate Structural Specifications */}
-      <div className="rounded-xl border border-border bg-surface-muted/30 p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-warm/50 p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-foreground">
             Core Dimensions &amp; Configuration
           </h3>
-          <Badge variant="outline" className="text-[11px]">
+          <Badge variant="outline" className="bg-surface text-[11px]">
             Adapted for {propertyType.replaceAll("_", " ")}
           </Badge>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {isResidential ? (
             <>
               <div>
@@ -225,6 +225,14 @@ export function DynamicPropertyFieldsStep({
                 onChange={(e) => onCoreSpecChange("plotAreaSqft", e.target.value)}
                 placeholder="e.g. 2400"
               />
+              {Number(coreSpecs.plotAreaSqft) > 0 ? (
+                <p className="mt-1 text-[11px] font-medium text-slate-blue-700 tabular-nums">
+                  ≈ {(Number(coreSpecs.plotAreaSqft) / 9).toLocaleString("en-IN", { maximumFractionDigits: 1 })} sq.yd.
+                  {Number(coreSpecs.plotAreaSqft) >= 4356
+                    ? ` · ${(Number(coreSpecs.plotAreaSqft) / 43560).toFixed(2)} acres`
+                    : ""}
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -451,7 +459,7 @@ export function DynamicPropertyFieldsStep({
             <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {sectionName.replaceAll("_", " ")}
             </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {fields.map((field) => {
                 const rawVal = dynamicValues[field.key];
                 const labelText = field.isRequired ? `${field.label} *` : field.label;
@@ -526,8 +534,8 @@ export function DynamicPropertyFieldsStep({
                               }}
                               className={
                                 isChecked
-                                  ? "rounded-full border border-accent bg-accent-subtle px-3 py-1 text-xs font-semibold text-accent"
-                                  : "rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-foreground hover:bg-surface-muted"
+                                  ? "rounded-lg border border-primary bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary"
+                                  : "rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-warm/50"
                               }
                             >
                               {opt.label}

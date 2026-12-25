@@ -1,5 +1,5 @@
-import { ContentSkeleton } from "@/components/website/editorial-primitives";
+import { CalculatorSkeleton } from "@/components/calculators/calculator-primitives";
 
 export default function ResourcesLoading() {
-  return <ContentSkeleton variant="directory" />;
+  return <CalculatorSkeleton />;
 }

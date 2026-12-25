@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Indian Land Area Converter & Price per Sq.Ft. Calculator | property25",
+  title: "Indian Land Area Converter & Price per Sq.Ft. Calculator",
   description:
     "Convert accurately between Sq.Ft., Sq.M., Gaj, Acres, Hectares, Guntha, Ground, Cent, Marla, Kanal, Katha, Biswa, and state-specific Bigha units, plus compute comparable price per unit.",
   alternates: { canonical: "/resources/area-converter" },

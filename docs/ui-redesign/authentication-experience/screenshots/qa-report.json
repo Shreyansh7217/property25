@@ -1,0 +1,555 @@
+{
+  "generatedAt": "2026-12-15T15:15:05.828Z",
+  "desktop": [
+    {
+      "url": "http://localhost:3092/login",
+      "finalUrl": "http://localhost:3092/login",
+      "status": 200,
+      "loadMs": 146,
+      "title": "Sign in | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Welcome back",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 69,
+      "domInteractiveMs": 118,
+      "bodyHeight": 1687,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/login?redirectTo=%2Fproperty%2Flodha-world-towers-worli-mumbai",
+      "finalUrl": "http://localhost:3092/login?redirectTo=%2Fproperty%2Flodha-world-towers-worli-mumbai",
+      "status": 200,
+      "loadMs": 93,
+      "title": "Sign in | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Welcome back",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 54,
+      "domInteractiveMs": 91,
+      "bodyHeight": 1790,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/login?redirectTo=%2Fpost-property",
+      "finalUrl": "http://localhost:3092/login?redirectTo=%2Fpost-property",
+      "status": 200,
+      "loadMs": 99,
+      "title": "Sign in | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Welcome back",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 61,
+      "domInteractiveMs": 97,
+      "bodyHeight": 1790,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/login?reason=session_expired&redirectTo=%2Fdashboard%2Fowner",
+      "finalUrl": "http://localhost:3092/login?reason=session_expired&redirectTo=%2Fdashboard%2Fowner",
+      "status": 200,
+      "loadMs": 85,
+      "title": "Sign in | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Welcome back",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 57,
+      "domInteractiveMs": 80,
+      "bodyHeight": 1790,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/register",
+      "finalUrl": "http://localhost:3092/register",
+      "status": 200,
+      "loadMs": 195,
+      "title": "Create account | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Create your account",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 147,
+      "domInteractiveMs": 189,
+      "bodyHeight": 2003,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/register?intent=lister&accountType=BROKER",
+      "finalUrl": "http://localhost:3092/register?intent=lister&accountType=BROKER",
+      "status": 200,
+      "loadMs": 235,
+      "title": "Create account | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Create your account",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 129,
+      "domInteractiveMs": 233,
+      "bodyHeight": 2527,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/register?intent=lister&accountType=OWNER",
+      "finalUrl": "http://localhost:3092/register?intent=lister&accountType=OWNER",
+      "status": 200,
+      "loadMs": 155,
+      "title": "Create account | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Create your account",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 105,
+      "domInteractiveMs": 153,
+      "bodyHeight": 2289,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/broker/login",
+      "finalUrl": "http://localhost:3092/broker/login",
+      "status": 200,
+      "loadMs": 211,
+      "title": "Broker Login | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Broker Login",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 93,
+      "domInteractiveMs": 176,
+      "bodyHeight": 1869,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/forgot-password",
+      "finalUrl": "http://localhost:3092/forgot-password",
+      "status": 200,
+      "loadMs": 220,
+      "title": "Reset password | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Reset your password",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 123,
+      "domInteractiveMs": 217,
+      "bodyHeight": 1427,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/verify-email",
+      "finalUrl": "http://localhost:3092/verify-email",
+      "status": 200,
+      "loadMs": 193,
+      "title": "Verify email | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Verify your email",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 122,
+      "domInteractiveMs": 179,
+      "bodyHeight": 1427,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/account/access-review",
+      "finalUrl": "http://localhost:3092/account/access-review",
+      "status": 200,
+      "loadMs": 956,
+      "title": "Account Access Review | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Account access review",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 440,
+      "domInteractiveMs": 954,
+      "bodyHeight": 1258,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/account/restricted",
+      "finalUrl": "http://localhost:3092/account/restricted",
+      "status": 200,
+      "loadMs": 190,
+      "title": "Account Access Restricted | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Account access restricted",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 109,
+      "domInteractiveMs": 187,
+      "bodyHeight": 1215,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "tablet": [
+    {
+      "url": "http://localhost:3092/login",
+      "finalUrl": "http://localhost:3092/login",
+      "status": 200,
+      "loadMs": 1967,
+      "title": "Sign in | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Welcome back",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 946,
+      "domInteractiveMs": 1963,
+      "bodyHeight": 2147,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/register?intent=lister&accountType=BROKER",
+      "finalUrl": "http://localhost:3092/register?intent=lister&accountType=BROKER",
+      "status": 200,
+      "loadMs": 1399,
+      "title": "Create account | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Create your account",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 266,
+      "domInteractiveMs": 1395,
+      "bodyHeight": 2987,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/broker/login",
+      "finalUrl": "http://localhost:3092/broker/login",
+      "status": 200,
+      "loadMs": 1809,
+      "title": "Broker Login | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Broker Login",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 422,
+      "domInteractiveMs": 1805,
+      "bodyHeight": 2329,
+      "consoleErrors": [],
+      "pageErrors": [
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ],
+      "failedRequests": []
+    }
+  ],
+  "mobile": [
+    {
+      "url": "http://localhost:3092/login",
+      "finalUrl": "http://localhost:3092/login",
+      "status": 200,
+      "loadMs": 7358,
+      "title": "Sign in | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Welcome back",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 3684,
+      "domInteractiveMs": 7351,
+      "bodyHeight": 2256,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/register",
+      "finalUrl": "http://localhost:3092/register",
+      "status": 200,
+      "loadMs": 2119,
+      "title": "Create account | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Create your account",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 619,
+      "domInteractiveMs": 2117,
+      "bodyHeight": 2692,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/register?intent=lister&accountType=BROKER",
+      "finalUrl": "http://localhost:3092/register?intent=lister&accountType=BROKER",
+      "status": 200,
+      "loadMs": 460,
+      "title": "Create account | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Create your account",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 248,
+      "domInteractiveMs": 456,
+      "bodyHeight": 3454,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/broker/login",
+      "finalUrl": "http://localhost:3092/broker/login",
+      "status": 200,
+      "loadMs": 173,
+      "title": "Broker Login | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Broker Login",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 111,
+      "domInteractiveMs": 171,
+      "bodyHeight": 2462,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3092/account/access-review",
+      "finalUrl": "http://localhost:3092/account/access-review",
+      "status": 200,
+      "loadMs": 220,
+      "title": "Account Access Review | property25",
+      "dupBrand": false,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Account access review",
+          "color": "rgb(30, 41, 54)"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 100,
+      "domInteractiveMs": 215,
+      "bodyHeight": 1901,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "interactions": {
+    "missingAudienceError": "Choose Property Viewer or Property Lister to continue.",
+    "normHintVisible": true,
+    "wishlistDialogVisible": true,
+    "pdpDialogVisible": true
+  },
+  "protectedRedirects": [
+    {
+      "requested": "/complete-profile",
+      "landedOn": "/login?redirectTo=%2Fproperties"
+    },
+    {
+      "requested": "/broker/onboarding",
+      "landedOn": "/login?redirectTo=%2Fbroker%2Fonboarding"
+    },
+    {
+      "requested": "/broker/status",
+      "landedOn": "/login?redirectTo=%2Fbroker%2Fstatus"
+    },
+    {
+      "requested": "/dashboard/owner",
+      "landedOn": "/login?redirectTo=%2Fdashboard"
+    },
+    {
+      "requested": "/dashboard/broker",
+      "landedOn": "/login?redirectTo=%2Fdashboard"
+    },
+    {
+      "requested": "/admin",
+      "landedOn": "/admin"
+    }
+  ],
+  "tenViewportSweep": [
+    {
+      "width": 1920,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 1440,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 1024,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 820,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 768,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 430,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 360,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 320,
+      "maxOverflowPx": 0,
+      "failures": []
+    }
+  ]
+}

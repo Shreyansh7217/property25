@@ -1,0 +1,191 @@
+{
+  "baseUrl": "http://127.0.0.1:3094",
+  "shots": [
+    {
+      "shot": "desktop/01-inventory-table-1920.png",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/02-inventory-table-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/03-inventory-table-1280.png",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/04-inventory-grid-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/05-cockpit-overview-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 1,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/06-cockpit-media-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 4,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/07-cockpit-approval-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "desktop/08-cockpit-rejected-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 1,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/09-columns-popover-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/10-row-action-menu-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/11-pause-confirm-dialog-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/12-active-filter-chips-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 2,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/13-media-lightbox-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/14-cockpit-team-tab-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "interaction-states/15-mobile-filter-sheet-390.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "states/16-empty-state-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "states/17-skeleton-loading-1440.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "imgCount": 0,
+      "brokenCount": 0
+    },
+    {
+      "shot": "tablet/18-inventory-table-1024.png",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "tablet/19-inventory-grid-820.png",
+      "width": 820,
+      "scrollWidth": 820,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "tablet/20-cockpit-overview-768.png",
+      "width": 768,
+      "scrollWidth": 768,
+      "imgCount": 1,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/21-inventory-cards-430.png",
+      "width": 430,
+      "scrollWidth": 430,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/22-inventory-cards-390.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/23-inventory-cards-360.png",
+      "width": 360,
+      "scrollWidth": 360,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/24-inventory-cards-320.png",
+      "width": 320,
+      "scrollWidth": 320,
+      "imgCount": 5,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/25-cockpit-overview-390.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "imgCount": 1,
+      "brokenCount": 0
+    },
+    {
+      "shot": "mobile/26-cockpit-rejected-360.png",
+      "width": 360,
+      "scrollWidth": 360,
+      "imgCount": 1,
+      "brokenCount": 0
+    }
+  ],
+  "overflows": [],
+  "brokenImages": [],
+  "consoleErrors": [],
+  "pageErrors": []
+}

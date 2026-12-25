@@ -8,6 +8,7 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  Columns3,
   Download,
   ExternalLink,
   Eye,
@@ -20,25 +21,37 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Star,
   Upload,
   X,
+  XCircle,
 } from "lucide-react";
 import { AdminPropertyImportDialog } from "@/components/admin/admin-property-import-dialog";
+import {
+  AdminFamilyStatusBadge,
+  AdminMetricCard,
+} from "@/components/admin/admin-enterprise-primitives";
 import {
   AdminDataTablePagination,
   AdminDataTableToolbar,
   AdminEmptyState,
   AdminErrorState,
-  AdminKpiCard,
   AdminSlideDrawer,
-  AdminStatusBadge,
   AdminTableSkeleton,
 } from "@/components/admin/admin-primitives";
+import {
+  AdminPropertySubnav,
+  PropertyCompletenessPanel,
+  PropertyThumbnail,
+  formatSafeIndianPrice,
+} from "@/components/admin/property-management-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { MarketplaceImage } from "@/components/shared/marketplace-media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils/cn";
 import { useIsMobileViewport } from "@/hooks/use-mobile-viewport";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -57,7 +70,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatIndianPrice } from "@/lib/utils/format";
 import type {
   AdminPropertyListResult,
   AdminPropertyRowDto,
@@ -117,37 +129,68 @@ function formatShortDate(iso: string): string {
   }
 }
 
+export type AdminPropertyQuickViewPayload = PropertyDetailPayload;
+
 export function AdminPropertiesConsole({
   initialStatus = "ALL",
+  initialCategory = "ALL",
+  initialTransactionType = "ALL",
+  initialFeaturedOnly = "ALL",
+  initialVerifiedOnly = "ALL",
+  initialQuery = "",
+  initialData,
+  preloadedQuickView,
+  skipShell = false,
 }: {
   initialStatus?: string;
-}) {
-  const [data, setData] = React.useState<AdminPropertyListResult>({
-    items: [],
-    totalCount: 0,
-    page: 1,
-    pageSize: 15,
-    totalPages: 0,
-    statusCounts: {},
-    dbStatus: "connected",
-  });
-  const [q, setQ] = React.useState("");
-  const [debouncedQ, setDebouncedQ] = React.useState("");
+  initialCategory?: string;
+  initialTransactionType?: string;
+  initialFeaturedOnly?: string;
+  initialVerifiedOnly?: string;
+  initialQuery?: string;
+  initialData?: AdminPropertyListResult;
+  preloadedQuickView?: Record<string, PropertyDetailPayload>;
+  skipShell?: boolean;
+} = {}) {
+  const [data, setData] = React.useState<AdminPropertyListResult>(
+    initialData ?? {
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: 15,
+      totalPages: 0,
+      statusCounts: {},
+      dbStatus: "connected",
+    }
+  );
+  const [q, setQ] = React.useState(initialQuery);
+  const [debouncedQ, setDebouncedQ] = React.useState(initialQuery);
   const [status, setStatus] = React.useState(initialStatus);
-  const [category, setCategory] = React.useState("ALL");
-  const [transactionType, setTransactionType] = React.useState("ALL");
+  const [category, setCategory] = React.useState(initialCategory);
+  const [transactionType, setTransactionType] = React.useState(initialTransactionType);
+  const [featuredOnly, setFeaturedOnly] = React.useState(initialFeaturedOnly);
+  const [verifiedOnly, setVerifiedOnly] = React.useState(initialVerifiedOnly);
   const [sort, setSort] = React.useState("updated_desc");
-  const [page, setPage] = React.useState(1);
+  const [page, setPage] = React.useState(initialData?.page ?? 1);
   const isMobileViewport = useIsMobileViewport(767);
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(!initialData);
   const [error, setError] = React.useState("");
   const [notice, setNotice] = React.useState("");
+  const skipFirstFetchRef = React.useRef(Boolean(initialData));
+
+  // Column visibility toggles
+  const [columnsOpen, setColumnsOpen] = React.useState(false);
+  const [showListedByCol, setShowListedByCol] = React.useState(false);
+  const [showUpdatedCol, setShowUpdatedCol] = React.useState(false);
 
   // Quick View Slide Drawer state
   const [quickViewOpen, setQuickViewOpen] = React.useState(false);
   const [quickViewRow, setQuickViewRow] = React.useState<AdminPropertyRowDto | null>(null);
   const [quickViewDetail, setQuickViewDetail] = React.useState<PropertyDetailPayload | null>(null);
   const [quickViewLoading, setQuickViewLoading] = React.useState(false);
+  const [quickViewTab, setQuickViewTab] = React.useState<"overview" | "quality" | "activity">(
+    "overview"
+  );
 
   // Status / Publish Dialog state
   const [reviewOpen, setReviewOpen] = React.useState(false);
@@ -164,7 +207,7 @@ export function AdminPropertiesConsole({
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
   const [tableDensity, setTableDensity] = React.useState<"comfortable" | "compact">("comfortable");
   const [bulkModalAction, setBulkModalAction] = React.useState<
-    "PUBLISH" | "UNPUBLISH" | "ARCHIVE" | "MARK_VERIFIED" | null
+    "PUBLISH" | "UNPUBLISH" | "ARCHIVE" | "MARK_VERIFIED" | "MARK_FEATURED" | null
   >(null);
   const [bulkReason, setBulkReason] = React.useState("");
   const [bulkRunning, setBulkRunning] = React.useState(false);
@@ -179,7 +222,7 @@ export function AdminPropertiesConsole({
   // Reset bulk selection whenever filters or page change
   React.useEffect(() => {
     setSelectedIds([]);
-  }, [page, status, category, transactionType, sort, debouncedQ]);
+  }, [page, status, category, transactionType, featuredOnly, verifiedOnly, sort, debouncedQ]);
 
   // Debounce search input cleanly to avoid request storms
   React.useEffect(() => {
@@ -202,6 +245,8 @@ export function AdminPropertiesConsole({
           transactionType,
           sort,
         });
+        if (featuredOnly !== "ALL") params.set("featuredOnly", featuredOnly);
+        if (verifiedOnly !== "ALL") params.set("verifiedOnly", verifiedOnly);
         if (debouncedQ) params.set("q", debouncedQ);
 
         const res = await fetch(`/api/admin/properties?${params.toString()}`, {
@@ -218,16 +263,23 @@ export function AdminPropertiesConsole({
         setLoading(false);
       }
     },
-    [page, status, category, transactionType, sort, debouncedQ]
+    [page, status, category, transactionType, featuredOnly, verifiedOnly, sort, debouncedQ]
   );
 
   React.useEffect(() => {
+    if (skipFirstFetchRef.current) {
+      skipFirstFetchRef.current = false;
+      return;
+    }
     const controller = new AbortController();
     void loadList(page, controller.signal);
     return () => controller.abort();
   }, [loadList, page]);
 
   const fetchPropertyDetail = async (id: string): Promise<PropertyDetailPayload> => {
+    if (preloadedQuickView?.[id]) {
+      return preloadedQuickView[id];
+    }
     const res = await fetch(`/api/admin/properties/${encodeURIComponent(id)}`, {
       cache: "no-store",
     });
@@ -238,6 +290,7 @@ export function AdminPropertiesConsole({
 
   const openQuickView = async (row: AdminPropertyRowDto) => {
     setQuickViewRow(row);
+    setQuickViewTab("overview");
     setQuickViewOpen(true);
     setQuickViewDetail(null);
     setQuickViewLoading(true);
@@ -314,6 +367,8 @@ export function AdminPropertiesConsole({
     status !== "ALL" ||
     category !== "ALL" ||
     transactionType !== "ALL" ||
+    featuredOnly !== "ALL" ||
+    verifiedOnly !== "ALL" ||
     sort !== "updated_desc";
 
   const clearFilters = () => {
@@ -322,6 +377,8 @@ export function AdminPropertiesConsole({
     setStatus("ALL");
     setCategory("ALL");
     setTransactionType("ALL");
+    setFeaturedOnly("ALL");
+    setVerifiedOnly("ALL");
     setSort("updated_desc");
     setPage(1);
     setSelectedIds([]);
@@ -346,7 +403,7 @@ export function AdminPropertiesConsole({
   };
 
   const openBulkDialog = (
-    action: "PUBLISH" | "UNPUBLISH" | "ARCHIVE" | "MARK_VERIFIED"
+    action: "PUBLISH" | "UNPUBLISH" | "ARCHIVE" | "MARK_VERIFIED" | "MARK_FEATURED"
   ) => {
     setBulkModalAction(action);
     setBulkReason("");
@@ -417,248 +474,549 @@ export function AdminPropertiesConsole({
     return qs ? `/api/admin/properties/export?${qs}` : "/api/admin/properties/export";
   }, [selectedIds, status, category, transactionType, debouncedQ]);
 
-  const cellPad = tableDensity === "compact" ? "px-3 py-2" : "px-4 py-3";
+  const cellPad = tableDensity === "compact" ? "px-2.5 py-2" : "px-3 py-3";
 
   const totalInventoryAll = Object.values(data.statusCounts).reduce((sum, n) => sum + n, 0);
   const liveCount = data.statusCounts.ACTIVE ?? 0;
-  const pendingCount =
-    (data.statusCounts.PENDING_MODERATION ?? 0) + (data.statusCounts.CHANGES_REQUESTED ?? 0);
+  const pendingApprovalCount = data.statusCounts.PENDING_MODERATION ?? 0;
+  const changesRequestedCount = data.statusCounts.CHANGES_REQUESTED ?? 0;
   const draftCount = data.statusCounts.DRAFT ?? 0;
+  const rejectedCount = data.statusCounts.REJECTED ?? 0;
 
-  return (
-    <AdminShell
-      title="Properties"
-      eyebrow="Property Operations"
-      description="Manage live and draft property listings, inspect details, verify disclosures, and publish changes to property25."
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <Link href="/properties">
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Public Search</span>
-            </Link>
-          </Button>
-          <Button asChild variant="accent" size="sm" className="gap-1.5">
-            <Link href="/admin/properties/new">
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Add Property</span>
-            </Link>
-          </Button>
-        </div>
-      }
-    >
-      <div className="space-y-5">
-        {error ? (
-          <AdminErrorState
-            title="Property operation failed"
-            message={error}
-            onRetry={() => void loadList(page)}
-          />
-        ) : null}
+  const activeFilterChips: Array<{ id: string; label: string; onRemove: () => void }> = [];
+  if (status !== "ALL") {
+    activeFilterChips.push({
+      id: "status",
+      label: `Status: ${status.replaceAll("_", " ")}`,
+      onRemove: () => {
+        setStatus("ALL");
+        setPage(1);
+      },
+    });
+  }
+  if (category !== "ALL") {
+    activeFilterChips.push({
+      id: "category",
+      label: `Category: ${category.replaceAll("_", " ")}`,
+      onRemove: () => {
+        setCategory("ALL");
+        setPage(1);
+      },
+    });
+  }
+  if (transactionType !== "ALL") {
+    activeFilterChips.push({
+      id: "tx",
+      label: `Purpose: ${transactionType}`,
+      onRemove: () => {
+        setTransactionType("ALL");
+        setPage(1);
+      },
+    });
+  }
+  if (featuredOnly === "true") {
+    activeFilterChips.push({
+      id: "featured",
+      label: "Editorial Featured Only",
+      onRemove: () => {
+        setFeaturedOnly("ALL");
+        setPage(1);
+      },
+    });
+  }
+  if (verifiedOnly === "true") {
+    activeFilterChips.push({
+      id: "verified",
+      label: "Platform Verified Only",
+      onRemove: () => {
+        setVerifiedOnly("ALL");
+        setPage(1);
+      },
+    });
+  }
+  if (debouncedQ) {
+    activeFilterChips.push({
+      id: "q",
+      label: `Search: "${debouncedQ}"`,
+      onRemove: () => {
+        setQ("");
+        setDebouncedQ("");
+        setPage(1);
+      },
+    });
+  }
 
-        {notice ? (
-          <div
-            role="status"
-            className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-          >
+  const workspaceBody = (
+    <div className="space-y-5">
+      <AdminPropertySubnav
+        active={featuredOnly === "true" ? "featured" : "all"}
+        pendingBadgeCount={pendingApprovalCount}
+      />
+
+      {error ? (
+        <AdminErrorState
+          title="Property operation failed"
+          message={error}
+          onRetry={() => void loadList(page)}
+        />
+      ) : null}
+
+      {notice ? (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900"
+        >
+          <span className="inline-flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
             <span>{notice}</span>
-          </div>
-        ) : null}
+          </span>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            className="text-[11px] hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
-        {/* Interactive Status KPI Cards */}
-        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-          <AdminKpiCard
+      {/* 6 Honest Backend-Sourced Property Inventory KPI Cards (Zero Double Counting) */}
+      <section
+        aria-label="Property inventory overview"
+        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setStatus("ALL");
+            setFeaturedOnly("ALL");
+            setPage(1);
+          }}
+          className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AdminMetricCard
             label="Total Properties"
             value={totalInventoryAll.toLocaleString("en-IN")}
-            detail="All active & draft records"
-            icon={Building2}
-            active={status === "ALL"}
-            onClick={() => {
-              setStatus("ALL");
-              setPage(1);
-            }}
+            supportingText="All non-deleted inventory"
+            icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
+            tone="brand"
+            className={
+              status === "ALL" && featuredOnly === "ALL"
+                ? "border-burgundy-300 ring-1 ring-burgundy-700/15"
+                : undefined
+            }
           />
-          <AdminKpiCard
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatus(status === "ACTIVE" ? "ALL" : "ACTIVE");
+            setPage(1);
+          }}
+          className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AdminMetricCard
             label="Published Live"
             value={liveCount.toLocaleString("en-IN")}
-            detail="Visible on public search"
-            icon={CheckCircle2}
+            supportingText="Visible on public search"
+            icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
             tone="success"
-            active={status === "ACTIVE"}
-            onClick={() => {
-              setStatus("ACTIVE");
-              setPage(1);
-            }}
+            className={
+              status === "ACTIVE" ? "border-emerald-400 ring-1 ring-emerald-600/20" : undefined
+            }
           />
-          <AdminKpiCard
-            label="Pending Review"
-            value={pendingCount.toLocaleString("en-IN")}
-            detail="Moderation & revisions"
-            icon={Clock}
-            tone={pendingCount > 0 ? "warning" : "default"}
-            active={status === "PENDING_MODERATION"}
-            onClick={() => {
-              setStatus("PENDING_MODERATION");
-              setPage(1);
-            }}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatus(status === "PENDING_MODERATION" ? "ALL" : "PENDING_MODERATION");
+            setPage(1);
+          }}
+          className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AdminMetricCard
+            label="Pending Approval"
+            value={pendingApprovalCount.toLocaleString("en-IN")}
+            supportingText="Awaiting moderation"
+            icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+            tone={pendingApprovalCount > 0 ? "warning" : "slate"}
+            className={
+              status === "PENDING_MODERATION"
+                ? "border-amber-400 ring-1 ring-amber-600/20"
+                : undefined
+            }
           />
-          <AdminKpiCard
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatus(status === "CHANGES_REQUESTED" ? "ALL" : "CHANGES_REQUESTED");
+            setPage(1);
+          }}
+          className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AdminMetricCard
+            label="Changes Requested"
+            value={changesRequestedCount.toLocaleString("en-IN")}
+            supportingText="Returned to submitter"
+            icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+            tone={changesRequestedCount > 0 ? "warning" : "slate"}
+            className={
+              status === "CHANGES_REQUESTED"
+                ? "border-amber-400 ring-1 ring-amber-600/20"
+                : undefined
+            }
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStatus(status === "DRAFT" ? "ALL" : "DRAFT");
+            setPage(1);
+          }}
+          className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AdminMetricCard
             label="Drafts"
             value={draftCount.toLocaleString("en-IN")}
-            detail="Unpublished work in progress"
-            icon={FileEdit}
-            active={status === "DRAFT"}
-            onClick={() => {
-              setStatus("DRAFT");
-              setPage(1);
-            }}
+            supportingText="Unpublished work in progress"
+            icon={<FileEdit className="h-4 w-4" aria-hidden="true" />}
+            tone="slate"
+            className={
+              status === "DRAFT" ? "border-slate-blue-400 ring-1 ring-slate-blue-700/20" : undefined
+            }
           />
-        </div>
+        </button>
 
-        {/* Reusable Search & Filter Toolbar */}
-        <AdminDataTableToolbar
-          searchValue={q}
-          onSearchChange={(val) => {
-            setQ(val);
+        <button
+          type="button"
+          onClick={() => {
+            setStatus(status === "REJECTED" ? "ALL" : "REJECTED");
             setPage(1);
           }}
-          onSearchSubmit={() => {
-            setDebouncedQ(q.trim());
-            setPage(1);
-          }}
-          searchPlaceholder="Search title, Ref code, city, locality, owner..."
-          searchLabel="Search property listings"
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={clearFilters}
-          resultSummary={`${data.totalCount.toLocaleString("en-IN")} matching`}
-          filters={
-            <>
-              <Select
-                value={status}
-                onValueChange={(v) => {
-                  setStatus(v);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger aria-label="Filter by listing status" className="h-9 w-[160px] text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Statuses</SelectItem>
-                  <SelectItem value="ACTIVE">Published Live</SelectItem>
-                  <SelectItem value="DRAFT">Draft</SelectItem>
-                  <SelectItem value="PENDING_MODERATION">Pending Review</SelectItem>
-                  <SelectItem value="CHANGES_REQUESTED">Changes Requested</SelectItem>
-                  <SelectItem value="PAUSED">Paused</SelectItem>
-                  <SelectItem value="SOLD">Sold</SelectItem>
-                  <SelectItem value="RENTED">Rented</SelectItem>
-                  <SelectItem value="REJECTED">Rejected</SelectItem>
-                  <SelectItem value="ARCHIVED">Archived</SelectItem>
-                  <SelectItem value="EXPIRED">Expired</SelectItem>
-                </SelectContent>
-              </Select>
+          className="rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AdminMetricCard
+            label="Rejected"
+            value={rejectedCount.toLocaleString("en-IN")}
+            supportingText="Declined in moderation"
+            icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
+            tone={rejectedCount > 0 ? "danger" : "slate"}
+            className={
+              status === "REJECTED" ? "border-rose-400 ring-1 ring-rose-600/20" : undefined
+            }
+          />
+        </button>
+      </section>
 
-              <Select
-                value={category}
-                onValueChange={(v) => {
-                  setCategory(v);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger aria-label="Filter by category" className="h-9 w-[145px] text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Categories</SelectItem>
-                  <SelectItem value="RESIDENTIAL">Residential</SelectItem>
-                  <SelectItem value="COMMERCIAL">Commercial</SelectItem>
-                  <SelectItem value="PLOT_LAND">Plot / Land</SelectItem>
-                  <SelectItem value="PG_COLIVING">PG / Co-living</SelectItem>
-                </SelectContent>
-              </Select>
+      {/* Quick Operational Segment Switcher */}
+      <div
+        role="group"
+        aria-label="Quick property inventory segments"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {[
+          {
+            id: "all",
+            label: "All Listings",
+            active:
+              category === "ALL" &&
+              transactionType === "ALL" &&
+              featuredOnly === "ALL" &&
+              verifiedOnly === "ALL",
+            onClick: () => {
+              setCategory("ALL");
+              setTransactionType("ALL");
+              setFeaturedOnly("ALL");
+              setVerifiedOnly("ALL");
+              setPage(1);
+            },
+          },
+          {
+            id: "residential",
+            label: "Residential",
+            active: category === "RESIDENTIAL",
+            onClick: () => {
+              setCategory(category === "RESIDENTIAL" ? "ALL" : "RESIDENTIAL");
+              setPage(1);
+            },
+          },
+          {
+            id: "commercial",
+            label: "Commercial",
+            active: category === "COMMERCIAL",
+            onClick: () => {
+              setCategory(category === "COMMERCIAL" ? "ALL" : "COMMERCIAL");
+              setPage(1);
+            },
+          },
+          {
+            id: "buy",
+            label: "Sale Listings",
+            active: transactionType === "BUY",
+            onClick: () => {
+              setTransactionType(transactionType === "BUY" ? "ALL" : "BUY");
+              setPage(1);
+            },
+          },
+          {
+            id: "rent",
+            label: "Rental Listings",
+            active: transactionType === "RENT",
+            onClick: () => {
+              setTransactionType(transactionType === "RENT" ? "ALL" : "RENT");
+              setPage(1);
+            },
+          },
+          {
+            id: "featured",
+            label:
+              typeof data.featuredCount === "number"
+                ? `Featured (${data.featuredCount})`
+                : "Featured Only",
+            active: featuredOnly === "true",
+            onClick: () => {
+              setFeaturedOnly(featuredOnly === "true" ? "ALL" : "true");
+              setPage(1);
+            },
+          },
+          {
+            id: "verified",
+            label: "Verified Only",
+            active: verifiedOnly === "true",
+            onClick: () => {
+              setVerifiedOnly(verifiedOnly === "true" ? "ALL" : "true");
+              setPage(1);
+            },
+          },
+        ].map((seg) => (
+          <button
+            key={seg.id}
+            type="button"
+            aria-pressed={seg.active}
+            onClick={seg.onClick}
+            className={cn(
+              "h-8 rounded-full border px-3 text-xs font-semibold transition-colors",
+              seg.active
+                ? "border-burgundy-700 bg-burgundy-700 text-white"
+                : "border-p25-neutral-200 bg-surface text-slate-blue-700 hover:border-burgundy-300 hover:text-p25-neutral-900"
+            )}
+          >
+            {seg.label}
+          </button>
+        ))}
+      </div>
 
-              <Select
-                value={transactionType}
-                onValueChange={(v) => {
-                  setTransactionType(v);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger aria-label="Filter by listing purpose" className="h-9 w-[128px] text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Purposes</SelectItem>
-                  <SelectItem value="BUY">Buy / Sale</SelectItem>
-                  <SelectItem value="RENT">Rent</SelectItem>
-                  <SelectItem value="LEASE">Lease</SelectItem>
-                  <SelectItem value="PG">PG / Co-living</SelectItem>
-                  <SelectItem value="PLOT">Plot / Land</SelectItem>
-                  <SelectItem value="COMMERCIAL">Commercial</SelectItem>
-                </SelectContent>
-              </Select>
+      {/* Reusable Search & Filter Toolbar */}
+      <AdminDataTableToolbar
+        searchValue={q}
+        onSearchChange={(val) => {
+          setQ(val);
+          setPage(1);
+        }}
+        onSearchSubmit={() => {
+          setDebouncedQ(q.trim());
+          setPage(1);
+        }}
+        searchPlaceholder="Search title, Ref code, city, locality, owner, or project..."
+        searchLabel="Search property listings"
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
+        resultSummary={`${data.totalCount.toLocaleString("en-IN")} matching`}
+        filters={
+          <>
+            <Select
+              value={status}
+              onValueChange={(v) => {
+                setStatus(v);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label="Filter by listing status" className="h-9 w-[155px] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Statuses</SelectItem>
+                <SelectItem value="ACTIVE">Published Live</SelectItem>
+                <SelectItem value="DRAFT">Draft</SelectItem>
+                <SelectItem value="PENDING_MODERATION">Pending Review</SelectItem>
+                <SelectItem value="CHANGES_REQUESTED">Changes Requested</SelectItem>
+                <SelectItem value="PAUSED">Paused</SelectItem>
+                <SelectItem value="UNDER_OFFER">Under Offer</SelectItem>
+                <SelectItem value="SOLD">Sold</SelectItem>
+                <SelectItem value="RENTED">Rented</SelectItem>
+                <SelectItem value="REJECTED">Rejected</SelectItem>
+                <SelectItem value="ARCHIVED">Archived</SelectItem>
+                <SelectItem value="EXPIRED">Expired</SelectItem>
+              </SelectContent>
+            </Select>
 
-              <Select
-                value={sort}
-                onValueChange={(v) => {
-                  setSort(v);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger aria-label="Sort listings" className="h-9 w-[155px] text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="updated_desc">Recently Updated</SelectItem>
-                  <SelectItem value="created_desc">Newest Added</SelectItem>
-                  <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                  <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                  <SelectItem value="status_asc">Status (A–Z)</SelectItem>
-                </SelectContent>
-              </Select>
+            <Select
+              value={category}
+              onValueChange={(v) => {
+                setCategory(v);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label="Filter by category" className="h-9 w-[140px] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Categories</SelectItem>
+                <SelectItem value="RESIDENTIAL">Residential</SelectItem>
+                <SelectItem value="COMMERCIAL">Commercial</SelectItem>
+                <SelectItem value="PLOT_LAND">Plot / Land</SelectItem>
+                <SelectItem value="PG_COLIVING">PG / Co-living</SelectItem>
+              </SelectContent>
+            </Select>
 
+            <Select
+              value={transactionType}
+              onValueChange={(v) => {
+                setTransactionType(v);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label="Filter by listing purpose" className="h-9 w-[124px] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Purposes</SelectItem>
+                <SelectItem value="BUY">Buy / Sale</SelectItem>
+                <SelectItem value="RENT">Rent</SelectItem>
+                <SelectItem value="LEASE">Lease</SelectItem>
+                <SelectItem value="PG">PG / Co-living</SelectItem>
+                <SelectItem value="PLOT">Plot / Land</SelectItem>
+                <SelectItem value="COMMERCIAL">Commercial</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={sort}
+              onValueChange={(v) => {
+                setSort(v);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label="Sort listings" className="h-9 w-[150px] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="updated_desc">Recently Updated</SelectItem>
+                <SelectItem value="created_desc">Newest Added</SelectItem>
+                <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                <SelectItem value="status_asc">Status (A–Z)</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <div className="relative">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() =>
-                  setTableDensity((prev) =>
-                    prev === "comfortable" ? "compact" : "comfortable"
-                  )
-                }
-                aria-pressed={tableDensity === "compact"}
-                title="Toggle table row density"
+                onClick={() => setColumnsOpen((prev) => !prev)}
                 className="hidden h-9 gap-1.5 text-xs md:inline-flex"
               >
-                {tableDensity === "compact" ? (
-                  <Rows4 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{tableDensity === "compact" ? "Compact" : "Comfortable"}</span>
+                <Columns3 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                <span>Columns</span>
               </Button>
+              {columnsOpen ? (
+                <div className="absolute right-0 top-10 z-30 w-48 space-y-2 rounded-xl border border-p25-neutral-200 bg-surface p-3 text-xs shadow-lg">
+                  <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-blue-700">
+                    Optional Columns
+                  </p>
+                  <label className="flex cursor-pointer items-center gap-2 text-p25-neutral-900">
+                    <input
+                      type="checkbox"
+                      checked={showListedByCol}
+                      onChange={(e) => setShowListedByCol(e.target.checked)}
+                      className="h-3.5 w-3.5 accent-burgundy-700"
+                    />
+                    <span>Listed By / Agency</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 text-p25-neutral-900">
+                    <input
+                      type="checkbox"
+                      checked={showUpdatedCol}
+                      onChange={(e) => setShowUpdatedCol(e.target.checked)}
+                      className="h-3.5 w-3.5 accent-burgundy-700"
+                    />
+                    <span>Last Updated</span>
+                  </label>
+                </div>
+              ) : null}
+            </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setImportDialogOpen(true)}
-                className="h-9 gap-1.5 text-xs"
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Import Drafts</span>
-              </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setTableDensity((prev) =>
+                  prev === "comfortable" ? "compact" : "comfortable"
+                )
+              }
+              aria-pressed={tableDensity === "compact"}
+              title="Toggle table row density"
+              className="hidden h-9 gap-1.5 text-xs md:inline-flex"
+            >
+              {tableDensity === "compact" ? (
+                <Rows4 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{tableDensity === "compact" ? "Compact" : "Comfortable"}</span>
+            </Button>
 
-              <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
-                <a href={exportCsvHref} download>
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{selectedIds.length > 0 ? "Export Selected" : "Export CSV"}</span>
-                </a>
-              </Button>
-            </>
-          }
-        />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setImportDialogOpen(true)}
+              className="h-9 gap-1.5 text-xs"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Import Drafts</span>
+            </Button>
+
+            <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+              <a href={exportCsvHref} download>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{selectedIds.length > 0 ? "Export Selected" : "Export CSV"}</span>
+              </a>
+            </Button>
+          </>
+        }
+      />
+
+      {activeFilterChips.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-slate-blue-700">Active filters:</span>
+          {activeFilterChips.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={chip.onRemove}
+              className="inline-flex items-center gap-1 rounded-full border border-burgundy-200 bg-ivory-100 px-2.5 py-0.5 text-[11px] font-semibold text-burgundy-700 transition hover:bg-burgundy-50"
+            >
+              <span>{chip.label}</span>
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="ml-1 text-[11px] font-semibold text-slate-blue-700 hover:text-burgundy-700 hover:underline"
+          >
+            Reset all
+          </button>
+        </div>
+      ) : null}
 
         {/* Contextual Safe Bulk Actions Toolbar */}
         {selectedIds.length > 0 ? (
@@ -701,6 +1059,16 @@ export function AdminPropertiesConsole({
                 className="h-8 text-xs"
               >
                 Mark Verified
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => openBulkDialog("MARK_FEATURED")}
+                className="h-8 gap-1 text-xs"
+              >
+                <Star className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                <span>Mark Featured</span>
               </Button>
               <Button
                 type="button"
@@ -810,13 +1178,18 @@ export function AdminPropertiesConsole({
                           {item.referenceCode} · {item.locality}, {item.city}
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span className="font-display text-sm font-extrabold text-primary">
-                            {formatIndianPrice(item.price).compactFormatted}
+                          <span className="font-display text-sm font-extrabold text-p25-neutral-900">
+                            {formatSafeIndianPrice(item.price)}
                           </span>
-                          <AdminStatusBadge status={item.status} />
+                          <AdminFamilyStatusBadge status={item.status} family="publication" />
                           {item.isVerified ? (
                             <Badge variant="success" className="text-[10px]">
                               Verified
+                            </Badge>
+                          ) : null}
+                          {item.isFeatured ? (
+                            <Badge variant="accent" className="text-[10px]">
+                              Featured
                             </Badge>
                           ) : null}
                         </div>
@@ -853,7 +1226,7 @@ export function AdminPropertiesConsole({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[990px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[860px] border-collapse text-left text-sm">
                 <thead className="border-b border-border bg-section/60 text-[11px] uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="w-10 px-4 py-3">
@@ -869,8 +1242,13 @@ export function AdminPropertiesConsole({
                     <th className="px-4 py-3 font-semibold">Type &amp; Purpose</th>
                     <th className="px-4 py-3 font-semibold">Location</th>
                     <th className="px-4 py-3 font-semibold">Price</th>
+                    {showListedByCol ? (
+                      <th className="px-4 py-3 font-semibold">Listed By</th>
+                    ) : null}
                     <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 font-semibold">Updated</th>
+                    {showUpdatedCol ? (
+                      <th className="px-4 py-3 font-semibold">Updated</th>
+                    ) : null}
                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
@@ -899,61 +1277,65 @@ export function AdminPropertiesConsole({
                             type="button"
                             onClick={() => void openQuickView(item)}
                             aria-label={`Quick view ${item.title}`}
-                            className="flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-section transition hover:border-accent"
+                            className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
-                            {item.primaryImageUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={item.primaryImageUrl}
-                                alt={item.title}
-                                className="h-full w-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <Building2
-                                className="h-4 w-4 text-muted-foreground"
-                                aria-hidden="true"
-                              />
-                            )}
+                            <PropertyThumbnail
+                              src={item.primaryImageUrl}
+                              alt={item.title}
+                              mediaCount={item.mediaCount}
+                              size="sm"
+                            />
                           </button>
                           <div className="min-w-0">
                             <button
                               type="button"
                               onClick={() => void openQuickView(item)}
-                              className="max-w-[240px] truncate text-left text-sm font-semibold text-primary transition-colors hover:text-accent"
+                              className="max-w-[180px] truncate text-left text-sm font-semibold text-p25-neutral-900 transition-colors hover:text-burgundy-700"
                             >
                               {item.title}
                             </button>
-                            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                              {item.referenceCode} · {item.mediaCount} photos
+                            <p className="mt-0.5 font-mono text-[11px] text-slate-blue-700">
+                              {item.referenceCode}
+                              {item.projectName ? ` · ${item.projectName}` : ""}
                             </p>
                           </div>
                         </div>
                       </td>
 
                       <td className={`${cellPad} text-xs`}>
-                        <p className="font-medium text-primary">
+                        <p className="font-semibold text-p25-neutral-900">
                           {item.propertyType.replaceAll("_", " ")}
                         </p>
-                        <p className="text-muted-foreground">
+                        <p className="text-slate-blue-700">
                           {item.transactionType} · {item.category.replaceAll("_", " ")}
                         </p>
                       </td>
 
                       <td className={`${cellPad} text-xs`}>
-                        <p className="font-medium text-primary">{item.locality}</p>
-                        <p className="text-muted-foreground">
+                        <p className="font-semibold text-p25-neutral-900">{item.locality}</p>
+                        <p className="text-slate-blue-700">
                           {item.city}, {item.state}
                         </p>
                       </td>
 
-                      <td className={`whitespace-nowrap ${cellPad} text-sm font-semibold text-primary`}>
-                        {formatIndianPrice(item.price).compactFormatted}
+                      <td className={`whitespace-nowrap ${cellPad} text-sm font-bold text-p25-neutral-900 tabular-nums`}>
+                        {formatSafeIndianPrice(item.price)}
                       </td>
+
+                      {showListedByCol ? (
+                        <td className={`${cellPad} text-xs`}>
+                          <p className="max-w-[140px] truncate font-semibold text-p25-neutral-900">
+                            {item.organizationName ?? item.ownerName}
+                          </p>
+                          <p className="text-[11px] text-slate-blue-700">
+                            {item.ownerRoles?.[0]?.replaceAll("_", " ") ?? "Account"}
+                          </p>
+                        </td>
+                      ) : null}
 
                       <td className={cellPad}>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <AdminStatusBadge status={item.status} />
+                          <AdminFamilyStatusBadge status={item.status} family="publication" />
                           {item.isVerified ? (
                             <Badge variant="success" className="gap-1 text-[10px]">
                               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -969,9 +1351,11 @@ export function AdminPropertiesConsole({
                         </div>
                       </td>
 
-                      <td className={`whitespace-nowrap ${cellPad} text-xs text-muted-foreground`}>
-                        {formatShortDate(item.updatedAt)}
-                      </td>
+                      {showUpdatedCol ? (
+                        <td className={`whitespace-nowrap ${cellPad} text-xs text-slate-blue-700`}>
+                          {formatShortDate(item.updatedAt)}
+                        </td>
+                      ) : null}
 
                       <td className={`whitespace-nowrap ${cellPad} text-right`}>
                         <div className="inline-flex items-center justify-end gap-1">
@@ -1017,7 +1401,6 @@ export function AdminPropertiesConsole({
             />
           </Card>
         )}
-      </div>
 
       {/* Property Quick View Slide Drawer */}
       <AdminSlideDrawer
@@ -1032,7 +1415,7 @@ export function AdminPropertiesConsole({
         badge={
           quickViewDetail ? (
             <>
-              <AdminStatusBadge status={quickViewDetail.property.status} />
+              <AdminFamilyStatusBadge status={quickViewDetail.property.status} family="publication" />
               {quickViewDetail.property.isVerified ? (
                 <Badge variant="success" className="text-[10px]">
                   Verified
@@ -1081,137 +1464,222 @@ export function AdminPropertiesConsole({
         }
       >
         {quickViewLoading ? (
-          <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
-            <span>Loading property operational details...</span>
+          <div role="status" aria-busy="true" className="space-y-4 py-2">
+            <Skeleton className="aspect-[16/9] w-full rounded-xl" />
+            <div className="grid grid-cols-2 gap-3">
+              <Skeleton className="h-20 rounded-xl" />
+              <Skeleton className="h-20 rounded-xl" />
+            </div>
+            <Skeleton className="h-32 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-xl" />
           </div>
         ) : quickViewDetail ? (
-          <div className="space-y-5">
-            {(() => {
-              const cover = quickViewDetail.property.media[0];
-              if (!cover) {
-                return (
-                  <div className="flex aspect-[16/9] items-center justify-center rounded-xl border border-dashed border-border bg-section text-xs text-muted-foreground">
-                    No cover photograph attached yet
+          <div className="space-y-4">
+            {/* Drawer Tab Switcher */}
+            <div
+              role="tablist"
+              aria-label="Property quick view sections"
+              className="grid grid-cols-3 gap-1 rounded-xl border border-p25-neutral-200 bg-ivory-50 p-1"
+            >
+              {(
+                [
+                  { id: "overview", label: "Overview" },
+                  { id: "quality", label: "Quality & Media" },
+                  { id: "activity", label: `Activity (${quickViewDetail.auditLogs.length})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={quickViewTab === tab.id}
+                  onClick={() => setQuickViewTab(tab.id)}
+                  className={cn(
+                    "h-8 rounded-lg text-xs font-semibold transition-colors",
+                    quickViewTab === tab.id
+                      ? "bg-surface text-burgundy-700 shadow-subtle"
+                      : "text-slate-blue-700 hover:text-p25-neutral-900"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {quickViewTab === "overview" ? (
+              <div className="space-y-4">
+                {(() => {
+                  const cover = quickViewDetail.property.media[0];
+                  if (!cover) {
+                    return (
+                      <div className="flex aspect-[16/9] items-center justify-center rounded-xl border border-dashed border-p25-neutral-300 bg-ivory-50 text-xs text-slate-blue-700">
+                        No cover photograph attached yet
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-p25-neutral-200 bg-ivory-50">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cover.url}
+                        alt={cover.altText || quickViewDetail.property.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  );
+                })()}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-p25-neutral-200 bg-ivory-50/60 p-3.5">
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-blue-700">
+                      Asking Price
+                    </p>
+                    <p className="mt-1 font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
+                      {formatSafeIndianPrice(quickViewDetail.property.price)}
+                    </p>
                   </div>
-                );
-              }
-              return (
-                <div className="overflow-hidden rounded-xl border border-border bg-section">
-                  <MarketplaceImage
-                    src={cover.url}
-                    alt={cover.altText || quickViewDetail.property.title}
-                    aspectClassName="aspect-[16/10]"
-                    sizes="520px"
-                  />
+                  <div className="rounded-xl border border-p25-neutral-200 bg-ivory-50/60 p-3.5">
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-blue-700">
+                      Classification
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-p25-neutral-900">
+                      {quickViewDetail.property.propertyType.replaceAll("_", " ")}
+                    </p>
+                    <p className="text-[11px] text-slate-blue-700">
+                      {quickViewDetail.property.transactionType} ·{" "}
+                      {quickViewDetail.property.category.replaceAll("_", " ")}
+                    </p>
+                  </div>
                 </div>
-              );
-            })()}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-border bg-section/60 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Listed Price
-                </p>
-                <p className="mt-1 font-display text-lg font-bold text-primary">
-                  {formatIndianPrice(quickViewDetail.property.price).compactFormatted}
-                </p>
-              </div>
-              <div className="rounded-xl border border-border bg-section/60 p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Classification
-                </p>
-                <p className="mt-1 text-sm font-semibold text-primary">
-                  {quickViewDetail.property.propertyType.replaceAll("_", " ")}
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  {quickViewDetail.property.transactionType} ·{" "}
-                  {quickViewDetail.property.category.replaceAll("_", " ")}
-                </p>
-              </div>
-            </div>
+                <div className="space-y-2 rounded-xl border border-p25-neutral-200 bg-surface p-4 text-xs">
+                  <div className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-burgundy-700" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold text-p25-neutral-900">
+                        {quickViewDetail.property.location.locality},{" "}
+                        {quickViewDetail.property.location.city}
+                      </p>
+                      <p className="text-slate-blue-700">
+                        {quickViewDetail.property.location.state}
+                        {quickViewDetail.property.location.pincode
+                          ? ` · PIN ${quickViewDetail.property.location.pincode}`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 border-t border-p25-neutral-200 pt-3">
+                    <div>
+                      <span className="text-slate-blue-700">Carpet / Plot Area</span>
+                      <p className="font-semibold text-p25-neutral-900">
+                        {quickViewDetail.property.carpetAreaSqft
+                          ? `${quickViewDetail.property.carpetAreaSqft.toLocaleString("en-IN")} sq.ft`
+                          : quickViewDetail.property.plotAreaSqft
+                            ? `${quickViewDetail.property.plotAreaSqft.toLocaleString("en-IN")} sq.ft plot`
+                            : "Not specified"}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-slate-blue-700">RERA Registration</span>
+                      <p className="break-all font-mono font-semibold text-p25-neutral-900">
+                        {quickViewDetail.property.reraRegistrationNo ?? "Not provided"}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-slate-blue-700">Listed By</span>
+                      <p className="font-semibold text-p25-neutral-900">
+                        {quickViewDetail.property.organization?.name ??
+                          quickViewDetail.property.owner.fullName}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-slate-blue-700">Attached Media</span>
+                      <p className="font-semibold text-p25-neutral-900">
+                        {quickViewDetail.property.media.length} files
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-            <div className="space-y-2 rounded-xl border border-border bg-surface p-4 text-xs">
-              <div className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold text-primary">
-                    {quickViewDetail.property.location.locality},{" "}
-                    {quickViewDetail.property.location.city}
-                  </p>
-                  <p className="text-muted-foreground">
-                    {quickViewDetail.property.location.state}
-                    {quickViewDetail.property.location.pincode
-                      ? ` · PIN ${quickViewDetail.property.location.pincode}`
-                      : ""}
-                  </p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
-                <div>
-                  <span className="text-muted-foreground">Carpet / Plot Area</span>
-                  <p className="font-semibold text-primary">
-                    {quickViewDetail.property.carpetAreaSqft
-                      ? `${quickViewDetail.property.carpetAreaSqft.toLocaleString("en-IN")} sq.ft`
-                      : quickViewDetail.property.plotAreaSqft
-                        ? `${quickViewDetail.property.plotAreaSqft.toLocaleString("en-IN")} sq.ft plot`
-                        : "Not specified"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">RERA Registration</span>
-                  <p className="font-mono font-semibold text-primary">
-                    {quickViewDetail.property.reraRegistrationNo ?? "Not provided"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Advertiser</span>
-                  <p className="font-semibold text-primary">
-                    {quickViewDetail.property.organization?.name ??
-                      quickViewDetail.property.owner.fullName}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Attached Media</span>
-                  <p className="font-semibold text-primary">
-                    {quickViewDetail.property.media.length} files
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Description Summary
-              </h3>
-              <p className="line-clamp-5 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
-                {quickViewDetail.property.description}
-              </p>
-            </div>
-
-            {quickViewDetail.auditLogs.length > 0 ? (
-              <div className="space-y-2 rounded-xl border border-border bg-section/50 p-4">
-                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Recent Audit Trail</span>
-                </p>
                 <div className="space-y-1.5">
-                  {quickViewDetail.auditLogs.slice(0, 4).map((log) => (
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+                    Description Summary
+                  </h3>
+                  <p className="line-clamp-5 whitespace-pre-line text-xs leading-relaxed text-slate-blue-700">
+                    {quickViewDetail.property.description}
+                  </p>
+                </div>
+              </div>
+            ) : quickViewTab === "quality" ? (
+              <div className="space-y-4">
+                <PropertyCompletenessPanel
+                  compact
+                  input={{
+                    title: quickViewDetail.property.title,
+                    description: quickViewDetail.property.description,
+                    price: quickViewDetail.property.price,
+                    city: quickViewDetail.property.location.city,
+                    locality: quickViewDetail.property.location.locality,
+                    carpetAreaSqft: quickViewDetail.property.carpetAreaSqft,
+                    plotAreaSqft: quickViewDetail.property.plotAreaSqft,
+                    mediaCount: quickViewDetail.property.media.length,
+                    reraRegistrationNo: quickViewDetail.property.reraRegistrationNo,
+                  }}
+                />
+                {quickViewDetail.property.media.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+                      Uploaded Media ({quickViewDetail.property.media.length})
+                    </p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {quickViewDetail.property.media.map((m) => (
+                        <div
+                          key={m.id}
+                          className="overflow-hidden rounded-lg border border-p25-neutral-200 bg-ivory-50"
+                        >
+                          <MarketplaceImage
+                            src={m.url}
+                            alt={m.altText || quickViewDetail.property.title}
+                            aspectClassName="aspect-[16/10]"
+                            sizes="180px"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-p25-neutral-300 bg-ivory-50/50 p-4 text-xs text-slate-blue-700">
+                    No photographs have been attached to this listing yet.
+                  </p>
+                )}
+              </div>
+            ) : quickViewDetail.auditLogs.length > 0 ? (
+              <div className="space-y-2 rounded-xl border border-p25-neutral-200 bg-ivory-50/50 p-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-blue-700">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Recorded Administrative Activity</span>
+                </p>
+                <div className="divide-y divide-p25-neutral-200">
+                  {quickViewDetail.auditLogs.map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-2 text-xs"
+                      className="flex items-center justify-between gap-2 py-2.5 text-xs first:pt-1 last:pb-0"
                     >
-                      <code className="truncate font-mono text-[11px] text-accent">
+                      <code className="truncate font-mono text-[11px] text-burgundy-700">
                         {log.action}
                       </code>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                      <span className="shrink-0 text-[11px] text-slate-blue-700">
                         {log.actorName} · {formatShortDate(log.createdAt)}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <p className="rounded-xl border border-dashed border-p25-neutral-300 bg-ivory-50/50 p-4 text-xs text-slate-blue-700">
+                No administrative audit events recorded for this property yet.
+              </p>
+            )}
           </div>
         ) : null}
       </AdminSlideDrawer>
@@ -1235,16 +1703,16 @@ export function AdminPropertiesConsole({
             <form onSubmit={handleSubmitModeration} className="space-y-4">
               <div className="rounded-xl border border-border bg-section/60 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-primary">
+                  <p className="text-sm font-bold text-p25-neutral-900">
                     {reviewDetail.property.title}
                   </p>
-                  <AdminStatusBadge status={reviewDetail.property.status} />
+                  <AdminFamilyStatusBadge status={reviewDetail.property.status} family="publication" />
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-slate-blue-700">
                   {reviewDetail.property.location.locality},{" "}
                   {reviewDetail.property.location.city} · Ref{" "}
                   {reviewDetail.property.referenceCode} ·{" "}
-                  {formatIndianPrice(reviewDetail.property.price).compactFormatted}
+                  {formatSafeIndianPrice(reviewDetail.property.price)}
                 </p>
               </div>
 
@@ -1357,7 +1825,9 @@ export function AdminPropertiesConsole({
                   ? "Confirm Bulk Unpublish"
                   : bulkModalAction === "ARCHIVE"
                     ? "Confirm Bulk Archive"
-                    : "Confirm Bulk Mark Verified"}
+                    : bulkModalAction === "MARK_FEATURED"
+                      ? "Confirm Bulk Mark Featured"
+                      : "Confirm Bulk Mark Verified"}
             </DialogTitle>
             <DialogDescription>
               {bulkModalAction === "PUBLISH"
@@ -1509,6 +1979,44 @@ export function AdminPropertiesConsole({
           void loadList(1);
         }}
       />
+    </div>
+  );
+
+  if (skipShell) {
+    return workspaceBody;
+  }
+
+  return (
+    <AdminShell
+      title={featuredOnly === "true" ? "Featured Properties" : "Property Management"}
+      eyebrow="Property Operations"
+      description={
+        featuredOnly === "true"
+          ? "Review editorial featured listings across residential and commercial inventory. Scheduled paid featured campaigns remain planned."
+          : "Manage live, pending, draft, and moderated property listings, inspect disclosures, and apply audited transitions across Property25."
+      }
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Link href="/properties">
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Public Search</span>
+            </Link>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            className="gap-1.5 bg-burgundy-700 text-white hover:bg-burgundy-800"
+          >
+            <Link href="/admin/properties/new">
+              <PlusCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Add Property</span>
+            </Link>
+          </Button>
+        </div>
+      }
+    >
+      {workspaceBody}
     </AdminShell>
   );
 }

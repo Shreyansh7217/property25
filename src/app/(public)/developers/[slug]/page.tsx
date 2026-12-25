@@ -1,276 +1,304 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { serializeSafeJsonLd } from "@/modules/seo/structured-data";
 import { notFound } from "next/navigation";
 import {
+  ArrowLeft,
   ArrowRight,
   Building2,
   Calendar,
   ExternalLink,
+  Globe,
   MapPin,
   ShieldCheck,
 } from "lucide-react";
-import { DiscoveryBreadcrumb } from "@/components/discovery/discovery-primitives";
-import { ProjectListCard } from "@/components/discovery/project-and-developer-ui";
-import { DiscoveryPropertyGrid } from "@/components/discovery/location-explorer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { DiscoveryBreadcrumb } from "@/components/discovery/discovery-primitives";
+import { DeveloperProjectInventory } from "@/components/projects/developer-project-inventory";
+import { PropertyCard } from "@/components/property/property-card";
 import { getPublicDeveloperProfileBySlug } from "@/modules/discovery/service";
+import { getPublishedSeoGlobalConfig } from "@/modules/seo/service";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = {
+interface DeveloperProfilePageProps {
   params: Promise<{ slug: string }>;
-};
+}
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: DeveloperProfilePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getPublicDeveloperProfileBySlug(slug);
-  if (!data) {
+  const [profile, globalSeo] = await Promise.all([
+    getPublicDeveloperProfileBySlug(slug),
+    getPublishedSeoGlobalConfig(),
+  ]);
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? globalSeo.canonicalDomain).replace(
+    /\/+$/,
+    ""
+  );
+  if (!profile) {
     return {
-      title: "Developer Profile Not Found | property25",
+      title: `Developer Profile Not Found | ${globalSeo.siteName}`,
+      description:
+        "The requested developer profile is not currently published on Property25.",
       robots: { index: false, follow: false },
     };
   }
 
-  const { developer, siteName, canonicalBaseUrl } = data;
-  const canonicalUrl = `${canonicalBaseUrl}/developers/${encodeURIComponent(developer.slug)}`;
-  const title = `${developer.name} — Verified Developer & Published Projects | ${siteName}`;
+  const { developer } = profile;
+  const citySummary =
+    developer.cities.length > 0
+      ? developer.cities.join(", ")
+      : developer.headquartersCity ?? "India";
+  const title = `${developer.name} — Verified Real Estate Developer | ${profile.siteName}`;
   const description =
-    developer.description?.slice(0, 155) ||
-    `View published projects, RERA disclosures, and active listings by ${developer.name} on property25.`;
+    developer.description ??
+    `Explore ${developer.publishedProjectCount} published residential developments by ${developer.name} across ${citySummary}.`;
+  const canonical = `${baseUrl}/developers/${encodeURIComponent(developer.slug)}`;
 
   return {
     title,
     description,
-    alternates: { canonical: canonicalUrl },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      siteName,
-      locale: "en_IN",
-      type: "website",
-    },
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, type: "website" },
   };
 }
 
-export default async function PublicDeveloperProfilePage({ params }: PageProps) {
+export default async function DeveloperProfilePage({
+  params,
+}: DeveloperProfilePageProps) {
   const { slug } = await params;
-  const data = await getPublicDeveloperProfileBySlug(slug);
-
-  if (!data) {
+  const profile = await getPublicDeveloperProfileBySlug(slug);
+  if (!profile) {
     notFound();
   }
 
-  const { developer, projects, linkedListingCounts, activeListings, canonicalBaseUrl } =
-    data;
-  const canonicalUrl = `${canonicalBaseUrl}/developers/${encodeURIComponent(developer.slug)}`;
+  const { developer } = profile;
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ?? profile.canonicalBaseUrl
+  ).replace(/\/+$/, "");
 
-  // Honest Organization JSON-LD strictly from verified DB fields (ZERO fake awards/ratings)
-  const jsonLd = {
+  const orgSchema = {
     "@context": "https://schema.org",
-    "@graph": [
+    "@type": "Organization",
+    name: developer.name,
+    url: `${baseUrl}/developers/${encodeURIComponent(developer.slug)}`,
+    ...(developer.description ? { description: developer.description } : {}),
+    ...(developer.websiteUrl ? { sameAs: [developer.websiteUrl] } : {}),
+    ...(developer.headquartersCity
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: developer.headquartersCity,
+            addressCountry: "IN",
+          },
+        }
+      : {}),
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+      { "@type": "ListItem", position: 2, name: "New Projects", item: `${baseUrl}/projects` },
       {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: canonicalBaseUrl },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Verified Developers",
-            item: `${canonicalBaseUrl}/developers`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: developer.name,
-            item: canonicalUrl,
-          },
-        ],
+        "@type": "ListItem",
+        position: 3,
+        name: "Verified Developers",
+        item: `${baseUrl}/developers`,
       },
       {
-        "@type": "Organization",
+        "@type": "ListItem",
+        position: 4,
         name: developer.name,
-        legalName: developer.legalName ?? undefined,
-        url: developer.websiteUrl ?? canonicalUrl,
-        description: developer.description ?? undefined,
-        ...(developer.establishedYear
-          ? { foundingDate: String(developer.establishedYear) }
-          : {}),
+        item: `${baseUrl}/developers/${encodeURIComponent(developer.slug)}`,
       },
     ],
   };
 
   return (
-    <article className="min-h-screen bg-section pb-16 pt-6 sm:pt-8">
+    <div className="min-h-screen bg-section pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(orgSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(breadcrumbSchema) }}
       />
 
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 sm:px-6 lg:px-8">
-        <DiscoveryBreadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "New Projects", href: "/projects" },
-            { label: "Verified Developers", href: "/developers" },
-            { label: developer.name },
-          ]}
-        />
+      {/* Warm Editorial Developer Header */}
+      <section className="border-b border-border bg-gradient-to-b from-warm/65 via-surface to-surface">
+        <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DiscoveryBreadcrumb
+              items={[
+                { label: "Home", href: "/" },
+                { label: "New Projects", href: "/projects" },
+                { label: "Verified Developers", href: "/developers" },
+                { label: developer.name },
+              ]}
+            />
+            <Link
+              href="/developers"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground transition-colors hover:text-primary hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>All Verified Developers</span>
+            </Link>
+          </div>
 
-        {/* Developer Overview Header */}
-        <section className="rounded-2xl border border-border bg-surface p-6 shadow-subtle lg:p-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-              {developer.logoUrl ? (
-                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border bg-section">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={developer.logoUrl}
-                    alt={developer.name}
-                    className="h-full w-full object-contain p-1.5"
-                  />
+          <div className="rounded-xl border border-border bg-surface p-5 shadow-card sm:p-7">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+              <div className="flex min-w-0 items-start gap-4">
+                {developer.logoUrl ? (
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-warm/40 sm:h-20 sm:w-20">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={developer.logoUrl}
+                      alt={developer.name}
+                      className="h-full w-full object-contain p-2"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-border bg-warm font-display text-2xl font-bold text-foreground sm:h-20 sm:w-20">
+                    {developer.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+
+                <div className="min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="success" className="gap-1 text-[11px]">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      <span>Verified Developer Organization</span>
+                    </Badge>
+                    {developer.establishedYear ? (
+                      <Badge
+                        variant="outline"
+                        className="gap-1 border-border bg-warm/45 text-[11px] font-semibold text-foreground"
+                      >
+                        <Calendar className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
+                        <span>Est. {developer.establishedYear}</span>
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+                    {developer.name}
+                  </h1>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                    {developer.headquartersCity ? (
+                      <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                        <MapPin className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                        <span>Operating Base: {developer.headquartersCity}</span>
+                      </span>
+                    ) : null}
+                    {developer.cities.length > 0 ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                        <span>Active Cities: {developer.cities.join(", ")}</span>
+                      </span>
+                    ) : null}
+                    {developer.websiteUrl ? (
+                      <a
+                        href={developer.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                      >
+                        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Official Website</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
-              ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary font-display text-2xl font-bold text-white">
-                  {developer.name.charAt(0).toUpperCase()}
-                </div>
-              )}
+              </div>
 
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="success" className="gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Verified Developer Profile</span>
-                  </Badge>
-                  <Badge variant="outline" className="text-xs font-semibold">
-                    {projects.length}{" "}
-                    {projects.length === 1 ? "Published Project" : "Published Projects"}
-                  </Badge>
-                </div>
-
-                <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  {developer.name}
-                </h1>
-
-                {developer.legalName && developer.legalName !== developer.name ? (
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Registered Entity: {developer.legalName}
+              {/* Documented Metrics Strip */}
+              <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-border bg-warm/50 px-5 py-3.5 lg:flex-col lg:items-end lg:text-right">
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    Published Developments
+                  </span>
+                  <p className="mt-0.5 font-display text-2xl font-bold text-foreground tabular-nums">
+                    {developer.publishedProjectCount}
                   </p>
-                ) : null}
-
-                {developer.description ? (
-                  <p className="max-w-3xl text-sm leading-relaxed text-slate-700">
-                    {developer.description}
-                  </p>
-                ) : null}
-
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-muted-foreground">
-                  {developer.headquartersCity ? (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-primary">
-                      <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                      <span>Headquarters: {developer.headquartersCity}</span>
-                    </span>
-                  ) : null}
-                  {developer.establishedYear ? (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-primary">
-                      <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                      <span>Established {developer.establishedYear}</span>
-                    </span>
-                  ) : null}
-                  {developer.cities.length > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-primary">
-                      <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                      <span>Active Cities: {developer.cities.join(", ")}</span>
-                    </span>
-                  ) : null}
                 </div>
+                {developer.reraRegistrationNo ? (
+                  <div className="border-l border-border pl-3 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-2.5">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                      Organization RERA Reference (Provided by Developer)
+                    </span>
+                    <span className="mt-0.5 block font-mono text-xs font-semibold text-slate-blue-700">
+                      {developer.reraRegistrationNo}
+                    </span>
+                  </div>
+                ) : null}
               </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {developer.websiteUrl ? (
-                <Button asChild variant="outline" size="sm" className="gap-1.5 bg-surface">
-                  <a href={developer.websiteUrl} target="_blank" rel="noopener noreferrer">
-                    <span>Official Website</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </Button>
-              ) : null}
-              <Button asChild variant="accent" size="sm" className="gap-1.5">
-                <Link href="/projects">
-                  <span>All New Projects</span>
+            {developer.description ? (
+              <p className="mt-5 border-t border-border/80 pt-5 text-sm leading-relaxed text-foreground/85">
+                {developer.description}
+              </p>
+            ) : null}
+
+            <p className="mt-4 text-[11px] text-muted-foreground">
+              Profile details reflect verified organization records submitted on Property25. Verify individual project RERA validity directly on the applicable State RERA portal prior to booking.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1360px] space-y-10 px-4 pt-7 sm:px-6 lg:px-8">
+        {/* Status-Filterable Published Projects Portfolio */}
+        <DeveloperProjectInventory
+          developerName={developer.name}
+          developerSlug={developer.slug}
+          projects={profile.projects}
+          linkedListingCounts={profile.linkedListingCounts}
+        />
+
+        {/* Linked Published Properties */}
+        {profile.activeListings.length > 0 ? (
+          <section aria-labelledby="developer-listings-heading" className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border/80 pb-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                  Available Units
+                </p>
+                <h2
+                  id="developer-listings-heading"
+                  className="mt-1 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl tabular-nums"
+                >
+                  Active Properties in {developer.name} Projects ({profile.activeListings.length})
+                </h2>
+              </div>
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="gap-1.5 rounded-[10px] border-border bg-surface text-foreground"
+              >
+                <Link href="/properties">
+                  <span>Browse All Properties</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
-          </div>
-
-          {developer.reraRegistrationNo ? (
-            <div className="mt-5 rounded-xl border border-border/80 bg-section/70 px-4 py-3 text-xs">
-              <span className="font-semibold uppercase tracking-wide text-muted-foreground">
-                Developer RERA Reference (Provided by Organization):{" "}
-              </span>
-              <span className="font-mono font-bold text-primary">
-                {developer.reraRegistrationNo}
-              </span>
-            </div>
-          ) : null}
-        </section>
-
-        {/* Published Projects by Developer */}
-        <section aria-labelledby="dev-projects-heading" className="space-y-5">
-          <div>
-            <h2
-              id="dev-projects-heading"
-              className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
-            >
-              Published Projects by {developer.name} ({projects.length})
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Inspect configurations, RERA numbers, construction stage, and submit direct
-              project enquiries.
-            </p>
-          </div>
-
-          {projects.length > 0 ? (
-            <div className="space-y-5">
-              {projects.map((project) => (
-                <ProjectListCard
-                  key={project.id}
-                  project={project}
-                  linkedListingCount={linkedListingCounts[project.id] ?? 0}
-                />
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {profile.activeListings.map((property) => (
+                <PropertyCard key={property.id} property={property} />
               ))}
             </div>
-          ) : (
-            <Card className="border-border bg-surface shadow-subtle">
-              <CardContent className="p-6 text-sm text-muted-foreground">
-                No active published projects are currently listed for {developer.name}.
-              </CardContent>
-            </Card>
-          )}
-        </section>
-
-        {/* Active Individual Listings Represented by Developer */}
-        {activeListings.length > 0 ? (
-          <section aria-labelledby="dev-listings-heading" className="space-y-5">
-            <div>
-              <h2
-                id="dev-listings-heading"
-                className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
-              >
-                Active Property Listings by {developer.name} ({activeListings.length})
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Individual published residences and plots associated with this developer.
-              </p>
-            </div>
-            <DiscoveryPropertyGrid items={activeListings} />
           </section>
         ) : null}
       </div>
-    </article>
+    </div>
   );
 }

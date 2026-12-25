@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, Loader2, MailCheck, ShieldAlert } from "lucide-react";
+import { DashboardPageHeader } from "@/components/broker/broker-dashboard-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -67,20 +68,16 @@ export function AgencyInvitationsConsole({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          Agency Onboarding &amp; Invitations
-        </p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-foreground">
-          Accept Agency Invitation
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{invitationGuidance}</p>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Agency Onboarding & Invitations"
+        title="Accept Agency Invitation"
+        description={invitationGuidance}
+      />
 
-      <Card className="border-border bg-surface shadow-subtle">
+      <Card className="rounded-2xl border-border bg-surface shadow-subtle">
         <CardHeader className="border-b border-border pb-4">
           <CardTitle className="flex items-center gap-2 font-display text-lg">
-            <KeyRound className="h-4 w-4 text-accent" />
+            <KeyRound className="h-4 w-4 text-primary" />
             <span>Accept via Invitation Token</span>
           </CardTitle>
         </CardHeader>

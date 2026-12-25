@@ -14,11 +14,31 @@ import { listManagedProperties } from "@/modules/properties/posting-service";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Property Enquiries | Owner Dashboard | property25",
+  title: "Buyer Enquiries & Site Visits | Owner Dashboard | Property25",
   robots: { index: false, follow: false },
 };
 
-export default async function OwnerEnquiriesPage() {
+const VALID_STATUSES = new Set([
+  "ALL",
+  "NEW",
+  "CONTACTED",
+  "SITE_VISIT_SCHEDULED",
+  "NEGOTIATION",
+  "CLOSED_WON",
+  "CLOSED_LOST",
+  "SPAM",
+]);
+
+type PageProps = {
+  searchParams?: Promise<{
+    propertyId?: string;
+    status?: string;
+    tab?: string;
+    enquiryId?: string;
+  }>;
+};
+
+export default async function OwnerEnquiriesPage({ searchParams }: PageProps) {
   if (!(await isFeatureEnabledServer("owner_dashboard"))) {
     notFound();
   }
@@ -27,9 +47,47 @@ export default async function OwnerEnquiriesPage() {
     redirect("/login?redirectTo=%2Fdashboard%2Fowner%2Fenquiries");
   }
 
+  const resolvedParams = searchParams ? await searchParams : {};
+  const initialPropertyId =
+    typeof resolvedParams.propertyId === "string" && resolvedParams.propertyId.trim().length > 0
+      ? resolvedParams.propertyId.trim()
+      : "ALL";
+  const initialStatus =
+    typeof resolvedParams.status === "string" && VALID_STATUSES.has(resolvedParams.status)
+      ? resolvedParams.status
+      : "ALL";
+  const initialTab = resolvedParams.tab === "visits" ? "visits" : "inbox";
+  const initialEnquiryId =
+    typeof resolvedParams.enquiryId === "string" && resolvedParams.enquiryId.trim().length > 0
+      ? resolvedParams.enquiryId.trim()
+      : null;
+
   try {
-    const [enquiries, inventory, ownerCms, crmCms, crmSettings] = await Promise.all([
-      listOwnerEnquiriesEnhanced(actor, { page: 1, pageSize: 20 }),
+    const [
+      enquiries,
+      totalAll,
+      newAll,
+      contactedAll,
+      visitScheduledAll,
+      inventory,
+      ownerCms,
+      crmCms,
+      crmSettings,
+    ] = await Promise.all([
+      listOwnerEnquiriesEnhanced(actor, {
+        ...(initialPropertyId !== "ALL" ? { propertyId: initialPropertyId } : {}),
+        status: initialStatus,
+        page: 1,
+        pageSize: 20,
+      }),
+      listOwnerEnquiriesEnhanced(actor, { status: "ALL", page: 1, pageSize: 1 }),
+      listOwnerEnquiriesEnhanced(actor, { status: "NEW", page: 1, pageSize: 1 }),
+      listOwnerEnquiriesEnhanced(actor, { status: "CONTACTED", page: 1, pageSize: 1 }),
+      listOwnerEnquiriesEnhanced(actor, {
+        status: "SITE_VISIT_SCHEDULED",
+        page: 1,
+        pageSize: 1,
+      }),
       listManagedProperties(actor, { page: 1, pageSize: 30 }),
       getPublishedOwnerDashboardCmsConfig(),
       getPublishedCrmPortalsCmsConfig(),
@@ -43,10 +101,29 @@ export default async function OwnerEnquiriesPage() {
           id: p.id,
           title: p.title,
           referenceCode: p.referenceCode,
+          slug: p.slug,
+          status: p.status,
+          purposeCode: p.purposeCode,
+          city: p.city,
+          locality: p.locality,
+          price: p.price,
+          priceFrequency: p.priceFrequency,
+          coverImageUrl: p.coverImageUrl,
+          enquiryCount: p.enquiryCount,
         }))}
         enquiryFeatureNotice={ownerCms.config.enquiryFeatureNotice}
         cms={crmCms.config}
         allowOwnerFollowUps={crmSettings.allowOwnerFollowUps}
+        initialPropertyId={initialPropertyId}
+        initialStatus={initialStatus}
+        initialTab={initialTab}
+        initialEnquiryId={initialEnquiryId}
+        summaryCounts={{
+          total: totalAll.totalCount,
+          newCount: newAll.totalCount,
+          contactedCount: contactedAll.totalCount,
+          visitScheduledCount: visitScheduledAll.totalCount,
+        }}
       />
     );
   } catch (error) {

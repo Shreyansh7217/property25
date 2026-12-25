@@ -1,2 +1,30 @@
-import Link from "next/link";
-export default function Page(){return <section className="mx-auto my-12 max-w-lg space-y-5 rounded-2xl border p-8"><h1 className="text-2xl font-bold">Account access restricted</h1><p>Please contact support about your account status.</p><Link href="/support" className="underline">Contact support</Link></section>;}
+import type { Metadata } from "next";
+import {
+  AccountStatusNotice,
+  AuthPageLayout,
+} from "@/components/auth/auth-layout";
+
+export const metadata: Metadata = {
+  title: "Account Access Restricted",
+  robots: { index: false, follow: false },
+};
+
+export default function Page() {
+  return (
+    <AuthPageLayout
+      variant="centered"
+      backHref="/"
+      backLabel="Return to Property25"
+    >
+      <AccountStatusNotice
+        tone="error"
+        badge="Account Restricted"
+        title="Account access restricted"
+        description="This account is currently restricted and cannot access protected workspaces or listing actions. Please contact the Property25 support desk about your account status."
+        primaryAction={{ label: "Contact support", href: "/support" }}
+        secondaryAction={{ label: "Return to Homepage", href: "/" }}
+        footnote="No listing fees or renewals are charged automatically while an account is restricted."
+      />
+    </AuthPageLayout>
+  );
+}

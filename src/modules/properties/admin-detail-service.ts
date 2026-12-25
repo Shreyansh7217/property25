@@ -2,6 +2,10 @@ import { Prisma } from "@/lib/db/types";
 import { assertPermission, type AuthorizationActor } from "@/lib/auth/session";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import {
+  invalidatePublicMarketplaceCache,
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/cache/public-cache";
+import {
   buildAreaBreakdown,
   buildDynamicAttributeSections,
   buildPropertyHighlights,
@@ -488,7 +492,7 @@ export async function updateAdminPropertyMetadata(
 
   const input = adminPropertyMetadataUpdateSchema.parse(rawInput);
 
-  return prisma.$transaction(async (tx) => {
+  const metadataResult = await prisma.$transaction(async (tx) => {
     const existing = await tx.property.findUnique({
       where: { id },
       select: {
@@ -611,6 +615,10 @@ export async function updateAdminPropertyMetadata(
       },
     };
   });
+  invalidatePublicMarketplaceCache({
+    tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES],
+  });
+  return metadataResult;
 }
 
 export async function decideAdminPropertyRevision(
@@ -625,7 +633,7 @@ export async function decideAdminPropertyRevision(
 
   const input = adminPendingRevisionDecisionSchema.parse(rawInput);
 
-  return prisma.$transaction(async (tx) => {
+  const revisionResult = await prisma.$transaction(async (tx) => {
     const existing = await tx.property.findUnique({
       where: { id },
       select: {
@@ -831,4 +839,8 @@ export async function decideAdminPropertyRevision(
       appliedLive: input.decision === "APPROVE",
     };
   });
+  invalidatePublicMarketplaceCache({
+    tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES],
+  });
+  return revisionResult;
 }

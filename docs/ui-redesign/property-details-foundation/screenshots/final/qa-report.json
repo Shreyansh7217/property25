@@ -1,0 +1,183 @@
+{
+  "pass": "final",
+  "journeys": {
+    "homepageToPdp": {
+      "href": "/property/dlf-the-camellias-sector-42-golf-course-road-gurgaon",
+      "navMs": 848
+    },
+    "searchToPdp": {
+      "h1": "Lodha World Towers — 4 BHK Sea-View Sky Residence",
+      "navMs": 103,
+      "hasInstantProgress": true,
+      "progressCleared": true
+    },
+    "liveFirstFold": {
+      "h1Bottom": 510,
+      "h1VisibleAbove900": true,
+      "ctaBottom": 693,
+      "ctaVisibleAbove900": true
+    },
+    "shareCopied": true,
+    "contactWorkflow": {
+      "modalVisible": true,
+      "hasEnquiryTab": true,
+      "hasVisitTab": true
+    },
+    "similarPropertyNav": {
+      "navigatedTo": "/property/dlf-the-camellias-sector-42-golf-course-road-gurgaon",
+      "matchesTarget": true
+    },
+    "backForward": {
+      "backToSearch": true,
+      "forwardToPdp": true
+    },
+    "demoFirstFold": {
+      "galleryBottom": 561,
+      "h1Bottom": 762,
+      "h1VisibleAbove900": true,
+      "priceBottom": 842,
+      "priceVisibleAbove900": true,
+      "ctaBottom": 898,
+      "ctaVisibleAbove900": true
+    },
+    "descriptionExpanded": true,
+    "lightboxWorks": true,
+    "notFoundRecovery": true,
+    "mobileLiveFirstFold": {
+      "h1Top": 511,
+      "h1Bottom": 564,
+      "h1VisibleAboveBar": true
+    },
+    "mobileInteractive": {
+      "gallerySlideUpdated": true,
+      "barVisibleBefore": true,
+      "barHiddenWhenModalOpen": true
+    }
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflowX": false,
+      "h1Size": 28
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowX": false,
+      "h1Size": 28
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflowX": false,
+      "h1Size": 22
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false,
+      "h1Size": 22
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowX": false,
+      "h1Size": 22
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowX": false,
+      "h1Size": 22
+    }
+  ],
+  "perf": {
+    "desktopWarmPdp": {
+      "ttfbMs": 237,
+      "domContentLoadedMs": 1619,
+      "lcpMs": 1284,
+      "cls": 0
+    },
+    "desktopMultiPhotoPdp": {
+      "ttfbMs": 328,
+      "domContentLoadedMs": 601,
+      "lcpMs": 488,
+      "cls": 0
+    },
+    "slow3gSearchToPdp": {
+      "slow3gMs": 1731,
+      "skeletonCaptured": true
+    }
+  },
+  "consoleErrorCount": 0,
+  "pageErrorCount": 21,
+  "consoleErrors": [],
+  "pageErrors": [
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/property/lodha-world-towers-worli-mumbai: Cannot read properties of null (reading 'parentNode')",
+    "http://localhost:3097/properties: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "http://localhost:3097/properties: Cannot read properties of null (reading 'parentNode')"
+  ]
+}

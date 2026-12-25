@@ -390,6 +390,9 @@ export const adminCrmListQuerySchema = z.object({
   category: z
     .enum(["ALL", "PROPERTY_ENQUIRIES", "CALLBACKS", "LISTING_REQUESTS"])
     .default("ALL"),
+  assignment: z.enum(["ALL", "ASSIGNED", "UNASSIGNED"]).default("ALL"),
+  source: z.string().trim().max(40).default("ALL"),
+  dateRange: z.enum(["ALL", "7d", "30d", "90d"]).default("ALL"),
   visitStatus: z.enum(["ALL", ...SITE_VISIT_STATUSES]).default("ALL"),
   outboxStatus: z
     .enum(["ALL", "PENDING", "PROCESSING", "SENT", "DEV_CAPTURED", "NOT_CONFIGURED", "FAILED", "DEAD_LETTER", "SKIPPED_OPT_OUT"])

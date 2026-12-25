@@ -1,0 +1,1099 @@
+{
+  "generatedAt": "2026-12-15T14:42:15.785Z",
+  "desktopPages": [
+    {
+      "url": "http://localhost:3095/",
+      "status": 200,
+      "loadMs": 2291,
+      "title": "property25 | Indian Real Estate Marketplace — Buy, Rent, Commercial & Plots",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000",
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Find the right property for your next move.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "50px"
+        }
+      ],
+      "brokenImages": [
+        "/_next/image?url=%2Fimages%2Fhero%2Fluxury-living-interior.jpg&w=3840&q=75"
+      ],
+      "overflowPx": 0,
+      "ttfbMs": 1289,
+      "domInteractiveMs": 2288,
+      "bodyHeight": 8368,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/search",
+      "status": 200,
+      "loadMs": 1353,
+      "title": "Residential Properties for Sale Across India | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/search?intent=buy",
+      "metaDescLength": 137,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Residential Properties for Sale Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "28px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 136,
+      "domInteractiveMs": 1350,
+      "bodyHeight": 2861,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/property/lodha-world-towers-worli-mumbai",
+      "status": 200,
+      "loadMs": 1853,
+      "title": "4 BHK Apartment for Sale in Worli, Mumbai | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/property/lodha-world-towers-worli-mumbai",
+      "metaDescLength": 144,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Lodha World Towers — 4 BHK Sea-View Sky Residence",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "32px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 86,
+      "domInteractiveMs": 1850,
+      "bodyHeight": 5003,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/projects",
+      "status": 200,
+      "loadMs": 207,
+      "title": "New Residential Projects & Verified Developments in India | property25 | property25",
+      "duplicateBrandSuffix": true,
+      "canonical": "http://localhost:3000/projects",
+      "metaDescLength": 149,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "New Residential Projects",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "40px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 104,
+      "domInteractiveMs": 206,
+      "bodyHeight": 2664,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/cities",
+      "status": 200,
+      "loadMs": 1347,
+      "title": "Explore Properties by City in India | property25 | property25",
+      "duplicateBrandSuffix": true,
+      "canonical": "http://localhost:3000/cities",
+      "metaDescLength": 159,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Explore Properties by City",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "40px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 258,
+      "domInteractiveMs": 1340,
+      "bodyHeight": 5617,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/cities/gurugram",
+      "status": 200,
+      "loadMs": 7668,
+      "title": "Properties for Sale & Rent in Gurugram | property25 | property25",
+      "duplicateBrandSuffix": true,
+      "canonical": "http://localhost:3000/cities/gurugram",
+      "metaDescLength": 169,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Properties in Gurugram",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "40px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 4852,
+      "domInteractiveMs": 7634,
+      "bodyHeight": 4589,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/search?intent=commercial",
+      "status": 200,
+      "loadMs": 806,
+      "title": "Commercial Offices, Retail & Warehouses Across India | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/search?intent=commercial",
+      "metaDescLength": 145,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Commercial Offices, Retail & Warehouses Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "28px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 383,
+      "domInteractiveMs": 800,
+      "bodyHeight": 1589,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/search?intent=plots",
+      "status": 200,
+      "loadMs": 1253,
+      "title": "Residential Plots & Land Parcels Across India | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/search?intent=plots",
+      "metaDescLength": 138,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Residential Plots & Land Parcels Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "28px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 103,
+      "domInteractiveMs": 1247,
+      "bodyHeight": 1589,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/resources",
+      "status": 200,
+      "loadMs": 1971,
+      "title": "Property Financial Tools & Real Estate Calculators | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/resources",
+      "metaDescLength": 210,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Make Smarter Property Decisions.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "36px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 784,
+      "domInteractiveMs": 1961,
+      "bodyHeight": 3330,
+      "consoleErrors": [],
+      "pageErrors": [
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/resources/emi-calculator",
+      "status": 200,
+      "loadMs": 879,
+      "title": "Home Loan EMI, Amortization & Prepayment Calculator | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/resources/emi-calculator",
+      "metaDescLength": 152,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Home Loan EMI, Amortization & Prepayment Calculator",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "34px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 522,
+      "domInteractiveMs": 868,
+      "bodyHeight": 3713,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/post-property",
+      "status": 200,
+      "loadMs": 2399,
+      "title": "Post Your Property Free Online | Sell, Rent or Lease | property25 | property25",
+      "duplicateBrandSuffix": true,
+      "canonical": null,
+      "metaDescLength": 145,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Post Your Residential, Commercial, PG or Land Listing",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "40px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 491,
+      "domInteractiveMs": 2344,
+      "bodyHeight": 4037,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/about",
+      "status": 200,
+      "loadMs": 3346,
+      "title": "About property25 | Structured Indian Real Estate Marketplace",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 160,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Structured Real Estate Discovery & Workflows Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "42px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 2260,
+      "domInteractiveMs": 3320,
+      "bodyHeight": 5690,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/contact",
+      "status": 200,
+      "loadMs": 2086,
+      "title": "Contact Us | Customer Support & Operations Desk | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/contact",
+      "metaDescLength": 106,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Let's Find the Right Way Forward.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 1203,
+      "domInteractiveMs": 2080,
+      "bodyHeight": 2034,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/help",
+      "status": 200,
+      "loadMs": 3486,
+      "title": "Help & Knowledge Center | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/help",
+      "metaDescLength": 111,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "How can we help you navigate property25 today?",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 3137,
+      "domInteractiveMs": 3481,
+      "bodyHeight": 3419,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/help/posting-property-9-step-wizard",
+      "status": 200,
+      "loadMs": 2017,
+      "title": "How to Post a Property Using the 9-Step Wizard | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/help/posting-property-9-step-wizard",
+      "metaDescLength": 93,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "How to Post a Property Using the 9-Step Wizard",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 562,
+      "domInteractiveMs": 2010,
+      "bodyHeight": 2513,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/faq",
+      "status": 200,
+      "loadMs": 771,
+      "title": "Frequently Asked Questions (FAQ) | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/faq",
+      "metaDescLength": 148,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Frequently Asked Questions",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 557,
+      "domInteractiveMs": 698,
+      "bodyHeight": 3706,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/blog",
+      "status": 200,
+      "loadMs": 1534,
+      "title": "Real Estate Blog & Market Insights | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/blog",
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "property25 Real Estate Journal & Market Insights",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 956,
+      "domInteractiveMs": 1530,
+      "bodyHeight": 3382,
+      "consoleErrors": [],
+      "pageErrors": [
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/guides",
+      "status": 200,
+      "loadMs": 173,
+      "title": "Property Buying, Renting, Selling & NRI Guides | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/guides",
+      "metaDescLength": 111,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Property Buying, Renting, Selling & NRI Guides",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 116,
+      "domInteractiveMs": 141,
+      "bodyHeight": 2492,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/blog/understanding-carpet-built-up-super-built-up-area",
+      "status": 200,
+      "loadMs": 260,
+      "title": "Carpet Area vs Built-Up vs Super Built-Up Area: A Practical Buyer Breakdown | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/blog/understanding-carpet-built-up-super-built-up-area",
+      "metaDescLength": 140,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Carpet Area vs Built-Up vs Super Built-Up Area: A Practical Buyer Breakdown",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 75,
+      "domInteractiveMs": 258,
+      "bodyHeight": 3519,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/privacy-policy",
+      "status": 200,
+      "loadMs": 1020,
+      "title": "Privacy Policy | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 124,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Privacy Policy — property25",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 268,
+      "domInteractiveMs": 1005,
+      "bodyHeight": 3378,
+      "consoleErrors": [],
+      "pageErrors": [
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/terms-and-conditions",
+      "status": 200,
+      "loadMs": 1116,
+      "title": "Terms & Conditions | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 108,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Terms & Conditions — property25",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "44px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 574,
+      "domInteractiveMs": 1113,
+      "bodyHeight": 2216,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/non-existent-route-p25-check",
+      "status": 404,
+      "loadMs": 815,
+      "title": "Page Not Found | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "This page could not be found",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 496,
+      "domInteractiveMs": 750,
+      "bodyHeight": 1452,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "tabletPages": [
+    {
+      "url": "http://localhost:3095/",
+      "status": 200,
+      "loadMs": 2661,
+      "title": "property25 | Indian Real Estate Marketplace — Buy, Rent, Commercial & Plots",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000",
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Find the right property for your next move.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "38px"
+        }
+      ],
+      "brokenImages": [
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fbengaluru.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fgurugram.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fnoida.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fmumbai.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fdelhi-ncr.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fgreater-noida.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fpune.jpg&w=3840&q=75",
+        "/_next/image?url=%2Fimages%2Fhero%2Fluxury-living-interior.jpg&w=3840&q=75"
+      ],
+      "overflowPx": 0,
+      "ttfbMs": 1991,
+      "domInteractiveMs": 2589,
+      "bodyHeight": 13010,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/about",
+      "status": 200,
+      "loadMs": 1548,
+      "title": "About property25 | Structured Indian Real Estate Marketplace",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 160,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Structured Real Estate Discovery & Workflows Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "36px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 595,
+      "domInteractiveMs": 1545,
+      "bodyHeight": 8834,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/contact",
+      "status": 200,
+      "loadMs": 467,
+      "title": "Contact Us | Customer Support & Operations Desk | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/contact",
+      "metaDescLength": 106,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Let's Find the Right Way Forward.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "36.1856px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 360,
+      "domInteractiveMs": 430,
+      "bodyHeight": 3244,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/help",
+      "status": 200,
+      "loadMs": 1809,
+      "title": "Help & Knowledge Center | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/help",
+      "metaDescLength": 111,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "How can we help you navigate property25 today?",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "36.1856px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 1068,
+      "domInteractiveMs": 1800,
+      "bodyHeight": 4364,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/blog",
+      "status": 200,
+      "loadMs": 1006,
+      "title": "Real Estate Blog & Market Insights | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/blog",
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "property25 Real Estate Journal & Market Insights",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "36.1856px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 432,
+      "domInteractiveMs": 1001,
+      "bodyHeight": 4770,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/privacy-policy",
+      "status": 200,
+      "loadMs": 505,
+      "title": "Privacy Policy | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 124,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Privacy Policy — property25",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "36.1856px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 172,
+      "domInteractiveMs": 501,
+      "bodyHeight": 3890,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "mobilePages": [
+    {
+      "url": "http://localhost:3095/",
+      "status": 200,
+      "loadMs": 3192,
+      "title": "property25 | Indian Real Estate Marketplace — Buy, Rent, Commercial & Plots",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000",
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Find the right property for your next move.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30px"
+        }
+      ],
+      "brokenImages": [
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fbengaluru.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fgurugram.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fnoida.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fmumbai.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fdelhi-ncr.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fgreater-noida.jpg&w=3840&q=75",
+        "http://localhost:3095/_next/image?url=%2Fimages%2Fcities%2Fpune.jpg&w=3840&q=75",
+        "/_next/image?url=%2Fimages%2Fhero%2Fluxury-living-interior.jpg&w=3840&q=75"
+      ],
+      "overflowPx": 0,
+      "ttfbMs": 2639,
+      "domInteractiveMs": 3189,
+      "bodyHeight": 14182,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/search",
+      "status": 200,
+      "loadMs": 2880,
+      "title": "Residential Properties for Sale Across India | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/search?intent=buy",
+      "metaDescLength": 137,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Residential Properties for Sale Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "22px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 513,
+      "domInteractiveMs": 2872,
+      "bodyHeight": 5995,
+      "consoleErrors": [],
+      "pageErrors": [
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+        "Cannot read properties of null (reading 'parentNode')",
+        "Cannot read properties of null (reading 'parentNode')"
+      ],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/about",
+      "status": 200,
+      "loadMs": 1703,
+      "title": "About property25 | Structured Indian Real Estate Marketplace",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 160,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Structured Real Estate Discovery & Workflows Across India",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 771,
+      "domInteractiveMs": 1697,
+      "bodyHeight": 12150,
+      "consoleErrors": [],
+      "pageErrors": [
+        "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/contact",
+      "status": 200,
+      "loadMs": 3315,
+      "title": "Contact Us | Customer Support & Operations Desk | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/contact",
+      "metaDescLength": 106,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Let's Find the Right Way Forward.",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30.818px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 3232,
+      "domInteractiveMs": 3301,
+      "bodyHeight": 3886,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/help",
+      "status": 200,
+      "loadMs": 1195,
+      "title": "Help & Knowledge Center | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/help",
+      "metaDescLength": 111,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "How can we help you navigate property25 today?",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30.818px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 358,
+      "domInteractiveMs": 1190,
+      "bodyHeight": 6480,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/faq",
+      "status": 200,
+      "loadMs": 145,
+      "title": "Frequently Asked Questions (FAQ) | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/faq",
+      "metaDescLength": 148,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Frequently Asked Questions",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30.818px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 100,
+      "domInteractiveMs": 125,
+      "bodyHeight": 5082,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/blog",
+      "status": 200,
+      "loadMs": 342,
+      "title": "Real Estate Blog & Market Insights | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/blog",
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "property25 Real Estate Journal & Market Insights",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30.818px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 85,
+      "domInteractiveMs": 337,
+      "bodyHeight": 6464,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/blog/understanding-carpet-built-up-super-built-up-area",
+      "status": 200,
+      "loadMs": 636,
+      "title": "Carpet Area vs Built-Up vs Super Built-Up Area: A Practical Buyer Breakdown | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": "http://localhost:3000/blog/understanding-carpet-built-up-super-built-up-area",
+      "metaDescLength": 140,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Carpet Area vs Built-Up vs Super Built-Up Area: A Practical Buyer Breakdown",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30.818px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 105,
+      "domInteractiveMs": 586,
+      "bodyHeight": 5266,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/privacy-policy",
+      "status": 200,
+      "loadMs": 869,
+      "title": "Privacy Policy | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 124,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "Privacy Policy — property25",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "30.818px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 414,
+      "domInteractiveMs": 866,
+      "bodyHeight": 5443,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "url": "http://localhost:3095/non-existent-route-p25-check",
+      "status": 404,
+      "loadMs": 359,
+      "title": "Page Not Found | property25",
+      "duplicateBrandSuffix": false,
+      "canonical": null,
+      "metaDescLength": 136,
+      "hasMain": true,
+      "h1Count": 1,
+      "h1s": [
+        {
+          "text": "This page could not be found",
+          "color": "rgb(30, 41, 54)",
+          "fontSize": "24px"
+        }
+      ],
+      "brokenImages": [],
+      "overflowPx": 0,
+      "ttfbMs": 116,
+      "domInteractiveMs": 299,
+      "bodyHeight": 2461,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "tenViewportSweep": [
+    {
+      "width": 1920,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 1440,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 1024,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 820,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 768,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 430,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 360,
+      "maxOverflowPx": 0,
+      "failures": []
+    },
+    {
+      "width": 320,
+      "maxOverflowPx": 0,
+      "failures": []
+    }
+  ],
+  "footerAudit": {
+    "totalFooterLinks": 47,
+    "brokenFooterLinks": []
+  },
+  "interactions": {
+    "helpEmptyVisible": true,
+    "contactLiveCharCounterVisible": true,
+    "mobileFooterAccordion": {
+      "companyBefore": "false",
+      "companyAfter": "true",
+      "collapsedHeightPx": 1231,
+      "expandedHeightPx": 1707
+    }
+  }
+}

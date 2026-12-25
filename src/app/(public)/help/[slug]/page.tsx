@@ -17,10 +17,11 @@ interface HelpArticlePageProps {
 export async function generateMetadata({ params }: HelpArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getPublicEditorialArticleBySlug("HELP", slug);
-  if (!article) return { title: "Help Article Not Found | property25" };
+  if (!article) return { title: { absolute: "Help Article Not Found | property25" } };
 
+  const rawTitle = article.seoTitle ?? `${article.title} | property25 Help Center`;
   return {
-    title: article.seoTitle ?? `${article.title} | property25 Help Center`,
+    title: /property25/i.test(rawTitle) ? { absolute: rawTitle } : rawTitle,
     description: article.seoDescription ?? article.excerpt,
     alternates: { canonical: article.canonicalUrl ?? `/help/${article.slug}` },
     robots: article.noIndex ? { index: false, follow: false } : undefined,

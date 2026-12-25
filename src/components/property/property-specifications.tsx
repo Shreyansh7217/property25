@@ -43,6 +43,13 @@ export interface PropertySpecificationsProps
   coveredParkingCount?: number;
   openParkingCount?: number;
   publicSpecs?: PublicPropertySpecs;
+  /**
+   * - "card": Signature Ivory Creme structured summary strip (max 3-4 primary specs + compact secondary micro-line, zero mid-word truncation)
+   * - "compact": Tight single-row summary for compact cards
+   * - "list": Spacious horizontal summary strip for list view cards
+   * - "full": Complete multi-attribute grid for detail views
+   */
+  layout?: "card" | "compact" | "list" | "full";
 }
 
 const FURNISHING_LABELS: Record<FurnishingStatusValue, string> = {
@@ -78,12 +85,21 @@ const PROPERTY_TYPE_LABELS: Record<PropertyTypeValue, string> = {
   PG_ACCOMMODATION: "PG / Co-living",
 };
 
+interface SpecItem {
+  key: string;
+  label: string;
+  value: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  emphasize?: boolean;
+}
+
 /**
- * Renders category-aware Indian property specifications:
- * - Residential: BHK, Carpet/Super Built-up Area, Bathrooms, Furnishing, Floor
- * - Commercial: Commercial Type, Area, Floor, Furnishing (omits BHK)
- * - Plot / Land: Plot Area, Land-use Type, Facing (omits BHK & Furnishing)
- * - PG: PG/Co-living Type, Furnishing, Bathrooms
+ * Renders category-aware Indian property specifications with Deep Slate values
+ * and Slate Blue supporting iconography:
+ * - Residential: BHK, Carpet/Built-up Area, Bathrooms + Furnishing/Floor/Parking
+ * - Commercial: Commercial Type, Area, Seats/Floor, Furnishing (omits BHK)
+ * - Plot / Land: Plot Area, Land-use Type, Facing, Road Width (omits BHK & Furnishing)
+ * - PG: PG/Co-living Type, Furnishing, Meals/Bathrooms
  */
 export function PropertySpecifications({
   transactionType,
@@ -103,6 +119,7 @@ export function PropertySpecifications({
   coveredParkingCount,
   openParkingCount,
   publicSpecs,
+  layout = "full",
   className,
   ...props
 }: PropertySpecificationsProps) {
@@ -151,149 +168,289 @@ export function PropertySpecifications({
 
   const typeLabel = propertyType ? PROPERTY_TYPE_LABELS[propertyType] : null;
 
+  const primarySpecs: SpecItem[] = [];
+  const secondarySpecs: SpecItem[] = [];
+
+  if (isResidential && bedrooms && bedrooms > 0) {
+    primarySpecs.push({
+      key: "bhk",
+      label: "Configuration",
+      value: `${bedrooms} BHK`,
+      icon: BedDouble,
+      emphasize: true,
+    });
+  }
+
+  if ((isCommercial || isPlot || isPg) && typeLabel) {
+    primarySpecs.push({
+      key: "type",
+      label: "Property Type",
+      value: typeLabel,
+      icon: isPlot ? LandPlot : Building2,
+      emphasize: true,
+    });
+  }
+
+  if (areaLabel) {
+    primarySpecs.push({
+      key: "area",
+      label: "Area",
+      value: areaLabel,
+      icon: Maximize2,
+      emphasize: true,
+    });
+  }
+
+  if ((isResidential || isPg) && bathrooms && bathrooms > 0) {
+    primarySpecs.push({
+      key: "baths",
+      label: "Bathrooms",
+      value: `${bathrooms} ${bathrooms === 1 ? "Bath" : "Baths"}`,
+      icon: Bath,
+    });
+  }
+
+  if (isCommercial && publicSpecs?.workstations) {
+    primarySpecs.push({
+      key: "workstations",
+      label: "Workstations",
+      value: `${publicSpecs.workstations} Seats`,
+      icon: Users,
+    });
+  }
+
+  if (isPlot && publicSpecs?.roadWidthFt) {
+    primarySpecs.push({
+      key: "roadWidth",
+      label: "Road Width",
+      value: `${publicSpecs.roadWidthFt} ft Road`,
+      icon: LandPlot,
+    });
+  }
+
+  if (isPg && publicSpecs?.foodIncluded !== undefined) {
+    primarySpecs.push({
+      key: "meals",
+      label: "Meals",
+      value: publicSpecs.foodIncluded ? "Meals Included" : "Self Dining",
+      icon: Utensils,
+    });
+  }
+
+  if (!isPlot && furnishingStatus) {
+    const target = primarySpecs.length < 3 ? primarySpecs : secondarySpecs;
+    target.push({
+      key: "furnishing",
+      label: "Furnishing",
+      value: FURNISHING_LABELS[furnishingStatus],
+      icon: Sofa,
+    });
+  }
+
+  if (floorLabel) {
+    const target = primarySpecs.length < 3 ? primarySpecs : secondarySpecs;
+    target.push({
+      key: "floor",
+      label: "Floor",
+      value: floorLabel,
+      icon: Layers,
+    });
+  }
+
+  if (facing) {
+    const target = isPlot && primarySpecs.length < 3 ? primarySpecs : secondarySpecs;
+    target.push({
+      key: "facing",
+      label: "Facing",
+      value: FACING_LABELS[facing],
+      icon: Compass,
+    });
+  }
+
+  if (!isPlot && totalParking > 0) {
+    secondarySpecs.push({
+      key: "parking",
+      label: "Parking",
+      value: `${totalParking} Parking`,
+      icon: Car,
+    });
+  }
+
+  if (!isPlot && propertyAgeYears !== null && propertyAgeYears !== undefined) {
+    secondarySpecs.push({
+      key: "age",
+      label: "Property Age",
+      value: propertyAgeYears === 0 ? "Newly Built" : `${propertyAgeYears} yrs old`,
+      icon: Clock,
+    });
+  }
+
+  const allSpecs = [...primarySpecs, ...secondarySpecs];
+
+  if (allSpecs.length === 0) {
+    return null;
+  }
+
+  // Dedicated Executive Horizontal Listing Spec Grid (Concept C Search Results)
+  if (layout === "list") {
+    const listCells = [...primarySpecs, ...secondarySpecs].slice(0, 4);
+    const trailingSpecs = [...primarySpecs, ...secondarySpecs].slice(4, 7);
+
+    return (
+      <dl
+        className={cn(
+          "rounded-lg border border-border/80 bg-warm/65 px-3 py-2.5 tabular-nums sm:px-3.5",
+          className
+        )}
+        {...props}
+      >
+        <div
+          className={cn(
+            "grid gap-x-3 gap-y-2",
+            listCells.length <= 2
+              ? "grid-cols-2"
+              : listCells.length === 3
+                ? "grid-cols-2 xl:grid-cols-3"
+                : "grid-cols-2 xl:grid-cols-4"
+          )}
+        >
+          {listCells.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.key} className="min-w-0">
+                <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.07em] text-slate-blue-700">
+                  <Icon
+                    className="h-3 w-3 shrink-0 opacity-85"
+                    aria-hidden={true}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </dt>
+                <dd className="mt-0.5 truncate text-xs font-semibold text-foreground">
+                  {item.value}
+                </dd>
+              </div>
+            );
+          })}
+        </div>
+
+        {trailingSpecs.length > 0 ? (
+          <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border/65 pt-1.5 text-[11px] font-medium text-slate-blue-700">
+            {trailingSpecs.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.key}
+                  className="inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  <Icon
+                    className="h-3 w-3 shrink-0 opacity-80"
+                    aria-hidden={true}
+                  />
+                  <dt className="sr-only">{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </dl>
+    );
+  }
+
+  // Concept D Signature Ivory Creme structured card box
+  if (layout === "card" || layout === "compact") {
+    const primaryDisplay = primarySpecs.slice(0, 3);
+    const secondaryDisplay =
+      layout === "compact" ? [] : secondarySpecs.slice(0, 3);
+
+    return (
+      <dl
+        className={cn(
+          "rounded-xl border border-border/80 bg-warm/65 tabular-nums",
+          layout === "compact" ? "px-2.5 py-2" : "px-3 py-2.5",
+          className
+        )}
+        {...props}
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+          {primaryDisplay.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.key}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Icon
+                  className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                  aria-hidden={true}
+                />
+                <dt className="sr-only">{item.label}</dt>
+                <dd
+                  className={cn(
+                    item.emphasize
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-foreground"
+                  )}
+                >
+                  {item.value}
+                </dd>
+              </div>
+            );
+          })}
+        </div>
+
+        {secondaryDisplay.length > 0 ? (
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/65 pt-1.5 text-[11px] font-medium text-slate-blue-700">
+            {secondaryDisplay.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.key}
+                  className="inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  <Icon
+                    className="h-3 w-3 shrink-0 opacity-80"
+                    aria-hidden={true}
+                  />
+                  <dt className="sr-only">{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </dl>
+    );
+  }
+
+  // Full detail layout
   return (
     <dl
       className={cn(
-        "grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/80 pt-3 text-xs text-ink-slate tabular-nums sm:grid-cols-3",
+        "grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-border/80 pt-3 text-xs text-ink-slate tabular-nums sm:grid-cols-3",
         className
       )}
       {...props}
     >
-      {/* Residential BHK */}
-      {isResidential && bedrooms && bedrooms > 0 ? (
-        <div className="flex items-center gap-1.5">
-          <BedDouble
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <dt className="sr-only">Configuration</dt>
-          <dd className="font-semibold text-primary">{bedrooms} BHK</dd>
-        </div>
-      ) : null}
-
-      {/* Commercial or Plot or PG Type Badge */}
-      {(isCommercial || isPlot || isPg) && typeLabel ? (
-        <div className="flex items-center gap-1.5">
-          {isPlot ? (
-            <LandPlot
-              className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
+      {allSpecs.map((item) => {
+        const Icon = item.icon;
+        return (
+          <div key={item.key} className="flex items-center gap-1.5">
+            <Icon
+              className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+              aria-hidden={true}
             />
-          ) : (
-            <Building2
-              className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-          )}
-          <dt className="sr-only">Property Type</dt>
-          <dd className="truncate font-semibold text-primary">{typeLabel}</dd>
-        </div>
-      ) : null}
-
-      {/* Area Specification */}
-      {areaLabel ? (
-        <div className="flex items-center gap-1.5">
-          <Maximize2
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <dt className="sr-only">Area</dt>
-          <dd className="truncate font-semibold text-primary">{areaLabel}</dd>
-        </div>
-      ) : null}
-
-      {/* Bathrooms (Residential / PG) */}
-      {(isResidential || isPg) && bathrooms && bathrooms > 0 ? (
-        <div className="flex items-center gap-1.5">
-          <Bath
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <dt className="sr-only">Bathrooms</dt>
-          <dd>{bathrooms} Baths</dd>
-        </div>
-      ) : null}
-
-      {/* Furnishing Status (Residential / Commercial / PG — never for Plot) */}
-      {!isPlot && furnishingStatus ? (
-        <div className="flex items-center gap-1.5">
-          <Sofa
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <dt className="sr-only">Furnishing</dt>
-          <dd className="truncate">{FURNISHING_LABELS[furnishingStatus]}</dd>
-        </div>
-      ) : null}
-
-      {/* Floor Number (Residential / Commercial) */}
-      {floorLabel ? (
-        <div className="flex items-center gap-1.5">
-          <Layers
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <dt className="sr-only">Floor</dt>
-          <dd>{floorLabel}</dd>
-        </div>
-      ) : null}
-
-      {/* Facing Direction */}
-      {facing ? (
-        <div className="flex items-center gap-1.5">
-          <Compass
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <dt className="sr-only">Facing</dt>
-          <dd>{FACING_LABELS[facing]}</dd>
-        </div>
-      ) : null}
-
-      {/* Plot Road Width */}
-      {isPlot && publicSpecs?.roadWidthFt ? (
-        <div className="flex items-center gap-1.5">
-          <LandPlot className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <dt className="sr-only">Road Width</dt>
-          <dd>{publicSpecs.roadWidthFt} ft Road</dd>
-        </div>
-      ) : null}
-
-      {/* Commercial Workstations */}
-      {isCommercial && publicSpecs?.workstations ? (
-        <div className="flex items-center gap-1.5">
-          <Users className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <dt className="sr-only">Workstations</dt>
-          <dd>{publicSpecs.workstations} Seats</dd>
-        </div>
-      ) : null}
-
-      {/* PG Meals Included */}
-      {isPg && publicSpecs?.foodIncluded !== undefined ? (
-        <div className="flex items-center gap-1.5">
-          <Utensils className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <dt className="sr-only">Meals</dt>
-          <dd>{publicSpecs.foodIncluded ? "Meals Included" : "Self Dining"}</dd>
-        </div>
-      ) : null}
-
-      {/* Parking */}
-      {!isPlot && totalParking > 0 ? (
-        <div className="flex items-center gap-1.5">
-          <Car className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <dt className="sr-only">Parking</dt>
-          <dd>{totalParking} Parking</dd>
-        </div>
-      ) : null}
-
-      {/* Age of Construction */}
-      {!isPlot && propertyAgeYears !== null && propertyAgeYears !== undefined ? (
-        <div className="flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <dt className="sr-only">Property Age</dt>
-          <dd>{propertyAgeYears === 0 ? "Newly Built" : `${propertyAgeYears} yrs old`}</dd>
-        </div>
-      ) : null}
+            <dt className="sr-only">{item.label}</dt>
+            <dd
+              className={cn(
+                item.emphasize ? "font-semibold text-foreground" : "text-ink-slate"
+              )}
+            >
+              {item.value}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

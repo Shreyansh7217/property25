@@ -1,0 +1,29 @@
+# 01 — Existing Super Admin Capability Audit
+
+## Scope & Methodology
+Audited every existing route under `src/app/admin/**`, every API namespace under `src/app/api/admin/**` (34 namespaces), every client console under `src/components/admin/**` (68+ modules), the Mongoose-backed Prisma adapter (`src/lib/db/client.ts`), RBAC permission codes (`src/lib/auth/rbac.ts`), and the centralized Super Admin Feature Registry (`src/lib/admin/super-admin-feature-registry.ts`).
+
+## Core Operational Capability Inventory
+
+| Capability Domain | Existing Route(s) | Primary Component(s) | Backend Data / API | Required Permission(s) | Status Classification |
+|---|---|---|---|---|---|
+| Executive Dashboard | `/admin` | `AdminExecutiveDashboard` *(Prompt 41 redesign)* | `getAdminExecutiveOverview()` (`executive-overview-service.ts`) | `admin:access_dashboard` + per-domain RBAC | **AVAILABLE** |
+| Global Command Search | Modal (`Cmd/Ctrl+K`) | `AdminCommandCenter` | `GET /api/admin/command-search` + 174 registry | `admin:access_dashboard` + per-group RBAC | **AVAILABLE** |
+| User Directory & Detail | `/admin/users`, `/admin/users/[id]`, `/admin/users/brokers`, `/admin/users/owners` | `AdminUsersConsole`, `AdminUserDetail`, `AdminBrokersConsole`, `AdminOwnersConsole` | `src/modules/admin/users-service.ts`, `/api/admin/users/**` | `admin:view_users`, `admin:suspend_users`, `admin:manage_roles` | **AVAILABLE** (Prompt 42 target) |
+| Business Verifications | `/admin/verifications` | `BusinessVerificationConsole` | `decideBusinessVerification()`, `/api/admin/verifications/**` | `admin:review_business_verifications` | **AVAILABLE** (Prompt 42 target) |
+| Property Inventory & Moderation | `/admin/properties`, `/pending`, `/new`, `/[id]`, `/categories`, `/field-configurations`, `/settings` | `AdminPropertiesConsole`, `AdminPropertyDetailInspector` | `/api/admin/properties/**`, `/api/admin/taxonomy/**` | `property:moderate`, `admin:manage_taxonomy` | **AVAILABLE** (Prompt 43 target) |
+| Projects, Developers & Societies | `/admin/projects`, `/new`, `/admin/developers`, `/admin/societies` | `AdminProjectsConsole`, `AdminDevelopersConsole`, `AdminSocietiesConsole` | `/api/admin/projects/**`, `/api/admin/developers/**`, `/api/admin/societies/**` | `property:moderate` | **AVAILABLE** |
+| Agencies | `/admin/agencies`, `/admin/agencies/[id]` | `AdminAgenciesConsole`, `AdminAgencyDetailInspector` | `/api/admin/agencies/**` | `admin:view_users` | **AVAILABLE** |
+| Leads, Enquiries & Site Visits | `/admin/enquiries`, `/admin/leads`, `/admin/leads/captured`, `/admin/leads/early-access`, `/admin/site-visits`, `/admin/crm/settings` | `AdminCrmWorkspace`, `ProspectWorkspace`, `EarlyAccessLeadsWorkspace`, `AdminCrmSettingsConsole` | `/api/admin/crm/**`, `/api/admin/prospects/**`, `/api/admin/early-access-leads/**` | `admin:view_users`, `admin:manage_system_settings` | **AVAILABLE** (Prompt 44 target) |
+| Payments, Pricing & Subscriptions | `/admin/payments`, `/admin/settings/listing-pricing`, `/admin/billing/plans`, `/admin/subscriptions`, `/admin/settings/stamp-duty-rules` | `AdminPaymentsConsole`, `ListingPricingEditor`, `AdminBillingPlansConsole`, `AdminSubscriptionsConsole` | `ListingOrder`, `/api/admin/listing-payments/**`, `/api/admin/billing/**` | `admin:manage_system_settings` | **AVAILABLE** (Prompt 45 target) |
+| Website CMS, Media, Blog & SEO | `/admin/website/**`, `/admin/cms`, `/admin/media`, `/admin/content/**`, `/admin/seo` | `CmsConsole`, `PageBuilderStudio`, `MediaLibraryWorkspace`, `EditorialContentStudio`, `AdminSeoWorkspace` | `/api/admin/cms/**`, `/api/admin/media/**`, `/api/admin/content/**`, `/api/admin/seo/**` | `admin:manage_cms_content`, `admin:manage_cms_media` | **AVAILABLE** (Prompt 46 target) |
+| Locations & Search Filters | `/admin/locations`, `/admin/search/filters` | `LocationsConsole`, `SearchFiltersConsole` | `/api/admin/locations/**`, `/api/admin/search/**` | `admin:manage_locations`, `admin:manage_search` | **AVAILABLE** |
+| Support Tickets | `/admin/support/tickets` | `AdminSupportTicketsConsole` | `/api/admin/support/**` | `support:access_tickets` | **AVAILABLE** |
+| Audit Logs, Feature Flags & Perf | `/admin/audit-logs`, `/admin/settings/features`, `/admin/system/performance`, `/admin/notifications/**` | `AuditLogConsole`, `FeatureManagementConsole`, `AdminPerformanceWorkspace`, `AdminNotificationsWorkspace` | `/api/admin/security/**`, `/api/admin/settings/features`, `/api/admin/system/**` | `admin:view_audit_logs`, `admin:manage_system_settings` | **AVAILABLE** (Prompt 47 target) |
+| Feature-Gated Vertical Consoles | `/admin/rentals/**`, `/admin/home-loans/**`, `/admin/analytics/market-intelligence`, `/admin/ai/**`, `/admin/automation/whatsapp`, `/admin/advertisements` | Dedicated consoles + locked state screens | Gated via `FeatureFlag` & `isFeatureEnabledServer` | `admin:manage_system_settings` | **PARTIAL / LOCKED** |
+| Planned Future Ecosystem (101 panels) | No fake routes created | `AdminComingSoonDialog` (single reusable modal) | Centralized in `SUPER_ADMIN_COMPLETE_REGISTRY` | Role-filtered (`RESTRICTED` for unauthorized roles) | **COMING SOON** |
+
+## Pre-Prompt 41 Gaps Resolved in This Phase
+1. Legacy `/admin/page.tsx` only tracked 6 inventory/CMS counts and omitted users, multi-role breakdowns, verifications, commercial Razorpay ledgers, ₹25 early-access totals, growth charts, and city distribution.
+2. Legacy `AdminShell` crowded breadcrumbs, page title, description, command trigger, page actions, bell, and profile menu into a tall double-row sticky header and lacked a global Quick Actions menu or full administrator account shortcuts (`My Profile`, `Account Settings`, `Security & Sessions`).
+3. Legacy `AdminPrimitives` still carried old navy/blue accents rather than Property25 Burgundy Prime (`#6B0F29`), Slate Blue (`#2F4A64`), Ivory Creme (`#F8F4EA`), Soft Gray (`#D5D9DD`), and Deep Slate (`#1E2936`).

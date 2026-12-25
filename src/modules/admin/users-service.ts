@@ -27,18 +27,46 @@ export async function listAdminUsers(actor: AuthorizationActor, query: AdminUser
       { id: { contains: query.query, mode: "insensitive" } },
     ] } : {}),
   };
-  const [total, users] = await prisma.$transaction([
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 86_400_000);
+  const [
+    total,
+    users,
+    totalAccounts,
+    activeAccounts,
+    pendingVerificationAccounts,
+    suspendedAccounts,
+    newlyRegistered30d,
+  ] = await prisma.$transaction([
     prisma.user.count({ where }),
     prisma.user.findMany({
       where, orderBy: { createdAt: "desc" }, skip: (query.page - 1) * query.pageSize, take: query.pageSize,
       select: {
-        id: true, fullName: true, email: true, phone: true, status: true, emailVerifiedAt: true, createdAt: true, lastLoginAt: true,
+        id: true, fullName: true, email: true, phone: true, status: true, emailVerifiedAt: true, phoneVerifiedAt: true, createdAt: true, lastLoginAt: true,
+        profile: { select: { preferredCity: true, accountType: true } },
         roleAssignments: { select: { role: true, status: true } },
         businessVerification: { select: { type: true, status: true, submittedAt: true, reviewedAt: true } },
       },
     }),
+    prisma.user.count({ where: { deletedAt: null } }),
+    prisma.user.count({ where: { deletedAt: null, status: "ACTIVE" } }),
+    prisma.user.count({ where: { deletedAt: null, status: "PENDING_VERIFICATION" } }),
+    prisma.user.count({ where: { deletedAt: null, status: "SUSPENDED" } }),
+    prisma.user.count({ where: { deletedAt: null, createdAt: { gte: thirtyDaysAgo } } }),
   ]);
-  return { users, total, page: query.page, pageSize: query.pageSize, totalPages: Math.ceil(total / query.pageSize) };
+  return {
+    users,
+    total,
+    page: query.page,
+    pageSize: query.pageSize,
+    totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
+    summary: {
+      totalAccounts,
+      activeAccounts,
+      pendingVerificationAccounts,
+      suspendedAccounts,
+      newlyRegistered30d,
+    },
+  };
 }
 
 export async function getAdminUser(actor: AuthorizationActor, id: string) {
@@ -54,7 +82,86 @@ export async function getAdminUser(actor: AuthorizationActor, id: string) {
     },
   });
   if (!user) throw new AuthServiceError("USER_NOT_FOUND", "That account was not found.", 404);
-  return user;
+  const [propertyTotal, activeListings, pendingListings, enquiryCount, savedPropertyCount, recentProperties, auditLogs] =
+    await Promise.all([
+      prisma.property.count({ where: { ownerId: user.id, deletedAt: null } }).catch(() => 0),
+      prisma.property.count({ where: { ownerId: user.id, deletedAt: null, status: "ACTIVE" } }).catch(() => 0),
+      prisma.property
+        .count({
+          where: {
+            ownerId: user.id,
+            deletedAt: null,
+            status: { in: ["PENDING_MODERATION", "CHANGES_REQUESTED"] },
+          },
+        })
+        .catch(() => 0),
+      prisma.enquiry.count({ where: { senderId: user.id } }).catch(() => 0),
+      prisma.savedProperty.count({ where: { userId: user.id } }).catch(() => 0),
+      prisma.property
+        .findMany({
+          where: { ownerId: user.id, deletedAt: null },
+          orderBy: { updatedAt: "desc" },
+          take: 6,
+          select: {
+            id: true,
+            title: true,
+            referenceCode: true,
+            status: true,
+            category: true,
+            price: true,
+            updatedAt: true,
+            location: { select: { city: true, locality: true } },
+          },
+        })
+        .catch(() => []),
+      prisma.auditLog
+        .findMany({
+          where: { entityId: user.id },
+          orderBy: { createdAt: "desc" },
+          take: 12,
+          select: {
+            id: true,
+            action: true,
+            entityType: true,
+            previousState: true,
+            nextState: true,
+            createdAt: true,
+            actor: { select: { fullName: true } },
+          },
+        })
+        .catch(() => []),
+    ]);
+
+  return {
+    ...user,
+    activitySummary: {
+      propertyTotal,
+      activeListings,
+      pendingListings,
+      enquiryCount,
+      savedPropertyCount,
+    },
+    recentProperties: recentProperties.map((p) => ({
+      id: p.id,
+      title: p.title,
+      referenceCode: p.referenceCode,
+      status: p.status,
+      category: p.category,
+      price: Number(p.price ?? 0),
+      city: p.location?.city ?? "—",
+      locality: p.location?.locality ?? "—",
+      updatedAt: p.updatedAt,
+    })),
+    auditLogs: auditLogs.map((log) => ({
+      id: log.id,
+      action: log.action,
+      entityType: log.entityType,
+      previousState: log.previousState,
+      nextState: log.nextState,
+      createdAt: log.createdAt,
+      actorName: log.actor?.fullName ?? "System",
+    })),
+  };
 }
 
 async function keepSuperAdminAccess(tx: Prisma.TransactionClient, targetUserId: string, action: "suspend" | "revoke") {
@@ -150,11 +257,26 @@ export async function decideBusinessVerification(actor: AuthorizationActor, veri
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 }
 
-export async function listBusinessVerifications(actor: AuthorizationActor) {
+export async function listBusinessVerifications(
+  actor: AuthorizationActor,
+  statusFilter: "PENDING_REVIEW" | "VERIFIED" | "REJECTED" | "SUSPENDED" | "ALL" = "PENDING_REVIEW"
+) {
   requireActor(actor, "admin:review_business_verifications");
   return prisma.businessVerification.findMany({
-    where: { status: "PENDING_REVIEW" }, orderBy: { submittedAt: "asc" }, take: 200,
-    select: { id: true, type: true, status: true, submittedAt: true, details: true, user: { select: { id: true, fullName: true, email: true, phone: true } } },
+    where: statusFilter === "ALL" ? {} : { status: statusFilter },
+    orderBy: statusFilter === "PENDING_REVIEW" ? { submittedAt: "asc" } : { updatedAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      type: true,
+      status: true,
+      submittedAt: true,
+      reviewedAt: true,
+      decisionReason: true,
+      details: true,
+      reviewedBy: { select: { id: true, fullName: true } },
+      user: { select: { id: true, fullName: true, email: true, phone: true, status: true } },
+    },
   });
 }
 

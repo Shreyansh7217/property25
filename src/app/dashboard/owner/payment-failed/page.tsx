@@ -15,7 +15,9 @@ export default async function Page({
   const { order } = await searchParams;
   if (!order) redirect("/dashboard/owner/payments");
   return (
-    <ListingPaymentDetail workspace="owner"
+    <ListingPaymentDetail
+      workspace="owner"
+      viewContext="failed"
       initialOrder={JSON.parse(
         JSON.stringify(await getListingPayment(actor, order)),
       )}

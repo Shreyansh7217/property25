@@ -1,0 +1,114 @@
+{
+  "mode": "pass1",
+  "capturedAt": "2026-12-15T13:43:20.163Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "responsiveSweep": [
+    {
+      "viewport": "1920x1080",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "1366x768",
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "1280x800",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "1024x768",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "430x932",
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "360x800",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "320x568",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowPx": 0
+    }
+  ],
+  "interactiveChecks": {
+    "offer25Modal": {
+      "modalOpened": true,
+      "consentCheckboxPresent": false,
+      "consentUncheckedByDefault": null,
+      "mentionsNoPayment": false
+    },
+    "ownerRegisterStatus": {
+      "url": "http://localhost:3098/register?accountType=OWNER&redirectTo=%2Fpost-property",
+      "hasSelfOwner": true,
+      "hasOwnerPrice": true
+    },
+    "brokerRegisterStatus": {
+      "url": "http://localhost:3098/register?accountType=BROKER&redirectTo=%2Fpost-property",
+      "hasBroker": true,
+      "hasBrokerPrice": true
+    }
+  },
+  "metrics": {
+    "status": 200,
+    "loadMs": 521,
+    "h1": "Post Your Residential, Commercial, PG or Land Listing",
+    "imageCount": 5,
+    "brokenImages": [],
+    "hasOwner99": true,
+    "hasBroker25": true,
+    "hasFreeListingClaim": false,
+    "hasIllustrativeLabel": true,
+    "hasOffer25Section": true,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "ttfbMs": 110,
+    "domInteractiveMs": 304
+  },
+  "screenshots": [
+    "post-property-landing-desktop-1440.png",
+    "post-property-hero-1440.png",
+    "owner-broker-entry-desktop-1440.png",
+    "offer-25-section-desktop-1440.png",
+    "offer-25-modal-desktop-1440.png",
+    "owner-register-entry-1440.png",
+    "broker-register-entry-1440.png",
+    "post-property-tablet-768.png",
+    "post-property-mobile-390.png"
+  ]
+}

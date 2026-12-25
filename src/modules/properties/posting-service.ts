@@ -15,6 +15,10 @@ import {
 } from "@/lib/auth/session";
 import { assertFutureModuleAvailable } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
+import {
+  invalidatePublicMarketplaceCache,
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/cache/public-cache";
 import { invalidateMongooseAdapterCache } from "@/lib/db/mongoose-adapter";
 import {
   normalizeDisplayName,
@@ -1408,7 +1412,7 @@ export async function executeOwnerPropertyStatusAction(
       break;
   }
 
-  return prisma.$transaction(async (tx) => {
+  const statusResult = await prisma.$transaction(async (tx) => {
     if (actor.roles.includes("OWNER") && ["SUBMIT","RESUBMIT","RESUME"].includes(input.action)) await (await import("@/modules/listing-payments/owner-entitlement")).assertOwnerSubmission(actor,propertyId);
     const updated = await tx.property.update({
       where: { id: existing.id },
@@ -1504,6 +1508,10 @@ export async function executeOwnerPropertyStatusAction(
 
     return updated;
   });
+  invalidatePublicMarketplaceCache({
+    tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES],
+  });
+  return statusResult;
 }
 
 export async function getEditablePropertyDraft(

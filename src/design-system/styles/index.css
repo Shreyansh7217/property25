@@ -1,0 +1,5 @@
+/* Property25 — Unified Brand Design System Stylesheet Entry */
+@import "./primitives.css";
+@import "./semantic.css";
+@import "./typography.css";
+@import "./components.css";

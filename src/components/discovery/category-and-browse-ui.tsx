@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   BedDouble,
   Building2,
+  ChevronDown,
   Compass,
   IndianRupee,
   Layers,
@@ -17,12 +18,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MarketplaceImage } from "@/components/shared/marketplace-media";
 import { TaxonomyIcon } from "@/components/property/taxonomy-icon";
+import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import { resolveCategoryImage } from "@/lib/constants/media-assets";
 import {
   BHK_OPTIONS,
   POSSESSION_OPTIONS,
   SEARCH_INTENT_TABS,
 } from "@/lib/constants/marketplace";
+import {
+  resolveCategoryLandingPresentation,
+  type CategoryBudgetShortcut,
+} from "@/lib/marketplace/category-capabilities";
 import { buildSearchQueryString, type PropertyTypeValue } from "@/validations/search";
 import type { PublicCategoryDto } from "@/modules/taxonomy/service";
 import { cn } from "@/lib/utils/cn";
@@ -55,8 +61,12 @@ export function PropertyCategoryCard({
   const imageSrc = resolveCategoryImage(category.slug || category.code, category.imageUrl);
 
   return (
-    <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-elevated">
-      <Link href={category.href} className="block focus-visible:outline-none">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevated">
+      <Link
+        href={category.href}
+        onClick={() => startNavigationProgress()}
+        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <div className="relative overflow-hidden border-b border-border/70 bg-section">
           <MarketplaceImage
             src={imageSrc}
@@ -67,11 +77,11 @@ export function PropertyCategoryCard({
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <div className="absolute left-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 bg-surface/95 text-accent shadow-subtle backdrop-blur-sm">
+          <div className="absolute left-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 bg-surface/95 text-slate-blue-700 shadow-subtle backdrop-blur-sm">
             <TaxonomyIcon name={category.icon} className="h-4 w-4" />
           </div>
           {category.activePropertyCount > 0 ? (
-            <span className="absolute right-3 top-3 rounded-full bg-surface/95 px-2.5 py-0.5 text-[11px] font-semibold text-primary shadow-subtle backdrop-blur-sm">
+            <span className="absolute right-3 top-3 rounded-md bg-inverse/85 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-subtle backdrop-blur-sm tabular-nums">
               {category.activePropertyCount}{" "}
               {category.activePropertyCount === 1 ? "Listing" : "Listings"}
             </span>
@@ -80,11 +90,11 @@ export function PropertyCategoryCard({
 
         <div className="space-y-2 p-5 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-lg font-bold text-foreground transition-colors group-hover:text-accent">
+            <h3 className="font-display text-lg font-bold text-foreground transition-colors group-hover:text-primary">
               {category.name}
             </h3>
             <ArrowUpRight
-              className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+              className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
               aria-hidden="true"
             />
           </div>
@@ -101,7 +111,8 @@ export function PropertyCategoryCard({
               <Link
                 key={pt.id}
                 href={`/properties?category=${encodeURIComponent(category.slug)}&type=${encodeURIComponent(pt.slug)}`}
-                className="rounded-md border border-border bg-section px-2.5 py-1 text-[11px] font-medium text-primary transition-colors hover:border-accent/40 hover:text-accent"
+                onClick={() => startNavigationProgress()}
+                className="rounded-md border border-border bg-warm/50 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-slate-blue-400 hover:bg-warm hover:text-primary"
               >
                 {pt.name}
               </Link>
@@ -115,14 +126,15 @@ export function PropertyCategoryCard({
           </span>
           <Link
             href={category.href}
-            className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            onClick={() => startNavigationProgress()}
+            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
           >
             <span>Explore</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -142,12 +154,16 @@ export function PropertyCategoryGrid({
   );
 }
 
+const SELECT_CLASS =
+  "h-11 w-full appearance-none rounded-[10px] border border-border bg-surface pl-3.5 pr-9 text-sm font-medium text-foreground transition-colors hover:border-border-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
+
 /**
- * Category-Specific Quick Filter Bar:
- * - Residential: Purpose (Buy/Rent), City, Subtype, BHK, Possession
- * - Commercial: Purpose (Buy/Lease/Rent), City, Subtype, Budget (OMITS BHK)
- * - Plots / Land: City, Subtype, Budget (OMITS BHK & Furnishing)
- * - PG / Co-living: City, Subtype, Monthly Budget (OMITS Buy & BHK)
+ * Category-Specific Quick Filter Bar (Property25 Phase 22):
+ * - Residential: Purpose (Buy/Rent), City, Subtype, Possession, BHK
+ * - Commercial / Industrial: Purpose (Buy/Rent/Lease), City, Subtype, Possession (OMITS BHK)
+ * - Coworking: Purpose (Lease/Rent), City, Subtype (OMITS BHK & Possession)
+ * - Plots / Land: Purpose (Buy/Lease), City, Land Category (OMITS BHK & Possession)
+ * - PG / Co-living: City, Format (OMITS Buy & BHK)
  */
 export function CategoryQuickFilters({
   category,
@@ -160,10 +176,9 @@ export function CategoryQuickFilters({
   const isResidential = category.code === "RESIDENTIAL";
   const isPg = category.code === "PG_COLIVING";
   const isPlot = category.code === "LAND_PLOTS";
+  const isCoworking = category.code === "COWORKING";
   const isCommercial =
-    category.code === "COMMERCIAL" ||
-    category.code === "COWORKING" ||
-    category.code === "INDUSTRIAL";
+    category.code === "COMMERCIAL" || category.code === "INDUSTRIAL";
 
   const [purpose, setPurpose] = React.useState(
     category.allowedPurposes[0]?.code ?? (isPg ? "RENT" : "BUY")
@@ -173,6 +188,13 @@ export function CategoryQuickFilters({
   const [bhk, setBhk] = React.useState<number | null>(null);
   const [possession, setPossession] = React.useState("");
 
+  const showPossession =
+    (isResidential || isCommercial) &&
+    !isPlot &&
+    !isPg &&
+    !isCoworking &&
+    purpose === "BUY";
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -181,7 +203,8 @@ export function CategoryQuickFilters({
     if (typeSlug) params.set("type", typeSlug);
     if (city) params.set("city", city);
     if (isResidential && bhk) params.set("bhk", String(bhk));
-    if ((isResidential || isCommercial) && possession) params.set("possession", possession);
+    if (showPossession && possession) params.set("possession", possession);
+    startNavigationProgress();
     router.push(`/properties?${params.toString()}`);
   };
 
@@ -189,109 +212,141 @@ export function CategoryQuickFilters({
     <form
       onSubmit={handleSubmit}
       aria-label={`Filter ${category.name} properties`}
-      className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5"
+      className="rounded-xl border border-border bg-surface p-4 shadow-card sm:p-5"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        {/* Purpose when multiple are allowed */}
-        {category.allowedPurposes.length > 1 ? (
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="cat-filter-purpose"
-              className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              Intent
-            </label>
-            <select
-              id="cat-filter-purpose"
-              value={purpose}
-              onChange={(e) => setPurpose(e.target.value as typeof purpose)}
-              className="h-11 w-full rounded-xl border border-border bg-section/50 px-3 text-sm font-medium text-primary focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/20"
-            >
-              {category.allowedPurposes.map((p) => (
-                <option key={p.code} value={p.code}>
+      {/* Inline Segmented Transaction Switcher when multiple purposes exist */}
+      {category.allowedPurposes.length > 1 ? (
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-border/75 pb-3">
+          <div
+            role="group"
+            aria-label={`${category.name} transaction intent`}
+            className="inline-flex rounded-[10px] border border-border bg-warm/50 p-1"
+          >
+            {category.allowedPurposes.map((p) => {
+              const active = purpose === p.code;
+              return (
+                <button
+                  key={p.code}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setPurpose(p.code)}
+                  className={cn(
+                    "rounded-[8px] px-4 py-1.5 text-xs font-semibold transition-colors",
+                    active
+                      ? "bg-primary text-white shadow-sm"
+                      : "text-foreground/80 hover:bg-surface hover:text-foreground"
+                  )}
+                >
                   {p.name}
-                </option>
-              ))}
-            </select>
+                </button>
+              );
+            })}
           </div>
-        ) : null}
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {isPlot
+              ? "Plots & land filters — residential BHK hidden"
+              : isCommercial || isCoworking
+                ? "Commercial & lease filters — residential BHK hidden"
+                : "Tailored filters for this category"}
+          </span>
+        </div>
+      ) : null}
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
         {/* City */}
-        <div className={category.allowedPurposes.length > 1 ? "lg:col-span-3" : "lg:col-span-4"}>
+        <div className={showPossession ? "lg:col-span-4" : "lg:col-span-5"}>
           <label
             htmlFor="cat-filter-city"
-            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             City
           </label>
-          <select
-            id="cat-filter-city"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            className="h-11 w-full rounded-xl border border-border bg-section/50 px-3 text-sm font-medium text-primary focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/20"
-          >
-            <option value="">All Supported Cities</option>
-            {cities.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Subtype */}
-        <div className="lg:col-span-3">
-          <label
-            htmlFor="cat-filter-type"
-            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
-          >
-            {category.name} Subtype
-          </label>
-          <select
-            id="cat-filter-type"
-            value={typeSlug}
-            onChange={(e) => setTypeSlug(e.target.value)}
-            className="h-11 w-full rounded-xl border border-border bg-section/50 px-3 text-sm font-medium text-primary focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/20"
-          >
-            <option value="">All {category.name} Types</option>
-            {(category.propertyTypes ?? []).map((pt) => (
-              <option key={pt.id} value={pt.slug}>
-                {pt.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Possession (Residential & Commercial only — never Plots or PG) */}
-        {(isResidential || isCommercial) && !isPlot && !isPg ? (
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="cat-filter-possession"
-              className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              Possession
-            </label>
+          <div className="relative">
             <select
-              id="cat-filter-possession"
-              value={possession}
-              onChange={(e) => setPossession(e.target.value)}
-              className="h-11 w-full rounded-xl border border-border bg-section/50 px-3 text-sm font-medium text-primary focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/20"
+              id="cat-filter-city"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className={SELECT_CLASS}
             >
-              <option value="">Any Status</option>
-              {POSSESSION_OPTIONS.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
+              <option value="">All Supported Cities</option>
+              {cities.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name}
                 </option>
               ))}
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        {/* Subtype */}
+        <div className={showPossession ? "lg:col-span-4" : "lg:col-span-5"}>
+          <label
+            htmlFor="cat-filter-type"
+            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+          >
+            {isPlot ? "Land Category" : `${category.name} Type`}
+          </label>
+          <div className="relative">
+            <select
+              id="cat-filter-type"
+              value={typeSlug}
+              onChange={(e) => setTypeSlug(e.target.value)}
+              className={SELECT_CLASS}
+            >
+              <option value="">All {category.name} Types</option>
+              {(category.propertyTypes ?? []).map((pt) => (
+                <option key={pt.id} value={pt.slug}>
+                  {pt.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        {/* Possession (Buy Residential & Buy Commercial/Industrial only — never Plots, PG, or Leases) */}
+        {showPossession ? (
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="cat-filter-possession"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              Possession
+            </label>
+            <div className="relative">
+              <select
+                id="cat-filter-possession"
+                value={possession}
+                onChange={(e) => setPossession(e.target.value)}
+                className={SELECT_CLASS}
+              >
+                <option value="">Any Status</option>
+                {POSSESSION_OPTIONS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
           </div>
         ) : null}
 
         <div className="flex items-end lg:col-span-2">
           <Button
             type="submit"
-            variant="accent"
-            className="h-11 w-full gap-1.5 rounded-xl font-semibold shadow-subtle"
+            variant="primary"
+            className="h-11 w-full gap-1.5 rounded-[10px] font-semibold shadow-subtle"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             <span>Explore</span>
@@ -299,9 +354,9 @@ export function CategoryQuickFilters({
         </div>
       </div>
 
-      {/* Residential BHK chips — strictly omitted on Plots, Commercial, and PG */}
+      {/* Residential BHK chips — strictly omitted on Plots, Commercial, Coworking, Industrial, and PG */}
       {isResidential ? (
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border/75 pt-3">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Bedrooms:
           </span>
@@ -314,10 +369,10 @@ export function CategoryQuickFilters({
                 aria-pressed={active}
                 onClick={() => setBhk(active ? null : opt.value)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                  "rounded-[8px] border px-3 py-1.5 text-xs font-semibold transition-colors",
                   active
-                    ? "border-accent bg-accent text-accent-foreground"
-                    : "border-border bg-section text-primary hover:border-slate-300"
+                    ? "border-primary bg-primary text-white shadow-sm"
+                    : "border-border bg-surface text-foreground hover:border-slate-blue-400 hover:bg-warm/50"
                 )}
               >
                 {opt.label}
@@ -371,10 +426,11 @@ export function BrowseByIntent({
             <Link
               key={tab.intent}
               href={href}
-              className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-4 shadow-subtle transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card"
+              onClick={() => startNavigationProgress()}
+              className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-4 shadow-subtle transition-all hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-subtle text-accent">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-warm text-slate-blue-700">
                   {tab.intent === "projects" ? (
                     <Compass className="h-4 w-4" aria-hidden="true" />
                   ) : tab.intent === "plots" ? (
@@ -384,12 +440,12 @@ export function BrowseByIntent({
                   )}
                 </span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                  className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
                   aria-hidden="true"
                 />
               </div>
               <div className="mt-3">
-                <p className="font-display text-sm font-bold text-primary group-hover:text-accent">
+                <p className="font-display text-sm font-bold text-foreground transition-colors group-hover:text-primary">
                   {tab.label}
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
@@ -417,7 +473,7 @@ export function BrowseByConfiguration({
   return (
     <section
       aria-labelledby="browse-by-config-heading"
-      className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6"
+      className="rounded-xl border border-border bg-surface p-5 shadow-subtle sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -425,7 +481,7 @@ export function BrowseByConfiguration({
             id="browse-by-config-heading"
             className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground"
           >
-            <BedDouble className="h-5 w-5 text-accent" aria-hidden="true" />
+            <BedDouble className="h-5 w-5 text-slate-blue-700" aria-hidden="true" />
             <span>
               Browse by Configuration{cityName ? ` in ${cityName}` : ""}
             </span>
@@ -451,11 +507,12 @@ export function BrowseByConfiguration({
             <Link
               key={option.value}
               href={href}
-              className="group flex items-center justify-between rounded-xl border border-border bg-section/60 px-4 py-3 text-sm font-semibold text-primary transition-all hover:border-accent/40 hover:bg-surface hover:text-accent hover:shadow-subtle"
+              onClick={() => startNavigationProgress()}
+              className="group flex items-center justify-between rounded-[10px] border border-border bg-warm/45 px-4 py-3 text-sm font-semibold text-foreground transition-all hover:border-slate-blue-400 hover:bg-surface hover:text-primary hover:shadow-subtle"
             >
               <span>{option.label}</span>
               <ArrowRight
-                className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
                 aria-hidden="true"
               />
             </Link>
@@ -466,15 +523,7 @@ export function BrowseByConfiguration({
   );
 }
 
-interface BudgetShortcutRange {
-  id: string;
-  label: string;
-  caption: string;
-  minPrice?: number;
-  maxPrice?: number;
-}
-
-const BUY_BUDGET_SHORTCUTS: readonly BudgetShortcutRange[] = [
+const DEFAULT_BUY_BUDGET_SHORTCUTS: readonly CategoryBudgetShortcut[] = [
   { id: "under-50l", label: "Under ₹50 L", caption: "Entry & value homes", maxPrice: 5_000_000 },
   {
     id: "50l-1cr",
@@ -498,7 +547,7 @@ const BUY_BUDGET_SHORTCUTS: readonly BudgetShortcutRange[] = [
   },
 ];
 
-const RENT_BUDGET_SHORTCUTS: readonly BudgetShortcutRange[] = [
+const DEFAULT_RENT_BUDGET_SHORTCUTS: readonly CategoryBudgetShortcut[] = [
   { id: "rent-under-25k", label: "Under ₹25,000", caption: "Monthly rentals", maxPrice: 25_000 },
   {
     id: "rent-25k-50k",
@@ -523,22 +572,75 @@ const RENT_BUDGET_SHORTCUTS: readonly BudgetShortcutRange[] = [
 ];
 
 /**
- * Browse By Budget — Buy/Rent-aware ranges preserving selected city & exact min/max query params
+ * Category-Aware Browse By Budget (Property25 Phase 22):
+ * - Adapts budget brackets, captions, and destination URLs strictly to the active category
+ *   (Commercial Buy/Lease, Industrial Buy/Lease, Land/Plots Buy/Lease, Coworking Lease, or Residential Buy/Rent).
+ * - Preserves 100% backward compatibility when `categoryCode` / `categorySlug` are omitted.
  */
 export function BrowseByBudget({
   cityName,
   defaultIntent = "buy",
+  categoryCode,
+  categorySlug,
+  columns = 4,
 }: {
   cityName?: string;
-  defaultIntent?: "buy" | "rent";
+  defaultIntent?: "buy" | "rent" | "lease";
+  categoryCode?: string;
+  categorySlug?: string;
+  columns?: 2 | 4;
 }) {
-  const [mode, setMode] = React.useState<"buy" | "rent">(defaultIntent);
-  const ranges = mode === "rent" ? RENT_BUDGET_SHORTCUTS : BUY_BUDGET_SHORTCUTS;
+  const normalizedCat = (categoryCode ?? "").toUpperCase();
+  const isCommercialOrLand =
+    normalizedCat === "COMMERCIAL" ||
+    normalizedCat === "INDUSTRIAL" ||
+    normalizedCat === "LAND_PLOTS";
+  const isCoworking = normalizedCat === "COWORKING";
+  const isPg = normalizedCat === "PG_COLIVING";
+
+  const initialMode: "buy" | "rent" | "lease" = isCoworking
+    ? "lease"
+    : isPg
+      ? "rent"
+      : defaultIntent;
+
+  const [mode, setMode] = React.useState<"buy" | "rent" | "lease">(initialMode);
+
+  const catPresentation = categoryCode
+    ? resolveCategoryLandingPresentation(categoryCode, categoryCode, "")
+    : null;
+
+  const ranges: readonly CategoryBudgetShortcut[] = catPresentation
+    ? mode === "buy"
+      ? catPresentation.buyBudgetShortcuts
+      : catPresentation.leaseRentBudgetShortcuts
+    : mode === "rent"
+      ? DEFAULT_RENT_BUDGET_SHORTCUTS
+      : DEFAULT_BUY_BUDGET_SHORTCUTS;
+
+  const buildBudgetHref = (range: CategoryBudgetShortcut): string => {
+    if (categorySlug) {
+      const params = new URLSearchParams();
+      params.set("purpose", mode);
+      params.set("category", categorySlug);
+      if (cityName) params.set("city", cityName);
+      if (range.minPrice !== undefined) params.set("minPrice", String(range.minPrice));
+      if (range.maxPrice !== undefined) params.set("maxPrice", String(range.maxPrice));
+      return `/properties?${params.toString()}`;
+    }
+    return `/search?${buildSearchQueryString({
+      intent: mode === "lease" ? "rent" : mode,
+      city: cityName,
+      minPrice: range.minPrice,
+      maxPrice: range.maxPrice,
+      page: 1,
+    })}`;
+  };
 
   return (
     <section
       aria-labelledby="browse-by-budget-heading"
-      className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6"
+      className="rounded-xl border border-border bg-surface p-5 shadow-subtle sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -546,78 +648,81 @@ export function BrowseByBudget({
             id="browse-by-budget-heading"
             className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground"
           >
-            <IndianRupee className="h-5 w-5 text-accent" aria-hidden="true" />
+            <IndianRupee className="h-5 w-5 text-slate-blue-700" aria-hidden="true" />
             <span>
               Browse by Budget{cityName ? ` in ${cityName}` : ""}
             </span>
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Filter active inventory strictly within your preferred INR range.
+            {isCommercialOrLand
+              ? "Filter published spaces by outright purchase value or monthly lease tariff in INR."
+              : isCoworking
+                ? "Compare monthly coworking desk and private cabin tariffs in INR."
+                : "Filter active inventory strictly within your preferred INR range."}
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Budget transaction mode"
-          className="inline-flex rounded-lg border border-border bg-section p-0.5"
-        >
-          <button
-            type="button"
-            aria-pressed={mode === "buy"}
-            onClick={() => setMode("buy")}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-semibold transition",
-              mode === "buy"
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-muted-foreground hover:text-primary"
-            )}
+        {!isPg && !isCoworking ? (
+          <div
+            role="group"
+            aria-label="Budget transaction mode"
+            className="inline-flex rounded-[10px] border border-border bg-warm/50 p-1"
           >
-            Buy
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "rent"}
-            onClick={() => setMode("rent")}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-semibold transition",
-              mode === "rent"
-                ? "bg-primary text-primary-foreground shadow-subtle"
-                : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            Rent
-          </button>
-        </div>
+            <button
+              type="button"
+              aria-pressed={mode === "buy"}
+              onClick={() => setMode("buy")}
+              className={cn(
+                "rounded-[8px] px-3 py-1.5 text-xs font-semibold transition",
+                mode === "buy"
+                  ? "bg-primary text-white shadow-sm"
+                  : "text-foreground/80 hover:bg-surface hover:text-foreground"
+              )}
+            >
+              Buy
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === (isCommercialOrLand ? "lease" : "rent")}
+              onClick={() => setMode(isCommercialOrLand ? "lease" : "rent")}
+              className={cn(
+                "rounded-[8px] px-3 py-1.5 text-xs font-semibold transition",
+                mode === (isCommercialOrLand ? "lease" : "rent")
+                  ? "bg-primary text-white shadow-sm"
+                  : "text-foreground/80 hover:bg-surface hover:text-foreground"
+              )}
+            >
+              {isCommercialOrLand ? "Lease / Rent" : "Rent"}
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {ranges.map((range) => {
-          const href = `/search?${buildSearchQueryString({
-            intent: mode,
-            city: cityName,
-            minPrice: range.minPrice,
-            maxPrice: range.maxPrice,
-            page: 1,
-          })}`;
-          return (
-            <Link
-              key={range.id}
-              href={href}
-              className="group flex items-center justify-between rounded-xl border border-border bg-section/60 p-4 transition-all hover:border-accent/40 hover:bg-surface hover:shadow-subtle"
-            >
-              <div>
-                <p className="font-display text-base font-bold text-primary group-hover:text-accent">
-                  {range.label}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{range.caption}</p>
-              </div>
-              <ArrowUpRight
-                className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
-                aria-hidden="true"
-              />
-            </Link>
-          );
-        })}
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-3 sm:grid-cols-2",
+          columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-2"
+        )}
+      >
+        {ranges.map((range) => (
+          <Link
+            key={range.id}
+            href={buildBudgetHref(range)}
+            onClick={() => startNavigationProgress()}
+            className="group flex items-center justify-between gap-2 rounded-[10px] border border-border bg-warm/45 px-4 py-3.5 transition-all hover:border-slate-blue-400 hover:bg-surface hover:shadow-subtle"
+          >
+            <div className="min-w-0">
+              <p className="whitespace-nowrap font-display text-[15px] font-bold text-foreground transition-colors group-hover:text-primary tabular-nums">
+                {range.label}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{range.caption}</p>
+            </div>
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </Link>
+        ))}
       </div>
     </section>
   );

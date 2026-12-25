@@ -6,23 +6,26 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   Compass,
   HelpCircle,
   Layers,
-  LayoutGrid,
-  List,
   Loader2,
   Map as MapIcon,
   MapPin,
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -48,13 +51,22 @@ import { ActiveFilterChips } from "@/components/search/active-filter-chips";
 import { AdvancedFilterPanel } from "@/components/search/advanced-filter-panel";
 import { CardContactAdvertiserModal } from "@/components/search/card-contact-modal";
 import {
-  SORT_OPTIONS_LIST,
   clearAllSearchFilters,
   clearFilterChip,
   countActiveSearchFilters,
   extractActiveFilterChips,
 } from "@/components/search/filter-helpers";
 import { LocationAutocomplete } from "@/components/search/location-autocomplete";
+import { MobileSearchOverlay } from "@/components/search/mobile-search-overlay";
+import {
+  MobileSortSheet,
+  PropertyResultsToolbar,
+} from "@/components/search/property-results-toolbar";
+import { PropertyPagination } from "@/components/search/property-pagination";
+import {
+  consumeResultsScrollPosition,
+  saveResultsScrollPosition,
+} from "@/lib/search/scroll-restoration";
 import {
   CompareTray,
   MAX_COMPARE_PROPERTIES,
@@ -72,15 +84,11 @@ import type { MapGeoBounds } from "@/components/search/search-map-view";
 import { FAQAccordion } from "@/components/home/faq-accordion";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
+import { getContextualSearchQuickLinks } from "@/lib/marketplace/category-capabilities";
 import { DemoListingPreviewPanel } from "@/components/property/demo-listing-preview";
 import { PropertyCard } from "@/components/property/property-card";
 import { PropertyCardSkeleton } from "@/components/ui/skeleton-patterns";
 import { TaxonomyIcon } from "@/components/property/taxonomy-icon";
-import { MarketplaceImage } from "@/components/shared/marketplace-media";
-import {
-  resolveCategoryImage,
-  resolveCityImage,
-} from "@/lib/constants/media-assets";
 import { pruneIncompatibleFilters } from "@/lib/search/prune-filters";
 import type { ResolvedSearchFilterSchema } from "@/lib/search/types";
 import type { ResolvedSearchLocationScope } from "@/modules/search/query-compiler";
@@ -99,7 +107,6 @@ import {
   parseAdvancedSearchUrl,
   serializeAdvancedSearchUrl,
   type AdvancedPropertySearchFilters,
-  type AdvancedSortValue,
 } from "@/validations/search-config";
 
 const LazySearchMapView = dynamic(
@@ -113,7 +120,7 @@ const LazySearchMapView = dynamic(
         aria-live="polite"
         className="flex h-[520px] items-center justify-center gap-2 rounded-2xl border border-border bg-surface text-xs font-medium text-muted-foreground shadow-subtle"
       >
-        <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
+        <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
         <span>Loading interactive property map…</span>
       </div>
     ),
@@ -168,16 +175,15 @@ function interpolateTemplate(
 }
 
 const RESULTS_VIEW_STORAGE_KEY = "bhumisetu_results_view";
+const EMPTY_STRING_LIST: readonly string[] = [];
 
 /**
- * property25 — UI-11 Ultimate Property Search & Discovery Workspace
- * - Shared public theme for surfaces, interactive states and inline feedback.
- * - Desktop: unified top search bar + sticky 288px contextual filter sidebar + List/Grid/Map views.
- * - Mobile-first: compact mobile search bar + Mobile Search Sheet + sticky Filters/Sort/View/Map toolbar
- *   + staged Apply/Cancel Mobile Filter Drawer with zero horizontal overflow.
- * - Lazy-loaded privacy-conscious Interactive Map View with clustering, previews & "Search This Area" bounds.
- * - Anonymous side-by-side Property Comparison Tray + Shareable/Recent Browser Search controls
- *   respecting all Public Launch Mode feature locks.
+ * Property25 — Production Search & Marketplace Discovery Workspace (Concept C)
+ * - Unified 1280px rail aligned with Global Header & Footer on a clean light functional surface.
+ * - Desktop: compact search refinement bar + semantic breadcrumbs & contextual H1 +
+ *   calm unified 272px sticky filter sidebar + List / Grid / Map views with horizontal cards.
+ * - Mobile-first: single-row purpose + location sheet trigger + sticky Filters / Sort / Map bar
+ *   + staged Apply / Cancel mobile filter sheet with stacked mobile property cards.
  */
 export function AdvancedSearchWorkspace({
   initialResult,
@@ -187,8 +193,8 @@ export function AdvancedSearchWorkspace({
   presets,
   cmsContent,
   isAuthenticated,
-  initialSavedIds = [],
-  initialUrlWarnings = [],
+  initialSavedIds = EMPTY_STRING_LIST,
+  initialUrlWarnings = EMPTY_STRING_LIST,
 }: AdvancedSearchWorkspaceProps) {
   const publicReadOnly = usePublicReadOnly();
   const router = useRouter();
@@ -215,10 +221,18 @@ export function AdvancedSearchWorkspace({
   ]);
   const [prunedNotice, setPrunedNotice] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+  const [schemaLoading, setSchemaLoading] = React.useState(false);
+  const [schemaError, setSchemaError] = React.useState<string | null>(null);
 
-  // List is default on desktop for richer real estate scanability; persisted locally without refetch
-  const [viewMode, setViewMode] = React.useState<"grid" | "list">("list");
+  // List is default on desktop for richer real estate scanability; URL `view=` overrides stored preference
+  const [viewMode, setViewMode] = React.useState<"grid" | "list">(
+    initialResult.appliedFilters.view === "grid" ? "grid" : "list"
+  );
   React.useEffect(() => {
+    if (initialResult.appliedFilters.view === "grid" || initialResult.appliedFilters.view === "list") {
+      setViewMode(initialResult.appliedFilters.view);
+      return;
+    }
     try {
       const stored = window.localStorage.getItem(RESULTS_VIEW_STORAGE_KEY);
       if (stored === "grid" || stored === "list") {
@@ -227,17 +241,57 @@ export function AdvancedSearchWorkspace({
     } catch {
       // Ignore restricted storage access
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleChangeViewMode = (mode: "grid" | "list") => {
+  const syncViewQueryParam = React.useCallback((nextView: "list" | "grid" | "map") => {
+    if (typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      if (nextView === "list") {
+        url.searchParams.delete("view");
+      } else {
+        url.searchParams.set("view", nextView);
+      }
+      const nextHref = `${url.pathname}${url.search}`;
+      const currHref = `${window.location.pathname}${window.location.search}`;
+      if (nextHref !== currHref) {
+        window.history.replaceState(null, "", nextHref);
+      }
+    } catch {
+      // Ignore history restrictions
+    }
+  }, []);
+
+  const handleSelectView = (mode: "list" | "grid" | "map") => {
+    if (mode === "map") {
+      setShowMapView(true);
+      syncViewQueryParam("map");
+      return;
+    }
     setViewMode(mode);
     setShowMapView(false);
+    syncViewQueryParam(mode);
     try {
       window.localStorage.setItem(RESULTS_VIEW_STORAGE_KEY, mode);
     } catch {
       // Ignore storage write restrictions
     }
   };
+
+  // Restore saved browsing scroll position when returning from a Property Detail Page
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const savedY = consumeResultsScrollPosition(
+      `${window.location.pathname}${window.location.search}`
+    );
+    if (savedY !== null && savedY > 0) {
+      const rafId = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: "auto" });
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+  }, []);
 
   // Favorites synced with `/api/account/saved-properties` (when accounts enabled)
   const [savedIds, setSavedIds] = React.useState<string[]>([
@@ -378,6 +432,9 @@ export function AdvancedSearchWorkspace({
       isPopStateUpdateRef.current = true;
       setFilters(nextParsed.filters);
       setMobileDraftFilters(nextParsed.filters);
+      if (nextParsed.filters.view === "grid" || nextParsed.filters.view === "list") {
+        setViewMode(nextParsed.filters.view);
+      }
       setShowMapView(nextParsed.filters.view === "map");
     };
     window.addEventListener("popstate", onPopState);
@@ -390,9 +447,10 @@ export function AdvancedSearchWorkspace({
     initialResult.appliedFilters.q ?? ""
   );
 
-  // Mobile sheets: focused search sheet + staged filter drawer
+  // Mobile sheets: focused search sheet + staged filter drawer + compact sort sheet
   const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
+  const [mobileSortOpen, setMobileSortOpen] = React.useState(false);
   const [mobileDraftFilters, setMobileDraftFilters] =
     React.useState<AdvancedPropertySearchFilters>(initialResult.appliedFilters);
 
@@ -511,6 +569,8 @@ export function AdvancedSearchWorkspace({
       page: 1,
     };
 
+    setSchemaLoading(true);
+    setSchemaError(null);
     try {
       schemaAbortRef.current?.abort();
       const schemaController = new AbortController();
@@ -543,8 +603,12 @@ export function AdvancedSearchWorkspace({
         );
         return;
       }
+      setSchemaError("Could not refresh category-specific filters. Showing last loaded controls.");
     } catch (err) {
       if ((err as Error)?.name === "AbortError") return;
+      setSchemaError("Network interruption while updating category filters.");
+    } finally {
+      setSchemaLoading(false);
     }
 
     setFilters(candidate);
@@ -680,8 +744,21 @@ export function AdvancedSearchWorkspace({
       : undefined;
     if (locOverride?.description) return locOverride.description;
     const catKey = (filters.category || "residential").toLowerCase();
+    const categoryDefaultDescriptions: Record<string, string> = {
+      commercial:
+        "Browse published office spaces, high-street retail shops, showrooms, and commercial buildings with clear carpet area, pricing, and lease disclosures.",
+      industrial:
+        "Browse published warehouses, industrial sheds, factories, and logistics hubs with built-up scale, road access, and infrastructure disclosures.",
+      coworking:
+        "Browse managed offices, private team cabins, dedicated desks, and meeting rooms with clear monthly pricing and lock-in disclosures.",
+      "land-plots":
+        "Browse residential plots, commercial plots, industrial land, and agricultural parcels with transparent area units, road width, and ownership disclosures.",
+      "pg-coliving":
+        "Browse verified PG accommodations and managed co-living spaces with clear occupancy and monthly tariff details.",
+    };
     return (
       cmsContent?.categoryDescriptions?.[catKey] ||
+      categoryDefaultDescriptions[catKey] ||
       cmsContent?.introText ||
       "Explore available homes, commercial spaces, and plots with structured specifications across India."
     );
@@ -693,34 +770,18 @@ export function AdvancedSearchWorkspace({
     cmsContent,
   ]);
 
-  const contextVisualUrl = React.useMemo(() => {
-    if (locationScope.canonicalCitySlug) {
-      return resolveCityImage(locationScope.canonicalCitySlug);
-    }
-    return (
-      cmsContent?.bannerImageUrl ||
-      resolveCategoryImage(
-        filters.category ?? "residential",
-        filters.type ?? null
-      )
-    );
-  }, [
-    locationScope.canonicalCitySlug,
-    cmsContent?.bannerImageUrl,
-    filters.category,
-    filters.type,
-  ]);
-
-  // Ensure any selected Pan-India city/town not in the top-20 popular list still displays in Select
-  const selectedCityInPopularList = React.useMemo(() => {
-    if (!filters.city) return true;
+  // Resolve canonical popular city slug case-insensitively so mixed-case URLs (?city=Noida) always match SelectItem
+  const matchedPopularCitySlug = React.useMemo(() => {
+    if (!filters.city) return null;
     const norm = filters.city.toLowerCase();
-    return citiesAndRegions.some(
+    const match = citiesAndRegions.find(
       (item) =>
         item.kind === "CITY" &&
         (item.slug.toLowerCase() === norm || item.name.toLowerCase() === norm)
     );
+    return match?.slug ?? null;
   }, [filters.city, citiesAndRegions]);
+  const selectedCityInPopularList = !filters.city || matchedPopularCitySlug !== null;
 
   const addLocalityChip = (name: string) => {
     const trimmed = name.trim();
@@ -744,6 +805,11 @@ export function AdvancedSearchWorkspace({
     suggestion: LocationSuggestionItem
   ) => {
     if (suggestion.kind === "SEARCH_REGION") {
+      if (filters.localities.length > 0) {
+        setPrunedNotice(
+          `Updated search region to ${suggestion.locality} — cleared previous localities (${filters.localities.join(", ")}). Compatible filters preserved.`
+        );
+      }
       setFilters((prev) => ({
         ...prev,
         state: undefined,
@@ -759,6 +825,11 @@ export function AdvancedSearchWorkspace({
     }
 
     if (suggestion.kind === "CITY") {
+      if (filters.localities.length > 0) {
+        setPrunedNotice(
+          `Updated location to ${suggestion.city} — cleared previous localities (${filters.localities.join(", ")}). Compatible filters preserved.`
+        );
+      }
       setFilters((prev) => ({
         ...prev,
         state: undefined,
@@ -774,6 +845,11 @@ export function AdvancedSearchWorkspace({
     }
 
     if (suggestion.kind === "STATE") {
+      if (filters.localities.length > 0) {
+        setPrunedNotice(
+          `Updated location to ${suggestion.state} — cleared previous localities (${filters.localities.join(", ")}). Compatible filters preserved.`
+        );
+      }
       setFilters((prev) => ({
         ...prev,
         state: suggestion.state,
@@ -789,6 +865,11 @@ export function AdvancedSearchWorkspace({
     }
 
     if (suggestion.kind === "DISTRICT") {
+      if (filters.localities.length > 0) {
+        setPrunedNotice(
+          `Updated location to ${suggestion.district ?? suggestion.city} — cleared previous localities (${filters.localities.join(", ")}). Compatible filters preserved.`
+        );
+      }
       setFilters((prev) => ({
         ...prev,
         state: suggestion.state,
@@ -823,6 +904,17 @@ export function AdvancedSearchWorkspace({
     }
 
     // Locality or Sub-locality: allow multi-select within same city, reset cleanly when switching cities
+    const sameCityNow =
+      (filters.city &&
+        filters.city.toLowerCase() === suggestion.city.toLowerCase()) ||
+      (locationScope.canonicalCityName &&
+        locationScope.canonicalCityName.toLowerCase() ===
+          suggestion.city.toLowerCase());
+    if (filters.localities.length > 0 && !sameCityNow) {
+      setPrunedNotice(
+        `Switched location to ${suggestion.city} — cleared previous localities (${filters.localities.join(", ")}). Compatible filters preserved.`
+      );
+    }
     setFilters((prev) => {
       const nextCity = suggestion.city;
       const sameCity =
@@ -853,9 +945,27 @@ export function AdvancedSearchWorkspace({
 
   const handleOpenMobileDrawer = (open: boolean) => {
     if (open) {
+      setMobileSearchOpen(false);
+      setMobileSortOpen(false);
       setMobileDraftFilters(filters);
     }
     setMobileSheetOpen(open);
+  };
+
+  const handleOpenMobileSearch = (open: boolean) => {
+    if (open) {
+      setMobileSheetOpen(false);
+      setMobileSortOpen(false);
+    }
+    setMobileSearchOpen(open);
+  };
+
+  const handleOpenMobileSort = (open: boolean) => {
+    if (open) {
+      setMobileSearchOpen(false);
+      setMobileSheetOpen(false);
+    }
+    setMobileSortOpen(open);
   };
 
   const handleCancelMobileFilters = () => {
@@ -1047,19 +1157,46 @@ export function AdvancedSearchWorkspace({
     setMobileSearchOpen(false);
   };
 
+  const currentPurposeLabel =
+    filters.purpose === "rent"
+      ? "Rent"
+      : filters.purpose === "lease"
+        ? "Lease"
+        : "Buy";
+
+  const rangeStart =
+    totalCount === 0 || items.length === 0
+      ? 0
+      : (filters.page - 1) * filters.pageSize + 1;
+  const rangeEnd =
+    totalCount === 0 || items.length === 0
+      ? 0
+      : Math.min(totalCount, rangeStart + items.length - 1);
+
   const renderUnifiedSearchFields = (idPrefix: string) => (
-    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
       {/* City / Region Selector */}
-      <div className="md:col-span-3">
+      <div className="md:col-span-2">
         <Select
           value={
             filters.region
               ? `region:${filters.region}`
               : filters.city
-                ? `city:${filters.city}`
+                ? `city:${matchedPopularCitySlug ?? filters.city}`
                 : "ALL_INDIA"
           }
           onValueChange={(value) => {
+            if (filters.localities.length > 0) {
+              const targetName =
+                value === "ALL_INDIA"
+                  ? "All India"
+                  : citiesAndRegions.find(
+                      (c) => c.slug === value.replace(/^(region|city):/, "")
+                    )?.name ?? value.replace(/^(region|city):/, "");
+              setPrunedNotice(
+                `Updated location to ${targetName} — cleared previous localities (${filters.localities.join(", ")}). Compatible filters preserved.`
+              );
+            }
             if (value === "ALL_INDIA") {
               setFilters((prev) => ({
                 ...prev,
@@ -1097,12 +1234,12 @@ export function AdvancedSearchWorkspace({
           }}
         >
           <SelectTrigger
-            className="h-11 rounded-xl border-input bg-section/60 text-sm font-semibold text-primary hover:border-slate-300"
+            className="h-10 rounded-lg border-border bg-surface text-xs font-semibold text-foreground hover:border-border-strong sm:text-[13px]"
             aria-label="Select City or Region"
           >
             <div className="flex items-center gap-2 truncate">
               <MapPin
-                className="h-4 w-4 shrink-0 text-accent"
+                className="h-4 w-4 shrink-0 text-slate-blue-700"
                 aria-hidden="true"
               />
               <SelectValue placeholder="All India" />
@@ -1142,15 +1279,31 @@ export function AdvancedSearchWorkspace({
           value={localityQuery}
           onChange={setLocalityQuery}
           onSelectSuggestion={handleLocationSuggestionSelect}
+          onRestoreRecentSearch={handleRestoreLocalSearchUrl}
+          onBroadenToAllIndia={() =>
+            setFilters((prev) => ({
+              ...prev,
+              state: undefined,
+              district: undefined,
+              region: undefined,
+              city: undefined,
+              localities: [],
+              bounds: undefined,
+              page: 1,
+            }))
+          }
           placeholder="Search city, locality, sector, or project..."
-          inputClassName="h-11 rounded-xl border-input bg-surface text-sm shadow-subtle focus-visible:border-accent"
+          inputClassName="h-10 rounded-lg border-border bg-surface text-sm text-foreground focus-visible:border-primary"
         />
       </div>
 
       {/* Property Subtype Selector */}
       <div className="md:col-span-3">
         <Select
-          value={filters.type ?? "ALL_TYPES"}
+          value={
+            filters.type ??
+            (filters.types.length === 1 ? filters.types[0] : "ALL_TYPES")
+          }
           onValueChange={(value) =>
             void switchTaxonomyScope({
               type: value === "ALL_TYPES" ? undefined : value,
@@ -1158,12 +1311,12 @@ export function AdvancedSearchWorkspace({
           }
         >
           <SelectTrigger
-            className="h-11 rounded-xl border-input bg-surface text-sm font-medium text-primary hover:border-slate-300"
+            className="h-10 rounded-lg border-border bg-surface text-xs font-medium text-foreground hover:border-border-strong sm:text-[13px]"
             aria-label="Property subtype"
           >
             <div className="flex items-center gap-2 truncate">
               <Layers
-                className="h-4 w-4 shrink-0 text-accent"
+                className="h-4 w-4 shrink-0 text-slate-blue-700"
                 aria-hidden="true"
               />
               <SelectValue placeholder="All Property Types" />
@@ -1184,24 +1337,30 @@ export function AdvancedSearchWorkspace({
 
       {/* Keyword Input + Search CTA */}
       <form
-        className="flex gap-2 md:col-span-2"
+        className="flex gap-1.5 md:col-span-3"
         onSubmit={handleKeywordFormSubmit}
       >
         <Input
           value={keywordInput}
           onChange={(e) => setKeywordInput(e.target.value)}
-          placeholder="Project, RERA…"
+          placeholder="Keyword, RERA…"
           aria-label="Search keyword"
-          className="h-11 rounded-xl border-input bg-surface text-xs"
+          className="h-10 rounded-lg border-border bg-surface text-xs text-foreground"
         />
         <Button
           type="submit"
-          variant="accent"
+          variant="primary"
           size="icon"
-          className="h-11 w-11 shrink-0 rounded-xl shadow-subtle"
+          disabled={loading}
+          aria-busy={loading || undefined}
+          className="h-10 w-10 shrink-0 rounded-lg shadow-subtle"
           aria-label="Apply search"
         >
-          <Search className="h-4 w-4" aria-hidden="true" />
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Search className="h-4 w-4" aria-hidden="true" />
+          )}
         </Button>
       </form>
     </div>
@@ -1210,96 +1369,139 @@ export function AdvancedSearchWorkspace({
   return (
     <div
       className={cn(
-        "min-h-screen bg-section",
+        "min-h-screen bg-warm/25",
         comparedProperties.length > 0 ? "pb-28" : "pb-16"
       )}
     >
-      {/* Top Search & Taxonomy Header Bar */}
-      <div className="border-b border-border bg-surface shadow-subtle">
-        <div className="mx-auto max-w-[1440px] space-y-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
-          {/* Row 1: Purpose Segmented Control & Category Pills */}
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center justify-between gap-2">
-              <div
-                role="tablist"
-                aria-label="Listing purpose"
-                className="inline-flex w-fit rounded-xl border border-border bg-section p-1"
-              >
-                {purposes.map((purpose) => {
-                  const codeLower = purpose.code.toLowerCase() as
-                    | "buy"
-                    | "rent"
-                    | "lease";
-                  const isSelected = (filters.purpose ?? "buy") === codeLower;
-                  const isAllowed = availablePurposesForSelection.some(
-                    (p) => p.code === purpose.code
-                  );
-                  return (
-                    <button
-                      key={purpose.code}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      disabled={!isAllowed && !isSelected}
-                      onClick={() =>
-                        void switchTaxonomyScope({ purpose: codeLower })
-                      }
-                      className={cn(
-                        "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:text-sm",
-                        isSelected
-                          ? "bg-primary text-primary-foreground shadow-subtle"
-                          : isAllowed
-                            ? "text-muted-foreground hover:text-primary"
-                            : "cursor-not-allowed text-muted-foreground/40"
-                      )}
-                    >
-                      {purpose.name}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Mobile Compact Location & Search Sheet Trigger (< md) */}
-              <Sheet open={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>
-                <SheetTrigger asChild>
+      {/* Compact Search Refinement Toolbar (Aligned to 1280px Global Rail) */}
+      <div className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1280px] space-y-2 px-4 py-2 sm:px-6 lg:px-8">
+          {/* Row 1: Single-line Purpose Switcher + Desktop Refinement Fields (2 compact rows on md tablet, unified inline on lg+) */}
+          <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+            <div
+              role="tablist"
+              aria-label="Listing purpose"
+              className="inline-flex h-10 shrink-0 items-center rounded-lg border border-border bg-warm/70 p-0.5"
+            >
+              {purposes.map((purpose) => {
+                const codeLower = purpose.code.toLowerCase() as
+                  | "buy"
+                  | "rent"
+                  | "lease";
+                const isSelected = (filters.purpose ?? "buy") === codeLower;
+                const isAllowed = availablePurposesForSelection.some(
+                  (p) => p.code === purpose.code
+                );
+                return (
                   <button
+                    key={purpose.code}
                     type="button"
-                    aria-label="Edit search location and keywords"
-                    className="inline-flex h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-input bg-section/70 px-3 text-left text-xs font-semibold text-primary transition-colors hover:border-accent/50 md:hidden"
+                    role="tab"
+                    aria-selected={isSelected}
+                    disabled={!isAllowed && !isSelected}
+                    onClick={() =>
+                      void switchTaxonomyScope({ purpose: codeLower })
+                    }
+                    className={cn(
+                      "h-full rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5",
+                      isSelected
+                        ? "bg-primary text-primary-foreground shadow-subtle"
+                        : isAllowed
+                          ? "text-muted-foreground hover:text-foreground"
+                          : "cursor-not-allowed text-muted-foreground/40"
+                    )}
                   >
-                    <span className="flex min-w-0 items-center gap-1.5 truncate">
-                      <MapPin
-                        className="h-3.5 w-3.5 shrink-0 text-accent"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">
-                        {selectedCityOrRegionLabel}
-                      </span>
-                    </span>
-                    <Search
-                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                      aria-hidden="true"
-                    />
+                    {purpose.name}
                   </button>
-                </SheetTrigger>
-                <SheetContent
-                  side="top"
-                  className="max-h-[90dvh] overflow-y-auto rounded-b-2xl bg-surface px-4 pb-6 pt-5"
-                >
-                  <SheetHeader className="mb-4 text-left">
-                    <SheetTitle className="font-display text-base font-bold text-foreground">
-                      Search Location &amp; Property Type
-                    </SheetTitle>
-                    <SheetDescription className="text-xs">
-                      Choose a city, locality, project, or keyword across India.
-                    </SheetDescription>
-                  </SheetHeader>
-                  {renderUnifiedSearchFields("mobile-sheet")}
-                </SheetContent>
-              </Sheet>
+                );
+              })}
             </div>
 
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {/* Mobile-First Full-Screen Search Overlay (< md) */}
+            <MobileSearchOverlay
+              open={mobileSearchOpen}
+              onOpenChange={handleOpenMobileSearch}
+              triggerLabel={selectedCityOrRegionLabel}
+              purposes={purposes}
+              activePurpose={filters.purpose ?? "buy"}
+              allowedPurposeCodes={availablePurposesForSelection.map(
+                (p) => p.code
+              )}
+              onSwitchPurpose={(purpose) =>
+                void switchTaxonomyScope({ purpose })
+              }
+              activeCityLabel={
+                locationScope.canonicalCityName ?? filters.city ?? "ALL_INDIA"
+              }
+              selectedScopeSummary={
+                filters.region
+                  ? citiesAndRegions.find((c) => c.slug === filters.region)?.name ??
+                    filters.region
+                  : filters.city
+                    ? locationScope.canonicalCityName ?? filters.city
+                    : filters.district
+                      ? [filters.district, filters.state].filter(Boolean).join(", ")
+                      : filters.state ?? null
+              }
+              onClearScope={() =>
+                setFilters((prev) => ({
+                  ...prev,
+                  state: undefined,
+                  district: undefined,
+                  region: undefined,
+                  city: undefined,
+                  localities: [],
+                  bounds: undefined,
+                  page: 1,
+                }))
+              }
+              selectedLocalities={filters.localities}
+              onRemoveLocality={(loc) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  localities: prev.localities.filter((item) => item !== loc),
+                  page: 1,
+                }))
+              }
+              localityQuery={localityQuery}
+              onLocalityQueryChange={setLocalityQuery}
+              onSelectSuggestion={handleLocationSuggestionSelect}
+              onRestoreRecentSearch={handleRestoreLocalSearchUrl}
+              onBroadenToAllIndia={() =>
+                setFilters((prev) => ({
+                  ...prev,
+                  state: undefined,
+                  district: undefined,
+                  region: undefined,
+                  city: undefined,
+                  localities: [],
+                  bounds: undefined,
+                  page: 1,
+                }))
+              }
+              keywordInput={keywordInput}
+              onKeywordInputChange={setKeywordInput}
+              onApplySearch={() => {
+                if (localityQuery.trim()) {
+                  addLocalityChip(localityQuery.trim());
+                }
+                setFilters((prev) => ({
+                  ...prev,
+                  q: keywordInput.trim() || undefined,
+                  page: 1,
+                }));
+              }}
+            />
+
+            {/* Desktop Inline Search Fields (>= md; single 12-col row on tablet, unified inline with purpose tabs on lg+) */}
+            <div className="hidden w-full min-w-0 md:block lg:w-auto lg:flex-1">
+              {renderUnifiedSearchFields("desktop")}
+            </div>
+          </div>
+
+          {/* Row 2: Compact Property Category Tabs + Quiet Quick Presets */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto pb-0.5">
               {categories.map((cat) => {
                 const isSelected =
                   (filters.category ?? "residential") === cat.slug;
@@ -1315,36 +1517,89 @@ export function AdvancedSearchWorkspace({
                       })
                     }
                     className={cn(
-                      "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
-                        ? "border-accent bg-accent-subtle text-accent"
-                        : "border-border bg-surface text-primary/80 hover:border-slate-300 hover:bg-section hover:text-primary"
+                        ? "border-primary/35 bg-primary-subtle text-primary"
+                        : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted/60"
                     )}
                   >
-                    <TaxonomyIcon name={cat.icon} className="h-3.5 w-3.5" />
+                    <TaxonomyIcon
+                      name={cat.icon}
+                      className={cn(
+                        "h-3.5 w-3.5",
+                        isSelected ? "text-primary" : "text-slate-blue-700"
+                      )}
+                    />
                     <span>{cat.name}</span>
                   </button>
                 );
               })}
             </div>
+
+            {(() => {
+              const catSlug = (filters.category ?? "").trim().toLowerCase();
+              const isNonResidentialCat =
+                Boolean(catSlug) && catSlug !== "residential";
+
+              if (isNonResidentialCat) {
+                const contextualLinks = getContextualSearchQuickLinks(
+                  catSlug,
+                  filters.city
+                );
+                return (
+                  <div className="hidden items-center gap-2 xl:flex">
+                    <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                      Quick:
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {contextualLinks.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={item.href}
+                          className="rounded-md px-2 py-1 text-xs font-medium text-slate-blue-700 transition-colors hover:bg-secondary-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              if (presets.length === 0) return null;
+              return (
+                <div className="hidden items-center gap-2 xl:flex">
+                  <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    Quick:
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {presets.slice(0, 4).map((preset) => (
+                      <button
+                        key={preset.slug}
+                        type="button"
+                        onClick={() => applyPreset(preset)}
+                        className="rounded-md px-2 py-1 text-xs font-medium text-slate-blue-700 transition-colors hover:bg-secondary-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
-          {/* Row 2: Desktop Unified Search Bar (>= md) */}
-          <div className="hidden md:block">
-            {renderUnifiedSearchFields("desktop")}
-          </div>
-
-          {/* Selected Multi-Locality Pills (within active city) */}
+          {/* Selected Multi-Locality Chips (within active city) */}
           {filters.localities.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                 Localities:
               </span>
               {filters.localities.map((loc) => (
                 <Badge
                   key={loc}
                   variant="outline"
-                  className="gap-1.5 rounded-full border-border bg-section py-1 pl-3 pr-2 text-xs font-medium text-primary"
+                  className="gap-1.5 rounded-md border-border bg-warm/70 py-0.5 pl-2.5 pr-1.5 text-xs font-medium text-foreground"
                 >
                   <span>{loc}</span>
                   <button
@@ -1359,7 +1614,7 @@ export function AdvancedSearchWorkspace({
                         page: 1,
                       }))
                     }
-                    className="rounded-full p-0.5 text-muted-foreground hover:bg-border/60 hover:text-primary"
+                    className="rounded p-0.5 text-muted-foreground hover:bg-border/60 hover:text-foreground"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -1371,144 +1626,139 @@ export function AdvancedSearchWorkspace({
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, localities: [], page: 1 }))
                   }
-                  className="ml-1 text-[11px] font-semibold text-accent hover:underline"
+                  className="ml-1 text-xs font-semibold text-primary hover:underline"
                 >
                   Clear localities
                 </button>
               ) : null}
             </div>
           ) : null}
-
-          {/* Quick Presets Bar */}
-          {presets.length > 0 ? (
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
-              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                Quick Filters:
-              </span>
-              {presets.map((preset) => (
-                <button
-                  key={preset.slug}
-                  type="button"
-                  onClick={() => applyPreset(preset)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-section/70 px-3 py-1 text-xs font-medium text-primary transition-colors hover:border-accent/40 hover:bg-accent-subtle hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Sparkles
-                    className="h-3 w-3 text-accent"
-                    aria-hidden="true"
-                  />
-                  <span>{preset.label}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
         </div>
       </div>
 
-      {/* Main Content Workspace */}
-      <div className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-6 lg:px-8">
-        {/* Structured Breadcrumbs */}
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <Link href="/" className="transition-colors hover:text-accent">
-            Home
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link
-            href="/properties"
-            className="transition-colors hover:text-accent"
-          >
-            Properties
-          </Link>
-          {activeCategoryObj ? (
-            <>
-              <span aria-hidden="true">/</span>
-              <span className="font-semibold text-primary">
-                {activeCategoryObj.name}
-              </span>
-            </>
-          ) : null}
-          {selectedCityOrRegionLabel !== "India" ? (
-            <>
-              <span aria-hidden="true">/</span>
-              <span className="font-semibold text-primary">
-                {selectedCityOrRegionLabel}
-              </span>
-            </>
-          ) : null}
-        </nav>
+      {/* Main Content Workspace (1280px Rail Aligned with Header & Footer) */}
+      <div className="mx-auto max-w-[1280px] space-y-3 px-4 pt-3 sm:px-6 sm:pt-3.5 lg:px-8">
+        {/* Compact Semantic Breadcrumbs + Contextual H1 Heading + Quiet Search Utilities */}
+        <header className="space-y-1">
+          <Breadcrumb>
+            <BreadcrumbList className="text-xs">
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href="/">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link
+                    href={`/properties?purpose=${filters.purpose ?? "buy"}`}
+                  >
+                    {currentPurposeLabel}
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              {activeCategoryObj ? (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    {selectedCityOrRegionLabel !== "India" ? (
+                      <BreadcrumbLink asChild>
+                        <Link
+                          href={`/properties?purpose=${filters.purpose ?? "buy"}&category=${activeCategoryObj.slug}`}
+                        >
+                          {activeCategoryObj.name}
+                        </Link>
+                      </BreadcrumbLink>
+                    ) : (
+                      <BreadcrumbPage>{activeCategoryObj.name}</BreadcrumbPage>
+                    )}
+                  </BreadcrumbItem>
+                </>
+              ) : null}
+              {selectedCityOrRegionLabel !== "India" ? (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage className="max-w-[200px] truncate sm:max-w-none">
+                      {selectedCityOrRegionLabel}
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
+                </>
+              ) : null}
+            </BreadcrumbList>
+          </Breadcrumb>
 
-        {/* Contextual Editorial Results Header Banner */}
-        {cmsContent?.showBanner !== false ? (
-          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
-            <div className="grid items-center md:grid-cols-12">
-              <div className="space-y-2 p-4 sm:p-5 md:col-span-8 md:p-6">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-md bg-accent-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-accent">
-                    {filterSchema.purposeCode} ·{" "}
-                    {activeCategoryObj?.name ?? "Properties"}
-                  </span>
-                  {locationScope.matchedViaAlias ? (
-                    <Badge
-                      variant="outline"
-                      className="gap-1 border-border bg-section text-[11px] font-medium text-primary"
-                    >
-                      <Compass
-                        className="h-3 w-3 text-accent"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Resolved &ldquo;{locationScope.matchedViaAlias}&rdquo; →{" "}
-                        {selectedCityOrRegionLabel}
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {locationScope.canonicalRegionName &&
-                  locationScope.regionCityNames.length > 0 ? (
-                    <Badge variant="secondary" className="text-[11px]">
-                      Includes: {locationScope.regionCityNames.join(", ")}
-                    </Badge>
-                  ) : null}
-                </div>
-
-                <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
-                  {dynamicHeading}
-                </h1>
-                <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <div className="flex flex-col justify-between gap-2 md:flex-row md:items-center">
+            <div className="min-w-0 space-y-0.5">
+              <h1 className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-foreground sm:text-[26px] lg:text-[28px]">
+                {dynamicHeading}
+              </h1>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                <p className="hidden max-w-3xl text-xs leading-relaxed text-muted-foreground sm:block sm:text-[13px]">
                   {dynamicIntroText}
                 </p>
-              </div>
-
-              <div className="hidden h-full md:col-span-4 md:block">
-                <MarketplaceImage
-                  src={contextVisualUrl}
-                  alt={cmsContent?.bannerImageAlt || dynamicHeading}
-                  aspectClassName="h-full min-h-[150px] w-full"
-                  sizes="420px"
-                />
+                {locationScope.matchedViaAlias ? (
+                  <Badge
+                    variant="outline"
+                    className="gap-1 rounded-md border-border bg-warm/70 text-[11px] font-medium text-foreground"
+                  >
+                    <Compass
+                      className="h-3 w-3 text-slate-blue-700"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Resolved &ldquo;{locationScope.matchedViaAlias}&rdquo; →{" "}
+                      {selectedCityOrRegionLabel}
+                    </span>
+                  </Badge>
+                ) : null}
+                {locationScope.canonicalRegionName &&
+                locationScope.regionCityNames.length > 0 ? (
+                  <Badge
+                    variant="outline"
+                    className="rounded-md border-border bg-secondary-subtle text-[11px] font-medium text-slate-blue-700"
+                  >
+                    Includes: {locationScope.regionCityNames.join(", ")}
+                  </Badge>
+                ) : null}
               </div>
             </div>
-          </div>
-        ) : null}
 
-        {/* Mobile Sticky Filter, Sort & Map Toolbar (< lg) */}
-        <div className="sticky top-[var(--public-header-offset,68px)] z-30 flex items-center justify-between gap-2 rounded-xl border border-border bg-surface/95 p-2 shadow-card backdrop-blur-md lg:hidden">
+            {/* Quiet Search Utility Actions (Desktop & Accessible on Tablet) */}
+            <div className="hidden shrink-0 flex-wrap items-center gap-2 sm:flex">
+              <SavedSearchAction
+                currentUrl={currentUrl}
+                searchLabel={searchSummaryLabel}
+                onRestoreUrl={handleRestoreLocalSearchUrl}
+              />
+              {!launchMode ? (
+                <SavedSearchesControl
+                  isAuthenticated={isAuthenticated}
+                  currentFilters={filters}
+                  currentUrl={currentUrl}
+                />
+              ) : null}
+            </div>
+          </div>
+        </header>
+
+        {/* Mobile Sticky Filter, Sort & Map Toolbar (< lg) — Single Unified Mobile Bar */}
+        <div className="sticky top-[var(--public-header-offset,68px)] z-20 flex items-center justify-between gap-1.5 rounded-xl border border-border bg-surface/95 p-1.5 shadow-card backdrop-blur-md sm:gap-2 sm:p-2 lg:hidden">
           <Sheet open={mobileSheetOpen} onOpenChange={handleOpenMobileDrawer}>
             <SheetTrigger asChild>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-10 shrink-0 gap-1.5 border-border bg-surface px-3 text-xs font-semibold text-primary"
+                className="h-10 shrink-0 gap-1.5 rounded-lg border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-border-strong sm:px-3"
               >
                 <SlidersHorizontal
-                  className="h-3.5 w-3.5 text-accent"
+                  className="h-3.5 w-3.5 text-slate-blue-700"
                   aria-hidden="true"
                 />
                 <span>Filters</span>
                 {activeChips.length > 0 ? (
-                  <Badge variant="accent" className="h-5 px-1.5 text-[10px]">
+                  <Badge variant="default" className="h-5 px-1.5 text-[10px] tabular-nums">
                     {activeChips.length}
                   </Badge>
                 ) : null}
@@ -1519,13 +1769,13 @@ export function AdvancedSearchWorkspace({
               side="bottom"
               className="flex h-[90dvh] flex-col rounded-t-2xl bg-surface p-0"
             >
-              <SheetHeader className="border-b border-border px-5 py-4 text-left">
+              <SheetHeader className="min-h-[60px] border-b border-border bg-warm/70 px-5 py-3.5 text-left">
                 <div className="flex items-center justify-between pr-8">
                   <SheetTitle className="font-display text-base font-bold text-foreground">
                     Filter {activeCategoryObj?.name ?? "Properties"}
                   </SheetTitle>
                   {mobileDraftCount > 0 ? (
-                    <Badge variant="accent" className="text-[11px]">
+                    <Badge variant="default" className="text-[11px] tabular-nums">
                       {mobileDraftCount} selected
                     </Badge>
                   ) : null}
@@ -1535,37 +1785,50 @@ export function AdvancedSearchWorkspace({
                 </SheetDescription>
               </SheetHeader>
 
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              <div className="min-h-0 flex-1 overflow-y-auto">
                 <AdvancedFilterPanel
                   filters={mobileDraftFilters}
                   schema={filterSchema}
+                  propertyTypes={activeCategoryObj?.propertyTypes ?? []}
+                  idPrefix="mobile-filter"
+                  loadingSchema={schemaLoading}
+                  schemaError={schemaError}
+                  onRetrySchema={() =>
+                    void switchTaxonomyScope({
+                      purpose: filters.purpose ?? "buy",
+                      category: filters.category ?? "residential",
+                      type: filters.type,
+                    })
+                  }
                   onChange={setMobileDraftFilters}
                 />
               </div>
 
-              <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border bg-surface px-4 py-3.5 shadow-card">
+              <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border bg-surface px-4 pb-[max(0.875rem,var(--safe-bottom))] pt-3.5 shadow-card">
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={handleCancelMobileFilters}
-                  className="h-10 px-3 text-xs font-semibold text-muted-foreground hover:text-primary"
+                  className="h-11 px-3 text-xs font-semibold text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={resetAllFilters}
-                  className="h-10 gap-1 px-3 text-xs font-semibold"
+                  onClick={() =>
+                    setMobileDraftFilters(clearAllSearchFilters(mobileDraftFilters))
+                  }
+                  className="h-11 gap-1 px-3 text-xs font-semibold text-foreground"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Clear All</span>
                 </Button>
                 <Button
                   type="button"
-                  variant="accent"
+                  variant="primary"
                   onClick={applyMobileFilters}
-                  className="h-10 flex-1 text-xs font-semibold"
+                  className="h-11 flex-1 text-xs font-semibold"
                 >
                   Apply Filters
                   {mobileDraftCount > 0 ? ` (${mobileDraftCount})` : ""}
@@ -1574,37 +1837,32 @@ export function AdvancedSearchWorkspace({
             </SheetContent>
           </Sheet>
 
-          <Select
+          <MobileSortSheet
             value={filters.sort}
-            onValueChange={(v) =>
+            open={mobileSortOpen}
+            onOpenChange={handleOpenMobileSort}
+            onChange={(nextSort) =>
               setFilters((prev) => ({
                 ...prev,
-                sort: v as AdvancedSortValue,
+                sort: nextSort,
                 page: 1,
               }))
             }
-          >
-            <SelectTrigger
-              className="h-10 min-w-0 flex-1 rounded-lg border-border bg-section/60 text-xs font-medium text-primary"
-              aria-label="Sort results mobile"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SORT_OPTIONS_LIST.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
 
           <Button
             type="button"
-            variant={showMapView ? "accent" : "outline"}
+            variant={showMapView ? "primary" : "outline"}
             size="sm"
-            onClick={() => setShowMapView((prev) => !prev)}
-            className="h-10 shrink-0 gap-1 px-3 text-xs font-semibold"
+            onClick={() => {
+              handleSelectView(showMapView ? viewMode : "map");
+              resultsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className={cn(
+              "h-10 shrink-0 gap-1.5 rounded-lg px-3 text-xs font-semibold",
+              !showMapView &&
+                "border-border bg-surface text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
+            )}
             aria-label="Toggle map view"
             aria-pressed={showMapView}
           >
@@ -1613,51 +1871,63 @@ export function AdvancedSearchWorkspace({
           </Button>
         </div>
 
-        {/* 2-Column Desktop Discovery Layout: Sticky 288px Sidebar + Spacious Results Column */}
+        {/* 2-Column Desktop Discovery Layout: Calm Sticky 272px Sidebar + Results Column */}
         <div
           ref={resultsTopRef}
-          className="grid grid-cols-1 gap-6 lg:grid-cols-[288px_minmax(0,1fr)]"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-[272px_minmax(0,1fr)]"
         >
-          {/* Desktop Sticky Filter Sidebar */}
+          {/* Desktop Sticky Calm Filter Sidebar (Single Unified Card) */}
           <aside aria-label="Property filters" className="hidden lg:block">
-            <div className="sticky top-[calc(var(--public-header-offset,68px)+1rem)] max-h-[calc(100dvh-var(--public-header-offset,68px)-1.75rem)] space-y-3 overflow-y-auto pr-1">
-              <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 shadow-subtle">
+            <div className="sticky top-[calc(var(--public-header-offset,68px)+1rem)] max-h-[calc(100dvh-var(--public-header-offset,68px)-1.75rem)] overflow-y-auto rounded-xl border border-border bg-surface shadow-subtle">
+              <div className="flex items-center justify-between border-b border-border bg-warm/70 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal
-                    className="h-4 w-4 text-accent"
+                    className="h-4 w-4 text-slate-blue-700"
                     aria-hidden="true"
                   />
-                  <span className="font-display text-sm font-bold text-primary">
+                  <span className="font-display text-sm font-bold text-foreground">
                     Filters
                   </span>
                   {activeChips.length > 0 ? (
-                    <Badge variant="accent" className="h-5 px-1.5 text-[10px]">
+                    <Badge
+                      variant="default"
+                      className="h-5 px-1.5 text-[10px] tabular-nums"
+                    >
                       {activeChips.length}
                     </Badge>
                   ) : null}
                 </div>
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="sm"
                   onClick={resetAllFilters}
                   disabled={activeChips.length === 0}
-                  className="h-7 px-2 text-xs font-semibold text-muted-foreground hover:text-primary"
+                  className="text-xs font-semibold text-primary transition-colors hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
                 >
                   Clear All
-                </Button>
+                </button>
               </div>
 
               <AdvancedFilterPanel
                 filters={filters}
                 schema={filterSchema}
+                propertyTypes={activeCategoryObj?.propertyTypes ?? []}
+                idPrefix="desktop-filter"
+                loadingSchema={schemaLoading}
+                schemaError={schemaError}
+                onRetrySchema={() =>
+                  void switchTaxonomyScope({
+                    purpose: filters.purpose ?? "buy",
+                    category: filters.category ?? "residential",
+                    type: filters.type,
+                  })
+                }
                 onChange={setFilters}
               />
             </div>
           </aside>
 
           {/* Main Results Column */}
-          <div className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-3.5">
             {/* Removable Active Filter Chips */}
             <ActiveFilterChips
               chips={activeChips}
@@ -1672,13 +1942,13 @@ export function AdvancedSearchWorkspace({
             {prunedNotice ? (
               <div
                 role="status"
-                className="flex items-center justify-between gap-3 rounded-xl border border-accent/25 bg-accent-subtle/70 px-4 py-2.5 text-xs text-primary"
+                className="flex items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary-subtle/75 px-3.5 py-2 text-xs text-foreground"
               >
                 <span>{prunedNotice}</span>
                 <button
                   type="button"
                   onClick={() => setPrunedNotice(null)}
-                  className="text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-foreground"
                   aria-label="Dismiss notice"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -1686,132 +1956,27 @@ export function AdvancedSearchWorkspace({
               </div>
             ) : null}
 
-            {/* Results Summary, Share/Recent, View Switcher (List / Grid / Map) & Sort Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-subtle">
-              <div
-                className="flex flex-wrap items-center gap-2"
-                role="status"
-                aria-live="polite"
-              >
-                {loading ? (
-                  <Loader2
-                    className="h-4 w-4 animate-spin text-accent"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <p className="font-display text-sm font-bold text-primary tabular-nums">
-                  {totalCount} {totalCount === 1 ? "property" : "properties"}{" "}
-                  found
-                </p>
-                {selectedCityOrRegionLabel !== "India" ? (
-                  <span className="text-xs text-muted-foreground">
-                    in{" "}
-                    <strong className="font-semibold text-primary">
-                      {selectedCityOrRegionLabel}
-                    </strong>
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Shareable Search URL & Local Recent/Saved Searches (works anonymously) */}
-                <SavedSearchAction
-                  currentUrl={currentUrl}
-                  searchLabel={searchSummaryLabel}
-                  onRestoreUrl={handleRestoreLocalSearchUrl}
-                />
-
-                {/* Account-based Saved Searches (only when public accounts unlocked) */}
-                {!launchMode ? (
-                  <SavedSearchesControl
-                    isAuthenticated={isAuthenticated}
-                    currentFilters={filters}
-                    currentUrl={currentUrl}
-                  />
-                ) : null}
-
-                {/* List / Grid / Map View Switcher */}
-                <div
-                  role="group"
-                  aria-label="Results view mode"
-                  className="inline-flex rounded-lg border border-border bg-section p-0.5"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={!showMapView && viewMode === "list"}
-                    aria-label="List view"
-                    onClick={() => handleChangeViewMode("list")}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      !showMapView && viewMode === "list"
-                        ? "bg-primary text-primary-foreground shadow-subtle"
-                        : "text-muted-foreground hover:text-primary"
-                    )}
-                  >
-                    <List className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">List</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={!showMapView && viewMode === "grid"}
-                    aria-label="Grid view"
-                    onClick={() => handleChangeViewMode("grid")}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      !showMapView && viewMode === "grid"
-                        ? "bg-primary text-primary-foreground shadow-subtle"
-                        : "text-muted-foreground hover:text-primary"
-                    )}
-                  >
-                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">Grid</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={showMapView}
-                    aria-label="Map view"
-                    onClick={() => setShowMapView((prev) => !prev)}
-                    className={cn(
-                      "hidden h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex",
-                      showMapView
-                        ? "bg-primary text-primary-foreground shadow-subtle"
-                        : "text-muted-foreground hover:text-primary"
-                    )}
-                  >
-                    <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Map</span>
-                  </button>
-                </div>
-
-                {/* Desktop Sort Dropdown */}
-                <div className="hidden lg:block">
-                  <Select
-                    value={filters.sort}
-                    onValueChange={(v) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        sort: v as AdvancedSortValue,
-                        page: 1,
-                      }))
-                    }
-                  >
-                    <SelectTrigger
-                      className="h-9 w-[188px] rounded-lg border-border bg-surface text-xs font-semibold text-primary"
-                      aria-label="Sort property results"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SORT_OPTIONS_LIST.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
+            {/* Cohesive Results Toolbar: Honest Count + View Switcher + Desktop Sort */}
+            <PropertyResultsToolbar
+              loading={loading}
+              hasError={Boolean(searchError || dbStatus !== "connected")}
+              totalCount={totalCount}
+              totalPages={totalPages}
+              rangeStart={rangeStart}
+              rangeEnd={rangeEnd}
+              locationLabel={selectedCityOrRegionLabel}
+              viewMode={viewMode}
+              showMapView={showMapView}
+              sortValue={filters.sort}
+              onSelectView={handleSelectView}
+              onSortChange={(nextSort) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  sort: nextSort,
+                  page: 1,
+                }))
+              }
+            />
 
             {/* Interactive Map View (lazy-loaded for geocoded listings; synchronous honest fallback when 0 coordinates) */}
             {showMapView ? (
@@ -1839,15 +2004,15 @@ export function AdvancedSearchWorkspace({
                   onApplyRadius={handleApplyMapRadius}
                   onClearRadius={handleClearMapRadius}
                   onOpenMobileFilters={() => handleOpenMobileDrawer(true)}
-                  onReturnToList={() => setShowMapView(false)}
+                  onReturnToList={() => handleSelectView("list")}
                   onContactAdvertiser={(target) => setContactProperty(target)}
                   comparedIds={comparedIds}
                   onToggleCompare={handleToggleCompare}
                 />
               ) : (
-                <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8">
+                <div className="rounded-xl border border-border bg-surface p-6 shadow-subtle sm:p-8">
                   <div className="mx-auto max-w-lg space-y-3 text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-accent/20 bg-accent-subtle text-accent">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-secondary-subtle text-slate-blue-700">
                       <MapIcon className="h-6 w-6" aria-hidden="true" />
                     </div>
                     <h2 className="font-display text-lg font-bold text-foreground">
@@ -1859,9 +2024,9 @@ export function AdvancedSearchWorkspace({
                     <div className="pt-2">
                       <Button
                         type="button"
-                        variant="accent"
+                        variant="primary"
                         size="sm"
-                        onClick={() => setShowMapView(false)}
+                        onClick={() => handleSelectView(viewMode)}
                       >
                         Return to Property Listings
                       </Button>
@@ -1907,10 +2072,9 @@ export function AdvancedSearchWorkspace({
                   aria-live="polite"
                   aria-label="Refreshing property listings..."
                   className={cn(
-                    "gap-5",
                     viewMode === "list"
-                      ? "flex flex-col"
-                      : "grid grid-cols-1 md:grid-cols-2"
+                      ? "flex flex-col gap-4"
+                      : "grid grid-cols-1 gap-5 md:grid-cols-2"
                   )}
                 >
                   {Array.from({ length: 4 }).map((_, idx) => (
@@ -1922,19 +2086,30 @@ export function AdvancedSearchWorkspace({
                   <div
                     data-view-mode={viewMode}
                     aria-busy={loading}
+                    onClickCapture={(event) => {
+                      const target = event.target as HTMLElement | null;
+                      const anchor = target?.closest?.('a[href^="/property/"]');
+                      if (anchor && typeof window !== "undefined") {
+                        saveResultsScrollPosition(
+                          `${window.location.pathname}${window.location.search}`,
+                          window.scrollY
+                        );
+                      }
+                    }}
                     className={cn(
-                      "gap-5 transition-opacity duration-150",
+                      "transition-opacity duration-150",
                       loading && "pointer-events-none opacity-60",
                       viewMode === "list"
-                        ? "flex flex-col"
-                        : "grid grid-cols-1 md:grid-cols-2"
+                        ? "flex flex-col gap-4"
+                        : "grid grid-cols-1 gap-5 md:grid-cols-2"
                     )}
                   >
-                    {items.map((property) => (
+                    {items.map((property, idx) => (
                       <PropertyCard
                         key={property.id}
                         property={property}
                         variant={viewMode}
+                        priorityImage={idx === 0}
                         isSaved={savedIds.includes(property.id)}
                         isCompared={comparedIds.includes(property.id)}
                         compareDisabled={
@@ -1954,97 +2129,35 @@ export function AdvancedSearchWorkspace({
                   </div>
 
                   {/* Scalable Server-Backed Pagination */}
-                  {totalPages > 1 ? (
-                    <nav
-                      aria-label="Results pagination"
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-subtle"
-                    >
-                      <p className="text-xs font-medium text-muted-foreground tabular-nums">
-                        Page{" "}
-                        <strong className="font-semibold text-primary">
-                          {filters.page}
-                        </strong>{" "}
-                        of{" "}
-                        <strong className="font-semibold text-primary">
-                          {totalPages}
-                        </strong>{" "}
-                        · {totalCount} matching listings
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={filters.page <= 1 || loading}
-                          onClick={() =>
-                            handlePageChange(Math.max(1, filters.page - 1))
-                          }
-                          className="h-8 gap-1 px-2.5 text-xs"
-                        >
-                          <ChevronLeft
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>Previous</span>
-                        </Button>
-
-                        {Array.from({ length: totalPages }, (_, i) => i + 1)
-                          .filter(
-                            (p) =>
-                              p === 1 ||
-                              p === totalPages ||
-                              Math.abs(p - filters.page) <= 1
-                          )
-                          .map((p, idx, arr) => {
-                            const prevPage = arr[idx - 1];
-                            return (
-                              <React.Fragment key={p}>
-                                {prevPage && p - prevPage > 1 ? (
-                                  <span className="px-1.5 text-xs text-muted-foreground">
-                                    …
-                                  </span>
-                                ) : null}
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  disabled={loading}
-                                  variant={
-                                    p === filters.page ? "accent" : "outline"
-                                  }
-                                  aria-current={
-                                    p === filters.page ? "page" : undefined
-                                  }
-                                  onClick={() => handlePageChange(p)}
-                                  className="h-8 min-w-[32px] px-2.5 text-xs font-semibold tabular-nums"
-                                >
-                                  {p}
-                                </Button>
-                              </React.Fragment>
-                            );
-                          })}
-
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={filters.page >= totalPages || loading}
-                          onClick={() =>
-                            handlePageChange(
-                              Math.min(totalPages, filters.page + 1)
-                            )
-                          }
-                          className="h-8 gap-1 px-2.5 text-xs"
-                        >
-                          <span>Next</span>
-                          <ChevronRight
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                        </Button>
-                      </div>
-                    </nav>
-                  ) : null}
+                  <PropertyPagination
+                    currentPage={filters.page}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    pageSize={filters.pageSize}
+                    rangeStart={rangeStart}
+                    rangeEnd={rangeEnd}
+                    loading={loading}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={(nextSize) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        pageSize: nextSize,
+                        page: 1,
+                      }))
+                    }
+                  />
                 </>
+              ) : totalCount > 0 && filters.page > totalPages ? (
+                <PropertyPagination
+                  currentPage={filters.page}
+                  totalPages={totalPages}
+                  totalCount={totalCount}
+                  pageSize={filters.pageSize}
+                  rangeStart={rangeStart}
+                  rangeEnd={rangeEnd}
+                  loading={loading}
+                  onPageChange={handlePageChange}
+                />
               ) : (
                 <div className="space-y-4">
                   <EmptyState
@@ -2054,7 +2167,7 @@ export function AdvancedSearchWorkspace({
                       (selectedCityOrRegionLabel !== "India" &&
                       activeChips.length <= 2
                         ? `No properties match your filters in ${selectedCityOrRegionLabel}`
-                        : "No properties match your current filters.")
+                        : "No properties match your current search.")
                     }
                     description={
                       statusMessage ||
@@ -2066,7 +2179,7 @@ export function AdvancedSearchWorkspace({
                         {activeChips.length > 0 ? (
                           <Button
                             type="button"
-                            variant="accent"
+                            variant="primary"
                             size="sm"
                             onClick={resetAllFilters}
                           >
@@ -2107,11 +2220,15 @@ export function AdvancedSearchWorkspace({
                         ) : null}
                         <Button
                           type="button"
-                          variant="outline"
+                          variant={activeChips.length === 0 ? "primary" : "outline"}
                           size="sm"
                           onClick={() =>
                             setFilters((prev) => ({
                               ...prev,
+                              purpose: "buy",
+                              category: "residential",
+                              type: undefined,
+                              types: [],
                               state: undefined,
                               district: undefined,
                               region: undefined,
@@ -2141,7 +2258,7 @@ export function AdvancedSearchWorkspace({
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                     <HelpCircle
-                      className="h-4 w-4 text-accent"
+                      className="h-4 w-4 text-slate-blue-700"
                       aria-hidden="true"
                     />
                     <span>
@@ -2164,10 +2281,10 @@ export function AdvancedSearchWorkspace({
               </Card>
             ) : null}
 
-            {/* Subtle Secondary Financial Planning Tools Strip (UI-15 Phase 35) */}
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-subtle sm:flex-row sm:items-center sm:px-5">
+            {/* Subtle Secondary Financial Planning Tools Strip */}
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-warm/70 p-4 sm:flex-row sm:items-center sm:px-5">
               <div>
-                <p className="text-xs font-bold text-primary">
+                <p className="text-xs font-bold text-foreground">
                   Plan Your Budget Before Enquiring
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -2180,7 +2297,7 @@ export function AdvancedSearchWorkspace({
                 (filters.category ?? "").toLowerCase().includes("pg") ? (
                   <Link
                     href="/resources/rental-yield-calculator"
-                    className="rounded-lg border border-border bg-section px-3 py-1.5 text-primary transition hover:border-accent hover:text-accent"
+                    className="rounded-lg border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-slate-blue-400 hover:text-primary"
                   >
                     Rental Yield Calculator →
                   </Link>
@@ -2189,13 +2306,13 @@ export function AdvancedSearchWorkspace({
                   <>
                     <Link
                       href="/resources/area-converter"
-                      className="rounded-lg border border-border bg-section px-3 py-1.5 text-primary transition hover:border-accent hover:text-accent"
+                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-slate-blue-400 hover:text-primary"
                     >
                       Land Area Converter →
                     </Link>
                     <Link
                       href="/resources/buying-cost-calculator"
-                      className="rounded-lg border border-border bg-section px-3 py-1.5 text-primary transition hover:border-accent hover:text-accent"
+                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-slate-blue-400 hover:text-primary"
                     >
                       Buying Cost Estimator →
                     </Link>
@@ -2204,13 +2321,13 @@ export function AdvancedSearchWorkspace({
                   <>
                     <Link
                       href="/resources/emi-calculator"
-                      className="rounded-lg border border-border bg-section px-3 py-1.5 text-primary transition hover:border-accent hover:text-accent"
+                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-slate-blue-400 hover:text-primary"
                     >
                       EMI Calculator →
                     </Link>
                     <Link
                       href="/resources/buying-cost-calculator"
-                      className="rounded-lg border border-border bg-section px-3 py-1.5 text-primary transition hover:border-accent hover:text-accent"
+                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-foreground transition hover:border-slate-blue-400 hover:text-primary"
                     >
                       Buying Cost &amp; Stamp Duty →
                     </Link>
@@ -2218,31 +2335,31 @@ export function AdvancedSearchWorkspace({
                 )}
                 <Link
                   href="/resources"
-                  className="rounded-lg px-2 py-1.5 text-accent hover:underline"
+                  className="rounded-lg px-2 py-1.5 text-slate-blue-700 hover:text-primary hover:underline"
                 >
                   All Tools
                 </Link>
               </div>
             </div>
 
-            {/* CMS Bottom Conversion CTA */}
+            {/* CMS Bottom Conversion CTA (Deep Slate surface + Burgundy Prime action) */}
             {cmsContent?.showCta !== false && cmsContent?.ctaTitle ? (
-              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-primary p-6 text-primary-foreground shadow-elevated sm:flex-row sm:items-center sm:p-7">
+              <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-inverse p-6 text-inverse-foreground shadow-subtle sm:flex-row sm:items-center sm:p-7">
                 <div className="space-y-1.5">
                   <h2 className="font-display text-lg font-bold text-white sm:text-xl">
                     {cmsContent.ctaTitle}
                   </h2>
                   {cmsContent.ctaBody ? (
-                    <p className="max-w-2xl text-xs leading-relaxed text-slate-200 sm:text-sm">
+                    <p className="max-w-2xl text-xs leading-relaxed text-white/80 sm:text-sm">
                       {cmsContent.ctaBody}
                     </p>
                   ) : null}
                 </div>
                 <Button
                   asChild
-                  variant="accent"
+                  variant="primary"
                   size="default"
-                  className="shrink-0 gap-1.5 rounded-xl font-semibold"
+                  className="shrink-0 gap-1.5 rounded-lg font-semibold"
                 >
                   <Link
                     href={
@@ -2265,7 +2382,7 @@ export function AdvancedSearchWorkspace({
         </div>
       </div>
 
-      {/* Anonymous Side-by-Side Property Comparison Tray (Zero Buyer Dashboard Unlocked) */}
+      {/* Anonymous Side-by-Side Property Comparison Tray */}
       <CompareTray
         items={comparedProperties}
         onRemove={(id) => {

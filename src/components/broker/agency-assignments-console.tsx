@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ClipboardList, History, Loader2, Search, ShieldAlert, UserCheck } from "lucide-react";
+import { DashboardPageHeader } from "@/components/broker/broker-dashboard-primitives";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -134,27 +135,29 @@ export function AgencyAssignmentsConsole({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          {data.agencyName} · Portfolio Operations
-        </p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-foreground">
-          Property Assignments &amp; Agent Routing
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Assign agency-managed properties to licensed agents without altering underlying legal property ownership.
-        </p>
-      </div>
+      <DashboardPageHeader
+        eyebrow={`${data.agencyName} · Portfolio Operations`}
+        title="Property Assignments & Agent Routing"
+        description="Assign agency-managed properties to licensed agents without altering underlying legal property ownership."
+        badges={
+          <Badge
+            variant="outline"
+            className="border-border bg-warm/70 text-[11px] font-semibold tabular-nums text-foreground"
+          >
+            {data.properties.length} scoped listings
+          </Badge>
+        }
+      />
 
-      <Card className="border-border bg-surface shadow-subtle">
+      <Card className="rounded-2xl border-border bg-surface shadow-subtle">
         <CardContent className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_240px]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search agency property title or BHM reference..."
-              className="h-10 w-full rounded-lg border border-input bg-surface pl-9 pr-3 text-sm"
+              placeholder="Search agency property title or Property25 reference..."
+              className="h-10 w-full rounded-lg border border-input bg-surface pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <select

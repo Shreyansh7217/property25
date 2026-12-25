@@ -155,6 +155,14 @@ export function extractActiveFilterChips(
       label: `Within ${filters.radiusKm} km (straight-line)`,
     });
   }
+  if (filters.type && !filters.types.includes(filters.type)) {
+    chips.push({
+      id: `singleType:${filters.type}`,
+      key: "singleType",
+      value: filters.type,
+      label: formatSlugLabel(filters.type),
+    });
+  }
   for (const t of filters.types) {
     chips.push({
       id: `type:${t}`,
@@ -387,6 +395,8 @@ export function clearFilterChip(
     next.lat = undefined;
     next.lng = undefined;
     next.radiusKm = undefined;
+  } else if (chip.key === "singleType") {
+    next.type = undefined;
   } else if (chip.key === "types" && chip.value) {
     next.types = next.types.filter((t) => t !== chip.value);
   } else if (chip.key === "budget") {
@@ -446,7 +456,7 @@ export function clearAllSearchFilters(
   return createDefaultSearchFilters({
     purpose: filters.purpose ?? "buy",
     category: filters.category ?? "residential",
-    type: filters.type,
+    type: undefined,
     sort: filters.sort,
   });
 }

@@ -16,6 +16,7 @@ export async function GET(request: Request) {
       sort: url.searchParams.get("sort") || "updated_desc",
       city: url.searchParams.get("city") || undefined,
       verifiedOnly: url.searchParams.get("verifiedOnly") || "ALL",
+      featuredOnly: url.searchParams.get("featuredOnly") || url.searchParams.get("featured") || "ALL",
       page: url.searchParams.get("page") || 1,
       pageSize: url.searchParams.get("pageSize") || 15,
     });

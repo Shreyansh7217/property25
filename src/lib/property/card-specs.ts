@@ -1,4 +1,5 @@
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
+import { resolveSummaryAssetProfile } from "@/lib/marketplace/category-capabilities";
 import type { PropertySummary } from "@/types";
 
 export interface CardSpecificationChip {
@@ -11,6 +12,12 @@ const FURNISHING_MAP: Record<string, string> = {
   UNFURNISHED: "Unfurnished",
   SEMI_FURNISHED: "Semi-Furnished",
   FULLY_FURNISHED: "Fully Furnished",
+};
+
+const COMMERCIAL_FITOUT_MAP: Record<string, string> = {
+  UNFURNISHED: "Bare Shell / Unfurnished",
+  SEMI_FURNISHED: "Warm Shell / Semi-Fitted",
+  FULLY_FURNISHED: "Ready Fit-Out",
 };
 
 const FACING_MAP: Record<string, string> = {
@@ -40,7 +47,9 @@ const TYPE_LABEL_MAP: Record<string, string> = {
   PG_ACCOMMODATION: "PG / Co-living",
 };
 
-export function resolveListingKind(property: Pick<PropertySummary, "transactionType" | "category" | "propertyType">) {
+export function resolveListingKind(
+  property: Pick<PropertySummary, "transactionType" | "category" | "propertyType">
+) {
   const isPlot =
     property.transactionType === "PLOT" ||
     property.category === "PLOT_LAND" ||
@@ -82,7 +91,9 @@ export function resolveCardClassificationLabel(
   const purposeLabel =
     purpose === "LEASE"
       ? "For Lease"
-      : purpose === "RENT" || property.transactionType === "RENT" || property.transactionType === "PG"
+      : purpose === "RENT" ||
+          property.transactionType === "RENT" ||
+          property.transactionType === "PG"
         ? "For Rent"
         : "For Sale";
 
@@ -95,17 +106,35 @@ export function resolveCardClassificationLabel(
   return { purposeLabel, typeLabel };
 }
 
+function formatPlotAreaCardValue(sqft: number): string {
+  if (sqft >= 43560) {
+    const acres = Number((sqft / 43560).toFixed(2));
+    return `${formatAreaSqft(sqft)} (${acres} Acres)`;
+  }
+  return `${formatAreaSqft(sqft)} Plot`;
+}
+
 /**
- * Type-aware PropertyCard specification resolver:
- * Ensures Apartments show BHK/carpet area/floor/furnishing, Plots show plot area/road width/facing,
- * Offices show commercial area/workstations/cabins, and PGs show sharing/food/facilities.
+ * Asset-Aware PropertyCard Specification Resolver (Property25 Phase 22):
+ * - Residential: BHK, bathrooms, carpet/built-up/SBA area, floor, furnishing, parking/age.
+ * - Plots / Land: Plot area (with acres for large parcels), road width, facing, ownership (ZERO BHK/bathrooms/furnishing).
+ * - Office / Coworking: Carpet/SBA area, workstations (seats), cabins, floor, fit-out, parking (ZERO BHK).
+ * - Retail / Showroom: Carpet/SBA area, floor, facing, road width, fit-out, parking (ZERO BHK/fake footfall).
+ * - Warehouse / Industrial: Built-up/plot area, road width, floor, ownership, parking (ZERO BHK).
+ * - PG / Co-living: Gender, sharing, meals, furnishing, deposit, availability.
  */
-export function resolveCardSpecifications(property: PropertySummary): CardSpecificationChip[] {
-  const { isPlot, isPg, isCommercial, isResidential } = resolveListingKind(property);
+export function resolveCardSpecifications(
+  property: PropertySummary
+): CardSpecificationChip[] {
+  const profile = resolveSummaryAssetProfile(property);
   const specs: CardSpecificationChip[] = [];
   const pub = property.publicSpecs;
 
-  if (isResidential && property.bedrooms !== null && property.bedrooms !== undefined) {
+  if (
+    profile.isResidential &&
+    property.bedrooms !== null &&
+    property.bedrooms !== undefined
+  ) {
     specs.push({
       key: "bhk",
       label: "Configuration",
@@ -113,13 +142,22 @@ export function resolveCardSpecifications(property: PropertySummary): CardSpecif
     });
   }
 
-  if (isPlot) {
+  // PLOTS & LAND
+  if (profile.isPlot) {
     const areaVal = property.plotAreaSqft ?? property.carpetAreaSqft;
     if (areaVal) {
-      specs.push({ key: "area", label: "Plot Area", value: `${formatAreaSqft(areaVal)} Plot` });
+      specs.push({
+        key: "area",
+        label: "Plot Area",
+        value: formatPlotAreaCardValue(areaVal),
+      });
     }
     if (pub?.roadWidthFt) {
-      specs.push({ key: "roadWidth", label: "Road Width", value: `${pub.roadWidthFt} ft Road` });
+      specs.push({
+        key: "roadWidth",
+        label: "Road Width",
+        value: `${pub.roadWidthFt} ft Road`,
+      });
     }
     if (property.facing) {
       specs.push({
@@ -138,7 +176,8 @@ export function resolveCardSpecifications(property: PropertySummary): CardSpecif
     return specs.slice(0, 6);
   }
 
-  if (isPg) {
+  // PG / CO-LIVING
+  if (profile.isPg) {
     if (pub?.pgGender) {
       specs.push({ key: "pgGender", label: "Residents", value: `${pub.pgGender} PG` });
     }
@@ -180,7 +219,70 @@ export function resolveCardSpecifications(property: PropertySummary): CardSpecif
     return specs.slice(0, 6);
   }
 
-  if (isCommercial) {
+  // WAREHOUSE & INDUSTRIAL
+  if (profile.isWarehouseOrIndustrial) {
+    if (property.builtUpAreaSqft) {
+      specs.push({
+        key: "builtup",
+        label: "Covered Area",
+        value: `${formatAreaSqft(property.builtUpAreaSqft)} Built-up`,
+      });
+    } else if (property.carpetAreaSqft) {
+      specs.push({
+        key: "area",
+        label: "Floor Area",
+        value: `${formatAreaSqft(property.carpetAreaSqft)} Carpet`,
+      });
+    } else if (property.superBuiltUpAreaSqft) {
+      specs.push({
+        key: "area",
+        label: "Total Area",
+        value: `${formatAreaSqft(property.superBuiltUpAreaSqft)} SBA`,
+      });
+    }
+    if (property.plotAreaSqft) {
+      specs.push({
+        key: "plotArea",
+        label: "Plot Area",
+        value: formatPlotAreaCardValue(property.plotAreaSqft),
+      });
+    }
+    if (pub?.roadWidthFt) {
+      specs.push({
+        key: "roadWidth",
+        label: "Access Road",
+        value: `${pub.roadWidthFt} ft Road`,
+      });
+    }
+    if (property.floorNumber !== null && property.floorNumber !== undefined) {
+      specs.push({
+        key: "floor",
+        label: "Level",
+        value:
+          property.floorNumber === 0
+            ? "Ground Level"
+            : property.totalFloors
+              ? `Floor ${property.floorNumber}/${property.totalFloors}`
+              : `Floor ${property.floorNumber}`,
+      });
+    }
+    if (pub?.ownershipType) {
+      specs.push({
+        key: "ownership",
+        label: "Ownership",
+        value: pub.ownershipType.replaceAll("_", " "),
+      });
+    }
+    const parking =
+      (property.coveredParkingCount ?? 0) + (property.openParkingCount ?? 0);
+    if (parking > 0) {
+      specs.push({ key: "parking", label: "Bays / Parking", value: `${parking} Parking` });
+    }
+    return specs.slice(0, 6);
+  }
+
+  // RETAIL SHOP & SHOWROOM
+  if (profile.isRetailOrShowroom) {
     if (property.carpetAreaSqft) {
       specs.push({
         key: "area",
@@ -192,6 +294,77 @@ export function resolveCardSpecifications(property: PropertySummary): CardSpecif
         key: "area",
         label: "Area",
         value: `${formatAreaSqft(property.superBuiltUpAreaSqft)} SBA`,
+      });
+    } else if (property.builtUpAreaSqft) {
+      specs.push({
+        key: "area",
+        label: "Built-up Area",
+        value: `${formatAreaSqft(property.builtUpAreaSqft)} Built-up`,
+      });
+    }
+    if (property.floorNumber !== null && property.floorNumber !== undefined) {
+      specs.push({
+        key: "floor",
+        label: "Floor",
+        value:
+          property.floorNumber === 0
+            ? "Ground Floor"
+            : property.totalFloors
+              ? `Floor ${property.floorNumber}/${property.totalFloors}`
+              : `Floor ${property.floorNumber}`,
+      });
+    }
+    if (pub?.roadWidthFt) {
+      specs.push({
+        key: "roadWidth",
+        label: "Road Width",
+        value: `${pub.roadWidthFt} ft Road`,
+      });
+    }
+    if (property.facing) {
+      specs.push({
+        key: "facing",
+        label: "Orientation",
+        value: FACING_MAP[property.facing] ?? property.facing,
+      });
+    }
+    if (property.furnishingStatus) {
+      specs.push({
+        key: "furnishing",
+        label: "Fit-out",
+        value:
+          COMMERCIAL_FITOUT_MAP[property.furnishingStatus] ??
+          FURNISHING_MAP[property.furnishingStatus] ??
+          property.furnishingStatus,
+      });
+    }
+    const parking =
+      (property.coveredParkingCount ?? 0) + (property.openParkingCount ?? 0);
+    if (parking > 0) {
+      specs.push({ key: "parking", label: "Parking", value: `${parking} Parking` });
+    }
+    return specs.slice(0, 6);
+  }
+
+  // COMMERCIAL OFFICE & COWORKING
+  if (profile.isCommercial) {
+    if (property.carpetAreaSqft) {
+      specs.push({
+        key: "area",
+        label: "Carpet Area",
+        value: `${formatAreaSqft(property.carpetAreaSqft)} Carpet`,
+      });
+    } else if (property.superBuiltUpAreaSqft) {
+      specs.push({
+        key: "area",
+        label: "Area",
+        value: `${formatAreaSqft(property.superBuiltUpAreaSqft)} SBA`,
+      });
+    } else if (property.builtUpAreaSqft) {
+      specs.push({
+        key: "area",
+        label: "Built-up Area",
+        value: `${formatAreaSqft(property.builtUpAreaSqft)} Built-up`,
       });
     }
     if (pub?.workstations) {
@@ -213,17 +386,21 @@ export function resolveCardSpecifications(property: PropertySummary): CardSpecif
       specs.push({
         key: "furnishing",
         label: "Fit-out",
-        value: FURNISHING_MAP[property.furnishingStatus] ?? property.furnishingStatus,
+        value:
+          COMMERCIAL_FITOUT_MAP[property.furnishingStatus] ??
+          FURNISHING_MAP[property.furnishingStatus] ??
+          property.furnishingStatus,
       });
     }
-    const parking = (property.coveredParkingCount ?? 0) + (property.openParkingCount ?? 0);
+    const parking =
+      (property.coveredParkingCount ?? 0) + (property.openParkingCount ?? 0);
     if (parking > 0) {
       specs.push({ key: "parking", label: "Parking", value: `${parking} Parking` });
     }
     return specs.slice(0, 6);
   }
 
-  // Residential Apartments / Villas / Houses / Builder Floors
+  // RESIDENTIAL APARTMENTS / VILLAS / HOUSES / BUILDER FLOORS
   if (property.bathrooms && property.bathrooms > 0) {
     specs.push({ key: "baths", label: "Bathrooms", value: `${property.bathrooms} Baths` });
   }
@@ -265,14 +442,21 @@ export function resolveCardSpecifications(property: PropertySummary): CardSpecif
     });
   }
 
-  const parking = (property.coveredParkingCount ?? 0) + (property.openParkingCount ?? 0);
+  const parking =
+    (property.coveredParkingCount ?? 0) + (property.openParkingCount ?? 0);
   if (parking > 0) {
     specs.push({ key: "parking", label: "Parking", value: `${parking} Parking` });
-  } else if (property.propertyAgeYears !== null && property.propertyAgeYears !== undefined) {
+  } else if (
+    property.propertyAgeYears !== null &&
+    property.propertyAgeYears !== undefined
+  ) {
     specs.push({
       key: "age",
       label: "Age",
-      value: property.propertyAgeYears === 0 ? "New Property" : `${property.propertyAgeYears} yrs old`,
+      value:
+        property.propertyAgeYears === 0
+          ? "New Property"
+          : `${property.propertyAgeYears} yrs old`,
     });
   }
 

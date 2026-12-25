@@ -83,10 +83,10 @@ export function PropertyMapAccessNotice({ access }: { access: string }) {
   if (access === "allowed") return null;
   return (
     <div
-      className="my-4 space-y-3 rounded-xl border bg-white p-4 text-sm"
+      className="my-4 space-y-3 rounded-xl border border-border bg-warm/65 p-4 text-sm text-foreground"
       role="status"
     >
-      <p>
+      <p className="text-muted-foreground">
         {access === "loading"
           ? "Checking access to property locations…"
           : access === "error"
@@ -95,7 +95,7 @@ export function PropertyMapAccessNotice({ access }: { access: string }) {
       </p>
       {(access === "login" || access === "phone") && (
         <Link
-          className="inline-block rounded-lg bg-accent px-4 py-2 font-semibold text-white"
+          className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           href={
             access === "phone"
               ? `/complete-profile?next=${encodeURIComponent(next)}`

@@ -74,7 +74,7 @@ export function FaqExplorerView({
       <EditorialPageHero
         breadcrumbs={[{ label: "Frequently Asked Questions" }]}
         badge="Platform FAQ Directory"
-        badgeIcon={<HelpCircle className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+        badgeIcon={<HelpCircle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
         title="Frequently Asked Questions"
         description="Clear answers on property discovery, listing submission requests, calculators, enquiries, and platform policies."
         align="center"
@@ -94,14 +94,14 @@ export function FaqExplorerView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search questions, topics, or keywords..."
-            className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-10 text-sm text-primary shadow-subtle placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+            className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-10 text-sm text-foreground shadow-subtle placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear FAQ search"
-              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-primary"
+              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -121,10 +121,10 @@ export function FaqExplorerView({
             role="tab"
             aria-selected={selectedCategory === "ALL"}
             onClick={() => setSelectedCategory("ALL")}
-            className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
               selectedCategory === "ALL"
                 ? "bg-primary text-white shadow-subtle"
-                : "border border-border bg-surface text-muted-foreground hover:border-accent/40 hover:text-primary"
+                : "border border-border bg-surface text-foreground hover:border-primary/40 hover:text-primary"
             }`}
           >
             All Topics ({items.length})
@@ -139,10 +139,10 @@ export function FaqExplorerView({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                   isActive
                     ? "bg-primary text-white shadow-subtle"
-                    : "border border-border bg-surface text-muted-foreground hover:border-accent/40 hover:text-primary"
+                    : "border border-border bg-surface text-foreground hover:border-primary/40 hover:text-primary"
                 }`}
               >
                 {cat.name} ({count})
@@ -152,8 +152,8 @@ export function FaqExplorerView({
         </div>
 
         {activeCategoryMeta?.description ? (
-          <div className="rounded-2xl border border-border bg-surface px-5 py-4 text-sm text-muted-foreground shadow-subtle">
-            <strong className="font-display font-semibold text-primary">
+          <div className="rounded-2xl border border-border bg-warm/65 px-5 py-4 text-sm text-ink-slate shadow-subtle">
+            <strong className="font-display font-bold text-foreground">
               {activeCategoryMeta.name}:
             </strong>{" "}
             {activeCategoryMeta.description}
@@ -163,7 +163,7 @@ export function FaqExplorerView({
         {/* Results Meta */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
           <span>
-            Showing <strong className="text-primary">{filteredItems.length}</strong>{" "}
+            Showing <strong className="text-foreground">{filteredItems.length}</strong>{" "}
             {filteredItems.length === 1 ? "question" : "questions"}
             {searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ""}
           </span>
@@ -171,7 +171,7 @@ export function FaqExplorerView({
             <button
               type="button"
               onClick={resetFilters}
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-primary hover:underline"
             >
               Reset filters
             </button>

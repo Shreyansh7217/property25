@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminCrmSubnav } from "@/components/admin/crm-management-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -67,9 +68,12 @@ export function AdminCrmSettingsConsole({
   return (
     <AdminShell
       title="CRM Policy, WhatsApp & Enquiry Settings"
-      eyebrow="Platform Rules"
+      eyebrow="Central CRM · Platform Rules"
       description="Control guest enquiry eligibility, duplicate suppression cooldown, site visit lead hours, contact reveal policies, and notification channels."
     >
+      <div className="mb-5">
+        <AdminCrmSubnav active="settings" />
+      </div>
       <form onSubmit={save} className="space-y-6">
         {message ? (
           <div

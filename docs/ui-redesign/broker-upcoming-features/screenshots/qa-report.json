@@ -1,0 +1,232 @@
+{
+  "baseUrl": "http://127.0.0.1:3097",
+  "timestamp": "2026-12-16T17:39:03.955Z",
+  "captures": [
+    {
+      "label": "Expanded Sidebar Default 1440px",
+      "file": "desktop/01-expanded-sidebar-default-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Expanded Sidebar All Groups 1440px",
+      "file": "desktop/02-expanded-sidebar-all-groups-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Expanded Sidebar Lower Groups 1440px",
+      "file": "desktop/02b-expanded-sidebar-lower-groups-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Locked Item Hover Tooltip 1440px",
+      "file": "interactions/07-locked-item-hover-tooltip-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Buyer Requirements",
+      "file": "modals/08-modal-buyer-requirements-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Smart Property Matching",
+      "file": "modals/09-modal-smart-matching-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: WhatsApp CRM",
+      "file": "modals/10-modal-whatsapp-crm-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: AI Broker Assistant",
+      "file": "modals/11-modal-ai-assistant-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: AI Voice Calling Agent",
+      "file": "modals/12-modal-ai-voice-agent-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Automation Builder",
+      "file": "modals/13-modal-automation-builder-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Lead Disputes & Protection",
+      "file": "modals/14-modal-lead-protection-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Broker Network",
+      "file": "modals/15-modal-broker-network-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Property Brochure Generator",
+      "file": "modals/16-modal-property-brochure-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Collapsed Sidebar Rail 1440px",
+      "file": "desktop/03-collapsed-sidebar-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Expanded Workspace 1920px",
+      "file": "desktop/04-expanded-1920.png",
+      "viewport": "1920px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Expanded Workspace 1280px",
+      "file": "desktop/05-expanded-1280.png",
+      "viewport": "1280px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Upcoming Features Directory 1440px",
+      "file": "desktop/06-upcoming-directory-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Modal: Partially Implemented Calendar & Reminders",
+      "file": "modals/17-modal-partial-calendar-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Directory 1024px",
+      "file": "tablet/18-directory-1024.png",
+      "viewport": "1024px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Directory 820px",
+      "file": "tablet/19-directory-820.png",
+      "viewport": "820px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Directory 768px",
+      "file": "tablet/20-directory-768.png",
+      "viewport": "768px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Navigation Drawer 390px",
+      "file": "mobile/21-mobile-drawer-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Coming Soon Modal 390px",
+      "file": "mobile/22-mobile-coming-soon-modal-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Directory 430px",
+      "file": "mobile/23-directory-430.png",
+      "viewport": "430px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Directory 390px",
+      "file": "mobile/24-directory-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Directory 360px",
+      "file": "mobile/25-directory-360.png",
+      "viewport": "360px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Directory 320px",
+      "file": "mobile/26-directory-320.png",
+      "viewport": "320px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Coming Soon Modal 320px",
+      "file": "mobile/27-mobile-modal-320.png",
+      "viewport": "320px",
+      "docOverflow": false,
+      "mainOverflow": false
+    }
+  ],
+  "overflows": [],
+  "brokenImages": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "checks": [
+    {
+      "check": "All 9 feature-specific modals verified",
+      "passed": true
+    },
+    {
+      "check": "Unsaved workspace input preserved & URL unchanged",
+      "passed": true
+    },
+    {
+      "check": "Zero API calls triggered by locked items",
+      "passed": true
+    },
+    {
+      "check": "Collapsed rail opens modal without expanding sidebar",
+      "passed": true
+    },
+    {
+      "check": "Partially implemented feature modal preserves live workspace link",
+      "passed": true
+    },
+    {
+      "check": "Mobile drawer hands off cleanly to Coming Soon modal and closes",
+      "passed": true
+    }
+  ]
+}

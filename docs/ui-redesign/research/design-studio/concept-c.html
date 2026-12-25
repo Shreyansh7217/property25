@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept C — Signature Property25 Experience | Property25 Design Studio</title>
+  <link rel="stylesheet" href="./studio-base.css" />
+  <style>
+    /* CONCEPT C: Signature Property25 Experience (Airbnb visual restraint + Warm Ivory architectural framing + Monochrome Lucide icon rail) */
+    .cc-header {
+      position: sticky; top: 0; z-index: 35;
+      background: rgba(248, 244, 234, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(30, 41, 54, 0.10);
+    }
+    .cc-header-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .cc-capsule-nav {
+      display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF;
+      border: 1px solid var(--soft-gray); padding: 4px; border-radius: 999px; box-shadow: var(--shadow-xs);
+    }
+    .cc-capsule-nav a {
+      min-height: 36px; padding: 0 15px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+      color: var(--deep-slate); display: inline-flex; align-items: center;
+    }
+    .cc-capsule-nav a.active { background: var(--burgundy); color: #FFFFFF; }
+
+    /* Hero C: 60/40 Warm Ivory Architectural Split + Elevated Floating Search Card */
+    .cc-hero { background: var(--ivory); padding: 42px 0 36px; border-bottom: 1px solid var(--soft-gray); }
+    .cc-hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
+    .cc-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 10px; }
+    .cc-hero-h1 {
+      font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 48px); font-weight: 800;
+      letter-spacing: -0.032em; line-height: 1.08; color: var(--deep-slate);
+    }
+    .cc-hero-sub { margin: 14px 0 22px; font-size: 15.5px; color: var(--muted-ink); max-width: 540px; }
+    .cc-search-panel {
+      background: #FFFFFF; border: 1px solid var(--soft-gray); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow-md);
+    }
+    .cc-hero-visual {
+      position: relative; border-radius: 20px; overflow: hidden; height: 400px; box-shadow: var(--shadow-lg);
+    }
+    .cc-hero-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .cc-visual-tag {
+      position: absolute; bottom: 16px; left: 16px; right: 16px;
+      background: rgba(30,41,54,0.88); backdrop-filter: blur(8px); color: #FFFFFF;
+      padding: 12px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    /* Monochrome Lucide Asset-Class Icon Strip (Airbnb-inspired) */
+    .cc-icon-bar { background: #FFFFFF; border-bottom: 1px solid var(--soft-gray); padding: 12px 0; }
+    .cc-icon-rail { display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .cc-icon-rail::-webkit-scrollbar { display: none; }
+    .cc-icon-btn {
+      min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid transparent;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+      color: var(--muted-ink); white-space: nowrap; flex-shrink: 0;
+    }
+    .cc-icon-btn.active, .cc-icon-btn:hover { background: var(--burgundy-tint); color: var(--burgundy); border-color: rgba(107,15,41,0.2); }
+
+    /* Concept C Image-First 3:2 Editorial Cards (Airbnb restraint) */
+    .cc-sec { padding: 48px 0; }
+    .cc-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .cc-card { display: flex; flex-direction: column; gap: 10px; }
+    .cc-media {
+      position: relative; aspect-ratio: 3/2; border-radius: 16px; overflow: hidden;
+      background: var(--surface-subtle);
+    }
+    .cc-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 280ms var(--motion-ease); }
+    @media (hover: hover) { .cc-card:hover .cc-media img { transform: scale(1.03); } }
+    .cc-card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .cc-card-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--deep-slate); }
+    .cc-card-sub { font-size: 13.5px; color: var(--muted-ink); }
+    .cc-card-price { font-family: var(--font-display); font-size: 19px; font-weight: 800; color: var(--deep-slate); margin-top: 2px; }
+
+    /* Concept C Editorial PDP */
+    .cc-masthead { position: relative; border-radius: 20px; overflow: hidden; height: 420px; margin: 20px 0 28px; }
+    .cc-masthead img { width: 100%; height: 100%; object-fit: cover; }
+    .cc-pdp-split { display: grid; grid-template-columns: 1.5fr 0.85fr; gap: 36px; align-items: start; padding-bottom: 56px; }
+    .cc-acc { border: 1px solid var(--soft-gray); border-radius: 12px; overflow: hidden; margin-top: 12px; background: #FFFFFF; }
+    .cc-acc summary {
+      min-height: 50px; padding: 14px 18px; font-family: var(--font-display); font-size: 15px; font-weight: 800;
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    .cc-acc-body { padding: 0 18px 16px; font-size: 13.5px; color: var(--muted-ink); border-top: 1px solid #EEF0F2; padding-top: 12px; }
+
+    @media (max-width: 1024px) {
+      .cc-hero-grid, .cc-pdp-split { grid-template-columns: 1fr; }
+      .cc-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cc-hero-visual { height: 280px; }
+    }
+    @media (max-width: 768px) {
+      .cc-capsule-nav, .cc-hide-sm { display: none !important; }
+      .cc-grid-3 { grid-template-columns: 1fr; }
+      .cc-masthead { height: 240px; }
+      .cc-hero { padding: 26px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-bar">
+    <div class="studio-bar-inner">
+      <div class="studio-pills">
+        <a href="./index.html" class="studio-pill">← Studio Hub</a>
+        <a href="./concept-a.html" class="studio-pill">Concept A · Modern Indian</a>
+        <a href="./concept-b.html" class="studio-pill">Concept B · Intl Commercial</a>
+        <a href="./concept-c.html" class="studio-pill active">Concept C · Signature P25</a>
+        <a href="./recommended/index.html" class="studio-pill rec">Recommended Final →</a>
+      </div>
+      <div class="studio-pills" role="tablist" aria-label="Concept C screen views">
+        <button type="button" class="studio-pill active" data-view-tab="home">Homepage</button>
+        <button type="button" class="studio-pill" data-view-tab="srp">Search Results (Visual Grid)</button>
+        <button type="button" class="studio-pill" data-view-tab="pdp">Property Details (Editorial)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept C Header: Warm Ivory Glass Header + Centered Segmented Capsule -->
+  <header class="cc-header">
+    <div class="container cc-header-inner">
+      <a href="#home" class="p25-brand" data-view-jump="home">
+        <img src="../../../../public/branding/property25-mark.png" alt="property25" />
+        <span class="p25-wordmark">property<span>25</span></span>
+      </a>
+      <nav class="cc-capsule-nav" aria-label="Primary sections">
+        <a href="#srp" class="active" data-view-jump="srp">Buy</a>
+        <a href="#srp" data-view-jump="srp">Rent</a>
+        <a href="#srp" data-view-jump="srp">New Projects</a>
+        <a href="#srp" data-view-jump="srp">Commercial</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn btn-sm btn-outline cc-hide-sm">Saved</button>
+        <button type="button" class="btn btn-sm btn-primary">Post Property</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOMEPAGE -->
+  <div id="view-home">
+    <section class="cc-hero">
+      <div class="container cc-hero-grid">
+        <div>
+          <p class="cc-eyebrow">India Real Estate · Built for Clarity</p>
+          <h1 class="cc-hero-h1">Homes, workplaces, and land — presented without the noise.</h1>
+          <p class="cc-hero-sub">Quiet editorial photography paired with structured carpet areas, RERA disclosures, and direct owner or broker connections.</p>
+          <div class="cc-search-panel">
+            <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary">Buy</button>
+              <button type="button" class="btn btn-sm btn-outline">Rent</button>
+              <button type="button" class="btn btn-sm btn-outline">Commercial</button>
+              <button type="button" class="btn btn-sm btn-outline">Plots</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" placeholder="Search city, neighbourhood, or project..." style="flex:1;min-width:170px;min-height:44px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;font-size:14.5px;" aria-label="Search location" />
+              <button type="button" class="btn btn-primary" data-view-jump="srp">Search</button>
+            </div>
+          </div>
+        </div>
+        <div class="cc-hero-visual">
+          <img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Architectural sunlit living room" />
+          <div class="cc-visual-tag">
+            <div><strong style="display:block;font-size:13.5px;">Representative Architectural Visual</strong><span style="font-size:12px;opacity:0.82;">Verified listings across Indian metros</span></div>
+            <button type="button" class="btn btn-sm btn-ivory" data-view-jump="srp">Explore →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monochrome Lucide Asset-Class Icon Strip -->
+    <div class="cc-icon-bar">
+      <div class="container">
+        <div class="cc-icon-rail">
+          <button type="button" class="cc-icon-btn active" data-view-jump="srp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/></svg>Apartments</button>
+          <button type="button" class="cc-icon-btn" data-view-jump="srp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Villas &amp; Houses</button>
+          <button type="button" class="cc-icon-btn" data-view-jump="srp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Commercial Offices</button>
+          <button type="button" class="cc-icon-btn" data-view-jump="srp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>Plots &amp; Land</button>
+          <button type="button" class="cc-icon-btn" data-view-jump="srp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/></svg>PG / Co-living</button>
+          <button type="button" class="cc-icon-btn" data-view-jump="srp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 22h20"/><path d="M6 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14"/></svg>New Projects</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="cc-sec">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 style="font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-0.025em;">Curated Illustrative Properties</h2>
+            <p style="font-size:14px;color:var(--muted-ink);">Image-first 3:2 framing with calm typographic restraint (note: hides secondary floor/lister details until click).</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-slate" data-view-jump="srp">Browse All →</button>
+        </div>
+        <div class="cc-grid-3" id="ccHomeCards"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: SEARCH RESULTS (VISUAL EDITORIAL GRID + COMPACT PILL FILTERS) -->
+  <div id="view-srp" hidden>
+    <div style="background:var(--ivory);border-bottom:1px solid var(--soft-gray);padding:16px 0;">
+      <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn btn-sm btn-primary" data-ccat="ALL">All (6)</button>
+          <button type="button" class="btn btn-sm btn-outline" data-ccat="Residential">Residential</button>
+          <button type="button" class="btn btn-sm btn-outline" data-ccat="Commercial">Commercial</button>
+          <button type="button" class="btn btn-sm btn-outline" data-ccat="Plots & Land">Plots &amp; Land</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-slate">All Filters (Slide Drawer)</button>
+      </div>
+    </div>
+    <div class="container cc-sec">
+      <div class="cc-grid-3" id="ccSrpGrid"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PROPERTY DETAILS (EDITORIAL PROGRESSIVE DISCLOSURE) -->
+  <div id="view-pdp" hidden>
+    <div class="container">
+      <div class="cc-masthead">
+        <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Residence Masthead" />
+        <span class="trust-pill">✓ RERA Recorded · Illustrative</span>
+      </div>
+      <div class="cc-pdp-split">
+        <div>
+          <p class="cc-eyebrow">Whitefield, Bengaluru · For Sale</p>
+          <h1 style="font-family:var(--font-display);font-size:32px;font-weight:800;letter-spacing:-0.025em;">3 BHK Lake-View Residence, Whitefield</h1>
+          <div style="display:flex;align-items:baseline;gap:12px;margin:10px 0 20px;">
+            <span class="cc-card-price tnum" style="font-size:30px;">₹2.48 Cr</span>
+            <span style="font-size:14px;color:var(--muted-ink);" class="tnum">1,185 sq.ft. Carpet · 3 BHK · Ready to Move</span>
+          </div>
+          <p style="font-size:15px;color:var(--muted-ink);line-height:1.72;margin-bottom:20px;">Concept C adopts editorial storytelling and collapses technical specifications into progressive disclosures. Visually serene for residential browsing, though serious Indian buyers require more clicks to verify floor level, orientation, and RERA metadata.</p>
+
+          <details class="cc-acc" open>
+            <summary>Key Areas &amp; Layout <span>▾</span></summary>
+            <div class="cc-acc-body">Carpet Area: 1,185 sq.ft. · Super Area: 1,600 sq.ft. · 3 Bedrooms, 3 Bathrooms, 2 Balconies.</div>
+          </details>
+          <details class="cc-acc">
+            <summary>Building, Floor &amp; Orientation <span>▾</span></summary>
+            <div class="cc-acc-body">Floor 9 of 24 · North-East Facing · Semi-Furnished · 2 Covered Parking Bays.</div>
+          </details>
+          <details class="cc-acc">
+            <summary>RERA &amp; Financial Estimates <span>▾</span></summary>
+            <div class="cc-acc-body">RERA Recorded · Rate ₹15,500/sq.ft. · Est. EMI ₹1.72 L/mo (Illustrative).</div>
+          </details>
+        </div>
+
+        <aside style="background:var(--ivory);border:1px solid var(--soft-gray);border-radius:18px;padding:24px;">
+          <h3 style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:6px;">Connect with Direct Owner</h3>
+          <p style="font-size:13px;color:var(--muted-ink);margin-bottom:16px;">Private enquiry — zero spam sharing.</p>
+          <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;">Enquire About This Property</button>
+          <button type="button" class="btn btn-outline-slate" style="width:100%;">Book a Viewing</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <footer class="p25-footer">
+    <div class="container">
+      <div class="footer-grid" id="ccFooter"></div>
+      <div class="footer-bottom">
+        <span>© 2026 property25 · Concept C Visual Study (Illustrative Prototype Data)</span>
+        <span>Locked Palette: #6B0F29 · #2F4A64 · #D5D9DD · #F8F4EA · #1E2936</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { PROPERTIES, FOOTER_COLUMNS } from "./shared-fixtures.js";
+
+    const renderCard = (p) => `
+      <article class="cc-card">
+        <a href="#pdp" class="cc-media" data-view-jump="pdp">
+          <img src="${p.images[0]}" alt="${p.title}" loading="lazy" />
+          <span class="trust-pill ${p.rera ? '' : 'slate'}">${p.badge}</span>
+          <button type="button" class="heart-btn" aria-label="Save ${p.title}" aria-pressed="false" onclick="event.stopPropagation();event.preventDefault();">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+        </a>
+        <div>
+          <div class="cc-card-meta">
+            <a href="#pdp" class="cc-card-title" data-view-jump="pdp">${p.title}</a>
+          </div>
+          <div class="cc-card-sub">${p.location}</div>
+          <div class="cc-card-sub">${p.specs4[0].val} · ${p.specs4[1].val}</div>
+          <div class="cc-card-price tnum">${p.priceDisplay} <span style="font-size:12.5px;font-weight:500;color:var(--muted-ink);">${p.rateDisplay}</span></div>
+        </div>
+      </article>
+    `;
+
+    document.getElementById("ccHomeCards").innerHTML = PROPERTIES.map(renderCard).join("");
+    function renderSrp(cat = "ALL") {
+      const list = PROPERTIES.filter(p => cat === "ALL" || p.category === cat);
+      document.getElementById("ccSrpGrid").innerHTML = list.map(renderCard).join("");
+      bindJumps();
+    }
+    renderSrp();
+
+    document.querySelectorAll("[data-ccat]").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-ccat]").forEach(b => {
+        b.className = b === btn ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline";
+      });
+      renderSrp(btn.dataset.ccat);
+    }));
+
+    document.getElementById("ccFooter").innerHTML = `
+      <div class="footer-brand-col">
+        <div class="p25-brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" /><span class="p25-wordmark inverse">property<span>25</span></span></div>
+        <p style="font-size:13px;margin-top:12px;color:rgba(255,255,255,0.75);max-width:280px;">Discover residential and commercial properties across India with structured specifications and direct advertiser contact.</p>
+      </div>
+      ${FOOTER_COLUMNS.map(col => `<div class="footer-col"><h3>${col.title}</h3><ul>${col.links.map(l => `<li><a href="#">${l}</a></li>`).join("")}</ul></div>`).join("")}
+    `;
+
+    function setView(v) {
+      ["home", "srp", "pdp"].forEach(id => { document.getElementById("view-" + id).hidden = id !== v; });
+      document.querySelectorAll("[data-view-tab]").forEach(b => b.classList.toggle("active", b.dataset.viewTab === v));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    function bindJumps() {
+      document.querySelectorAll("[data-view-jump]").forEach(el => {
+        el.onclick = (e) => { e.preventDefault(); setView(el.dataset.viewJump); };
+      });
+    }
+    document.querySelectorAll("[data-view-tab]").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.viewTab)));
+    bindJumps();
+    const initial = new URLSearchParams(location.search).get("view");
+    if (["home", "srp", "pdp"].includes(initial)) setView(initial);
+  </script>
+</body>
+</html>

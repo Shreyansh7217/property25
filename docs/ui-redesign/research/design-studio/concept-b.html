@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept B — International Commercial Marketplace | Property25 Design Studio</title>
+  <link rel="stylesheet" href="./studio-base.css" />
+  <style>
+    /* CONCEPT B: International Commercial Marketplace (Property Finder / Zillow / Bayut maturity)
+       Single-row 68px white sticky header, 440px daylight architectural hero + detached floating intent rail + 2-layer omnibox,
+       Layout B top filter ribbon + horizontal carousel cards + live split-map, 1+2 Bento PDP + Grouped Commercial Summary */
+    .cb-header {
+      position: sticky; top: 0; z-index: 35;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--soft-gray);
+    }
+    .cb-header-inner {
+      min-height: 68px; display: flex; align-items: center; gap: 18px;
+    }
+    .cb-nav { display: flex; align-items: center; gap: 4px; }
+    .cb-nav-link {
+      min-height: 42px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      color: var(--deep-slate); display: inline-flex; align-items: center;
+    }
+    .cb-nav-link:hover, .cb-nav-link.active { background: var(--surface-subtle); color: var(--burgundy); }
+    .cb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+    /* Hero B: Full-Bleed Daylight Architectural Photography + Detached Intent Rail + 2-Layer Search */
+    .cb-hero {
+      position: relative; background: var(--deep-slate); color: #FFFFFF;
+      min-height: 430px; display: flex; align-items: center; padding: 44px 0 48px;
+    }
+    .cb-hero-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .cb-hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 44%; }
+    .cb-hero-bg::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(30,41,54,0.48) 0%, rgba(30,41,54,0.78) 100%);
+    }
+    .cb-hero-content { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; text-align: center; }
+    .cb-hero-h1 {
+      font-family: var(--font-display); font-size: clamp(28px, 3.8vw, 48px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1;
+    }
+    .cb-hero-sub { margin: 10px auto 22px; max-width: 600px; font-size: 15.5px; color: rgba(255,255,255,0.92); }
+    .cb-intent-rail {
+      display: inline-flex; gap: 4px; background: rgba(255,255,255,0.97);
+      padding: 5px; border-radius: 999px; box-shadow: var(--shadow-sm); margin-bottom: 12px;
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .cb-intent-btn {
+      min-height: 40px; padding: 0 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+      color: var(--deep-slate); white-space: nowrap;
+    }
+    .cb-intent-btn.active { background: var(--burgundy); color: #FFFFFF; }
+    .cb-search-card {
+      background: #FFFFFF; color: var(--deep-slate); border-radius: 16px;
+      padding: 14px; box-shadow: var(--shadow-lg); text-align: left;
+    }
+    .cb-omni-row {
+      display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--soft-gray);
+      border-radius: 12px; padding: 6px 6px 6px 14px;
+    }
+    .cb-omni-row:focus-within { border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(107,15,41,0.14); }
+    .cb-omni-row input { flex: 1; min-width: 140px; min-height: 42px; border: none; outline: none; font-size: 15px; }
+    .cb-filter-row {
+      margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .cb-pop-pill {
+      min-height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--soft-gray);
+      font-size: 13px; font-weight: 600; color: var(--deep-slate); background: #FFFFFF;
+    }
+    .cb-pop-pill:hover { border-color: var(--slate-blue); background: var(--slate-blue-tint); }
+
+    /* Concept B Structured Commercial Sections */
+    .cb-sec { padding: 48px 0; }
+    .cb-sec.warm { background: var(--ivory); border-block: 1px solid var(--soft-gray); }
+    .cb-sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+    .cb-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--slate-blue); margin-bottom: 4px; }
+    .cb-sec-head h2 { font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.025em; }
+
+    .cb-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .cb-card {
+      background: #FFFFFF; border: 1px solid var(--soft-gray); border-radius: 14px; overflow: hidden;
+      display: flex; flex-direction: column; transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+    }
+    .cb-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .cb-media { position: relative; aspect-ratio: 16/10; background: var(--surface-subtle); overflow: hidden; }
+    .cb-media img { width: 100%; height: 100%; object-fit: cover; }
+    .cb-body { padding: 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .cb-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-blue); }
+    .cb-price { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--deep-slate); }
+    .cb-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .cb-loc { font-size: 13px; color: var(--muted-ink); }
+    .cb-specs-inline {
+      margin-top: 6px; padding-top: 10px; border-top: 1px solid #EAEDF0;
+      display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; font-weight: 600;
+    }
+    .cb-foot {
+      padding: 12px 16px; border-top: 1px solid #EAEDF0; background: #FAFBFD;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Concept B SRP: Layout B — Compact Top Filter Ribbon + Horizontal Cards + Split Map */
+    .cb-ribbon {
+      position: sticky; top: 68px; z-index: 25; background: #FFFFFF; border-bottom: 1px solid var(--soft-gray);
+      padding: 12px 0;
+    }
+    .cb-ribbon-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cb-srp-split { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; padding: 22px 0 48px; align-items: start; }
+    .cb-horiz-card {
+      background: #FFFFFF; border: 1px solid var(--soft-gray); border-radius: 14px; overflow: hidden;
+      display: grid; grid-template-columns: 300px minmax(0, 1fr); margin-bottom: 16px; box-shadow: var(--shadow-xs);
+    }
+    .cb-horiz-card.active-pin { border-color: var(--burgundy); box-shadow: 0 0 0 2px rgba(107,15,41,0.16); }
+    .cb-map-pane {
+      position: sticky; top: 144px; height: 560px; border-radius: 14px;
+      border: 1px solid var(--soft-gray);
+      background:
+        radial-gradient(circle at 30% 35%, rgba(47,74,100,0.08), transparent 40%),
+        linear-gradient(90deg, rgba(213,217,221,0.45) 1px, transparent 1px) 0 0 / 34px 34px,
+        linear-gradient(rgba(213,217,221,0.45) 1px, transparent 1px) 0 0 / 34px 34px,
+        #F3F6F9;
+      overflow: hidden;
+    }
+    .cb-pin {
+      position: absolute; transform: translate(-50%, -50%); min-height: 32px; padding: 0 11px;
+      border-radius: 999px; background: #FFFFFF; color: var(--deep-slate); border: 1.5px solid var(--slate-blue);
+      font-size: 12px; font-weight: 800; box-shadow: var(--shadow-sm);
+    }
+    .cb-pin.active, .cb-pin:hover { background: var(--burgundy); border-color: var(--burgundy); color: #FFFFFF; z-index: 4; }
+
+    /* Concept B PDP: 1+2 Bento Gallery + Grouped Commercial Summary + Sticky Advertiser Sidebar */
+    .cb-bento { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; border-radius: 16px; overflow: hidden; margin-bottom: 24px; }
+    .cb-bento img { width: 100%; height: 100%; object-fit: cover; }
+    .cb-pdp-cols { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 28px; align-items: start; }
+    .cb-facts-4 {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+      background: var(--ivory); border: 1px solid var(--soft-gray); border-radius: 14px; padding: 16px; margin: 18px 0;
+    }
+    .cb-facts-4 span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted-ink); }
+    .cb-facts-4 strong { font-size: 14.5px; font-weight: 800; color: var(--deep-slate); }
+
+    @media (max-width: 1024px) {
+      .cb-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cb-srp-split, .cb-pdp-cols { grid-template-columns: 1fr; }
+      .cb-map-pane { position: static; height: 320px; }
+      .cb-horiz-card { grid-template-columns: 1fr; }
+      .cb-facts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .cb-nav, .cb-hide-sm { display: none !important; }
+      .cb-header-inner { min-height: 60px; gap: 10px; }
+      .cb-grid-3, .cb-bento { grid-template-columns: 1fr; }
+      .cb-omni-row { flex-direction: column; align-items: stretch; padding: 8px; }
+      .cb-hero { min-height: auto; padding: 28px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-bar">
+    <div class="studio-bar-inner">
+      <div class="studio-pills">
+        <a href="./index.html" class="studio-pill">← Studio Hub</a>
+        <a href="./concept-a.html" class="studio-pill">Concept A · Modern Indian</a>
+        <a href="./concept-b.html" class="studio-pill active">Concept B · Intl Commercial</a>
+        <a href="./concept-c.html" class="studio-pill">Concept C · Signature P25</a>
+        <a href="./recommended/index.html" class="studio-pill rec">Recommended Final →</a>
+      </div>
+      <div class="studio-pills" role="tablist" aria-label="Concept B screen views">
+        <button type="button" class="studio-pill active" data-view-tab="home">Homepage</button>
+        <button type="button" class="studio-pill" data-view-tab="srp">Search Results (Split-Map)</button>
+        <button type="button" class="studio-pill" data-view-tab="pdp">Property Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concept B Header: 68px Single-Row Commercial Sticky -->
+  <header class="cb-header">
+    <div class="container cb-header-inner">
+      <a href="#home" class="p25-brand" data-view-jump="home">
+        <img src="../../../../public/branding/property25-mark.png" alt="property25" />
+        <span class="p25-wordmark">property<span>25</span></span>
+      </a>
+      <nav class="cb-nav" aria-label="Primary navigation">
+        <a href="#srp" class="cb-nav-link active" data-view-jump="srp">Buy</a>
+        <a href="#srp" class="cb-nav-link" data-view-jump="srp">Rent</a>
+        <a href="#srp" class="cb-nav-link" data-view-jump="srp">Commercial</a>
+        <a href="#srp" class="cb-nav-link" data-view-jump="srp">New Projects</a>
+        <a href="#home" class="cb-nav-link" data-view-jump="home">Explore</a>
+      </nav>
+      <div class="cb-right">
+        <button type="button" class="btn btn-sm btn-outline cb-hide-sm">Bengaluru ▾</button>
+        <button type="button" class="btn btn-sm btn-outline cb-hide-sm">Saved (1)</button>
+        <button type="button" class="btn btn-sm btn-primary">+ Post Property</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOMEPAGE -->
+  <div id="view-home">
+    <section class="cb-hero">
+      <div class="cb-hero-bg"><img src="../../../../public/images/marketplace-hero.jpg" alt="Contemporary residential architecture" /></div>
+      <div class="container cb-hero-content">
+        <h1 class="cb-hero-h1">Find your next property with clarity.</h1>
+        <p class="cb-hero-sub">Residential homes, commercial spaces, new projects, and freehold plots across India — with structured specs and direct advertiser contact.</p>
+        <div class="cb-intent-rail" role="tablist">
+          <button type="button" class="cb-intent-btn active">Buy</button>
+          <button type="button" class="cb-intent-btn">Rent</button>
+          <button type="button" class="cb-intent-btn">New Projects</button>
+          <button type="button" class="cb-intent-btn">Commercial</button>
+          <button type="button" class="cb-intent-btn">PG / Co-living</button>
+          <button type="button" class="cb-intent-btn">Plots / Land</button>
+        </div>
+        <div class="cb-search-card">
+          <div class="cb-omni-row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted-ink);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" placeholder="Search city, locality, society, or project (e.g. Whitefield, Worli)..." aria-label="Search location" />
+            <button type="button" class="btn btn-primary" data-view-jump="srp">Search Properties</button>
+          </div>
+          <div class="cb-filter-row">
+            <button type="button" class="cb-pop-pill">Property Type ▾</button>
+            <button type="button" class="cb-pop-pill">Budget (₹) ▾</button>
+            <button type="button" class="cb-pop-pill">BHK ▾</button>
+            <button type="button" class="cb-pop-pill">Possession ▾</button>
+            <button type="button" class="btn btn-sm btn-secondary" style="margin-left:auto;" data-view-jump="srp">Explore on Map</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cb-sec">
+      <div class="container">
+        <div class="cb-sec-head">
+          <div>
+            <p class="cb-eyebrow">Featured Inventory · Illustrative Fixtures</p>
+            <h2>Verified Homes, Offices &amp; Plots</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-slate" data-view-jump="srp">Explore All Listings →</button>
+        </div>
+        <div class="cb-grid-3" id="cbHomeCards"></div>
+      </div>
+    </section>
+
+    <section class="cb-sec warm">
+      <div class="container">
+        <div class="cb-sec-head">
+          <div>
+            <p class="cb-eyebrow">New Developments</p>
+            <h2>Featured Residential Projects</h2>
+          </div>
+        </div>
+        <div class="cb-grid-3" id="cbProjects"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: SEARCH RESULTS (LAYOUT B — TOP FILTER RIBBON + HORIZONTAL CARDS + LIVE SPLIT MAP) -->
+  <div id="view-srp" hidden>
+    <div class="cb-ribbon">
+      <div class="container-wide cb-ribbon-inner">
+        <input type="text" placeholder="Filter by locality..." style="min-height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:9px;min-width:210px;font-size:13.5px;" aria-label="Filter locality" />
+        <button type="button" class="cb-pop-pill" data-bcat="ALL" style="background:var(--burgundy);color:#FFFFFF;border-color:var(--burgundy);">All Categories</button>
+        <button type="button" class="cb-pop-pill" data-bcat="Residential">Residential</button>
+        <button type="button" class="cb-pop-pill" data-bcat="Commercial">Commercial</button>
+        <button type="button" class="cb-pop-pill" data-bcat="Plots & Land">Plots &amp; Land</button>
+        <button type="button" class="cb-pop-pill">Budget ₹ ▾</button>
+        <span style="margin-left:auto;font-size:13px;font-weight:700;color:var(--slate-blue);" class="tnum" id="cbSrpCount">6 illustrative results</span>
+      </div>
+    </div>
+
+    <div class="container-wide">
+      <div class="cb-srp-split">
+        <div id="cbHorizList"></div>
+        <div class="cb-map-pane" id="cbMapPane" aria-label="Interactive illustrative map sync">
+          <div style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.95);border:1px solid var(--soft-gray);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;color:var(--slate-blue);">Leaflet Split-Map Sync · Hover cards ↔ pins</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PROPERTY DETAILS (1+2 BENTO GALLERY + GROUPED COMMERCIAL SUMMARY) -->
+  <div id="view-pdp" hidden>
+    <div class="container" style="padding-top:24px;padding-bottom:48px;">
+      <div style="font-size:12.5px;color:var(--slate-blue);font-weight:700;margin-bottom:10px;">Home / Bengaluru / Whitefield / 3 BHK Lake-View Residence</div>
+      <div class="cb-bento">
+        <div style="position:relative;height:380px;overflow:hidden;">
+          <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Elevation" />
+          <span class="trust-pill">✓ RERA Recorded</span>
+        </div>
+        <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;height:380px;min-height:0;">
+          <div style="min-height:0;overflow:hidden;"><img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Living Room Interior" /></div>
+          <div style="position:relative;min-height:0;overflow:hidden;">
+            <img src="../../../../public/images/properties/sobha-dream-acres.jpg" alt="Landscape View" />
+            <span style="position:absolute;bottom:12px;right:12px;background:rgba(30,41,54,0.88);color:#FFFFFF;font-size:12px;font-weight:700;padding:7px 14px;border-radius:8px;">View All 4 Photos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cb-pdp-cols">
+        <div>
+          <span style="font-size:11.5px;font-weight:800;color:var(--slate-blue);text-transform:uppercase;letter-spacing:0.08em;">For Sale · Residential Apartment · Ready to Move</span>
+          <h1 style="font-family:var(--font-display);font-size:30px;font-weight:800;letter-spacing:-0.025em;margin-top:4px;">3 BHK Lake-View Residence, Whitefield</h1>
+          <p style="font-size:14px;color:var(--muted-ink);margin-top:4px;">ITPL Main Road, Whitefield, Bengaluru · Illustrative Sample Fixture</p>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding-bottom:16px;border-bottom:1px solid var(--soft-gray);">
+            <span class="cb-price tnum" style="font-size:30px;">₹2.48 Cr</span>
+            <span style="font-size:13.5px;color:var(--muted-ink);" class="tnum">₹15,500 / sq.ft.</span>
+            <span style="padding:5px 12px;border-radius:8px;background:var(--slate-blue-tint);color:var(--slate-blue);font-size:12.5px;font-weight:700;">Est. EMI ₹1.72 L/mo →</span>
+            <span style="padding:5px 12px;border-radius:8px;background:var(--ivory);border:1px solid var(--soft-gray);color:var(--deep-slate);font-size:12.5px;font-weight:700;">Stamp Duty Estimator →</span>
+          </div>
+
+          <div class="cb-facts-4">
+            <div><span>Carpet Area</span><strong>1,185 sq.ft.</strong></div>
+            <div><span>Configuration</span><strong>3 BHK · 3 Baths</strong></div>
+            <div><span>Floor &amp; Facing</span><strong>9 of 24 · North-East</strong></div>
+            <div><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+          </div>
+
+          <h2 style="font-family:var(--font-display);font-size:19px;font-weight:800;margin-bottom:8px;">Property Overview</h2>
+          <p style="font-size:14.5px;color:var(--muted-ink);line-height:1.68;">Concept B separates high-priority decision metrics (price, EMI, carpet area, configuration, floor/facing) from detailed technical disclosures below the fold — giving buyers immediate international-grade scanning clarity without crowding the top screen.</p>
+        </div>
+
+        <aside style="position:sticky;top:88px;background:#FFFFFF;border:1px solid var(--soft-gray);border-radius:16px;padding:22px;box-shadow:var(--shadow-sm);">
+          <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--soft-gray);margin-bottom:14px;">
+            <div style="width:44px;height:44px;border-radius:50%;background:var(--slate-blue-tint);color:var(--slate-blue);display:flex;align-items:center;justify-content:center;font-weight:800;">DO</div>
+            <div><strong style="display:block;font-size:15px;">Direct Owner</strong><span style="font-size:12px;color:var(--muted-ink);">Privacy-protected advertiser contact</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn btn-primary" style="width:100%;">Send Enquiry</button>
+            <button type="button" class="btn btn-outline-slate" style="width:100%;">Schedule Site Visit</button>
+            <button type="button" class="btn btn-outline" style="width:100%;">Save to Shortlist</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <footer class="p25-footer">
+    <div class="container">
+      <div class="footer-grid" id="cbFooter"></div>
+      <div class="footer-bottom">
+        <span>© 2026 property25 · Concept B Visual Study (Illustrative Prototype Data)</span>
+        <span>Locked Palette: #6B0F29 · #2F4A64 · #D5D9DD · #F8F4EA · #1E2936</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { PROPERTIES, PROJECTS, FOOTER_COLUMNS } from "./shared-fixtures.js";
+
+    document.getElementById("cbHomeCards").innerHTML = PROPERTIES.slice(0, 6).map(p => `
+      <article class="cb-card">
+        <div class="cb-media">
+          <img src="${p.images[0]}" alt="${p.title}" loading="lazy" />
+          <span class="trust-pill ${p.rera ? '' : 'slate'}">${p.badge}</span>
+          <button type="button" class="heart-btn" aria-label="Save ${p.title}" aria-pressed="false">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+        </div>
+        <div class="cb-body">
+          <div class="cb-meta"><span>${p.category} · ${p.subType}</span><span style="color:var(--muted-ink);text-transform:none;">${p.possession}</span></div>
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;"><span class="cb-price tnum">${p.priceDisplay}</span><span style="font-size:12px;color:var(--muted-ink);" class="tnum">${p.rateDisplay}</span></div>
+          <h3 class="cb-title">${p.title}</h3>
+          <p class="cb-loc">${p.location}</p>
+          <div class="cb-specs-inline">${p.specs4.slice(0,3).map(s => `<span>${s.val}</span>`).join("<span>·</span>")}</div>
+        </div>
+        <div class="cb-foot">
+          <span style="font-size:12.5px;font-weight:700;">${p.listerType}</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm btn-outline-slate" data-view-jump="pdp">Contact</button>
+            <button type="button" class="btn btn-sm btn-primary" data-view-jump="pdp">Details</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    document.getElementById("cbProjects").innerHTML = PROJECTS.map(pr => `
+      <article class="cb-card">
+        <div class="cb-media">
+          <img src="${pr.image}" alt="${pr.name}" loading="lazy" />
+          <span class="trust-pill slate">${pr.badge}</span>
+        </div>
+        <div class="cb-body">
+          <div class="cb-meta"><span>New Project</span><span style="color:var(--muted-ink);text-transform:none;">${pr.status}</span></div>
+          <span class="cb-price tnum">${pr.priceRange}</span>
+          <h3 class="cb-title">${pr.name}</h3>
+          <p class="cb-loc">${pr.location} · ${pr.builder}</p>
+          <div class="cb-specs-inline"><span>${pr.configs}</span><span>·</span><span>${pr.scale}</span></div>
+        </div>
+        <div class="cb-foot">
+          <span style="font-size:12px;color:var(--muted-ink);font-weight:600;">Project Sample</span>
+          <button type="button" class="btn btn-sm btn-primary" data-view-jump="pdp">Explore Project →</button>
+        </div>
+      </article>
+    `).join("");
+
+    let bCat = "ALL";
+    function renderSrp() {
+      const list = PROPERTIES.filter(p => bCat === "ALL" || p.category === bCat);
+      document.getElementById("cbSrpCount").textContent = `${list.length} illustrative results`;
+      document.getElementById("cbHorizList").innerHTML = list.map(p => `
+        <article class="cb-horiz-card" data-card-id="${p.id}">
+          <div class="cb-media" style="aspect-ratio:auto;min-height:210px;">
+            <img src="${p.images[0]}" alt="${p.title}" />
+            <span class="trust-pill ${p.rera ? '' : 'slate'}">${p.badge}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="cb-body">
+              <div class="cb-meta"><span>${p.category} · ${p.subType}</span><span style="color:var(--muted-ink);text-transform:none;">${p.postedAgo}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+                <h3 class="cb-title" style="font-size:17px;">${p.title}</h3>
+                <span class="cb-price tnum">${p.priceDisplay}</span>
+              </div>
+              <p class="cb-loc">${p.location}</p>
+              <div class="cb-specs-inline">${p.specs4.map(s => `<span><strong>${s.val}</strong></span>`).join("<span>·</span>")}</div>
+            </div>
+            <div class="cb-foot">
+              <span style="font-size:12.5px;font-weight:700;color:var(--slate-blue);">${p.listerType}</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-sm btn-outline-slate" data-view-jump="pdp">Enquire</button>
+                <button type="button" class="btn btn-sm btn-primary" data-view-jump="pdp">View Details →</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      const mapPane = document.getElementById("cbMapPane");
+      mapPane.querySelectorAll(".cb-pin").forEach(n => n.remove());
+      list.forEach(p => {
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "cb-pin tnum";
+        pin.style.left = p.pinX + "%";
+        pin.style.top = p.pinY + "%";
+        pin.textContent = p.priceDisplay;
+        pin.dataset.pinId = p.id;
+        mapPane.appendChild(pin);
+      });
+      document.querySelectorAll(".cb-horiz-card").forEach(card => {
+        card.addEventListener("mouseenter", () => {
+          document.querySelectorAll(".cb-pin").forEach(pin => pin.classList.toggle("active", pin.dataset.pinId === card.dataset.cardId));
+        });
+      });
+      bindJumps();
+    }
+    renderSrp();
+
+    document.querySelectorAll("[data-bcat]").forEach(btn => btn.addEventListener("click", () => {
+      bCat = btn.dataset.bcat;
+      document.querySelectorAll("[data-bcat]").forEach(b => {
+        const on = b === btn;
+        b.style.background = on ? "var(--burgundy)" : "#FFFFFF";
+        b.style.color = on ? "#FFFFFF" : "var(--deep-slate)";
+        b.style.borderColor = on ? "var(--burgundy)" : "var(--soft-gray)";
+      });
+      renderSrp();
+    }));
+
+    document.getElementById("cbFooter").innerHTML = `
+      <div class="footer-brand-col">
+        <div class="p25-brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" /><span class="p25-wordmark inverse">property<span>25</span></span></div>
+        <p style="font-size:13px;margin-top:12px;color:rgba(255,255,255,0.75);max-width:280px;">Discover residential and commercial properties across India with structured specifications and direct advertiser contact.</p>
+      </div>
+      ${FOOTER_COLUMNS.map(col => `<div class="footer-col"><h3>${col.title}</h3><ul>${col.links.map(l => `<li><a href="#">${l}</a></li>`).join("")}</ul></div>`).join("")}
+    `;
+
+    function setView(v) {
+      ["home", "srp", "pdp"].forEach(id => { document.getElementById("view-" + id).hidden = id !== v; });
+      document.querySelectorAll("[data-view-tab]").forEach(b => b.classList.toggle("active", b.dataset.viewTab === v));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    function bindJumps() {
+      document.querySelectorAll("[data-view-jump]").forEach(el => {
+        el.onclick = (e) => { e.preventDefault(); setView(el.dataset.viewJump); };
+      });
+    }
+    document.querySelectorAll("[data-view-tab]").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.viewTab)));
+    bindJumps();
+    const initial = new URLSearchParams(location.search).get("view");
+    if (["home", "srp", "pdp"].includes(initial)) setView(initial);
+  </script>
+</body>
+</html>

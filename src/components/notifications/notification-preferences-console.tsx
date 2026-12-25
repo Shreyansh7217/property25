@@ -2,365 +2,492 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Clock3,
+  Globe2,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  AccountSettingsLayout,
+  SettingsSaveBar,
+  SettingsSection,
+  type AccountSettingsSectionKey,
+} from "@/components/account/account-settings-primitives";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 import type {
   NotificationPreferenceUpdateInput,
   NotificationsCmsConfigInput,
 } from "@/validations/notifications";
 
+interface Props {
+  initialPreferences: NotificationPreferenceUpdateInput & {
+    securityAlerts: boolean;
+  };
+  cmsConfig: NotificationsCmsConfigInput;
+  onSelectSection?: (section: AccountSettingsSectionKey) => void;
+}
+
+type BoolPrefKey = keyof {
+  [K in keyof NotificationPreferenceUpdateInput as NonNullable<
+    NotificationPreferenceUpdateInput[K]
+  > extends boolean
+    ? K
+    : never]: true;
+};
+
+interface MatrixRow {
+  title: string;
+  description: string;
+  inAppKey?: BoolPrefKey;
+  emailKey?: BoolPrefKey;
+  smsKey?: BoolPrefKey;
+  whatsappKey?: BoolPrefKey;
+}
+
+const MATRIX_ROWS: MatrixRow[] = [
+  {
+    title: "Property Listing Activity",
+    description:
+      "Submission receipts, approvals, rejections, publication & expiry alerts.",
+    inAppKey: "inAppProperties",
+    emailKey: "emailProperties",
+    smsKey: "smsProperties",
+    whatsappKey: "whatsappProperties",
+  },
+  {
+    title: "Enquiries & Leads",
+    description:
+      "New property enquiries, buyer callbacks, and broker lead assignments.",
+    inAppKey: "inAppEnquiriesLeads",
+    emailKey: "emailEnquiries",
+    smsKey: "smsEnquiriesLeads",
+    whatsappKey: "whatsappEnquiriesLeads",
+  },
+  {
+    title: "Site Visits & Appointments",
+    description:
+      "Visit scheduling, owner/broker confirmations, reschedules, and cancellations.",
+    inAppKey: "inAppSiteVisits",
+    emailKey: "emailSiteVisits",
+    smsKey: "smsSiteVisits",
+    whatsappKey: "whatsappSiteVisits",
+  },
+  {
+    title: "Follow-Ups & Reminders",
+    description: "Scheduled broker/owner follow-up tasks and CRM reminders.",
+    inAppKey: "inAppFollowUps",
+    emailKey: "emailFollowUps",
+    smsKey: "smsFollowUps",
+    whatsappKey: "whatsappFollowUps",
+  },
+  {
+    title: "Saved Searches & Property Alerts",
+    description: "New listings and price drops matching your saved searches.",
+    inAppKey: "inAppSavedSearches",
+    emailKey: "emailSavedSearches",
+    smsKey: "smsSavedSearches",
+    whatsappKey: "whatsappSavedSearches",
+  },
+  {
+    title: "Support & Dispute Tickets",
+    description:
+      "Replies and resolution status updates on your support tickets.",
+    inAppKey: "inAppSupport",
+    emailKey: "emailSupport",
+  },
+  {
+    title: "Agency & Team Operations",
+    description: "Broker agency invites, role changes, and team assignments.",
+    inAppKey: "inAppAgency",
+    emailKey: "emailAgency",
+  },
+];
+
 export function NotificationPreferencesConsole({
   initialPreferences,
   cmsConfig,
-}: {
-  initialPreferences: NotificationPreferenceUpdateInput;
-  cmsConfig: NotificationsCmsConfigInput;
-}) {
-  const [prefs, setPrefs] = React.useState<NotificationPreferenceUpdateInput>(initialPreferences);
+  onSelectSection,
+}: Props) {
+  const [savedPrefs, setSavedPrefs] = React.useState(initialPreferences);
+  const [prefs, setPrefs] = React.useState(initialPreferences);
   const [busy, setBusy] = React.useState(false);
-  const [notice, setNotice] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const [feedback, setFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
-  function toggleBool(key: keyof NotificationPreferenceUpdateInput) {
-    setPrefs((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
+  const isDirty = React.useMemo(
+    () => JSON.stringify(prefs) !== JSON.stringify(savedPrefs),
+    [prefs, savedPrefs]
+  );
+
+  function setBool(key: BoolPrefKey, checked: boolean) {
+    setPrefs((prev) => ({ ...prev, [key]: checked }));
+    if (feedback) setFeedback(null);
+  }
+
+  function handleDiscard() {
+    setPrefs(savedPrefs);
+    setFeedback(null);
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
-    setNotice(null);
-    setError(null);
+    setFeedback(null);
     try {
       const res = await fetch("/api/notifications/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(prefs),
+        body: JSON.stringify({
+          emailEnquiries: prefs.emailEnquiries,
+          emailSavedSearches: prefs.emailSavedSearches,
+          productUpdates: prefs.productUpdates,
+          inAppProperties: prefs.inAppProperties,
+          emailProperties: prefs.emailProperties,
+          smsProperties: prefs.smsProperties,
+          whatsappProperties: prefs.whatsappProperties,
+          inAppEnquiriesLeads: prefs.inAppEnquiriesLeads,
+          smsEnquiriesLeads: prefs.smsEnquiriesLeads,
+          whatsappEnquiriesLeads: prefs.whatsappEnquiriesLeads,
+          inAppSiteVisits: prefs.inAppSiteVisits,
+          emailSiteVisits: prefs.emailSiteVisits,
+          smsSiteVisits: prefs.smsSiteVisits,
+          whatsappSiteVisits: prefs.whatsappSiteVisits,
+          inAppFollowUps: prefs.inAppFollowUps,
+          emailFollowUps: prefs.emailFollowUps,
+          smsFollowUps: prefs.smsFollowUps,
+          whatsappFollowUps: prefs.whatsappFollowUps,
+          inAppSavedSearches: prefs.inAppSavedSearches,
+          smsSavedSearches: prefs.smsSavedSearches,
+          whatsappSavedSearches: prefs.whatsappSavedSearches,
+          inAppSupport: prefs.inAppSupport,
+          emailSupport: prefs.emailSupport,
+          inAppAgency: prefs.inAppAgency,
+          emailAgency: prefs.emailAgency,
+          digestFrequency: prefs.digestFrequency,
+          quietHoursEnabled: prefs.quietHoursEnabled,
+          quietHoursStart: prefs.quietHoursStart,
+          quietHoursEnd: prefs.quietHoursEnd,
+          timezone: prefs.timezone,
+          preferredLocale: prefs.preferredLocale,
+          marketingOptIn: prefs.marketingOptIn,
+        }),
       });
-      const json = await res.json();
+      const json = (await res.json()) as {
+        data?: NotificationPreferenceUpdateInput & { securityAlerts: boolean };
+        message?: string;
+      };
       if (!res.ok) {
-        setError(json?.error?.message ?? "Could not save notification preferences.");
-        return;
+        throw new Error(json.message ?? "Could not save preferences.");
       }
-      setPrefs(json.data);
-      setNotice("Your notification & communication preferences have been saved.");
-    } catch {
-      setError("Network error while saving preferences.");
+      const next = json.data ?? prefs;
+      setPrefs(next);
+      setSavedPrefs(next);
+      setFeedback({
+        type: "success",
+        text: "Your notification & communication preferences have been saved.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Failed to save notification preferences.",
+      });
     } finally {
       setBusy(false);
     }
   }
 
-  const rows: Array<{
-    title: string;
-    description: string;
-    inAppKey?: keyof NotificationPreferenceUpdateInput;
-    emailKey?: keyof NotificationPreferenceUpdateInput;
-    smsKey?: keyof NotificationPreferenceUpdateInput;
-    whatsappKey?: keyof NotificationPreferenceUpdateInput;
-  }> = [
-    {
-      title: "Property Listing Activity",
-      description:
-        "Submission confirmations, moderation approvals, requested changes, and listing status updates.",
-      inAppKey: "inAppProperties",
-      emailKey: "emailProperties",
-      smsKey: "smsProperties",
-      whatsappKey: "whatsappProperties",
-    },
-    {
-      title: "Enquiries & Lead Assignments",
-      description:
-        "Buyer enquiries, callback requests, lead assignments, and advertiser responses.",
-      inAppKey: "inAppEnquiriesLeads",
-      emailKey: "emailEnquiries",
-      smsKey: "smsEnquiriesLeads",
-      whatsappKey: "whatsappEnquiriesLeads",
-    },
-    {
-      title: "Site Visits & Appointments",
-      description:
-        "Visit requests, confirmations, rescheduling alerts, and 24-hour / day-of visit reminders.",
-      inAppKey: "inAppSiteVisits",
-      emailKey: "emailSiteVisits",
-      smsKey: "smsSiteVisits",
-      whatsappKey: "whatsappSiteVisits",
-    },
-    {
-      title: "CRM Follow-Up Reminders",
-      description:
-        "Scheduled lead follow-up reminders and overdue task escalations.",
-      inAppKey: "inAppFollowUps",
-      emailKey: "emailFollowUps",
-      smsKey: "smsFollowUps",
-      whatsappKey: "whatsappFollowUps",
-    },
-    {
-      title: "Saved-Search Alerts",
-      description:
-        "Newly published verified properties matching your saved search criteria.",
-      inAppKey: "inAppSavedSearches",
-      emailKey: "emailSavedSearches",
-      smsKey: "smsSavedSearches",
-      whatsappKey: "whatsappSavedSearches",
-    },
-    {
-      title: "Agency & Team Membership",
-      description:
-        "Agency invitations, team membership acceptances, and role updates.",
-      inAppKey: "inAppAgency",
-      emailKey: "emailAgency",
-    },
-    {
-      title: "Support Ticket Updates",
-      description:
-        "Ticket acknowledgements, support desk replies, and resolution notices.",
-      inAppKey: "inAppSupport",
-      emailKey: "emailSupport",
-    },
-  ];
-
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
-            Multi-Channel Communication Controls
-          </span>
-          <h1 className="mt-1 font-heading text-2xl font-bold text-slate-900">
-            Notification Preferences
-          </h1>
-          <p className="mt-1 max-w-2xl text-xs text-slate-600">
-            {cmsConfig.preferencesIntro}
-          </p>
-        </div>
-        <Link
-          href="/dashboard/notifications"
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-        >
-          ← Back to Notification Center
-        </Link>
-      </div>
+    <AccountSettingsLayout
+      activeSection="notifications"
+      title="Notification & Communication Preferences"
+      description={cmsConfig.preferencesIntro}
+      onSelectSection={onSelectSection}
+      headerAction={
+        <Button asChild variant="outline" size="sm">
+          <Link href="/dashboard/notifications">
+            <span>Notification inbox</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </Button>
+      }
+    >
+      <form onSubmit={handleSave} className="space-y-6">
+        {feedback ? (
+          <Alert tone={feedback.type === "success" ? "success" : "error"}>
+            {feedback.text}
+          </Alert>
+        ) : null}
 
-      {notice ? (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900"
-        >
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          <span>{notice}</span>
-        </div>
-      ) : null}
-      {error ? (
-        <div
-          role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800"
-        >
-          {error}
-        </div>
-      ) : null}
-
-      {/* Essential Account Security Banner (Always Active) */}
-      <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-slate-800">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary" aria-hidden="true" />
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-slate-900">
-              Account Security, Verification &amp; Critical Alerts (Mandatory)
+        {/* Mandatory Security Notice */}
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-warm/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-subtle text-primary">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-brand-primary">
-              <Lock className="h-3 w-3" aria-hidden="true" />
-              <span>Always Active</span>
-            </span>
-          </div>
-          <p className="mt-1 text-slate-600">{cmsConfig.essentialNoticeText}</p>
-        </div>
-      </div>
-
-      {/* Category x Channel Matrix */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-            <tr>
-              <th className="px-5 py-3.5">Activity Category</th>
-              <th className="px-4 py-3.5 text-center">In-App</th>
-              <th className="px-4 py-3.5 text-center">Email</th>
-              <th className="px-4 py-3.5 text-center">SMS</th>
-              <th className="px-4 py-3.5 text-center">WhatsApp</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {rows.map((row) => (
-              <tr key={row.title} className="hover:bg-slate-50/60">
-                <td className="px-5 py-4">
-                  <p className="font-bold text-slate-900">{row.title}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">{row.description}</p>
-                </td>
-                <td className="px-4 py-4 text-center">
-                  {row.inAppKey ? (
-                    <input
-                      type="checkbox"
-                      aria-label={`${row.title} In-App`}
-                      checked={Boolean(prefs[row.inAppKey])}
-                      onChange={() => toggleBool(row.inAppKey!)}
-                      className="h-4 w-4 accent-brand-primary"
-                    />
-                  ) : (
-                    <span className="text-slate-300">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-4 text-center">
-                  {row.emailKey ? (
-                    <input
-                      type="checkbox"
-                      aria-label={`${row.title} Email`}
-                      checked={Boolean(prefs[row.emailKey])}
-                      onChange={() => toggleBool(row.emailKey!)}
-                      className="h-4 w-4 accent-brand-primary"
-                    />
-                  ) : (
-                    <span className="text-slate-300">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-4 text-center">
-                  {row.smsKey ? (
-                    <input
-                      type="checkbox"
-                      aria-label={`${row.title} SMS`}
-                      checked={Boolean(prefs[row.smsKey])}
-                      onChange={() => toggleBool(row.smsKey!)}
-                      className="h-4 w-4 accent-brand-primary"
-                    />
-                  ) : (
-                    <span className="text-slate-300">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-4 text-center">
-                  {row.whatsappKey ? (
-                    <input
-                      type="checkbox"
-                      aria-label={`${row.title} WhatsApp`}
-                      checked={Boolean(prefs[row.whatsappKey])}
-                      onChange={() => toggleBool(row.whatsappKey!)}
-                      className="h-4 w-4 accent-brand-primary"
-                    />
-                  ) : (
-                    <span className="text-slate-300">—</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Digest Frequency, Quiet Hours & Marketing Consent */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-heading text-base font-bold text-slate-900">
-            Digest Frequency &amp; Language
-          </h2>
-          <div>
-            <label
-              htmlFor="pref-digest"
-              className="block text-xs font-bold text-slate-700"
-            >
-              Saved-Search Alert Digest Frequency
-            </label>
-            <select
-              id="pref-digest"
-              value={prefs.digestFrequency ?? "DAILY"}
-              onChange={(e) =>
-                setPrefs((p) => ({
-                  ...p,
-                  digestFrequency: e.target.value as NotificationPreferenceUpdateInput["digestFrequency"],
-                }))
-              }
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
-            >
-              <option value="INSTANT">Immediate Alerts</option>
-              <option value="DAILY">Daily Summary Digest</option>
-              <option value="WEEKLY">Weekly Summary Digest</option>
-              <option value="OFF">Paused (Off)</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="pref-locale"
-              className="block text-xs font-bold text-slate-700"
-            >
-              Preferred Communication Language
-            </label>
-            <select
-              id="pref-locale"
-              value={prefs.preferredLocale ?? "en-IN"}
-              onChange={(e) =>
-                setPrefs((p) => ({
-                  ...p,
-                  preferredLocale: e.target.value as "en-IN" | "hi-IN",
-                }))
-              }
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
-            >
-              <option value="en-IN">English (India — en-IN)</option>
-              <option value="hi-IN">Hindi (hi-IN)</option>
-            </select>
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-bold text-foreground">
+                  Account Security, Verification &amp; Legal Alerts
+                </p>
+                <Badge variant="warm" className="text-[11px]">
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  <span>Always Active</span>
+                </Badge>
+              </div>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {cmsConfig.essentialNoticeText}
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-heading text-base font-bold text-slate-900">
-            Quiet Hours &amp; Promotional Consent
-          </h2>
-
-          <label className="flex items-start gap-2.5 text-xs">
-            <input
-              type="checkbox"
-              checked={Boolean(prefs.quietHoursEnabled)}
-              onChange={() => toggleBool("quietHoursEnabled")}
-              className="mt-0.5 h-4 w-4 accent-brand-primary"
-            />
-            <span>
-              <strong className="text-slate-900">Enable Quiet Hours (IST)</strong>
-              <span className="mt-0.5 block text-slate-500">
-                Hold non-urgent SMS/WhatsApp reminders between{" "}
-                {prefs.quietHoursStart ?? "22:00"} and {prefs.quietHoursEnd ?? "08:00"} (Asia/Kolkata).
-              </span>
-            </span>
-          </label>
-
-          <div className="border-t border-slate-100 pt-3">
-            <label className="flex items-start gap-2.5 text-xs">
-              <input
-                type="checkbox"
-                checked={Boolean(prefs.marketingOptIn)}
-                onChange={() => toggleBool("marketingOptIn")}
-                className="mt-0.5 h-4 w-4 accent-brand-primary"
-              />
-              <span>
-                <strong className="text-slate-900">
-                  Optional Product Updates &amp; Market Insights (Separate Consent)
-                </strong>
-                <span className="mt-0.5 block text-slate-500">
-                  Receive occasional property25 product news and city market reports. Unsubscribing never affects your transactional property or enquiry alerts.
-                </span>
-              </span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-xl bg-brand-primary px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-primary-hover disabled:opacity-50"
+        {/* Responsive Category x Channel Matrix (Single accessible switch per channel — stacks cleanly on mobile, aligns into columns on desktop) */}
+        <SettingsSection
+          eyebrow="Channel Controls"
+          title="Activity notifications by channel"
+          description="Choose how Property25 notifies you for each marketplace workflow across In-App, Email, SMS, and WhatsApp."
         >
-          {busy ? "Saving Preferences..." : "Save Notification Preferences"}
-        </button>
-      </div>
-    </form>
+          <div className="overflow-hidden rounded-xl border border-border">
+            {/* Desktop Column Header */}
+            <div className="hidden grid-cols-[minmax(0,1fr)_repeat(4,84px)] items-center border-b border-border bg-warm/65 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:grid">
+              <span>Activity Category</span>
+              <span className="text-center">In-App</span>
+              <span className="text-center">Email</span>
+              <span className="text-center">SMS</span>
+              <span className="text-center">WhatsApp</span>
+            </div>
+
+            <div className="divide-y divide-border bg-surface">
+              {MATRIX_ROWS.map((row) => {
+                const channels: Array<{
+                  label: string;
+                  prefKey?: BoolPrefKey;
+                }> = [
+                  { label: "In-App", prefKey: row.inAppKey },
+                  { label: "Email", prefKey: row.emailKey },
+                  { label: "SMS", prefKey: row.smsKey },
+                  { label: "WhatsApp", prefKey: row.whatsappKey },
+                ];
+
+                return (
+                  <div
+                    key={row.title}
+                    className="grid grid-cols-1 gap-3 px-4 py-4 transition-colors hover:bg-warm/25 md:grid-cols-[minmax(0,1fr)_repeat(4,84px)] md:items-center md:gap-0 md:px-5"
+                  >
+                    <div className="min-w-0 md:pr-4">
+                      <p className="text-sm font-semibold text-foreground">
+                        {row.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                        {row.description}
+                      </p>
+                    </div>
+
+                    {/* Channels — horizontal pill grid on mobile, exact centered columns on desktop */}
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:contents">
+                      {channels.map((channel) => (
+                        <div
+                          key={channel.label}
+                          className="flex items-center justify-between rounded-lg border border-border/70 bg-warm/30 px-2.5 py-1 md:justify-center md:rounded-none md:border-0 md:bg-transparent md:p-0"
+                        >
+                          <span className="text-xs font-medium text-muted-foreground md:sr-only">
+                            {channel.label}
+                          </span>
+                          {channel.prefKey ? (
+                            <Switch
+                              aria-label={`${row.title} ${channel.label}`}
+                              checked={Boolean(prefs[channel.prefKey])}
+                              onCheckedChange={(checked) =>
+                                setBool(channel.prefKey!, checked)
+                              }
+                            />
+                          ) : (
+                            <span
+                              aria-label={`${row.title} ${channel.label} unavailable`}
+                              className="inline-flex h-11 items-center text-xs text-muted-foreground/60"
+                            >
+                              —
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </SettingsSection>
+
+        {/* Digest Frequency, Quiet Hours & Marketing Consent */}
+        <div className="grid gap-6 md:grid-cols-2">
+          <SettingsSection
+            eyebrow="Cadence & Locale"
+            title="Digest frequency & language"
+            description="Control how often saved-search digests arrive and your preferred communication language."
+          >
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="pref-digest"
+                  className="flex items-center gap-1.5 text-foreground"
+                >
+                  <Clock3
+                    className="h-3.5 w-3.5 text-slate-blue-700"
+                    aria-hidden="true"
+                  />
+                  <span>Saved-Search Alert Digest Frequency</span>
+                </Label>
+                <div className="relative">
+                  <select
+                    id="pref-digest"
+                    value={prefs.digestFrequency ?? "DAILY"}
+                    onChange={(e) => {
+                      setPrefs((p) => ({
+                        ...p,
+                        digestFrequency: e.target
+                          .value as NotificationPreferenceUpdateInput["digestFrequency"],
+                      }));
+                      if (feedback) setFeedback(null);
+                    }}
+                    className="h-11 w-full appearance-none rounded-lg border border-input bg-surface pl-3.5 pr-10 text-sm font-medium text-foreground transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+                  >
+                    <option value="INSTANT">Immediate Alerts</option>
+                    <option value="DAILY">Daily Summary Digest</option>
+                    <option value="WEEKLY">Weekly Summary Digest</option>
+                    <option value="OFF">Paused (Off)</option>
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="pref-locale"
+                  className="flex items-center gap-1.5 text-foreground"
+                >
+                  <Globe2
+                    className="h-3.5 w-3.5 text-slate-blue-700"
+                    aria-hidden="true"
+                  />
+                  <span>Preferred Communication Language</span>
+                </Label>
+                <div className="relative">
+                  <select
+                    id="pref-locale"
+                    value={prefs.preferredLocale ?? "en-IN"}
+                    onChange={(e) => {
+                      setPrefs((p) => ({
+                        ...p,
+                        preferredLocale: e.target.value as "en-IN" | "hi-IN",
+                      }));
+                      if (feedback) setFeedback(null);
+                    }}
+                    className="h-11 w-full appearance-none rounded-lg border border-input bg-surface pl-3.5 pr-10 text-sm font-medium text-foreground transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+                  >
+                    <option value="en-IN">English (India — en-IN)</option>
+                    <option value="hi-IN">Hindi (hi-IN)</option>
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </div>
+          </SettingsSection>
+
+          <SettingsSection
+            eyebrow="Timing & Consent"
+            title="Quiet hours & promotional consent"
+            description="Pause non-urgent reminders overnight and manage optional marketing consent independently."
+          >
+            <div className="divide-y divide-border">
+              <div className="flex items-start justify-between gap-4 pb-4">
+                <div className="space-y-0.5">
+                  <label
+                    htmlFor="pref-quiet-hours"
+                    className="block cursor-pointer text-sm font-semibold text-foreground"
+                  >
+                    Enable Quiet Hours (IST)
+                  </label>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    Hold non-urgent SMS/WhatsApp reminders between{" "}
+                    <span className="font-medium tabular-nums text-foreground">
+                      {prefs.quietHoursStart ?? "22:00"}
+                    </span>{" "}
+                    and{" "}
+                    <span className="font-medium tabular-nums text-foreground">
+                      {prefs.quietHoursEnd ?? "08:00"}
+                    </span>{" "}
+                    (Asia/Kolkata).
+                  </p>
+                </div>
+                <Switch
+                  id="pref-quiet-hours"
+                  aria-label="Enable Quiet Hours (IST)"
+                  checked={Boolean(prefs.quietHoursEnabled)}
+                  onCheckedChange={(checked) =>
+                    setBool("quietHoursEnabled", checked)
+                  }
+                />
+              </div>
+
+              <div className="flex items-start justify-between gap-4 pt-4">
+                <div className="space-y-0.5">
+                  <label
+                    htmlFor="pref-marketing-optin"
+                    className="block cursor-pointer text-sm font-semibold text-foreground"
+                  >
+                    Optional Product Updates &amp; Market Insights
+                  </label>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    Separate promotional consent. Unsubscribing never affects
+                    your transactional property, visit, or enquiry alerts.
+                  </p>
+                </div>
+                <Switch
+                  id="pref-marketing-optin"
+                  aria-label="Optional Product Updates & Market Insights"
+                  checked={Boolean(prefs.marketingOptIn)}
+                  onCheckedChange={(checked) =>
+                    setBool("marketingOptIn", checked)
+                  }
+                />
+              </div>
+            </div>
+          </SettingsSection>
+        </div>
+
+        {/* Save Bar */}
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle">
+          <SettingsSaveBar
+            isDirty={isDirty}
+            busy={busy}
+            alwaysEnabled
+            borderless
+            onDiscard={handleDiscard}
+            submitLabel="Save Notification Preferences"
+            loadingLabel="Saving Preferences…"
+          />
+        </div>
+      </form>
+    </AccountSettingsLayout>
   );
 }

@@ -17,12 +17,14 @@ import {
   Upload,
 } from "lucide-react";
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
-import {
-  AdminEmptyState,
-  AdminKpiCard,
-  AdminStatusBadge,
-} from "@/components/admin/admin-primitives";
+import { AdminMetricCard } from "@/components/admin/admin-enterprise-primitives";
+import { AdminEmptyState } from "@/components/admin/admin-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
+import {
+  AdminCmsSubnav,
+  LockedPlatformOpsCapabilitiesCard,
+  PlatformStatusBadge,
+} from "@/components/admin/platform-ops-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -213,6 +215,15 @@ export default async function WebsiteControlCenterPage() {
       meta: counts ? `${counts.activeRedirects} active redirects` : "SEO Audit Suite",
     },
     {
+      title: "₹25 Promotional Popup & Campaign",
+      description:
+        "Configure the once-per-visitor ₹25 registration popup headline, offer price, CTA text, and active schedule window.",
+      href: "/admin/leads/early-access",
+      icon: Sparkles,
+      status: "ACTIVE" as const,
+      meta: "Single-Offer Launch Popup",
+    },
+    {
       title: "Feature Lock Governance",
       description:
         "Control active launch modules, inspect readiness dependencies, and maintain strict locks on roadmap portals.",
@@ -252,53 +263,59 @@ export default async function WebsiteControlCenterPage() {
       }
     >
       <div className="space-y-6">
+        <AdminCmsSubnav active="control-center" />
+
         {/* Genuine Website CMS KPI Cards */}
         <section
           aria-label="Website publishing metrics"
-          className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6"
+          className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
         >
-          <AdminKpiCard
+          <AdminMetricCard
             label="Published Pages"
             value={counts ? counts.publishedPages : "—"}
-            detail={counts ? `${counts.draftPages} drafts · ${counts.totalPages} total` : "CMS Pages"}
+            supportingText={counts ? `${counts.draftPages} drafts · ${counts.totalPages} total` : "CMS Pages"}
             icon={<Globe className="h-4 w-4" aria-hidden="true" />}
             tone="success"
             href="/admin/website/pages"
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="Media Assets"
             value={counts ? counts.totalMediaAssets : "—"}
-            detail="Images, videos & brochures"
+            supportingText="Images, videos & brochures"
             icon={<ImageIcon className="h-4 w-4" aria-hidden="true" />}
-            tone="accent"
+            tone="brand"
             href="/admin/media"
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="Editorial Articles"
             value={counts ? counts.publishedArticles : "—"}
-            detail={counts ? `${counts.draftArticles} drafts in studio` : "Blog & Guides"}
+            supportingText={counts ? `${counts.draftArticles} drafts in studio` : "Blog & Guides"}
             icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
+            tone="slate"
             href={blogUnlocked ? "/admin/content/blog" : undefined}
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="FAQ Entries"
             value={counts ? counts.totalFaqs : "—"}
-            detail="Help & FAQ knowledge base"
+            supportingText="Help & FAQ knowledge base"
             icon={<HelpCircle className="h-4 w-4" aria-hidden="true" />}
+            tone="slate"
             href={blogUnlocked ? "/admin/content/blog" : undefined}
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="Active Redirects"
             value={counts ? counts.activeRedirects : "—"}
-            detail="Permanent 308/301 rules"
+            supportingText="Permanent 308/301 rules"
             icon={<Settings2 className="h-4 w-4" aria-hidden="true" />}
-            href="/admin/website/pages"
+            tone="warning"
+            href="/admin/seo"
           />
-          <AdminKpiCard
+          <AdminMetricCard
             label="Active Modules"
             value={featuresOverview.summary.active}
-            detail={`${featuresOverview.summary.locked} modules safely locked`}
+            supportingText={`${featuresOverview.summary.locked} modules safely locked`}
             icon={<Lock className="h-4 w-4" aria-hidden="true" />}
+            tone="brand"
             href="/admin/settings/features"
           />
         </section>
@@ -425,7 +442,7 @@ export default async function WebsiteControlCenterPage() {
                               {liveHref}
                             </td>
                             <td className="px-4 py-3">
-                              <AdminStatusBadge status={pg.status} />
+                              <PlatformStatusBadge status={pg.status} />
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-muted-foreground">
                               Draft v{pg.draftVersion}
@@ -505,6 +522,8 @@ export default async function WebsiteControlCenterPage() {
             </CardContent>
           </Card>
         </div>
+
+        <LockedPlatformOpsCapabilitiesCard domain="cms" />
       </div>
     </AdminShell>
   );

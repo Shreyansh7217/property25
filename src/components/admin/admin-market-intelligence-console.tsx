@@ -6,11 +6,18 @@ import {
   BarChart3,
   CheckCircle2,
   Database,
+  Download,
   Play,
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
+import { AdminMetricCard } from "@/components/admin/admin-enterprise-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
+import {
+  AdminCommsSupportSubnav,
+  LockedPlatformOpsCapabilitiesCard,
+  buildFormulaSafeCsv,
+} from "@/components/admin/platform-ops-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -184,10 +191,36 @@ export function AdminMarketIntelligenceConsole({
     }
   }
 
+  function handleDownloadNonPiiCsv() {
+    const csv = buildFormulaSafeCsv(
+      ["City", "Locality", "Total Listings", "Active Listings", "Sale Listings", "Rent/Lease Listings"],
+      report.localityCoverage.rows.map((r) => [
+        r.city,
+        r.locality,
+        r.total,
+        r.active,
+        r.sale,
+        r.rent,
+      ])
+    );
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `property25-locality-inventory-${report.generatedAtIso.slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatusMessage(
+      `Exported non-PII locality inventory report (${report.localityCoverage.rows.length} rows).`
+    );
+  }
+
   return (
     <AdminShell
       title="Business Intelligence & Market Analytics"
-      eyebrow="Market Intelligence Desk"
+      eyebrow="Platform Analytics & Reporting"
       description="Factual inventory statistics, historical price snapshots, data quality diagnostics, and statistical valuation readiness."
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -195,19 +228,30 @@ export function AdminMarketIntelligenceConsole({
             type="button"
             variant="outline"
             size="sm"
+            onClick={handleDownloadNonPiiCsv}
+            disabled={busyAction !== null}
+          >
+            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            Export Non-PII CSV
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => triggerSnapshotJob(true)}
             disabled={busyAction !== null}
           >
-            <Play className="mr-1.5 h-3.5 w-3.5" />
+            <Play className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             {busyAction === "dryRun" ? "Previewing..." : "Dry-Run Sweep"}
           </Button>
           <Button
             type="button"
             size="sm"
+            className="bg-burgundy-700 text-white hover:bg-burgundy-800"
             onClick={() => triggerSnapshotJob(false)}
             disabled={busyAction !== null}
           >
-            <Database className="mr-1.5 h-3.5 w-3.5" />
+            <Database className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             {busyAction === "apply" ? "Capturing..." : "Capture Snapshots"}
           </Button>
           <Button
@@ -217,15 +261,17 @@ export function AdminMarketIntelligenceConsole({
             onClick={refreshReport}
             disabled={busyAction !== null}
           >
-            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             Refresh
           </Button>
         </div>
       }
     >
       <div className="space-y-6" data-testid="admin-market-intelligence-console">
+        <AdminCommsSupportSubnav active="analytics" />
+
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
           <p>{report.coverageDisclaimer}</p>
         </div>
 
@@ -250,49 +296,38 @@ export function AdminMarketIntelligenceConsole({
 
         {/* Primary KPI Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle">
-            <p className="text-xs font-medium text-muted-foreground">Active Published Listings</p>
-            <p className="mt-2 font-display text-2xl font-bold text-foreground">
-              {report.platformInventory.activePublishedProperties}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {report.platformInventory.totalProperties} total ·{" "}
-              {report.platformInventory.saleListingsCount} sale ·{" "}
-              {report.platformInventory.rentalListingsCount} rent/lease
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle">
-            <p className="text-xs font-medium text-muted-foreground">Historical Price Snapshots</p>
-            <p className="mt-2 font-display text-2xl font-bold text-foreground">
-              {report.historicalSnapshots.propertyPriceSnapshotsCount}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {report.historicalSnapshots.localityMarketSnapshotsCount} locality period rollups ·{" "}
-              {report.historicalSnapshots.flaggedOutlierSnapshotsCount} flagged outliers
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle">
-            <p className="text-xs font-medium text-muted-foreground">Data Completeness Score</p>
-            <p className="mt-2 font-display text-2xl font-bold text-foreground">
-              {report.dataQualityScorecard.completenessScorePct}%
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {report.dataQualityScorecard.verifiedTransactionsAvailable} verified closed transactions
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle">
-            <p className="text-xs font-medium text-muted-foreground">Valuation-Ready Localities</p>
-            <p className="mt-2 font-display text-2xl font-bold text-foreground">
-              {report.statisticalReadiness.localitiesMeetingValuationThreshold}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Policy: ≥ {report.statisticalReadiness.valuationPolicyMinComparables} comparables ·
-              Backtesting: {report.statisticalReadiness.backtestingStatus}
-            </p>
-          </div>
+          <AdminMetricCard
+            label="Active Published Listings"
+            value={report.platformInventory.activePublishedProperties}
+            supportingText={`${report.platformInventory.totalProperties} total · ${report.platformInventory.saleListingsCount} sale · ${report.platformInventory.rentalListingsCount} rent`}
+            icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
+            tone="brand"
+          />
+          <AdminMetricCard
+            label="Historical Price Snapshots"
+            value={report.historicalSnapshots.propertyPriceSnapshotsCount}
+            supportingText={`${report.historicalSnapshots.localityMarketSnapshotsCount} locality rollups · ${report.historicalSnapshots.flaggedOutlierSnapshotsCount} flagged outliers`}
+            icon={<Database className="h-4 w-4" aria-hidden="true" />}
+            tone="slate"
+          />
+          <AdminMetricCard
+            label="Data Completeness Score"
+            value={`${report.dataQualityScorecard.completenessScorePct}%`}
+            supportingText={`${report.dataQualityScorecard.verifiedTransactionsAvailable} verified closed transactions`}
+            icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+            tone="success"
+          />
+          <AdminMetricCard
+            label="Valuation-Ready Localities"
+            value={report.statisticalReadiness.localitiesMeetingValuationThreshold}
+            supportingText={`Policy ≥ ${report.statisticalReadiness.valuationPolicyMinComparables} comps · ${
+              report.statisticalReadiness.backtestingStatus.startsWith("BLOCKED")
+                ? "Backtesting pending"
+                : "Backtested"
+            }`}
+            icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
+            tone="warning"
+          />
         </div>
 
         {/* Data Quality Scorecard + Statistical Readiness */}
@@ -576,6 +611,8 @@ export function AdminMarketIntelligenceConsole({
             </table>
           </div>
         </section>
+
+        <LockedPlatformOpsCapabilitiesCard domain="analytics" />
       </div>
     </AdminShell>
   );

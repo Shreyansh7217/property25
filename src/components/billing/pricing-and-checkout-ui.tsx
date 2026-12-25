@@ -466,7 +466,7 @@ export function CustomerBillingPanel({
         </div>
         <Link
           href="/pricing"
-          className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-xs font-semibold text-accent-foreground hover:bg-brand-primary-hover"
+          className="inline-flex h-9 items-center rounded-lg bg-burgundy-700 px-4 text-xs font-semibold text-white hover:bg-burgundy-800"
         >
           Browse Approved Plans
         </Link>

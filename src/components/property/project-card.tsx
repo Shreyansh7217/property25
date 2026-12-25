@@ -1,11 +1,10 @@
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowUpRight, Building2, Layers } from "lucide-react";
+import { ArrowUpRight, Building2, Layers, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MediaFallbackSurface } from "@/components/shared/marketplace-media";
+import { MarketplaceImage } from "@/components/shared/marketplace-media";
 import { LocationDisplay } from "@/components/property/location-display";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { formatIndianPrice } from "@/lib/utils/format";
@@ -18,9 +17,11 @@ export interface ProjectCardProps {
 }
 
 /**
- * Reusable ProjectCard Component (UI-01)
- * - Displays architectural elevation media, developer name, RERA & possession badges,
- *   location, starting price range, tower/unit metadata where available, and Explore CTA.
+ * Property25 Architectural ProjectCard (Phase 08)
+ * - Distinct development hierarchy: Clickable Elevation Photo -> Builder Eyebrow & Possession ->
+ *   Project Name & Locality -> Ivory Structured Development Specs (Towers, Residences, RERA) ->
+ *   Warm Ivory Starting Price Range & Burgundy Prime Explore Project CTA.
+ * - Never fabricates developer claims, RERA numbers, or unit counts.
  */
 export function ProjectCard({
   project,
@@ -28,141 +29,170 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const detailHref = `/projects/${encodeURIComponent(project.slug)}`;
 
-  const priceDisplay =
-    project.priceRangeMin && project.priceRangeMax
-      ? `${formatIndianPrice(project.priceRangeMin).compactFormatted} – ${formatIndianPrice(project.priceRangeMax).compactFormatted}`
-      : project.priceRangeMin
-        ? `From ${formatIndianPrice(project.priceRangeMin).compactFormatted}`
-        : "Price on Request";
+  const hasRange = Boolean(project.priceRangeMin && project.priceRangeMax);
+  const priceDisplay = hasRange
+    ? `${formatIndianPrice(project.priceRangeMin!).compactFormatted} – ${formatIndianPrice(project.priceRangeMax!).compactFormatted}`
+    : project.priceRangeMin
+      ? `From ${formatIndianPrice(project.priceRangeMin).compactFormatted}`
+      : "Price on Request";
+
+  const hasProjectSpecs = Boolean(
+    project.totalTowers || project.totalUnits || project.reraRegistrationNo
+  );
 
   return (
     <Card
+      data-component="project-card"
       className={cn(
-        "group flex overflow-hidden rounded-xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-elevated",
+        "group/card flex h-full overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevated motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         featuredSingle
           ? "flex-col lg:grid lg:grid-cols-12"
           : "flex-col justify-between"
       )}
     >
+      {/* Clickable Architectural Elevation Photograph */}
       <div
         className={cn(
-          "relative w-full overflow-hidden bg-section",
+          "relative w-full shrink-0 overflow-hidden bg-surface-muted",
           featuredSingle
-            ? "aspect-[16/10] lg:col-span-6 lg:aspect-auto lg:min-h-[300px]"
+            ? "aspect-[16/10] lg:col-span-6 lg:aspect-auto lg:min-h-[320px]"
             : "aspect-[16/9]"
         )}
       >
-        {project.coverImageUrl ? (
-          project.coverImageUrl.startsWith("/images/") ? (
-            <Image
-              src={project.coverImageUrl}
-              alt={project.name}
-              fill
-              sizes={
-                featuredSingle
-                  ? "(max-width: 1024px) 100vw, 50vw"
-                  : "(max-width: 768px) 100vw, 50vw"
-              }
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.coverImageUrl}
-              alt={project.name}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          )
-        ) : (
-          <MediaFallbackSurface
-            variant="property"
-            label="Project elevation media pending upload"
+        <Link
+          href={detailHref}
+          aria-label={`Explore ${project.name}`}
+          className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <MarketplaceImage
+            src={project.coverImageUrl}
+            alt={project.name}
+            fallbackVariant="property"
+            fallbackLabel="Project elevation media pending upload"
+            aspectClassName="h-full w-full"
+            sizes={
+              featuredSingle
+                ? "(max-width: 1024px) 100vw, 50vw"
+                : "(max-width: 768px) 100vw, 50vw"
+            }
           />
-        )}
+        </Link>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/55 to-transparent" />
+        {project.coverImageUrl ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-foreground/55 via-foreground/15 to-transparent"
+          />
+        ) : null}
 
-        <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
+        {/* Single Restrained Overlay Priority Signal */}
+        <div className="pointer-events-none absolute left-3.5 top-3.5 z-10 flex items-center gap-1.5">
           {project.isFeatured ? (
-            <Badge className="bg-primary/95 text-[10px] font-semibold text-white shadow-subtle">
+            <Badge className="bg-primary text-[10px] font-semibold tracking-wide text-primary-foreground shadow-subtle">
               Featured Development
             </Badge>
+          ) : project.reraRegistrationNo ? (
+            <PropertyStatusBadge
+              reraRegistrationNo={project.reraRegistrationNo}
+              className="bg-surface/95 shadow-subtle backdrop-blur-sm"
+            />
           ) : null}
-          <PropertyStatusBadge
-            reraRegistrationNo={project.reraRegistrationNo}
-            possessionStatus={project.possessionStatus}
-          />
         </div>
       </div>
 
+      {/* Development Specification & Price Panel */}
       <div
         className={cn(
-          "flex flex-1 flex-col justify-between",
+          "flex min-w-0 flex-1 flex-col justify-between",
           featuredSingle && "lg:col-span-6"
         )}
       >
         <CardHeader className="space-y-3 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge
-              variant="secondary"
-              className="border border-border bg-section text-[11px] font-semibold text-primary"
-            >
-              {project.builderName}
-            </Badge>
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 truncate rounded-md border border-border/80 bg-secondary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+              <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{project.builderName}</span>
+            </span>
+
             {project.possessionStatus ? (
-              <PropertyStatusBadge possessionStatus={project.possessionStatus} />
+              <PropertyStatusBadge
+                possessionStatus={project.possessionStatus}
+                className="shrink-0 text-[11px]"
+              />
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <CardTitle className="font-display text-xl font-bold text-foreground sm:text-2xl">
+            <CardTitle className="font-display text-lg font-extrabold leading-snug tracking-[-0.018em] text-foreground sm:text-xl">
               <Link
                 href={detailHref}
-                className="transition-colors hover:text-accent"
+                className="transition-colors duration-fast hover:text-primary focus-visible:outline-none focus-visible:underline"
               >
                 {project.name}
               </Link>
             </CardTitle>
-            <LocationDisplay location={project.location} />
+            <LocationDisplay location={project.location} compact />
           </div>
 
-          {(project.totalTowers || project.totalUnits || project.reraRegistrationNo) ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-muted-foreground">
-              {project.totalTowers ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                  <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>
-                    {project.totalTowers}{" "}
-                    {project.totalTowers === 1 ? "Tower" : "Towers"}
-                  </span>
-                </span>
-              ) : null}
-              {project.totalUnits ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                  <Layers className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  <span>{project.totalUnits.toLocaleString("en-IN")} Residences</span>
-                </span>
-              ) : null}
+          {hasProjectSpecs ? (
+            <dl className="rounded-xl border border-border/80 bg-warm/60 px-3.5 py-2.5 text-xs tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                {project.totalTowers ? (
+                  <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Building2
+                      className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                      aria-hidden="true"
+                    />
+                    <dt className="sr-only">Towers</dt>
+                    <dd className="font-semibold text-foreground">
+                      {project.totalTowers}{" "}
+                      {project.totalTowers === 1 ? "Tower" : "Towers"}
+                    </dd>
+                  </div>
+                ) : null}
+
+                {project.totalUnits ? (
+                  <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Layers
+                      className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                      aria-hidden="true"
+                    />
+                    <dt className="sr-only">Residences</dt>
+                    <dd className="font-semibold text-foreground">
+                      {project.totalUnits.toLocaleString("en-IN")} Residences
+                    </dd>
+                  </div>
+                ) : null}
+              </div>
+
               {project.reraRegistrationNo ? (
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  RERA: {project.reraRegistrationNo}
-                </span>
+                <div className="mt-2 flex items-center gap-1.5 border-t border-border/65 pt-1.5 text-[11px] font-medium text-slate-blue-700">
+                  <ShieldCheck
+                    className="h-3.5 w-3.5 shrink-0 text-success"
+                    aria-hidden="true"
+                  />
+                  <dt className="sr-only">RERA Registration</dt>
+                  <dd className="truncate font-mono text-[11px]">
+                    RERA: {project.reraRegistrationNo}
+                  </dd>
+                </div>
               ) : null}
-            </div>
+            </dl>
           ) : null}
         </CardHeader>
 
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-warm/65 px-5 py-4 sm:px-6">
-          <div>
-            <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Starting Price
+        {/* Warm Ivory Starting Price Strip & Primary Burgundy CTA */}
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 border-t border-border/80 bg-warm/80 px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+              {hasRange ? "Price Range" : "Starting Price"}
             </span>
-            <span className="lsf-price-figure text-lg">
+            <span className="lsf-price-figure font-display text-lg font-extrabold text-foreground tabular-nums">
               {priceDisplay}
             </span>
           </div>
 
-          <Button asChild variant="accent" size="sm" className="gap-1.5 px-4">
+          <Button asChild variant="primary" size="sm" className="shrink-0 gap-1.5 px-4">
             <Link href={detailHref}>
               <span>Explore Project</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

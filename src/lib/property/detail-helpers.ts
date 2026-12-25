@@ -320,7 +320,7 @@ export function buildPropertyHighlights(
 
   highlights.push({
     key: "possession",
-    label: "Status / Possession",
+    label: "Possession",
     value: POSSESSION_LABELS[input.possessionStatus] ?? input.possessionStatus,
     iconKey: "possession",
   });
@@ -352,9 +352,11 @@ export function buildPropertyHighlights(
 export interface AreaUnitRow {
   key: string;
   label: string;
+  basisLabel: string;
   sqft: number;
   sqYd: number;
   sqMeter: string;
+  acres?: string | null;
   rateLabel?: string | null;
 }
 
@@ -368,11 +370,21 @@ export function buildAreaBreakdown(params: {
   plotAreaSqft?: number | null;
 }): AreaUnitRow[] {
   const isRental = params.transactionType === "RENT" || params.transactionType === "PG";
-  const rows: Array<{ key: string; label: string; sqft?: number | null }> = [
-    { key: "carpet", label: "Carpet Area", sqft: params.carpetAreaSqft },
-    { key: "builtUp", label: "Built-up Area", sqft: params.builtUpAreaSqft },
-    { key: "superBuiltUp", label: "Super Built-up Area", sqft: params.superBuiltUpAreaSqft },
-    { key: "plot", label: "Plot / Land Area", sqft: params.plotAreaSqft },
+  const rows: Array<{
+    key: string;
+    label: string;
+    basisLabel: string;
+    sqft?: number | null;
+  }> = [
+    { key: "carpet", label: "Carpet Area", basisLabel: "Carpet basis", sqft: params.carpetAreaSqft },
+    { key: "builtUp", label: "Built-up Area", basisLabel: "Built-up basis", sqft: params.builtUpAreaSqft },
+    {
+      key: "superBuiltUp",
+      label: "Super Built-up Area",
+      basisLabel: "Super Built-up basis",
+      sqft: params.superBuiltUpAreaSqft,
+    },
+    { key: "plot", label: "Plot / Land Area", basisLabel: "Plot basis", sqft: params.plotAreaSqft },
   ];
 
   const resolved: AreaUnitRow[] = [];
@@ -386,12 +398,19 @@ export function buildAreaBreakdown(params: {
               : params.price / row.sqft
           )
         : null;
+    // Exact imperial-to-acre conversion (1 acre = 43,560 sq.ft.) shown for sizable land plots
+    const acres =
+      row.key === "plot" && row.sqft >= 4356
+        ? (row.sqft / 43560).toFixed(2)
+        : null;
     resolved.push({
       key: row.key,
       label: row.label,
+      basisLabel: row.basisLabel,
       sqft: row.sqft,
       sqYd: Math.round(row.sqft / 9),
       sqMeter: (row.sqft * 0.092903).toFixed(1),
+      acres,
       rateLabel: computedRate,
     });
   }
@@ -597,6 +616,8 @@ export function sanitizePublicAdvertiser(input: {
   isVerifiedBusiness?: boolean;
   organization?: {
     name: string;
+    slug?: string | null;
+    description?: string | null;
     type: string;
     status: string;
     reraRegistrationNo?: string | null;
@@ -654,6 +675,8 @@ export function sanitizePublicAdvertiser(input: {
     roleLabel,
     displayName,
     organizationName: input.organization?.name ?? null,
+    organizationSlug: input.organization?.slug ?? null,
+    organizationDescription: input.organization?.description ?? null,
     isBusinessVerified,
     isOrganizationVerified,
     verificationBadgeText,

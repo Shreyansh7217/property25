@@ -1,8 +1,11 @@
+import * as React from "react";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { SectionSkeleton } from "@/components/loading/property-skeletons";
 import { PropertyDetailView } from "@/components/property/detail/property-detail-view";
+import { PropertyRelatedSection } from "@/components/property/detail/property-related-and-faq";
 import { getCachedCurrentActor } from "@/lib/auth/session";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import {
@@ -12,12 +15,20 @@ import {
 import { getCrmPlatformSettings } from "@/modules/crm/settings-service";
 import { recordQualifiedPublicPropertyVisit } from "@/modules/properties/analytics-service";
 import {
+  getPropertyLocalityContextSummary,
   getPublicPropertyDetailBySlug,
   getRelatedPropertiesForDetail,
 } from "@/modules/properties/detail-service";
 import { PropertyNotFoundError } from "@/modules/properties/errors";
 import { resolvePropertyDetailSeoMetadata } from "@/modules/seo/service";
-import { buildPropertyListingJsonLd } from "@/modules/seo/structured-data";
+import {
+  buildPropertyListingJsonLd,
+  serializeSafeJsonLd,
+} from "@/modules/seo/structured-data";
+import type {
+  PropertyDetailCmsBundle,
+  PropertyDetailDto,
+} from "@/types/property-detail";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +61,45 @@ const loadPublicOrAuthorizedPreview =
     ? cache(fetchPublicOrAuthorizedPreview)
     : fetchPublicOrAuthorizedPreview;
 
+const loadCachedPropertyDetailCms =
+  typeof cache === "function"
+    ? cache(getPublishedPropertyDetailCmsConfig)
+    : getPublishedPropertyDetailCmsConfig;
+
+const loadCachedContactAdvertiserCms =
+  typeof cache === "function"
+    ? cache(getPublishedContactAdvertiserCmsConfig)
+    : getPublishedContactAdvertiserCmsConfig;
+
+const loadCachedCrmSettings =
+  typeof cache === "function"
+    ? cache(getCrmPlatformSettings)
+    : getCrmPlatformSettings;
+
+async function AsyncRelatedPropertiesSection({
+  property,
+  config,
+}: {
+  property: PropertyDetailDto;
+  config: PropertyDetailCmsBundle["config"];
+}) {
+  const related = await getRelatedPropertiesForDetail(
+    property,
+    config.relatedConfig.maxCards
+  );
+  const filteredRelated = related.filter(
+    (item) => item.id !== property.id && item.slug !== property.slug
+  );
+  return (
+    <PropertyRelatedSection
+      items={filteredRelated}
+      config={config}
+      isDemoPreview={property.isDemoPreview}
+      citySlugOrName={property.location.city}
+    />
+  );
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -57,7 +107,7 @@ export async function generateMetadata({
   const [{ slug }, query, cms] = await Promise.all([
     params,
     searchParams,
-    getPublishedPropertyDetailCmsConfig(),
+    loadCachedPropertyDetailCms(),
   ]);
 
   const property = await loadPublicOrAuthorizedPreview(slug, query.preview);
@@ -81,9 +131,9 @@ export default async function PropertyDetailPage({
 
   const [property, cms, contactCmsBundle, crmSettings, actor] = await Promise.all([
     loadPublicOrAuthorizedPreview(slug, query.preview),
-    getPublishedPropertyDetailCmsConfig(),
-    getPublishedContactAdvertiserCmsConfig(),
-    getCrmPlatformSettings(),
+    loadCachedPropertyDetailCms(),
+    loadCachedContactAdvertiserCms(),
+    loadCachedCrmSettings(),
     getCachedCurrentActor(),
   ]);
 
@@ -91,16 +141,15 @@ export default async function PropertyDetailPage({
     notFound();
   }
 
-  const [viewerUser, related] = await Promise.all([
+  // Fetch viewer profile (only if authenticated) and lightweight locality context in parallel
+  const [viewerUser, localityContext] = await Promise.all([
     actor?.isAuthenticated && actor.userId && isDatabaseConfigured()
       ? prisma.user.findUnique({
           where: { id: actor.userId },
           select: { fullName: true, email: true, phone: true },
         })
       : Promise.resolve(null),
-    cms.config.visibility.showRelatedProperties && !property.isPreviewMode
-      ? getRelatedPropertiesForDetail(property, cms.config.relatedConfig.maxCards)
-      : Promise.resolve([]),
+    getPropertyLocalityContextSummary(property.location),
   ]);
 
   if (!property.isPreviewMode && property.status === "ACTIVE") {
@@ -144,19 +193,38 @@ export default async function PropertyDetailPage({
       })
     : null;
 
+  const relatedSlot =
+    cms.config.visibility.showRelatedProperties && !property.isPreviewMode ? (
+      <React.Suspense
+        fallback={
+          <SectionSkeleton
+            titleWidth="w-52"
+            subtitleWidth="w-72"
+            cardCount={4}
+            columns={4}
+            label="Loading similar properties..."
+          />
+        }
+      >
+        <AsyncRelatedPropertiesSection property={property} config={cms.config} />
+      </React.Suspense>
+    ) : null;
+
   return (
     <>
       {jsonLd ? (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+            __html: serializeSafeJsonLd(jsonLd),
           }}
         />
       ) : null}
       <PropertyDetailView
         property={property}
-        relatedProperties={related}
+        relatedProperties={[]}
+        relatedSectionSlot={relatedSlot}
+        localityContext={localityContext}
         cms={cms}
         contactCms={contactCmsBundle.config}
         viewerPrefill={{

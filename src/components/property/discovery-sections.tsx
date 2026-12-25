@@ -17,6 +17,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { Container } from "@/components/layout/primitives";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { MarketplaceImage } from "@/components/shared/marketplace-media";
 import { PropertyCard } from "@/components/property/property-card";
@@ -76,6 +77,7 @@ export interface ExploreByCategorySectionProps {
   activeCategories?: readonly PublicCategoryDto[];
   dbStatus?: DatabaseConnectionStatus;
   selectedCity?: string;
+  surface?: "white" | "warm";
 }
 
 function appendCityParam(href: string, selectedCity?: string): string {
@@ -86,16 +88,141 @@ function appendCityParam(href: string, selectedCity?: string): string {
   return `${href}${sep}city=${encodeURIComponent(selectedCity)}`;
 }
 
+export interface PropertyCategoryCardProps {
+  title: string;
+  subtitle: string;
+  href: string;
+  iconName: string | null;
+  imageUrl: string | null;
+  variant?: "lead" | "tile";
+  className?: string;
+}
+
 /**
- * SECTION 02: Curated Property Category Mosaic (UI-10 Phase 09)
- * - Asymmetric architectural mosaic: 1 tall 2-column feature lead tile paired with crisp
- *   supporting landscape photography cards, synced to Homepage CMS (`CATEGORY_SHOWCASE`) & live taxonomy.
+ * Reusable Concept C PropertyCategoryCard (Phase 09)
+ * - Clean architectural imagery + Ivory Creme editorial metadata + Slate Blue affordance.
+ */
+export function PropertyCategoryCard({
+  title,
+  subtitle,
+  href,
+  iconName,
+  imageUrl,
+  variant = "tile",
+  className,
+}: PropertyCategoryCardProps) {
+  if (variant === "lead") {
+    return (
+      <Link
+        href={href}
+        className={cn(
+          "group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-inverse shadow-architectural transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-[396px]",
+          className
+        )}
+      >
+        <div className="absolute inset-0">
+          <MarketplaceImage
+            src={imageUrl}
+            alt={title}
+            fallbackVariant="category"
+            fallbackLabel={title}
+            aspectClassName="h-full w-full"
+            sizes="(max-width: 1024px) 100vw, 42vw"
+            className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/35 to-foreground/10"
+          />
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between p-5">
+          <span className="inline-flex items-center rounded-md bg-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary-foreground shadow-subtle">
+            Featured Asset Class
+          </span>
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-foreground/70 text-white backdrop-blur-sm transition-all duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-primary group-hover:bg-primary">
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="relative z-10 space-y-2 p-5 sm:p-6">
+          <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-[26px]">
+            {title}
+          </h3>
+          <p className="line-clamp-2 max-w-md text-xs leading-relaxed text-white/85 sm:text-sm">
+            {subtitle}
+          </p>
+          <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-white/95">
+            <span>Browse {title}</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        className
+      )}
+    >
+      <div className="relative overflow-hidden border-b border-border/80 bg-surface-muted">
+        <MarketplaceImage
+          src={imageUrl}
+          alt={title}
+          fallbackVariant="category"
+          fallbackLabel={title}
+          aspectClassName="aspect-[16/10]"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 24vw"
+          className="transition-transform duration-slow ease-architectural group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+        <span className="pointer-events-none absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-border/75 bg-surface/95 text-slate-blue-700 shadow-subtle backdrop-blur-sm">
+          <TaxonomyIcon name={iconName} className="h-4 w-4" />
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between gap-2 bg-surface p-3 sm:gap-2.5 sm:p-4">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-primary">
+              {title}
+            </h3>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0 text-slate-blue-700 transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </div>
+          <p className="line-clamp-2 text-xs leading-relaxed text-ink-slate">
+            {subtitle}
+          </p>
+        </div>
+
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-blue-700 transition-colors duration-fast group-hover:text-primary">
+          <span>Explore category</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * SECTION 02: Curated Property Category Mosaic (Phase 09 — Concept C)
+ * - Asymmetric 5/7 architectural mosaic: 1 tall Featured Asset Class lead tile paired with
+ *   balanced supporting photography cards (dynamically fills 5-card or 6-card layouts with zero orphan holes).
  */
 export function ExploreByCategorySection({
   showcase,
   activeCategories,
   dbStatus,
   selectedCity,
+  surface = "white",
 }: ExploreByCategorySectionProps = {}) {
   if (showcase && !showcase.isEnabled) {
     return null;
@@ -131,7 +258,10 @@ export function ExploreByCategorySection({
           id: cat.id,
           title: cat.name,
           subtitle: cat.description ?? `${cat.propertyTypeCount} property types`,
-          href: appendCityParam(`/properties?category=${encodeURIComponent(cat.slug)}`, selectedCity),
+          href: appendCityParam(
+            `/properties?category=${encodeURIComponent(cat.slug)}`,
+            selectedCity
+          ),
           iconName: cat.icon,
           imageUrl: resolveCategoryImage(cat.slug, cat.imageUrl),
         }))
@@ -144,17 +274,22 @@ export function ExploreByCategorySection({
           imageUrl: resolveCategoryImage(cat.id, null),
         }));
 
-  const [leadCategory, ...supportingCategories] = cards;
+  const [leadCategory, ...supportingAll] = cards;
+  const supportingCategories = supportingAll.slice(0, 6);
+  const isFiveCardSplit = supportingCategories.length === 5;
 
   return (
-    <section id="explore-categories" className="lsf-section-white">
-      <div className="container space-y-8">
+    <section
+      id="explore-categories"
+      className={surface === "warm" ? "lsf-section-warm" : "lsf-section-white"}
+    >
+      <Container width="standard" className="space-y-7">
         <SectionHeading
           eyebrow={showcase?.eyebrow ?? "Browse by Property Type"}
           title={showcase?.heading ?? "Explore By Property Category"}
           description={
             showcase?.description ||
-            "Discover apartments, independent homes, villas, plots, commercial offices, and co-living spaces tailored to your needs."
+            "Discover apartments, independent homes, villas, plots, commercial offices, and co-living spaces tailored to your requirements."
           }
           actions={
             <Button asChild variant="outline" size="sm">
@@ -168,86 +303,40 @@ export function ExploreByCategorySection({
 
         {leadCategory ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
-            {/* Lead Curated Architectural Tile */}
-            <Link
+            <PropertyCategoryCard
+              title={leadCategory.title}
+              subtitle={leadCategory.subtitle}
               href={leadCategory.href}
-              className="group relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-primary shadow-architectural transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:col-span-2 lg:col-span-5 lg:min-h-[390px]"
+              iconName={leadCategory.iconName}
+              imageUrl={leadCategory.imageUrl}
+              variant="lead"
+              className="sm:col-span-2 lg:col-span-5"
+            />
+
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-3.5 min-[360px]:grid-cols-2 sm:col-span-2 lg:col-span-7 lg:gap-4",
+                isFiveCardSplit ? "lg:grid-cols-6" : "lg:grid-cols-3"
+              )}
             >
-              <div className="absolute inset-0">
-                <MarketplaceImage
-                  src={leadCategory.imageUrl}
-                  alt={leadCategory.title}
-                  fallbackVariant="category"
-                  fallbackLabel={leadCategory.title}
-                  aspectClassName="h-full w-full"
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.03]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/35 to-transparent" />
-              </div>
-
-              <div className="relative flex items-center justify-between p-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-surface/95 text-accent shadow-subtle backdrop-blur-sm">
-                  <TaxonomyIcon name={leadCategory.iconName} className="h-4 w-4" />
-                </span>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-inverse/75 text-white backdrop-blur-md transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-accent">
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-
-              <div className="relative space-y-2 p-5 sm:p-6">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-inverse-foreground/90">
-                  Featured Asset Class
-                </span>
-                <h3 className="font-display text-2xl font-extrabold tracking-tight text-white">
-                  {leadCategory.title}
-                </h3>
-                <p className="line-clamp-2 max-w-md text-xs leading-relaxed text-slate-200/95 sm:text-sm">
-                  {leadCategory.subtitle}
-                </p>
-              </div>
-            </Link>
-
-            {/* Supporting Editorial Mosaic Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-3 lg:gap-4">
-              {supportingCategories.slice(0, 6).map((category) => (
-                <Link
+              {supportingCategories.map((category, idx) => (
+                <PropertyCategoryCard
                   key={category.id}
+                  title={category.title}
+                  subtitle={category.subtitle}
                   href={category.href}
-                  className="lsf-card-interactive group flex flex-col justify-between overflow-hidden rounded-2xl"
-                >
-                  <div className="relative overflow-hidden border-b border-border/80 bg-section">
-                    <MarketplaceImage
-                      src={category.imageUrl}
-                      alt={category.title}
-                      fallbackVariant="category"
-                      fallbackLabel={category.title}
-                      aspectClassName="aspect-[16/10]"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
-                      className="transition-transform duration-slow ease-architectural group-hover:scale-[1.035]"
-                    />
-                    <div className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-white/40 bg-surface/95 text-accent shadow-subtle backdrop-blur-sm">
-                      <TaxonomyIcon name={category.iconName} className="h-3.5 w-3.5" />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-accent">
-                          {category.title}
-                        </h3>
-                        <ArrowUpRight
-                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="line-clamp-2 text-xs leading-relaxed text-ink-slate">
-                        {category.subtitle}
-                      </p>
-                    </div>
-                  </div>
-                </Link>
+                  iconName={category.iconName}
+                  imageUrl={category.imageUrl}
+                  variant="tile"
+                  className={cn(
+                    isFiveCardSplit &&
+                      (idx < 3
+                        ? "lg:col-span-2"
+                        : idx === 4
+                          ? "min-[360px]:col-span-2 lg:col-span-3"
+                          : "lg:col-span-3")
+                  )}
+                />
               ))}
             </div>
           </div>
@@ -259,7 +348,7 @@ export function ExploreByCategorySection({
             description="Activate property categories or publish showcase cards from the admin console."
           />
         )}
-      </div>
+      </Container>
     </section>
   );
 }
@@ -416,7 +505,7 @@ export function NewResidentialProjectsSection({
 }: NewResidentialProjectsSectionProps) {
   return (
     <section id="new-residential-projects" className="lsf-section-white">
-      <div className="container space-y-8">
+      <Container width="standard" className="space-y-8">
         <SectionHeading
           eyebrow="New & Noteworthy"
           title="New Residential Projects"
@@ -455,7 +544,7 @@ export function NewResidentialProjectsSection({
             }
           />
         )}
-      </div>
+      </Container>
     </section>
   );
 }
@@ -466,19 +555,47 @@ export interface PopularLocalitiesSectionProps {
   popularCities?: readonly PublicCityOrRegionDto[];
   cityListingCounts?: Readonly<Record<string, number>>;
   panIndiaTotalCities?: number;
+  heading?: string;
 }
 
-function getCityListingBadge(
-  cityNameOrSlug: string,
+const CITY_COUNT_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  gurugram: ["gurgaon"],
+  bengaluru: ["bangalore"],
+  mumbai: ["bombay"],
+  kolkata: ["calcutta"],
+  chennai: ["madras"],
+  "delhi-ncr": ["delhi", "new delhi"],
+  delhi: ["new delhi"],
+};
+
+function resolveCityListingCount(
+  candidates: readonly (string | null | undefined)[],
   counts?: Readonly<Record<string, number>>
-): string | null {
-  if (!counts) return null;
-  const key = cityNameOrSlug.trim().toLowerCase();
-  const count = counts[key];
-  if (typeof count === "number" && count > 0) {
-    return `${count} ${count === 1 ? "Active Listing" : "Active Listings"}`;
+): number {
+  if (!counts) return 0;
+  const seen = new Set<string>();
+  let total = 0;
+
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const normalized = raw.trim().toLowerCase();
+    if (!normalized) continue;
+    const keys = [normalized, ...(CITY_COUNT_ALIASES[normalized] ?? [])];
+    for (const key of keys) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const val = counts[key];
+      if (typeof val === "number" && val > 0) {
+        total += val;
+      }
+    }
   }
-  return null;
+  return total;
+}
+
+function formatCityListingBadge(count: number): string | null {
+  if (count <= 0) return null;
+  return `${count} ${count === 1 ? "Active Listing" : "Active Listings"}`;
 }
 
 interface NormalizedCityTile {
@@ -489,13 +606,201 @@ interface NormalizedCityTile {
   href: string;
   imageUrl: string | null;
   countBadge: string | null;
+  listingCount: number;
+}
+
+export interface CityDiscoveryCardProps {
+  city: NormalizedCityTile;
+  variant?: "lead" | "tile";
+  className?: string;
 }
 
 /**
- * SECTION 04: Signature Explore India Cities Bento Mosaic (UI-10 Phase 12)
- * - Editorial architectural bento: 1 dramatic featured metro skyline tile paired with 6
- *   supporting city photography tiles, real listing count badges (never fabricated),
- *   and a Pan-India directory strip linking to all imported Indian States, UTs, Districts & Towns.
+ * Reusable CityDiscoveryCard (Phase 09)
+ * - Displays geographically accurate city photography with crisp readable contrast,
+ *   real listing count badges (only when > 0), and clean Ivory/Slate fallback if a city lacks an image.
+ */
+export function CityDiscoveryCard({
+  city,
+  variant = "tile",
+  className,
+}: CityDiscoveryCardProps) {
+  const hasPhoto = Boolean(city.imageUrl);
+
+  if (variant === "lead") {
+    return (
+      <Link
+        href={city.href}
+        className={cn(
+          "group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border border-border shadow-architectural transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-[416px]",
+          hasPhoto ? "bg-inverse text-white" : "bg-surface text-foreground",
+          className
+        )}
+      >
+        {hasPhoto ? (
+          <div className="absolute inset-0">
+            <MarketplaceImage
+              src={city.imageUrl}
+              alt={`${city.title} cityscape`}
+              fallbackVariant="city"
+              fallbackLabel={city.title}
+              aspectClassName="h-full w-full"
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/35 to-foreground/10"
+            />
+          </div>
+        ) : null}
+
+        <div className="relative z-10 flex items-center justify-between gap-2 p-5">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] shadow-subtle",
+              hasPhoto
+                ? "border border-white/20 bg-foreground/75 text-white backdrop-blur-sm"
+                : "border border-border bg-secondary-subtle text-slate-blue-700"
+            )}
+          >
+            <MapPin className="h-3 w-3" aria-hidden="true" />
+            <span>{city.subtitleTag}</span>
+          </span>
+          {city.countBadge ? (
+            <span className="rounded-md bg-surface/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow-subtle tabular-nums">
+              {city.countBadge}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="relative z-10 space-y-2 p-5 sm:p-6">
+          <h3
+            className={cn(
+              "font-display text-2xl font-extrabold tracking-tight sm:text-3xl",
+              hasPhoto ? "text-white" : "text-foreground"
+            )}
+          >
+            {city.title}
+          </h3>
+          <p
+            className={cn(
+              "line-clamp-2 text-xs leading-relaxed sm:text-sm",
+              hasPhoto ? "text-white/85" : "text-ink-slate"
+            )}
+          >
+            {city.supportingText}
+          </p>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 pt-1 text-xs font-semibold",
+              hasPhoto ? "text-white" : "text-primary"
+            )}
+          >
+            <span>Explore {city.title}</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+      </Link>
+    );
+  }
+
+  if (!hasPhoto) {
+    return (
+      <Link
+        href={city.href}
+        className={cn(
+          "group flex min-h-[196px] flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+          className
+        )}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-secondary-subtle text-slate-blue-700">
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+          </span>
+          {city.countBadge ? (
+            <span className="rounded-md bg-primary-subtle px-2 py-0.5 text-[10px] font-bold text-primary tabular-nums">
+              {city.countBadge}
+            </span>
+          ) : null}
+        </div>
+        <div className="space-y-1">
+          <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+            {city.subtitleTag}
+          </span>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="truncate font-display text-lg font-bold text-foreground transition-colors duration-fast group-hover:text-primary">
+              {city.title}
+            </h3>
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-slate-blue-700 transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </div>
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            {city.supportingText}
+          </p>
+        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={city.href}
+      className={cn(
+        "group relative flex min-h-[152px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-inverse shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-[196px]",
+        className
+      )}
+    >
+      <div className="absolute inset-0">
+        <MarketplaceImage
+          src={city.imageUrl}
+          alt={`${city.title} cityscape`}
+          fallbackVariant="city"
+          fallbackLabel={city.title}
+          aspectClassName="h-full w-full"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 22vw"
+          className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/30 to-transparent"
+        />
+      </div>
+
+      <div className="relative z-10 flex justify-end p-3">
+        {city.countBadge ? (
+          <span className="rounded-md bg-surface/95 px-2.5 py-0.5 text-[10px] font-bold text-primary shadow-subtle tabular-nums">
+            {city.countBadge}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="relative z-10 flex items-end justify-between gap-2 p-3 sm:p-4">
+        <div className="min-w-0">
+          <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-white/85">
+            {city.subtitleTag}
+          </span>
+          <h3 className="truncate font-display text-[15px] font-bold text-white sm:text-lg">
+            {city.title}
+          </h3>
+        </div>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors duration-fast group-hover:bg-primary sm:h-7 sm:w-7">
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * SECTION 04: Signature Explore India Cities Bento Mosaic (Phase 09)
+ * - Prioritizes supported cities with verified photography & active inventory (zero ugly missing-photo boxes).
+ * - Normalizes city aliases (Gurugram/Gurgaon, Bengaluru/Bangalore) so real active listing counts surface accurately.
  */
 export function PopularLocalitiesSection({
   dataset,
@@ -503,6 +808,7 @@ export function PopularLocalitiesSection({
   popularCities,
   cityListingCounts,
   panIndiaTotalCities,
+  heading,
 }: PopularLocalitiesSectionProps) {
   if (showcase && !showcase.isEnabled) {
     return null;
@@ -514,59 +820,85 @@ export function PopularLocalitiesSection({
   );
 
   const cityTiles: NormalizedCityTile[] = hasCmsCities
-    ? showcase!.cards.map((item) => ({
-        id: item.id,
-        title: item.title,
-        subtitleTag: item.subtitleTag,
-        supportingText: item.supportingText,
-        href: item.href,
-        imageUrl: resolveCityImage(item.targetSlug || item.title, item.imageUrl),
-        countBadge:
-          getCityListingBadge(item.title, cityListingCounts) ??
-          getCityListingBadge(item.targetSlug, cityListingCounts),
-      }))
-    : hasDbCities
-      ? popularCities!.slice(0, 7).map((item) => ({
+    ? showcase!.cards.map((item) => {
+        const listingCount = resolveCityListingCount(
+          [item.title, item.targetSlug],
+          cityListingCounts
+        );
+        return {
           id: item.id,
-          title: item.name,
-          subtitleTag: item.stateName ?? "Metropolitan Region",
-          supportingText:
-            item.description ??
-            (item.administrativeDistrict
-              ? `${item.administrativeDistrict} · Active urban market`
-              : `Browse residential & commercial spaces in ${item.name}`),
-          href:
-            item.kind === "SEARCH_REGION"
-              ? `/properties?region=${encodeURIComponent(item.slug)}`
-              : `/cities/${encodeURIComponent(item.slug)}`,
-          imageUrl: resolveCityImage(item.slug || item.name, null),
-          countBadge:
-            getCityListingBadge(item.name, cityListingCounts) ??
-            getCityListingBadge(item.slug, cityListingCounts),
-        }))
+          title: item.title,
+          subtitleTag: item.subtitleTag,
+          supportingText: item.supportingText,
+          href: item.href,
+          imageUrl: resolveCityImage(item.targetSlug || item.title, item.imageUrl),
+          countBadge: formatCityListingBadge(listingCount),
+          listingCount,
+        };
+      })
+    : hasDbCities
+      ? popularCities!
+          .map((item) => {
+            const listingCount = resolveCityListingCount(
+              [item.name, item.slug, ...(item.aliases ?? [])],
+              cityListingCounts
+            );
+            const imageUrl = resolveCityImage(item.slug || item.name, null);
+            return {
+              id: item.id,
+              title: item.name,
+              subtitleTag: item.stateName ?? "Metropolitan Region",
+              supportingText:
+                item.description ??
+                (item.administrativeDistrict
+                  ? `${item.administrativeDistrict} · Active urban market`
+                  : `Browse residential & commercial spaces in ${item.name}`),
+              href:
+                item.kind === "SEARCH_REGION"
+                  ? `/properties?region=${encodeURIComponent(item.slug)}`
+                  : `/cities/${encodeURIComponent(item.slug)}`,
+              imageUrl,
+              countBadge: formatCityListingBadge(listingCount),
+              listingCount,
+            };
+          })
+          // Prefer cities with verified photography so visual skyline slots stay crisp (never fabricating data)
+          .sort((a, b) => {
+            const photoDelta = Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl));
+            if (photoDelta !== 0) return photoDelta;
+            return b.listingCount - a.listingCount;
+          })
+          .slice(0, 7)
       : dataset.items.length === 0
-        ? POPULAR_CITY_LOCATIONS.slice(0, 7).map((item) => ({
-            id: item.city,
-            title: item.city,
-            subtitleTag: item.state,
-            supportingText: item.corridorSummary,
-            href: item.href,
-            imageUrl: resolveCityImage(item.city, null),
-            countBadge: getCityListingBadge(item.city, cityListingCounts),
-          }))
+        ? POPULAR_CITY_LOCATIONS.slice(0, 7).map((item) => {
+            const listingCount = resolveCityListingCount(
+              [item.city],
+              cityListingCounts
+            );
+            return {
+              id: item.city,
+              title: item.city,
+              subtitleTag: item.state,
+              supportingText: item.corridorSummary,
+              href: item.href,
+              imageUrl: resolveCityImage(item.city, null),
+              countBadge: formatCityListingBadge(listingCount),
+              listingCount,
+            };
+          })
         : [];
 
   const [leadCity, ...otherCityTiles] = cityTiles;
 
   return (
-    <section id="popular-locations" className="lsf-section-slate">
-      <div className="container space-y-8">
+    <section id="popular-locations" className="lsf-section-warm">
+      <Container width="standard" className="space-y-7">
         <SectionHeading
           eyebrow={showcase?.eyebrow ?? "Explore India's Markets"}
-          title={showcase?.heading ?? "Explore Popular Locations"}
+          title={heading ?? showcase?.heading ?? "Explore Popular Locations"}
           description={
             showcase?.description ||
-            "Browse major metropolitan hubs and search across every imported Indian state, union territory, district, city, and town."
+            "Browse major metropolitan hubs and search across every supported Indian state, union territory, district, city, and town."
           }
           actions={
             <Button asChild variant="outline" size="sm">
@@ -581,109 +913,27 @@ export function PopularLocalitiesSection({
         {leadCity ? (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-              {/* Featured Lead City Skyline Card */}
-              <Link
-                href={leadCity.href}
-                className="group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-primary shadow-architectural transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:col-span-5 lg:min-h-[410px]"
-              >
-                <div className="absolute inset-0">
-                  <MarketplaceImage
-                    src={leadCity.imageUrl}
-                    alt={leadCity.title}
-                    fallbackVariant="city"
-                    fallbackLabel={leadCity.title}
-                    aspectClassName="h-full w-full"
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.03]"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/45 to-transparent" />
-                </div>
+              <CityDiscoveryCard
+                city={leadCity}
+                variant="lead"
+                className="lg:col-span-5"
+              />
 
-                <div className="relative flex items-center justify-between p-5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-inverse/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
-                    <MapPin className="h-3 w-3 text-inverse-foreground" aria-hidden="true" />
-                    <span>{leadCity.subtitleTag}</span>
-                  </span>
-                  {leadCity.countBadge ? (
-                    <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-primary shadow-subtle tabular-nums">
-                      {leadCity.countBadge}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="relative space-y-2 p-5 sm:p-6">
-                  <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                    {leadCity.title}
-                  </h3>
-                  <p className="line-clamp-2 text-xs leading-relaxed text-slate-200/95 sm:text-sm">
-                    {leadCity.supportingText}
-                  </p>
-                  <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-inverse-foreground/90 transition-colors group-hover:text-white">
-                    <span>Explore {leadCity.title}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </div>
-              </Link>
-
-              {/* Supporting City Photo Mosaic */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:col-span-7 lg:grid-cols-3">
                 {otherCityTiles.slice(0, 6).map((item) => (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className="group relative flex min-h-[195px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-primary shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    <div className="absolute inset-0">
-                      <MarketplaceImage
-                        src={item.imageUrl}
-                        alt={item.title}
-                        fallbackVariant="city"
-                        fallbackLabel={item.title}
-                        aspectClassName="h-full w-full"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 22vw"
-                        className="h-full w-full transition-transform duration-slow ease-architectural group-hover:scale-[1.04]"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay/90 via-overlay/30 to-transparent" />
-                    </div>
-
-                    <div className="relative flex justify-end p-3">
-                      {item.countBadge ? (
-                        <span className="rounded-full bg-surface/95 px-2.5 py-0.5 text-[10px] font-semibold text-primary shadow-subtle tabular-nums">
-                          {item.countBadge}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="relative flex items-end justify-between gap-2 p-4">
-                      <div className="min-w-0">
-                        <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-inverse-foreground/90">
-                          {item.subtitleTag}
-                        </span>
-                        <h3 className="truncate font-display text-lg font-bold text-white">
-                          {item.title}
-                        </h3>
-                      </div>
-                      <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-white/80 transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </Link>
+                  <CityDiscoveryCard key={item.id} city={item} variant="tile" />
                 ))}
               </div>
             </div>
 
             {/* Nationwide Location Directory Strip */}
-            <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-4 shadow-subtle sm:flex-row sm:items-center">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-subtle text-accent">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface px-5 py-4 shadow-subtle sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary-subtle text-slate-blue-700">
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-primary">
+                  <p className="font-display text-sm font-bold text-foreground">
                     Searching beyond major metros?
                   </p>
                   <p className="text-xs text-muted-foreground tabular-nums">
@@ -707,11 +957,11 @@ export function PopularLocalitiesSection({
               <Link
                 key={locality.id}
                 href={`/search?intent=buy&city=${encodeURIComponent(locality.city)}&locality=${encodeURIComponent(locality.locality)}`}
-                className="lsf-card-interactive group block p-4"
+                className="group block rounded-2xl border border-border bg-surface p-4 shadow-subtle transition-all duration-fast hover:-translate-y-0.5 hover:border-border-strong hover:shadow-architectural"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-blue-700">
                       {locality.city}
                     </span>
                     {locality.pincode ? (
@@ -720,7 +970,7 @@ export function PopularLocalitiesSection({
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="font-display text-base font-bold text-foreground group-hover:text-accent">
+                  <h3 className="font-display text-base font-bold text-foreground transition-colors group-hover:text-primary">
                     {locality.locality}
                   </h3>
                   <LocationDisplay location={locality} compact />
@@ -728,7 +978,7 @@ export function PopularLocalitiesSection({
 
                 {typeof locality.activePropertyCount === "number" &&
                 locality.activePropertyCount > 0 ? (
-                  <div className="mt-3 border-t border-border pt-2.5 text-xs text-muted-foreground">
+                  <div className="mt-3 border-t border-border pt-2.5 text-xs font-medium text-slate-blue-700 tabular-nums">
                     {locality.activePropertyCount}{" "}
                     {locality.activePropertyCount === 1
                       ? "active listing"
@@ -739,10 +989,12 @@ export function PopularLocalitiesSection({
             ))}
           </div>
         )}
-      </div>
+      </Container>
     </section>
   );
 }
+
+export const CityDiscoverySection = PopularLocalitiesSection;
 
 const PLATFORM_BENEFITS = [
   {
@@ -898,8 +1150,69 @@ export interface PropertyServicesSectionProps {
   description?: string;
 }
 
+export interface PropertyToolCardProps {
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  tag: string;
+  title: string;
+  description: string;
+  href: string;
+  ctaLabel: string;
+}
+
 /**
- * SECTION 11: Property Calculators & Tools — Editorial 2x2 Architectural Grid (UI-10 Phase 19)
+ * Compact Reusable PropertyToolCard (Phase 09)
+ * - Slate Blue iconography on crisp white architectural surface; never fabricates calculators.
+ */
+export function PropertyToolCard({
+  icon: Icon,
+  tag,
+  title,
+  description,
+  href,
+  ctaLabel,
+}: PropertyToolCardProps) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-start gap-4 rounded-2xl border border-border bg-surface p-5 shadow-subtle transition-all duration-base ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-5 sm:p-6"
+    >
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-secondary-subtle text-slate-blue-700 transition-colors duration-fast group-hover:border-primary/25 group-hover:bg-primary-subtle group-hover:text-primary">
+        <Icon className="h-5 w-5" aria-hidden={true} />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col justify-between space-y-3">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              {tag}
+            </span>
+            <ArrowUpRight
+              className="h-4 w-4 text-slate-blue-700 transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </div>
+          <h3 className="font-display text-base font-bold text-foreground transition-colors duration-fast group-hover:text-primary sm:text-lg">
+            {title}
+          </h3>
+          <p className="text-xs leading-relaxed text-ink-slate sm:text-sm">
+            {description}
+          </p>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+          <span>{ctaLabel}</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * SECTION 11: Property Calculators & Tools — Editorial 2x2 Grid (Phase 09)
  * Links directly to genuinely working interactive calculators under `/resources/...`.
  */
 export function PropertyServicesSection({
@@ -908,8 +1221,8 @@ export function PropertyServicesSection({
   description = "Practical real estate calculators to plan loans, verify land measurements, and evaluate rental returns.",
 }: PropertyServicesSectionProps = {}) {
   return (
-    <section id="property-services" className="lsf-section-slate">
-      <div className="container space-y-8">
+    <section id="property-services" className="lsf-section-warm">
+      <Container width="standard" className="space-y-7">
         <SectionHeading
           eyebrow={eyebrow}
           title={title}
@@ -925,50 +1238,19 @@ export function PropertyServicesSection({
         />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
-          {PROPERTY_TOOL_CARDS.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <Link
-                key={tool.id}
-                href={tool.href}
-                className="lsf-card-interactive group flex items-start gap-4 rounded-2xl p-5 sm:gap-5 sm:p-6"
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-section text-accent transition-colors duration-fast group-hover:border-accent/30 group-hover:bg-accent-subtle">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-
-                <div className="flex min-w-0 flex-1 flex-col justify-between space-y-3">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                        {tool.tag}
-                      </span>
-                      <ArrowUpRight
-                        className="h-4 w-4 text-muted-foreground transition-transform duration-fast group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="font-display text-base font-bold text-foreground transition-colors duration-fast group-hover:text-accent sm:text-lg">
-                      {tool.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-ink-slate sm:text-sm">
-                      {tool.description}
-                    </p>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
-                    <span>{tool.ctaLabel}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-fast group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+          {PROPERTY_TOOL_CARDS.map((tool) => (
+            <PropertyToolCard
+              key={tool.id}
+              icon={tool.icon}
+              tag={tool.tag}
+              title={tool.title}
+              description={tool.description}
+              href={tool.href}
+              ctaLabel={tool.ctaLabel}
+            />
+          ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

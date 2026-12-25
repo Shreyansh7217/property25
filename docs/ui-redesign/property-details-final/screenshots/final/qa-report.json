@@ -1,0 +1,126 @@
+{
+  "pass": "final",
+  "consoleErrors": [
+    "http://localhost:3099/property/lodha-world-towers-worli-mumbai: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "pageErrors": [],
+  "interactions": {
+    "desktopConversion": {
+      "ownerCtaText": "Contact Owner\n(Contact Advertiser)",
+      "dialogOpenMs": 101,
+      "submitVisibleImmediately": true,
+      "validationErrorVisible": true,
+      "loadingText": "Requesting visit...",
+      "namePreservedAfterError": "Aarav Sharma",
+      "successConfirmed": true,
+      "closedByEscape": true,
+      "errorVisibleInViewport": true
+    },
+    "brokerCtaText": "Contact Broker\n(Contact Advertiser)",
+    "mobileConversion": {
+      "mobileSheetOpenMs": 148,
+      "mobileBarHiddenWhenOpen": true,
+      "mobileSubmitVisibleImmediately": true
+    }
+  },
+  "perf": {
+    "desktopVitals": {
+      "fcpMs": 216,
+      "lcpMs": 216,
+      "cls": 0
+    }
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowX": false,
+      "desktopPanelVisible": true,
+      "mobileBarVisible": true,
+      "dialog320Ok": true
+    }
+  ]
+}

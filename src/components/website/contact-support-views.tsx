@@ -196,9 +196,9 @@ export function PublicContactSupportView({
         badge={eyebrow}
         badgeIcon={
           isReportMode ? (
-            <FileWarning className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <FileWarning className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           ) : (
-            <LifeBuoy className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <LifeBuoy className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           )
         }
         title={heading}
@@ -217,7 +217,7 @@ export function PublicContactSupportView({
               ) : (
                 <Link
                   href="/login?redirectTo=%2Fdashboard%2Fsupport"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                 >
                   Sign In to Track Tickets
                 </Link>
@@ -225,7 +225,7 @@ export function PublicContactSupportView({
             ) : null}
             <Link
               href="/help"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
             >
               Browse Help Center
             </Link>
@@ -233,10 +233,10 @@ export function PublicContactSupportView({
         }
       />
 
-      <div className="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 pt-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12">
-          {/* Ticket Submission Form */}
-          <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:col-span-8">
+          {/* Ticket Submission Form (60% Desktop Split) */}
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:col-span-7">
             {createdTicket ? (
               <div
                 role="status"
@@ -254,32 +254,32 @@ export function PublicContactSupportView({
                 <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
                   Your support request has been recorded with our team
                 </h2>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Save your reference code <strong className="font-mono text-primary">{createdTicket.reference}</strong>. Our Support &amp; Moderation desk reviews tickets in order of priority ({createdTicket.priority}).
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  {!publicLaunchMode && isAuthenticated ? (
-                    <Link
-                      href="/dashboard/support"
-                      className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Save your reference code <strong className="font-mono text-foreground">{createdTicket.reference}</strong>. Our Support &amp; Moderation desk reviews tickets in order of priority ({createdTicket.priority}).
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    {!publicLaunchMode && isAuthenticated ? (
+                      <Link
+                        href="/dashboard/support"
+                        className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+                      >
+                        Open My Support Tickets
+                      </Link>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setCreatedTicket(null)}
+                      className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                     >
-                      Open My Support Tickets
+                      Submit Another Request
+                    </button>
+                    <Link
+                      href="/properties"
+                      className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
+                    >
+                      Browse Properties
                     </Link>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setCreatedTicket(null)}
-                    className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted"
-                  >
-                    Submit Another Request
-                  </button>
-                  <Link
-                    href="/properties"
-                    className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted"
-                  >
-                    Browse Properties
-                  </Link>
-                </div>
+                  </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -310,7 +310,7 @@ export function PublicContactSupportView({
                   <div>
                     <label
                       htmlFor="support-name"
-                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
                     >
                       Full Name *
                     </label>
@@ -321,13 +321,13 @@ export function PublicContactSupportView({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Aarav Sharma"
-                      className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                      className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="support-email"
-                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
                     >
                       Email Address *
                     </label>
@@ -338,7 +338,7 @@ export function PublicContactSupportView({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="aarav@example.com"
-                      className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                      className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                     />
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export function PublicContactSupportView({
                   <div>
                     <label
                       htmlFor="support-phone"
-                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
                     >
                       Indian Mobile Number (Optional)
                     </label>
@@ -357,13 +357,13 @@ export function PublicContactSupportView({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                      className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="support-category"
-                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
+                      className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
                     >
                       Request Category *
                     </label>
@@ -373,7 +373,7 @@ export function PublicContactSupportView({
                       onChange={(e) =>
                         setCategory(e.target.value as SupportTicketCategoryValue)
                       }
-                      className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-primary transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                      className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                     >
                       {CATEGORY_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -385,8 +385,8 @@ export function PublicContactSupportView({
                 </div>
 
                 {selectedCategoryInfo ? (
-                  <p className="rounded-xl border border-border bg-section/70 px-3.5 py-2.5 text-xs text-muted-foreground">
-                    <strong className="font-semibold text-primary">
+                  <p className="rounded-xl border border-border bg-warm/65 px-3.5 py-2.5 text-xs text-ink-slate">
+                    <strong className="font-semibold text-foreground">
                       {selectedCategoryInfo.label}:
                     </strong>{" "}
                     {selectedCategoryInfo.description}
@@ -396,7 +396,7 @@ export function PublicContactSupportView({
                 <div>
                   <label
                     htmlFor="support-property-ref"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
                   >
                     {isReportMode
                       ? "Reported Property Slug or Listing URL *"
@@ -409,14 +409,14 @@ export function PublicContactSupportView({
                     value={reportedPropertyRef}
                     onChange={(e) => setReportedPropertyRef(e.target.value)}
                     placeholder="e.g. 3-bhk-emerald-crest-whitefield-bengaluru"
-                    className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                    className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="support-subject"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-foreground"
                   >
                     Subject *
                   </label>
@@ -428,17 +428,22 @@ export function PublicContactSupportView({
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Brief summary of your question or issue"
-                    className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                    className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="support-message"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-primary"
-                  >
-                    Detailed Description *
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="support-message"
+                      className="block text-xs font-semibold uppercase tracking-wider text-foreground"
+                    >
+                      Detailed Description *
+                    </label>
+                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                      {message.length} chars (min 15)
+                    </span>
+                  </div>
                   <textarea
                     id="support-message"
                     rows={5}
@@ -447,26 +452,27 @@ export function PublicContactSupportView({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Describe the steps, listing reference, or question in detail..."
-                    className="w-full rounded-xl border border-border bg-surface p-3.5 text-sm leading-relaxed text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+                    className="w-full rounded-xl border border-border bg-surface p-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                   />
                 </div>
 
-                <label className="flex items-start gap-2.5 rounded-xl border border-border bg-section/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
+                <label className="flex items-start gap-2.5 rounded-xl border border-border bg-warm/60 p-3.5 text-xs leading-relaxed text-ink-slate">
                   <input
                     type="checkbox"
                     checked={consentAccepted}
                     onChange={(e) => setConsentAccepted(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-border accent-accent"
+                    className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
                   />
                   <span>
-                    I consent to property25 storing this support request to investigate and respond to my inquiry in accordance with the{" "}
+                    <strong className="font-semibold text-foreground">Required support handling notice:</strong>{" "}
+                    I consent to property25 storing this support request solely to investigate and respond to my inquiry in accordance with the{" "}
                     <Link
                       href="/privacy-policy"
-                      className="font-semibold text-accent hover:underline"
+                      className="font-semibold text-primary hover:underline"
                     >
                       Privacy Policy
                     </Link>
-                    .
+                    . (No promotional marketing opt-in is included.)
                   </span>
                 </label>
 
@@ -477,7 +483,7 @@ export function PublicContactSupportView({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-accent-hover disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-primary-hover disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       <>
@@ -496,13 +502,13 @@ export function PublicContactSupportView({
             )}
           </div>
 
-          {/* Honest Support Channels & Self-Service Sidebar */}
-          <aside className="space-y-5 lg:col-span-4">
+          {/* Honest Support Channels & Self-Service Sidebar (40% Desktop Split) */}
+          <aside className="space-y-5 lg:col-span-5">
             <ContactInfoCard email={contactEmail} phone={contactPhone} />
 
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -518,26 +524,26 @@ export function PublicContactSupportView({
                 Every inquiry, listing report, and grievance is logged with an auditable ticket reference so nothing falls through the cracks.
               </p>
               <div className="mt-4 space-y-2.5 text-xs">
-                <div className="rounded-xl border border-border bg-section/60 p-3.5">
-                  <p className="font-bold text-primary">1. Structured Ticket Logging</p>
+                <div className="rounded-xl border border-border bg-warm/50 p-3.5">
+                  <p className="font-bold text-foreground">1. Structured Ticket Logging</p>
                   <p className="mt-1 text-muted-foreground">
                     Every submission receives a unique support reference number routed by inquiry category.
                   </p>
                 </div>
-                <div className="rounded-xl border border-border bg-section/60 p-3.5">
-                  <p className="font-bold text-primary">2. Priority Listing Moderation</p>
+                <div className="rounded-xl border border-border bg-warm/50 p-3.5">
+                  <p className="font-bold text-foreground">2. Priority Listing Moderation</p>
                   <p className="mt-1 text-muted-foreground">
-                    Listing reports and technical issues are flagged as <strong className="text-primary">HIGH</strong> priority for our moderation desk.
+                    Listing reports and technical issues are flagged as <strong className="font-semibold text-primary">HIGH</strong> priority for our moderation desk.
                   </p>
                 </div>
                 {!publicLaunchMode ? (
-                  <div className="rounded-xl border border-border bg-section/60 p-3.5">
-                    <p className="font-bold text-primary">3. In-App Thread Tracking</p>
+                  <div className="rounded-xl border border-border bg-warm/50 p-3.5">
+                    <p className="font-bold text-foreground">3. In-App Thread Tracking</p>
                     <p className="mt-1 text-muted-foreground">
                       Signed-in users can view status transitions and exchange replies directly under{" "}
                       <Link
                         href="/dashboard/support"
-                        className="font-semibold text-accent hover:underline"
+                        className="font-semibold text-primary hover:underline"
                       >
                         Dashboard → Support
                       </Link>
@@ -545,13 +551,13 @@ export function PublicContactSupportView({
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-border bg-section/60 p-3.5">
-                    <p className="font-bold text-primary">3. Property Listing Intake</p>
+                  <div className="rounded-xl border border-border bg-warm/50 p-3.5">
+                    <p className="font-bold text-foreground">3. Property Listing Intake</p>
                     <p className="mt-1 text-muted-foreground">
                       Looking to publish a property? Submit details directly on our{" "}
                       <Link
                         href="/post-property"
-                        className="font-semibold text-accent hover:underline"
+                        className="font-semibold text-primary hover:underline"
                       >
                         List Your Property
                       </Link>{" "}
@@ -564,7 +570,7 @@ export function PublicContactSupportView({
 
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
               <div className="flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-accent" aria-hidden="true" />
+                <HelpCircle className="h-4 w-4 text-primary" aria-hidden="true" />
                 <h3 className="font-display text-base font-bold text-foreground">
                   Self-Service Resources
                 </h3>
@@ -579,7 +585,7 @@ export function PublicContactSupportView({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="flex items-center justify-between rounded-xl border border-border bg-section/60 px-3.5 py-2.5 text-primary transition-colors hover:border-accent/40 hover:bg-surface hover:text-accent"
+                      className="flex items-center justify-between rounded-xl border border-border bg-warm/45 px-3.5 py-2.5 text-foreground transition-colors hover:border-primary/40 hover:bg-surface hover:text-primary"
                     >
                       <span>{item.label}</span>
                       <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -683,7 +689,7 @@ export function UserSupportTicketsView({
         </div>
         <Link
           href="/support"
-          className="rounded-xl bg-brand-primary px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-primary-hover"
+          className="rounded-xl bg-burgundy-700 px-4 py-2.5 text-xs font-semibold text-white shadow-subtle hover:bg-burgundy-800"
         >
           + Open New Support Ticket
         </Link>
@@ -700,7 +706,7 @@ export function UserSupportTicketsView({
           <div className="mt-5 flex justify-center gap-3">
             <Link
               href="/support"
-              className="rounded-xl bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white"
+              className="rounded-xl bg-burgundy-700 px-5 py-2.5 text-xs font-semibold text-white shadow-subtle hover:bg-burgundy-800"
             >
               Submit Support Ticket
             </Link>
@@ -762,7 +768,7 @@ export function UserSupportTicketsView({
             <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
               <div className="border-b border-slate-100 pb-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-brand-primary">
+                  <span className="font-mono text-xs font-bold text-burgundy-700">
                     {selectedTicket.reference}
                   </span>
                   <div className="flex items-center gap-2 text-xs">
@@ -851,12 +857,12 @@ export function UserSupportTicketsView({
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
                     placeholder="Write a follow-up message or provide additional details..."
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-primary focus:outline-none"
+                    className="w-full rounded-xl border border-p25-neutral-300 px-3.5 py-2.5 text-sm text-p25-neutral-900 focus:border-burgundy-700 focus:outline-none focus:ring-2 focus:ring-ring/20"
                   />
                   <button
                     type="submit"
                     disabled={isReplying}
-                    className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-semibold text-white hover:bg-brand-primary-hover disabled:opacity-60"
+                    className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-semibold text-white shadow-subtle hover:bg-burgundy-800 disabled:opacity-60"
                   >
                     {isReplying ? "Sending Reply..." : "Post Reply"}
                   </button>

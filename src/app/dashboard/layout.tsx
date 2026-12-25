@@ -7,6 +7,7 @@ import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { getOwnAccount } from "@/modules/auth/account-service";
 import {capturePotentialLead} from "@/modules/accounts/leads";
 import {getAccountDestination, listingAccountConflict} from "@/modules/auth/destination";
+import { isWhatsappAiModuleEnabled } from "@/modules/whatsapp-ai/rollout-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,7 @@ export default async function DashboardLayout({
       isAdmin={isAdmin}
       unreadNotifications={unreadNotifications}
       propertiesHref={propertiesHref}
+      whatsappInboxEnabled={isWhatsappAiModuleEnabled()}
     >
       {children}
     </DashboardFrame>

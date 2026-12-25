@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { RoleSwitcher } from "@/components/dashboard/role-switcher";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
+import { BrokerDashboardShell } from "@/components/broker/broker-shell";
+import { OwnerDashboardShell } from "@/components/owner/owner-shell";
 import { GlobalNotificationBell } from "@/components/notifications/global-notification-bell";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils/cn";
@@ -57,6 +59,7 @@ export interface DashboardFrameProps {
   isAdmin: boolean;
   unreadNotifications: number;
   propertiesHref: string;
+  whatsappInboxEnabled?: boolean;
 }
 
 export function DashboardFrame({
@@ -75,6 +78,7 @@ export function DashboardFrame({
   isAdmin,
   unreadNotifications,
   propertiesHref,
+  whatsappInboxEnabled = false,
 }: DashboardFrameProps) {
   const pathname = usePathname();
   const inOwnerPortal = pathname.startsWith("/dashboard/owner");
@@ -175,6 +179,42 @@ export function DashboardFrame({
     return prefixMatch[0]?.href ?? null;
   }, [navigation, pathname]);
 
+  if (inBrokerPortal) {
+    return (
+      <BrokerDashboardShell
+        fullName={fullName}
+        email={email}
+        emailVerified={emailVerified}
+        roles={roles}
+        activeRole={activeRole}
+        canPost={canPost}
+        brokerAgency={brokerAgency}
+        isAdmin={isAdmin}
+        unreadNotifications={unreadNotifications}
+        whatsappInboxEnabled={whatsappInboxEnabled}
+      >
+        {children}
+      </BrokerDashboardShell>
+    );
+  }
+
+  if (inOwnerPortal) {
+    return (
+      <OwnerDashboardShell
+        fullName={fullName}
+        email={email}
+        emailVerified={emailVerified}
+        roles={roles}
+        activeRole={activeRole}
+        canPost={canPost}
+        isAdmin={isAdmin}
+        unreadNotifications={unreadNotifications}
+      >
+        {children}
+      </OwnerDashboardShell>
+    );
+  }
+
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-background text-foreground">
       <header className="mx-auto flex max-w-[1400px] items-center justify-between border-b px-4 py-4 sm:px-6"><BrandLogo variant="header"/><AccountMenu name={fullName} destination="/dashboard"/></header>
@@ -183,7 +223,7 @@ export function DashboardFrame({
           <div className="border-b border-border bg-primary px-5 py-4 text-primary-foreground lg:py-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-200">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
                   {inOwnerPortal
                     ? "Self Owner workspace"
                     : inBrokerPortal
@@ -199,7 +239,7 @@ export function DashboardFrame({
                 <p className="mt-1.5 truncate font-display text-lg font-bold text-white">
                   {fullName}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-slate-300">{email}</p>
+                <p className="mt-0.5 truncate text-xs text-white/80">{email}</p>
               </div>
               <Link
                 href="/"

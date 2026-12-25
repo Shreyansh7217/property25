@@ -21,8 +21,16 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { AdminMetricCard } from "@/components/admin/admin-enterprise-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { CmsStatusPill, type CmsSaveStatus } from "@/components/admin/cms-save-bar";
+import {
+  AdminCmsSubnav,
+  LockedPlatformOpsCapabilitiesCard,
+  PlatformStatusBadge,
+  PublishingConfirmationDialog,
+  SearchResultSnippetPreview,
+} from "@/components/admin/platform-ops-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -140,6 +148,7 @@ export function AdminSeoWorkspace({
   const [activeTab, setActiveTab] = React.useState<AdminSeoTab>(initialTab);
   const [loading, setLoading] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
+  const [confirmPublishOpen, setConfirmPublishOpen] = React.useState(false);
   const [saveStatus, setSaveStatus] = React.useState<CmsSaveStatus>("idle");
   const [notice, setNotice] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -463,11 +472,13 @@ export function AdminSeoWorkspace({
       }
     >
       <div className="space-y-6">
+        <AdminCmsSubnav active="seo" />
+
         {/* Navigation Tabs */}
         <div
           role="tablist"
           aria-label="SEO governance sections"
-          className="flex flex-wrap gap-2 border-b border-border pb-3"
+          className="flex flex-wrap gap-1.5 rounded-xl border border-p25-neutral-200 bg-surface p-1.5 shadow-subtle"
         >
           {(
             [
@@ -490,8 +501,8 @@ export function AdminSeoWorkspace({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                   isSelected
-                    ? "bg-primary text-primary-foreground shadow-subtle"
-                    : "bg-surface-muted/60 text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                    ? "bg-burgundy-700 text-white shadow-subtle"
+                    : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -551,57 +562,71 @@ export function AdminSeoWorkspace({
 
             {/* Real Database SEO Metrics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Published CMS Pages</CardDescription>
-                  <CardTitle className="text-2xl font-bold">
-                    {audit.summary.publishedCmsPagesCount}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">
-                  {audit.summary.cmsPagesMissingSeoDescription} missing meta description ·{" "}
-                  {audit.summary.duplicateTitlesCount} duplicate titles
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Eligible Active Properties</CardDescription>
-                  <CardTitle className="text-2xl font-bold">
-                    {audit.summary.activePropertiesCount}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">
-                  {audit.summary.demoPropertiesCount} demo listings ·{" "}
-                  {audit.summary.propertyImagesMissingAltCount} images using title alt fallback
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Location & Category SEO</CardDescription>
-                  <CardTitle className="text-2xl font-bold">
-                    {audit.summary.locationSeoPublishedCount}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">
-                  Published city & category discovery overrides
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription className="text-xs">Redirects & Editorial</CardDescription>
-                  <CardTitle className="text-2xl font-bold">
-                    {audit.summary.activeRedirectsCount} / {audit.summary.publishedArticlesCount}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">
-                  {audit.summary.brokenOrCyclicRedirectsCount} redirect cycles ·{" "}
-                  {audit.summary.articlesMissingSeoDescription} articles missing SEO description
-                </CardContent>
-              </Card>
+              <AdminMetricCard
+                label="Published CMS Pages"
+                value={audit.summary.publishedCmsPagesCount}
+                supportingText={`${audit.summary.cmsPagesMissingSeoDescription} missing meta · ${audit.summary.duplicateTitlesCount} duplicate titles`}
+                icon={<Globe className="h-4 w-4" aria-hidden="true" />}
+                tone="brand"
+              />
+              <AdminMetricCard
+                label="Eligible Active Properties"
+                value={audit.summary.activePropertiesCount}
+                supportingText={`${audit.summary.demoPropertiesCount} demo listings · ${audit.summary.propertyImagesMissingAltCount} fallback alt`}
+                icon={<Search className="h-4 w-4" aria-hidden="true" />}
+                tone="success"
+              />
+              <AdminMetricCard
+                label="Location & Category SEO"
+                value={audit.summary.locationSeoPublishedCount}
+                supportingText="Published city & category discovery overrides"
+                icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
+                tone="slate"
+              />
+              <AdminMetricCard
+                label="Redirects / Editorial"
+                value={`${audit.summary.activeRedirectsCount} / ${audit.summary.publishedArticlesCount}`}
+                supportingText={`${audit.summary.brokenOrCyclicRedirectsCount} redirect cycles · ${audit.summary.articlesMissingSeoDescription} missing meta`}
+                icon={<ArrowRightLeft className="h-4 w-4" aria-hidden="true" />}
+                tone="warning"
+              />
             </div>
+
+            {/* Technical SEO Crawl Protection & Sitemap Transparency */}
+            <Card className="border-p25-neutral-200 bg-ivory-50/70">
+              <CardContent className="grid grid-cols-1 gap-4 p-5 md:grid-cols-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-burgundy-700" aria-hidden="true" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-p25-neutral-900">
+                      Protected Admin &amp; Private Paths
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-blue-700">
+                    <code>/robots.txt</code> disallows crawling of <code>/admin/</code>,{" "}
+                    <code>/dashboard/</code>, <code>/api/</code>, <code>/login</code>,{" "}
+                    <code>/register</code>, and <code>/dev-mail</code>.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-p25-neutral-900">
+                    Dynamic Sitemap Scope
+                  </span>
+                  <p className="text-xs leading-relaxed text-slate-blue-700">
+                    <code>/sitemap.xml</code> indexes active public properties, published CMS
+                    pages, editorial guides, projects, and canonical city pages only.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-start gap-2 md:justify-end">
+                  <PlatformStatusBadge
+                    status={config.allowSearchIndexing ? "PUBLISHED" : "UNPUBLISHED"}
+                  />
+                  <PlatformStatusBadge
+                    status={config.excludeDemoPropertiesFromSitemap ? "ACTIVE" : "DRAFT"}
+                  />
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Structured Data Validation Matrix */}
             <Card>
@@ -680,6 +705,8 @@ export function AdminSeoWorkspace({
                 )}
               </CardContent>
             </Card>
+
+            <LockedPlatformOpsCapabilitiesCard domain="seo-marketing" />
           </div>
         ) : null}
 
@@ -709,7 +736,8 @@ export function AdminSeoWorkspace({
                   <Button
                     type="button"
                     size="sm"
-                    onClick={() => void handlePublishGlobalConfig()}
+                    className="bg-burgundy-700 text-white hover:bg-burgundy-800"
+                    onClick={() => setConfirmPublishOpen(true)}
                     disabled={busy}
                   >
                     <Send className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -860,6 +888,14 @@ export function AdminSeoWorkspace({
                   </span>
                 </label>
               </div>
+
+              <SearchResultSnippetPreview
+                headingLabel="Default Homepage Search Snippet Preview"
+                title={config.defaultTitleTemplate.replace("{{siteName}}", config.siteName)}
+                description={config.defaultMetaDescription}
+                canonicalUrl={config.canonicalDomain}
+                isIndexable={config.allowSearchIndexing}
+              />
             </CardContent>
           </Card>
         ) : null}
@@ -890,7 +926,8 @@ export function AdminSeoWorkspace({
                     <Button
                       type="button"
                       size="sm"
-                      onClick={() => void handlePublishGlobalConfig()}
+                      className="bg-burgundy-700 text-white hover:bg-burgundy-800"
+                      onClick={() => setConfirmPublishOpen(true)}
                       disabled={busy}
                     >
                       Publish Live
@@ -992,22 +1029,17 @@ export function AdminSeoWorkspace({
                 </div>
 
                 {/* Live SERP Preview */}
-                <div className="rounded-xl border border-border bg-surface-muted/30 p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Live Search Engine Snippet Preview (Sample 3 BHK Gurugram Listing)
-                  </p>
-                  <p className="mt-2 font-mono text-xs text-emerald-700">
-                    {config.canonicalDomain}/property/3-bhk-corner-residence-golf-course-road-gurugram
-                  </p>
-                  <p className="mt-0.5 text-base font-bold text-blue-700">
-                    {samplePropertyPreviewTitle}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {samplePropertyPreviewDesc}
-                  </p>
-                </div>
+                <SearchResultSnippetPreview
+                  headingLabel="Live Search Engine Snippet Preview (Sample 3 BHK Gurugram Listing)"
+                  title={samplePropertyPreviewTitle}
+                  description={samplePropertyPreviewDesc}
+                  canonicalUrl={`${config.canonicalDomain}/property/3-bhk-corner-residence-golf-course-road-gurugram`}
+                  isIndexable={config.allowSearchIndexing}
+                />
               </CardContent>
             </Card>
+
+            <LockedPlatformOpsCapabilitiesCard domain="seo-marketing" />
           </div>
         ) : null}
 
@@ -1100,6 +1132,14 @@ export function AdminSeoWorkspace({
                   />
                   <span>Allow search engines to index this discovery page</span>
                 </label>
+                <SearchResultSnippetPreview
+                  headingLabel="Location Override Snippet Preview"
+                  title={locTitle || `${locLabel} Properties | ${config.siteName}`}
+                  description={locDescription}
+                  canonicalUrl={`${config.canonicalDomain}/${locTargetType === "CATEGORY" ? "categories" : "cities"}/${locSlug || "city"}`}
+                  isIndexable={locIndexable}
+                />
+
                 <div className="flex items-center gap-2 pt-2">
                   <Button
                     type="button"
@@ -1113,6 +1153,7 @@ export function AdminSeoWorkspace({
                   <Button
                     type="button"
                     size="sm"
+                    className="bg-burgundy-700 text-white hover:bg-burgundy-800"
                     onClick={() => void handleSaveLocationSeo(true)}
                     disabled={busy}
                   >
@@ -1173,6 +1214,8 @@ export function AdminSeoWorkspace({
                 ))}
               </CardContent>
             </Card>
+
+            <LockedPlatformOpsCapabilitiesCard domain="seo-marketing" />
           </div>
         ) : null}
 
@@ -1286,6 +1329,8 @@ export function AdminSeoWorkspace({
                 )}
               </CardContent>
             </Card>
+
+            <LockedPlatformOpsCapabilitiesCard domain="seo-marketing" />
           </div>
         ) : null}
 
@@ -1346,6 +1391,20 @@ export function AdminSeoWorkspace({
           </Card>
         ) : null}
       </div>
+
+      <PublishingConfirmationDialog
+        open={confirmPublishOpen}
+        onOpenChange={setConfirmPublishOpen}
+        title="Publish Live SEO Configuration?"
+        description="Publishing updates global meta templates, canonical indexing rules, and immediately revalidates public marketplace caches."
+        scopeSummary={`Canonical domain: ${config.canonicalDomain} · Public indexing: ${config.allowSearchIndexing ? "Enabled" : "Disabled"} · Demo sitemap exclusion: ${config.excludeDemoPropertiesFromSitemap ? "Active" : "Off"}`}
+        confirmLabel="Confirm & Publish SEO"
+        busy={busy}
+        onConfirm={async () => {
+          setConfirmPublishOpen(false);
+          await handlePublishGlobalConfig();
+        }}
+      />
     </AdminShell>
   );
 }

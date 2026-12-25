@@ -1,0 +1,718 @@
+{
+  "phase": "BEFORE_BASELINE",
+  "capturedAt": "2026-12-17T09:58:13.571Z",
+  "environment": {
+    "nodeVersion": "v20.20.2",
+    "browser": "Chromium (159.0.8154.6)",
+    "server": "next start (NODE_ENV=production, local MongoDB)",
+    "baseUrl": "http://localhost:3052",
+    "networkDefault": "Localhost (unthrottled)",
+    "slowNetworkProfile": "Emulated Slow 3G (400 kbps, 400ms RTT)"
+  },
+  "securityHeaders": [
+    {
+      "urlPath": "/",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://checkout.razorpay.com https://apis.google.com https://www.gstatic.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.amazonaws.com https://*.cloudfront.net https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://tile.openstreetmap.org; media-src 'self' blob: https://res.cloudinary.com https://*.amazonaws.com https://*.cloudfront.net; font-src 'self' data:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://property25-6beba.firebaseapp.com; connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://api.cloudinary.com https://res.cloudinary.com https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://property25-6beba.firebaseapp.com; report-uri /api/security/csp-report",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+        "strict-transport-security": null,
+        "cross-origin-opener-policy": null,
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "x-powered-by": null
+      }
+    },
+    {
+      "urlPath": "/properties",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://checkout.razorpay.com https://apis.google.com https://www.gstatic.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.amazonaws.com https://*.cloudfront.net https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://tile.openstreetmap.org; media-src 'self' blob: https://res.cloudinary.com https://*.amazonaws.com https://*.cloudfront.net; font-src 'self' data:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://property25-6beba.firebaseapp.com; connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://api.cloudinary.com https://res.cloudinary.com https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://property25-6beba.firebaseapp.com; report-uri /api/security/csp-report",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+        "strict-transport-security": null,
+        "cross-origin-opener-policy": null,
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "x-powered-by": null
+      }
+    },
+    {
+      "urlPath": "/property/lodha-world-towers-worli-mumbai",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://checkout.razorpay.com https://apis.google.com https://www.gstatic.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.amazonaws.com https://*.cloudfront.net https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://tile.openstreetmap.org; media-src 'self' blob: https://res.cloudinary.com https://*.amazonaws.com https://*.cloudfront.net; font-src 'self' data:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://property25-6beba.firebaseapp.com; connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://api.cloudinary.com https://res.cloudinary.com https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://property25-6beba.firebaseapp.com; report-uri /api/security/csp-report",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+        "strict-transport-security": null,
+        "cross-origin-opener-policy": null,
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "x-powered-by": null
+      }
+    },
+    {
+      "urlPath": "/api/properties/search?limit=6",
+      "status": 200,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://checkout.razorpay.com https://apis.google.com https://www.gstatic.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.amazonaws.com https://*.cloudfront.net https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://tile.openstreetmap.org; media-src 'self' blob: https://res.cloudinary.com https://*.amazonaws.com https://*.cloudfront.net; font-src 'self' data:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://property25-6beba.firebaseapp.com; connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://api.cloudinary.com https://res.cloudinary.com https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://property25-6beba.firebaseapp.com; report-uri /api/security/csp-report",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+        "strict-transport-security": null,
+        "cross-origin-opener-policy": null,
+        "cache-control": "no-store",
+        "x-powered-by": null
+      }
+    },
+    {
+      "urlPath": "/api/locations/autocomplete?q=mum",
+      "status": 404,
+      "headers": {
+        "content-security-policy": null,
+        "content-security-policy-report-only": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' https://checkout.razorpay.com https://apis.google.com https://www.gstatic.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.amazonaws.com https://*.cloudfront.net https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://tile.openstreetmap.org; media-src 'self' blob: https://res.cloudinary.com https://*.amazonaws.com https://*.cloudfront.net; font-src 'self' data:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com https://property25-6beba.firebaseapp.com; connect-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://api.cloudinary.com https://res.cloudinary.com https://*.basemaps.cartocdn.com https://api.maptiler.com https://api.mapbox.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com https://property25-6beba.firebaseapp.com; report-uri /api/security/csp-report",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+        "strict-transport-security": null,
+        "cross-origin-opener-policy": null,
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "x-powered-by": null
+      }
+    }
+  ],
+  "seoEndpoints": {
+    "robots": {
+      "status": 200,
+      "body": "User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /dashboard/\nDisallow: /login\nDisallow: /register\nDisallow: /forgot-password\nDisallow: /reset-password\nDisallow: /verify-email\nDisallow: /dev-mail\n\nSitemap: http://localhost:3000/sitemap.xml\n"
+    },
+    "sitemap": {
+      "status": 200,
+      "urlCount": 269,
+      "containsAdmin": false,
+      "containsDashboard": false,
+      "containsAccount": true
+    }
+  },
+  "apiBenchmarks": [
+    {
+      "label": "Property Search API (12)",
+      "urlPath": "/api/properties/search?limit=12",
+      "status": 200,
+      "bytes": 7625,
+      "cacheControl": "no-store",
+      "runsMs": [
+        540.6,
+        507.1,
+        512.4
+      ],
+      "medianMs": 512.4
+    },
+    {
+      "label": "Location Autocomplete (mum)",
+      "urlPath": "/api/locations/autocomplete?q=mum",
+      "status": 404,
+      "bytes": 107189,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "runsMs": [
+        7.4,
+        5.8,
+        5.6
+      ],
+      "medianMs": 5.8
+    },
+    {
+      "label": "Health Check",
+      "urlPath": "/api/health",
+      "status": 200,
+      "bytes": 388,
+      "cacheControl": "no-store, max-age=0",
+      "runsMs": [
+        33,
+        30,
+        30.3
+      ],
+      "medianMs": 30.3
+    },
+    {
+      "label": "Public Property Detail API",
+      "urlPath": "/api/properties/lodha-world-towers-worli-mumbai",
+      "status": 200,
+      "bytes": 3320,
+      "cacheControl": "private, no-store",
+      "runsMs": [
+        715.6,
+        353.6,
+        378
+      ],
+      "medianMs": 378
+    }
+  ],
+  "pages": [
+    {
+      "label": "Homepage (Cold, 1440)",
+      "urlPath": "/",
+      "viewport": "1440x900",
+      "ttfbMs": 438,
+      "dclMs": 535,
+      "loadMs": 824,
+      "lcpMs": 728,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 70,
+      "jsKB": 1370,
+      "cssKB": 203,
+      "imgKB": 329.9,
+      "totalKB": 3453.4,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Homepage (Warm, 1440)",
+      "urlPath": "/",
+      "viewport": "1440x900",
+      "ttfbMs": 600,
+      "dclMs": 694,
+      "loadMs": 736,
+      "lcpMs": 756,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 70,
+      "jsKB": 1370,
+      "cssKB": 203,
+      "imgKB": 329.9,
+      "totalKB": 3453.4,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Homepage (Mobile, 390)",
+      "urlPath": "/",
+      "viewport": "390x844",
+      "ttfbMs": 569,
+      "dclMs": 632,
+      "loadMs": 740,
+      "lcpMs": 708,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 49,
+      "jsKB": 1060.3,
+      "cssKB": 203,
+      "imgKB": 232.5,
+      "totalKB": 2982.7,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Property Search (1440)",
+      "urlPath": "/properties",
+      "viewport": "1440x900",
+      "ttfbMs": 55,
+      "dclMs": 736,
+      "loadMs": 776,
+      "lcpMs": 852,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 66,
+      "jsKB": 1524.4,
+      "cssKB": 203,
+      "imgKB": 200.8,
+      "totalKB": 3381.9,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Property Detail Direct Cold (1440)",
+      "urlPath": "/property/lodha-world-towers-worli-mumbai",
+      "viewport": "1440x900",
+      "ttfbMs": 82,
+      "dclMs": 891,
+      "loadMs": 896,
+      "lcpMs": 204,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 58,
+      "jsKB": 1200.6,
+      "cssKB": 203,
+      "imgKB": 200.8,
+      "totalKB": 3001.5,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Property Detail Direct Warm (1440)",
+      "urlPath": "/property/lodha-world-towers-worli-mumbai",
+      "viewport": "1440x900",
+      "ttfbMs": 53,
+      "dclMs": 1135,
+      "loadMs": 1139,
+      "lcpMs": 180,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 58,
+      "jsKB": 1200.6,
+      "cssKB": 203,
+      "imgKB": 200.8,
+      "totalKB": 3001.5,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Property Detail Direct Mobile (390)",
+      "urlPath": "/property/lodha-world-towers-worli-mumbai",
+      "viewport": "390x844",
+      "ttfbMs": 54,
+      "dclMs": 1068,
+      "loadMs": 1070,
+      "lcpMs": 172,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 57,
+      "jsKB": 1200.6,
+      "cssKB": 203,
+      "imgKB": 180,
+      "totalKB": 2980.7,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Login (1440)",
+      "urlPath": "/login",
+      "viewport": "1440x900",
+      "ttfbMs": 104,
+      "dclMs": 128,
+      "loadMs": 268,
+      "lcpMs": 244,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 43,
+      "jsKB": 917.5,
+      "cssKB": 203,
+      "imgKB": 211.2,
+      "totalKB": 2479.6,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Post Property (1440)",
+      "urlPath": "/post-property",
+      "viewport": "1440x900",
+      "ttfbMs": 67,
+      "dclMs": 326,
+      "loadMs": 507,
+      "lcpMs": 512,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 53,
+      "jsKB": 1105.5,
+      "cssKB": 203,
+      "imgKB": 226.4,
+      "totalKB": 2731.3,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Categories (1440)",
+      "urlPath": "/categories",
+      "viewport": "1440x900",
+      "ttfbMs": 57,
+      "dclMs": 273,
+      "loadMs": 290,
+      "lcpMs": 364,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 58,
+      "jsKB": 1008.2,
+      "cssKB": 203,
+      "imgKB": 286,
+      "totalKB": 2823.4,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    },
+    {
+      "label": "Projects (1440)",
+      "urlPath": "/projects",
+      "viewport": "1440x900",
+      "ttfbMs": 59,
+      "dclMs": 341,
+      "loadMs": 359,
+      "lcpMs": 376,
+      "cls": 0,
+      "overflowPx": 0,
+      "h1Count": 1,
+      "reqCount": 47,
+      "jsKB": 901,
+      "cssKB": 203,
+      "imgKB": 200.8,
+      "totalKB": 2569.3,
+      "apiCallsCount": 2,
+      "apiReqs": [
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "bytes": 26
+        }
+      ],
+      "consoleErrorsCount": 0,
+      "pageErrorsCount": 0,
+      "failedReqsCount": 0,
+      "failedReqs": []
+    }
+  ],
+  "propertyClickJourneys": [
+    {
+      "label": "Homepage Card -> Detail (Immediate Click, 0ms hover)",
+      "startPath": "/",
+      "targetHref": "/property/dlf-the-camellias-sector-42-golf-course-road-gurgaon",
+      "hoverDelayMs": 0,
+      "slow3g": false,
+      "feedbackDetectedMs": 116,
+      "urlChangedMs": 117,
+      "h1VisibleMs": 903,
+      "returnAndReopenMs": 90,
+      "transitionReqCount": 16,
+      "rscOrApiReqs": [
+        {
+          "url": "/property/dlf-the-camellias-sector-42-golf-course-road-gurgaon?_rsc=9r76Ghkn5KINVUxz",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/property/lodha-world-towers-worli-mumbai?_rsc=c9BZJ8X-vYiReVMz",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/property/sobha-dream-acres-panathur-balagere-bangalore?_rsc=c9BZJ8X-vYiReVMz",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/login?redirectTo=%2Fproperty%2Fdlf-the-camellias-sector-42-golf-course-road-gurgaon&_rsc=AYXWX0I008YFr5VK",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/register?redirectTo=%2Fproperty%2Fdlf-the-camellias-sector-42-golf-course-road-gurgaon&_rsc=AYXWX0I008YFr5VK",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/resources/emi-calculator?ref=SP-REAL-001&slug=dlf-the-camellias-sector-42-golf-course-road-gurgaon&price=620000000&state=Haryana&_rsc=AYXWX0I008YFr5VK",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/resources/buying-cost-calculator?ref=SP-REAL-001&slug=dlf-the-camellias-sector-42-golf-course-road-gurgaon&price=620000000&state=Haryana&_rsc=AYXWX0I008YFr5VK",
+          "status": 200,
+          "type": "fetch"
+        }
+      ],
+      "detailCheck": {
+        "pathname": "/property/dlf-the-camellias-sector-42-golf-course-road-gurgaon",
+        "h1Text": "DLF The Camellias — 4 BHK Golf-Course Residence",
+        "hasPrice": true,
+        "hasEnquirySection": true
+      },
+      "consoleErrorsCount": 0
+    },
+    {
+      "label": "Search Card -> Detail (Immediate Click, 0ms hover)",
+      "startPath": "/properties",
+      "targetHref": "/property/lodha-world-towers-worli-mumbai",
+      "hoverDelayMs": 0,
+      "slow3g": false,
+      "feedbackDetectedMs": 79,
+      "urlChangedMs": 80,
+      "h1VisibleMs": 867,
+      "returnAndReopenMs": 86,
+      "transitionReqCount": 8,
+      "rscOrApiReqs": [
+        {
+          "url": "/property/lodha-world-towers-worli-mumbai?_rsc=7tmSq5lV2frVuIRC",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "type": "ping"
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "type": "ping"
+        },
+        {
+          "url": "/register?redirectTo=%2Fproperty%2Flodha-world-towers-worli-mumbai&_rsc=23eBaSMbuCr-GXXn",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/resources/emi-calculator?ref=SP-REAL-004&slug=lodha-world-towers-worli-mumbai&price=148500000&state=Maharashtra&_rsc=23eBaSMbuCr-GXXn",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/resources/buying-cost-calculator?ref=SP-REAL-004&slug=lodha-world-towers-worli-mumbai&price=148500000&state=Maharashtra&_rsc=23eBaSMbuCr-GXXn",
+          "status": 200,
+          "type": "fetch"
+        }
+      ],
+      "detailCheck": {
+        "pathname": "/property/lodha-world-towers-worli-mumbai",
+        "h1Text": "Lodha World Towers — 4 BHK Sea-View Sky Residence",
+        "hasPrice": true,
+        "hasEnquirySection": true
+      },
+      "consoleErrorsCount": 0
+    },
+    {
+      "label": "Search Card -> Detail (Intentional Hover Prefetch 350ms)",
+      "startPath": "/properties",
+      "targetHref": "/property/lodha-world-towers-worli-mumbai",
+      "hoverDelayMs": 350,
+      "slow3g": false,
+      "feedbackDetectedMs": 73,
+      "urlChangedMs": 73,
+      "h1VisibleMs": 855,
+      "returnAndReopenMs": 84,
+      "transitionReqCount": 5,
+      "rscOrApiReqs": [
+        {
+          "url": "/register?redirectTo=%2Fproperty%2Flodha-world-towers-worli-mumbai&_rsc=23eBaSMbuCr-GXXn",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/resources/emi-calculator?ref=SP-REAL-004&slug=lodha-world-towers-worli-mumbai&price=148500000&state=Maharashtra&_rsc=23eBaSMbuCr-GXXn",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/resources/buying-cost-calculator?ref=SP-REAL-004&slug=lodha-world-towers-worli-mumbai&price=148500000&state=Maharashtra&_rsc=23eBaSMbuCr-GXXn",
+          "status": 200,
+          "type": "fetch"
+        }
+      ],
+      "detailCheck": {
+        "pathname": "/property/lodha-world-towers-worli-mumbai",
+        "h1Text": "Lodha World Towers — 4 BHK Sea-View Sky Residence",
+        "hasPrice": true,
+        "hasEnquirySection": true
+      },
+      "consoleErrorsCount": 0
+    },
+    {
+      "label": "Search Card -> Detail (Slow 3G Emulation)",
+      "startPath": "/properties",
+      "targetHref": "/property/lodha-world-towers-worli-mumbai",
+      "hoverDelayMs": 0,
+      "slow3g": true,
+      "feedbackDetectedMs": 60,
+      "urlChangedMs": 594,
+      "h1VisibleMs": 1386,
+      "returnAndReopenMs": null,
+      "transitionReqCount": 3,
+      "rscOrApiReqs": [
+        {
+          "url": "/property/lodha-world-towers-worli-mumbai?_rsc=7tmSq5lV2frVuIRC",
+          "status": 200,
+          "type": "fetch"
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "type": "ping"
+        },
+        {
+          "url": "/api/monitoring/vitals",
+          "status": 202,
+          "type": "ping"
+        }
+      ],
+      "detailCheck": {
+        "pathname": "/property/lodha-world-towers-worli-mumbai",
+        "h1Text": "Lodha World Towers — 4 BHK Sea-View Sky Residence",
+        "hasPrice": true,
+        "hasEnquirySection": true
+      },
+      "consoleErrorsCount": 0
+    }
+  ]
+}

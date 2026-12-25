@@ -1,0 +1,5 @@
+# 09 — Property Management Final Review
+
+Audited `/dashboard/broker/properties`, `/dashboard/broker/properties/new`, `/dashboard/broker/properties/[id]`, `/dashboard/broker/properties/[id]/edit`, `/dashboard/broker/properties/[id]/preview`, `/dashboard/broker/pending-approvals`, [`broker-listings-workspace.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-listings-workspace.tsx), and [`broker-property-cockpit.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-property-cockpit.tsx):
+- **Status:** **READY** (upgraded in Prompt 32; added missing `pending-approvals/loading.tsx` and `properties/new/loading.tsx` skeletons in Prompt 35).
+- **Verified Capabilities:** Server-authoritative status count strip, Table/Grid switching, optional column controls, moderation/revision guidance banners, per-listing cockpit with media management, ownership documentation, listing entitlement tracking, authorized preview, and strict agency/broker property scoping.

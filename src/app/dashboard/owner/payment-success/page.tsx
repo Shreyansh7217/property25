@@ -18,6 +18,10 @@ export default async function Page({
   if (payment.status !== "CAPTURED")
     redirect(`/dashboard/owner/payments/${order}`);
   return (
-    <ListingPaymentDetail workspace="owner" initialOrder={JSON.parse(JSON.stringify(payment))} />
+    <ListingPaymentDetail
+      workspace="owner"
+      viewContext="success"
+      initialOrder={JSON.parse(JSON.stringify(payment))}
+    />
   );
 }

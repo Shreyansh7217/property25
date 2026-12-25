@@ -5,7 +5,7 @@ import { getPublicFaqs, listPublicEditorialArticles } from "@/modules/website/se
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Property Financial Tools & Real Estate Calculators | property25",
+  title: "Property Financial Tools & Real Estate Calculators",
   description:
     "Home Loan EMI & Prepayment Calculator, Affordability Planner, Down Payment Planner, Buying Cost Breakdown, Verified State Stamp Duty Estimator, Area Converter, Rental Yield Calculator, and Home Loan Comparison.",
   alternates: { canonical: "/resources" },

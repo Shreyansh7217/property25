@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Property25 — Phase 09 Property Category Visual Concepts (A / B / C)</title>
+    <style>
+      :root {
+        --burgundy: #6B0F29;
+        --burgundy-soft: #F9EFF2;
+        --slate-blue: #2F4A64;
+        --slate-soft: #EEF3F7;
+        --soft-gray: #D5D9DD;
+        --ivory: #F8F4EA;
+        --deep-slate: #1E2936;
+        --muted: #556272;
+        --white: #FFFFFF;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--deep-slate);
+        background: #F4F5F7;
+        padding: 32px;
+        line-height: 1.45;
+      }
+      .shell { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
+      .header {
+        background: var(--deep-slate);
+        color: var(--white);
+        padding: 24px 28px;
+        border-radius: 16px;
+        border-bottom: 3px solid var(--burgundy);
+      }
+      .header small { text-transform: uppercase; letter-spacing: 0.14em; font-size: 11px; color: #D5D9DD; display: block; margin-bottom: 6px; }
+      .header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+      .concept {
+        background: var(--white);
+        border: 1px solid var(--soft-gray);
+        border-radius: 16px;
+        padding: 28px;
+      }
+      .concept.selected { border-color: var(--burgundy); box-shadow: 0 10px 30px rgba(30, 41, 54, 0.08); }
+      .concept-head {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+        margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--soft-gray);
+      }
+      .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--slate-blue); }
+      .concept-head h2 { font-size: 20px; font-weight: 800; margin-top: 4px; }
+      .concept-head p { font-size: 13px; color: var(--muted); margin-top: 4px; max-width: 720px; }
+      .pill {
+        font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+        background: var(--slate-soft); color: var(--slate-blue);
+      }
+      .pill.winner { background: var(--burgundy); color: var(--white); }
+
+      /* Concept A: Uniform 4-col compact photo cards */
+      .grid-a { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .card-a { border: 1px solid var(--soft-gray); border-radius: 12px; overflow: hidden; background: var(--white); }
+      .card-a img { width: 100%; height: 132px; object-fit: cover; display: block; }
+      .card-a .body { padding: 12px 14px; }
+      .card-a h3 { font-size: 15px; font-weight: 700; }
+      .card-a p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+      /* Concept B: Icon-led architectural horizontal rail */
+      .grid-b { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+      .card-b {
+        border: 1px solid var(--soft-gray); border-radius: 12px; padding: 16px 14px;
+        background: var(--ivory); display: flex; flex-direction: column; gap: 10px;
+      }
+      .card-b .icon {
+        width: 38px; height: 38px; border-radius: 10px; background: var(--white);
+        border: 1px solid var(--soft-gray); display: flex; align-items: center; justify-content: center;
+        color: var(--slate-blue); font-weight: 800; font-size: 14px;
+      }
+      .card-b h3 { font-size: 14px; font-weight: 700; }
+      .card-b p { font-size: 11.5px; color: var(--muted); }
+
+      /* Concept C (Selected): Editorial Property25 Category Mosaic */
+      .grid-c { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; }
+      .lead-c {
+        position: relative; min-height: 360px; border-radius: 16px; overflow: hidden;
+        border: 1px solid var(--soft-gray); display: flex; flex-direction: column; justify-content: flex-end;
+      }
+      .lead-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .lead-c::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(30,41,54,0.12) 0%, rgba(30,41,54,0.88) 100%);
+      }
+      .lead-c .inner { position: relative; z-index: 2; padding: 24px; color: var(--white); }
+      .lead-c .tag {
+        display: inline-block; background: var(--burgundy); color: var(--white);
+        font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em;
+        padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+      }
+      .lead-c h3 { font-size: 24px; font-weight: 800; }
+      .lead-c p { font-size: 13px; color: rgba(255,255,255,0.88); margin-top: 6px; max-width: 360px; }
+      .sub-c { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .tile-c {
+        border: 1px solid var(--soft-gray); border-radius: 14px; overflow: hidden; background: var(--white);
+        display: flex; flex-direction: column;
+      }
+      .tile-c img { width: 100%; height: 110px; object-fit: cover; display: block; }
+      .tile-c .meta { padding: 12px 14px; background: var(--ivory); flex: 1; display: flex; flex-direction: column; justify-content: space-between; border-top: 1px solid var(--soft-gray); }
+      .tile-c h3 { font-size: 14px; font-weight: 700; color: var(--deep-slate); }
+      .tile-c p { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+      .tile-c .cta { font-size: 11px; font-weight: 700; color: var(--slate-blue); margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="header">
+        <small>Property25 · Phase 09 Design Comparison</small>
+        <h1>Property Category Discovery — 3 Architectural Concepts Evaluated</h1>
+      </div>
+
+      <!-- Concept A -->
+      <section class="concept">
+        <div class="concept-head">
+          <div>
+            <span class="eyebrow">Concept A · Compact Uniform Grid</span>
+            <h2>Equal-Weight 4-Column Architectural Category Cards</h2>
+            <p>Clean scannability with consistent 4:3 photography, but lacks focal hierarchy and feels indistinguishable from generic portal tiles.</p>
+          </div>
+          <span class="pill">Evaluated</span>
+        </div>
+        <div class="grid-a">
+          <div class="card-a"><img src="http://localhost:3098/images/categories/residential-apartments.jpg" alt="Apartments" /><div class="body"><h3>Residential Apartments</h3><p>High-rise & gated society flats</p></div></div>
+          <div class="card-a"><img src="http://localhost:3098/images/categories/independent-villas.jpg" alt="Villas" /><div class="body"><h3>Independent Villas</h3><p>Private homes & duplexes</p></div></div>
+          <div class="card-a"><img src="http://localhost:3098/images/categories/commercial-offices.jpg" alt="Commercial" /><div class="body"><h3>Commercial Offices</h3><p>Grade-A & fitted workspaces</p></div></div>
+          <div class="card-a"><img src="http://localhost:3098/images/categories/land-plots.jpg" alt="Plots" /><div class="body"><h3>Residential Plots</h3><p>Gated & freehold land parcels</p></div></div>
+        </div>
+      </section>
+
+      <!-- Concept B -->
+      <section class="concept">
+        <div class="concept-head">
+          <div>
+            <span class="eyebrow">Concept B · Icon-Led Rail</span>
+            <h2>Minimal Architectural Icon Tiles on Ivory Creme</h2>
+            <p>Very compact vertical footprint, but sacrifices architectural photography differentiation between villas, offices, retail, and land.</p>
+          </div>
+          <span class="pill">Evaluated</span>
+        </div>
+        <div class="grid-b">
+          <div class="card-b"><div class="icon">AP</div><h3>Apartments</h3><p>Flats & penthouses</p></div>
+          <div class="card-b"><div class="icon">VL</div><h3>Villas</h3><p>Independent homes</p></div>
+          <div class="card-b"><div class="icon">OF</div><h3>Offices</h3><p>Corporate suites</p></div>
+          <div class="card-b"><div class="icon">SH</div><h3>Retail Shops</h3><p>High-street units</p></div>
+          <div class="card-b"><div class="icon">PL</div><h3>Plots & Land</h3><p>Freehold parcels</p></div>
+          <div class="card-b"><div class="icon">PG</div><h3>PG / Co-living</h3><p>Managed stays</p></div>
+        </div>
+      </section>
+
+      <!-- Concept C Selected -->
+      <section class="concept selected">
+        <div class="concept-head">
+          <div>
+            <span class="eyebrow">Concept C · Selected Production Direction</span>
+            <h2>Editorial Property25 Marketplace Category Mosaic</h2>
+            <p>Asymmetric 5/7 architectural mosaic pairing a rich Featured Asset Class visual anchor with 6 crisp Ivory-footed category cards — high visual contrast against the 3-column Featured Property grid above and portrait City Discovery below.</p>
+          </div>
+          <span class="pill winner">Selected · Production</span>
+        </div>
+        <div class="grid-c">
+          <div class="lead-c">
+            <img src="http://localhost:3098/images/categories/residential-apartments.jpg" alt="Residential" />
+            <div class="inner">
+              <span class="tag">Featured Asset Class</span>
+              <h3>Residential Homes &amp; Flats</h3>
+              <p>Apartments, builder floors, independent houses, villas, and penthouses across India.</p>
+            </div>
+          </div>
+          <div class="sub-c">
+            <div class="tile-c"><img src="http://localhost:3098/images/categories/independent-villas.jpg" alt="Villas" /><div class="meta"><div><h3>Independent Villas</h3><p>Gated &amp; private residences</p></div><span class="cta">Explore →</span></div></div>
+            <div class="tile-c"><img src="http://localhost:3098/images/categories/commercial-offices.jpg" alt="Offices" /><div class="meta"><div><h3>Commercial Offices</h3><p>Fitted &amp; warm-shell floors</p></div><span class="cta">Explore →</span></div></div>
+            <div class="tile-c"><img src="http://localhost:3098/images/categories/land-plots.jpg" alt="Plots" /><div class="meta"><div><h3>Plots &amp; Land</h3><p>Residential &amp; commercial land</p></div><span class="cta">Explore →</span></div></div>
+            <div class="tile-c"><img src="http://localhost:3098/images/categories/retail-showrooms.jpg" alt="Retail" /><div class="meta"><div><h3>Retail &amp; Shops</h3><p>High-street &amp; mall storefronts</p></div><span class="cta">Explore →</span></div></div>
+            <div class="tile-c"><img src="http://localhost:3098/images/categories/pg-coliving.jpg" alt="PG" /><div class="meta"><div><h3>PG &amp; Co-living</h3><p>Managed residential stays</p></div><span class="cta">Explore →</span></div></div>
+            <div class="tile-c"><img src="http://localhost:3098/images/categories/industrial-warehouses.jpg" alt="Warehouses" /><div class="meta"><div><h3>Warehouses</h3><p>Logistics &amp; industrial bays</p></div><span class="cta">Explore →</span></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

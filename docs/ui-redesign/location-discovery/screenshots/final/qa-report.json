@@ -1,0 +1,257 @@
+{
+  "pass": "final-pass3",
+  "pageErrors": [
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')",
+    "TypeError: Cannot read properties of null (reading 'parentNode')"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "interactions": {
+    "directory": {
+      "stateSwitchMs": 537,
+      "akbarpurMatches": 2,
+      "aurangabadOptions": 6,
+      "gurgaonMatched": 1,
+      "sector150Matched": 1,
+      "noMatchVisible": true,
+      "searchErrorVisible": true
+    },
+    "cityBengaluru": {
+      "hasTwoListings": true,
+      "hasAskingSnapshot": true,
+      "hasSameStateSection": true,
+      "headerSyncedToBengaluru": true
+    },
+    "cityGurugram": {
+      "hasGurgaonListing": true,
+      "hasLocalityDLFPhase4": true,
+      "hasSameStateHaryana": true
+    },
+    "cityNoida": {
+      "hasProperty": true,
+      "hasLocality": true,
+      "hasSameStateUP": true,
+      "fixedSingularLocalityGrammar": true
+    },
+    "citySearchRouting": {
+      "routedUrl": "http://127.0.0.1:3098/search?intent=buy&city=Noida&bhk=3",
+      "preservedCityAndBhk": true
+    },
+    "browserBackOk": true,
+    "browserForwardOk": true,
+    "cityShimlaEmpty": {
+      "hasEmptyState": true,
+      "hasSameStateHP": true,
+      "noFakeMarketSnapshot": true
+    },
+    "localitySector150": {
+      "duplicateEmptyCount": 1,
+      "singleConsolidatedEmptyState": true,
+      "hasBreadcrumbCityLink": true
+    },
+    "mobile": {
+      "mobileStateSheetVisible": true
+    }
+  },
+  "perf": {
+    "citiesDirectory": {
+      "fcpMs": 220,
+      "domInteractiveMs": 863,
+      "loadEventMs": 863,
+      "h1Text": "Explore Properties by City",
+      "hasJsonLd": true
+    },
+    "cityBengaluru": {
+      "fcpMs": 196,
+      "headerCityLabel": true,
+      "hasJsonLd": true
+    },
+    "localitySector150": {
+      "fcpMs": 2784,
+      "hasJsonLd": true
+    }
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "citiesOverflowX": false,
+      "cityPageOverflowX": false
+    }
+  ]
+}

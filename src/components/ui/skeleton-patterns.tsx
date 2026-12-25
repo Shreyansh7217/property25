@@ -1,6 +1,17 @@
 import * as React from "react";
 import { cn } from "@/lib/utils/cn";
 import { Skeleton } from "./skeleton";
+import {
+  PropertyCardSkeleton,
+  PropertyDetailsSkeleton,
+  SearchResultsLoadingState,
+} from "@/components/loading/property-skeletons";
+
+export {
+  PropertyCardSkeleton,
+  PropertyDetailsSkeleton as PropertyDetailSkeleton,
+  SearchResultsLoadingState as PropertySearchSkeleton,
+};
 
 /**
  * Reusable Layout-Matched Skeleton Patterns for property25.
@@ -8,182 +19,63 @@ import { Skeleton } from "./skeleton";
  * prefers-reduced-motion via globals.css.
  */
 
-export function PropertyCardSkeleton({
-  variant = "grid",
+export function ProjectCardSkeleton({
+  featuredSingle = false,
   className,
 }: {
-  variant?: "grid" | "list";
+  featuredSingle?: boolean;
   className?: string;
 }) {
-  const isList = variant === "list";
-
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "overflow-hidden rounded-xl border border-border bg-surface shadow-subtle",
-        isList
-          ? "grid grid-cols-1 md:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]"
-          : "flex flex-col",
+        "overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle",
+        featuredSingle ? "grid grid-cols-1 lg:grid-cols-12" : "flex flex-col",
         className
       )}
     >
       <Skeleton
         className={cn(
           "w-full rounded-none",
-          isList ? "h-56 md:h-full md:min-h-[240px]" : "aspect-[16/10]"
+          featuredSingle
+            ? "aspect-[16/10] lg:col-span-6 lg:aspect-auto lg:min-h-[320px]"
+            : "aspect-[16/9]"
         )}
       />
-      <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
-        <div className="space-y-2.5">
+      <div
+        className={cn(
+          "flex flex-1 flex-col justify-between",
+          featuredSingle && "lg:col-span-6"
+        )}
+      >
+        <div className="space-y-3 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <Skeleton className="h-5 w-32 rounded-md" />
-            <Skeleton className="h-5 w-24 rounded-full" />
+            <Skeleton className="h-5 w-28 rounded-md" />
           </div>
-          <Skeleton className="h-7 w-40" />
-          <Skeleton className="h-5 w-4/5" />
-          <Skeleton className="h-4 w-3/5" />
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+          <div className="space-y-2 rounded-xl border border-border/70 bg-warm/45 px-3.5 py-2.5">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-28" />
+            </div>
+            <div className="border-t border-border/50 pt-1.5">
+              <Skeleton className="h-3 w-48" />
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-3 gap-2 border-t border-border/70 pt-3">
-          <Skeleton className="h-7 w-full rounded-md" />
-          <Skeleton className="h-7 w-full rounded-md" />
-          <Skeleton className="h-7 w-full rounded-md" />
-        </div>
-        <div className="flex items-center justify-between border-t border-border pt-3">
-          <div className="space-y-1">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-3 w-32" />
+        <div className="flex items-center justify-between gap-4 border-t border-border/80 bg-warm/70 px-5 py-4 sm:px-6">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-6 w-36" />
           </div>
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-8 w-28 rounded-lg" />
-            <Skeleton className="h-8 w-24 rounded-lg" />
-          </div>
+          <Skeleton className="h-9 w-32 rounded-lg" />
         </div>
       </div>
-    </div>
-  );
-}
-
-export function PropertySearchSkeleton({
-  cardCount = 6,
-  label = "Loading property search results...",
-}: {
-  cardCount?: number;
-  label?: string;
-}) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label={label}
-      className="min-h-screen bg-section pb-16"
-    >
-      {/* Top search & taxonomy bar */}
-      <div className="border-b border-border bg-surface shadow-subtle">
-        <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Skeleton className="h-10 w-56 rounded-xl" />
-            <div className="flex flex-wrap gap-2">
-              <Skeleton className="h-8 w-24 rounded-full" />
-              <Skeleton className="h-8 w-24 rounded-full" />
-              <Skeleton className="h-8 w-24 rounded-full" />
-            </div>
-          </div>
-          <div className="grid gap-3 md:grid-cols-12">
-            <Skeleton className="h-11 rounded-xl md:col-span-3" />
-            <Skeleton className="h-11 rounded-xl md:col-span-4" />
-            <Skeleton className="h-11 rounded-xl md:col-span-3" />
-            <Skeleton className="h-11 rounded-xl md:col-span-2" />
-          </div>
-        </div>
-      </div>
-
-      {/* Main grid: desktop filter sidebar + property cards */}
-      <div className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 sm:px-6 lg:px-8">
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[288px_minmax(0,1fr)]">
-          <aside className="hidden space-y-4 lg:block">
-            <Skeleton className="h-12 w-full rounded-xl" />
-            <Skeleton className="h-80 w-full rounded-xl" />
-          </aside>
-          <div className="space-y-4">
-            <Skeleton className="h-14 w-full rounded-xl" />
-            <div className="flex flex-col gap-5">
-              {Array.from({ length: Math.min(cardCount, 4) }).map((_, idx) => (
-                <PropertyCardSkeleton key={idx} variant="list" />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      <span className="sr-only">{label}</span>
-    </div>
-  );
-}
-
-export function PropertyDetailSkeleton({
-  label = "Loading property details...",
-}: {
-  label?: string;
-}) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label={label}
-      className="min-h-screen bg-section pb-24 pt-5 sm:pt-7"
-    >
-      <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-6 lg:px-8">
-        <Skeleton className="h-4 w-72" />
-        {/* Gallery Mosaic Skeleton */}
-        <div className="grid gap-2.5 rounded-2xl border border-border bg-surface p-2.5 shadow-subtle lg:grid-cols-12">
-          <Skeleton className="aspect-[16/10] w-full rounded-xl lg:col-span-7 lg:aspect-[16/11]" />
-          <div className="hidden grid-cols-2 gap-2.5 lg:col-span-5 lg:grid">
-            <Skeleton className="aspect-[16/10] h-full w-full rounded-xl" />
-            <Skeleton className="aspect-[16/10] h-full w-full rounded-xl" />
-            <Skeleton className="aspect-[16/10] h-full w-full rounded-xl" />
-            <Skeleton className="aspect-[16/10] h-full w-full rounded-xl" />
-          </div>
-        </div>
-        {/* Hero header */}
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
-          <div className="flex flex-col justify-between gap-5 lg:flex-row">
-            <div className="flex-1 space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <Skeleton className="h-6 w-20 rounded-full" />
-                <Skeleton className="h-6 w-28 rounded-full" />
-                <Skeleton className="h-6 w-24 rounded-full" />
-              </div>
-              <Skeleton className="h-9 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-            </div>
-            <div className="space-y-2.5 lg:text-right">
-              <Skeleton className="h-10 w-44 lg:ml-auto" />
-              <Skeleton className="h-4 w-32 lg:ml-auto" />
-              <div className="flex gap-2 pt-1 lg:justify-end">
-                <Skeleton className="h-9 w-24 rounded-lg" />
-                <Skeleton className="h-9 w-24 rounded-lg" />
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Two-column body */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-8">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-24 rounded-xl" />
-              ))}
-            </div>
-            <Skeleton className="h-56 w-full rounded-2xl" />
-            <Skeleton className="h-64 w-full rounded-2xl" />
-          </div>
-          <div className="lg:col-span-4">
-            <Skeleton className="h-[420px] w-full rounded-2xl" />
-          </div>
-        </div>
-      </div>
-      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -435,6 +327,136 @@ export function FormWizardSkeleton({
         </div>
       </div>
       <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
+export function TextSkeleton({
+  lines = 3,
+  className,
+}: {
+  lines?: number;
+  className?: string;
+}) {
+  return (
+    <div aria-hidden="true" className={cn("space-y-2", className)}>
+      {Array.from({ length: lines }).map((_, idx) => (
+        <Skeleton
+          key={idx}
+          className={cn("h-4", idx === lines - 1 ? "w-2/3" : "w-full")}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function AvatarSkeleton({
+  size = "md",
+  withLabel = false,
+  className,
+}: {
+  size?: "sm" | "md" | "lg";
+  withLabel?: boolean;
+  className?: string;
+}) {
+  const dim = size === "sm" ? "size-8" : size === "lg" ? "size-12" : "size-10";
+  return (
+    <div aria-hidden="true" className={cn("inline-flex items-center gap-3", className)}>
+      <Skeleton className={cn("shrink-0 rounded-full", dim)} />
+      {withLabel ? (
+        <div className="space-y-1.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function PropertyImageSkeleton({
+  aspect = "16/10",
+  className,
+}: {
+  aspect?: "16/10" | "16/9" | "4/3" | "square";
+  className?: string;
+}) {
+  const aspectClass =
+    aspect === "16/9"
+      ? "aspect-video"
+      : aspect === "4/3"
+        ? "aspect-[4/3]"
+        : aspect === "square"
+          ? "aspect-square"
+          : "aspect-[16/10]";
+  return (
+    <Skeleton
+      aria-hidden="true"
+      className={cn("w-full rounded-lg", aspectClass, className)}
+    />
+  );
+}
+
+export function FormSkeleton({
+  fields = 4,
+  className,
+}: {
+  fields?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading form"
+      className={cn("space-y-4 rounded-xl border border-border bg-surface p-5", className)}
+    >
+      {Array.from({ length: fields }).map((_, idx) => (
+        <div key={idx} className="space-y-1.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-11 w-full rounded-md" />
+        </div>
+      ))}
+      <Skeleton className="h-11 w-40 rounded-md" />
+    </div>
+  );
+}
+
+export function GallerySkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading property gallery"
+      className={cn("grid grid-cols-1 gap-3 md:grid-cols-3", className)}
+    >
+      <Skeleton className="aspect-[16/10] w-full rounded-xl md:col-span-2 md:aspect-auto md:min-h-[340px]" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
+        <Skeleton className="aspect-[16/10] w-full rounded-xl md:min-h-[164px]" />
+        <Skeleton className="aspect-[16/10] w-full rounded-xl md:min-h-[164px]" />
+      </div>
+    </div>
+  );
+}
+
+export function SectionSkeleton({
+  cardCount = 3,
+  className,
+}: {
+  cardCount?: number;
+  className?: string;
+}) {
+  return (
+    <div role="status" aria-label="Loading section" className={cn("space-y-5", className)}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-7 w-64" />
+        </div>
+        <Skeleton className="h-9 w-28 rounded-md" />
+      </div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: cardCount }).map((_, idx) => (
+          <PropertyCardSkeleton key={idx} />
+        ))}
+      </div>
     </div>
   );
 }

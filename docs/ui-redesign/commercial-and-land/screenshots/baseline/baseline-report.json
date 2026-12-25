@@ -1,0 +1,66 @@
+[
+  {
+    "url": "/categories",
+    "file": "categories-desktop-1440.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Explore Property Categories",
+    "overflow": false
+  },
+  {
+    "url": "/categories/commercial",
+    "file": "commercial-desktop-1440.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Commercial Properties",
+    "overflow": false
+  },
+  {
+    "url": "/categories/industrial",
+    "file": "industrial-desktop-1440.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Industrial Properties",
+    "overflow": false
+  },
+  {
+    "url": "/categories/land-plots",
+    "file": "land-plots-desktop-1440.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Land / Plots Properties",
+    "overflow": false
+  },
+  {
+    "url": "/properties?category=commercial",
+    "file": "commercial-search-desktop-1440.png",
+    "fullPage": false,
+    "status": 200,
+    "h1": "Buy Commercial in India",
+    "overflow": false
+  },
+  {
+    "url": "/properties?category=land-plots",
+    "file": "land-search-desktop-1440.png",
+    "fullPage": false,
+    "status": 200,
+    "h1": "Buy Land / Plots in India",
+    "overflow": false
+  },
+  {
+    "url": "/categories/commercial",
+    "file": "commercial-mobile-390.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Commercial Properties",
+    "overflow": false
+  },
+  {
+    "url": "/categories/land-plots",
+    "file": "land-plots-mobile-390.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Land / Plots Properties",
+    "overflow": false
+  }
+]

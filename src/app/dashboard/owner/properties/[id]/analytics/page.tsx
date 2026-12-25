@@ -9,7 +9,7 @@ import { PropertyNotFoundError } from "@/modules/properties/errors";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Listing Analytics | Owner Dashboard | property25",
+  title: "Listing Performance | Owner Workspace | Property25",
   robots: { index: false, follow: false },
 };
 

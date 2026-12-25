@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Phase 08 Property Card Concept Comparison (Concepts A, B, C, D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-tint: #F7ECEF;
+      --slate-blue: #2F4A64;
+      --slate-blue-tint: #EEF2F6;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --ivory-border: #E5DEC9;
+      --deep-slate: #1E2936;
+      --muted: #52606D;
+      --white: #FFFFFF;
+      --font-display: "Manrope", system-ui, sans-serif;
+      --font-sans: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: #F6F7F9; color: var(--deep-slate); padding: 28px; line-height: 1.45; }
+    .head { max-width: 1384px; margin: 0 auto 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; border-bottom: 1px solid var(--soft-gray); padding-bottom: 16px; }
+    .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--slate-blue); margin-bottom: 5px; }
+    h1 { font-family: var(--font-display); font-size: 25px; font-weight: 800; letter-spacing: -0.025em; }
+    .grid { max-width: 1384px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; align-items: start; }
+    @media (max-width: 767px) { body { padding: 14px; } .grid { grid-template-columns: 1fr; } }
+    .wrap { display: flex; flex-direction: column; gap: 10px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .meta-title { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; color: var(--deep-slate); }
+    .pill { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--soft-gray); color: var(--slate-blue); }
+    .pill-win { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .notes { font-size: 11.5px; color: var(--muted); background: #fff; border: 1px solid var(--soft-gray); border-radius: 10px; padding: 10px 12px; }
+    .notes strong { color: var(--deep-slate); }
+
+    /* Shared Media */
+    .media { position: relative; overflow: hidden; background: #E9ECEF; }
+    .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .badge-top { position: absolute; top: 10px; left: 10px; background: rgba(107,15,41,0.95); color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.03em; }
+    .heart { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.94); border: 1px solid var(--soft-gray); display: flex; align-items: center; justify-content: center; color: var(--deep-slate); font-size: 15px; }
+    .dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+    .dot.on { width: 14px; border-radius: 99px; background: #fff; }
+    .counter { position: absolute; bottom: 10px; right: 10px; background: rgba(30,41,54,0.82); color: #fff; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+
+    /* Concept A — Commercial Marketplace Card */
+    .card-a { background: #fff; border: 1px solid var(--soft-gray); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(30,41,54,0.06); }
+    .card-a .media { aspect-ratio: 16/10; }
+    .card-a .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .card-a .price { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--deep-slate); }
+    .card-a .title { font-size: 15px; font-weight: 700; color: var(--deep-slate); line-height: 1.3; }
+    .card-a .loc { font-size: 12.5px; color: var(--muted); }
+    .card-a .specs { font-size: 12.5px; color: var(--slate-blue); font-weight: 600; padding-top: 8px; border-top: 1px solid #ECEFF2; }
+    .card-a .foot { padding: 11px 16px; background: #F7F8FA; border-top: 1px solid var(--soft-gray); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Concept B — Photography-First Premium Card */
+    .card-b { background: transparent; border-radius: 14px; overflow: hidden; }
+    .card-b .media { aspect-ratio: 4/3; border-radius: 14px; border: 1px solid var(--soft-gray); }
+    .card-b .body { padding: 12px 4px 4px; display: flex; flex-direction: column; gap: 4px; }
+    .card-b .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .card-b .title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--deep-slate); }
+    .card-b .price { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--burgundy); }
+    .card-b .sub { font-size: 12.5px; color: var(--muted); }
+
+    /* Concept C — Information-Efficient Dense Card */
+    .card-c { background: #fff; border: 1px solid var(--soft-gray); border-radius: 10px; overflow: hidden; }
+    .card-c .media { aspect-ratio: 16/9; }
+    .card-c .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .card-c .cat { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate-blue); }
+    .card-c .price-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .card-c .price { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+    .card-c .rate { font-size: 11.5px; color: var(--muted); }
+    .card-c .grid-spec { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--soft-gray); border-radius: 8px; overflow: hidden; font-size: 11px; }
+    .card-c .grid-spec div { padding: 6px 8px; border-right: 1px solid var(--soft-gray); }
+    .card-c .grid-spec div:last-child { border-right: 0; }
+    .card-c .grid-spec span { display: block; color: var(--muted); font-size: 9.5px; text-transform: uppercase; }
+    .card-c .grid-spec strong { color: var(--deep-slate); font-weight: 700; }
+    .card-c .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 4px; }
+
+    /* Concept D — Property25 Signature Card (SELECTED) */
+    .card-d { background: #fff; border: 1px solid var(--soft-gray); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 18px rgba(30,41,54,0.08); }
+    .card-d .media { aspect-ratio: 16/10; }
+    .card-d .body { padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card-d .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-d .cat-pill { background: var(--slate-blue-tint); color: var(--slate-blue); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .card-d .status-pill { font-size: 11px; font-weight: 600; color: #18794E; background: #E7F5EE; padding: 3px 8px; border-radius: 6px; }
+    .card-d .price { font-family: var(--font-display); font-size: 23px; font-weight: 800; letter-spacing: -0.02em; color: var(--deep-slate); line-height: 1.1; }
+    .card-d .rate { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .card-d .title { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: var(--deep-slate); line-height: 1.32; }
+    .card-d .loc { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .card-d .spec-box { background: rgba(248,244,234,0.75); border: 1px solid var(--ivory-border); border-radius: 10px; padding: 9px 11px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; font-size: 12px; font-weight: 600; color: var(--deep-slate); }
+    .card-d .spec-box span { display: block; font-size: 10px; font-weight: 600; color: var(--slate-blue); text-transform: uppercase; letter-spacing: 0.06em; }
+    .card-d .foot { padding: 12px 18px; background: rgba(248,244,234,0.55); border-top: 1px solid var(--soft-gray); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .btn-primary { background: var(--burgundy); color: #fff; font-size: 12px; font-weight: 600; padding: 8px 13px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+    .btn-ghost { background: #fff; border: 1px solid var(--soft-gray); color: var(--slate-blue); font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="eyebrow">Property25 · Phase 08 Property Card Architecture Comparison</div>
+      <h1>Four Distinct Property Card Compositions — Identical Representative Listing</h1>
+    </div>
+    <div style="font-size:12px;color:var(--muted);">Illustrative comparison fixture · Approved brand palette only</div>
+  </div>
+
+  <div class="grid">
+    <!-- CONCEPT A -->
+    <div class="wrap">
+      <div class="meta"><span class="meta-title">Concept A — Commercial</span><span class="pill">Baseline Utility</span></div>
+      <article class="card-a">
+        <div class="media">
+          <img src="../../../../public/images/categories/residential-apartments.jpg" alt="3 BHK Residence in Whitefield" />
+          <span class="badge-top">Featured</span><span class="heart">♡</span><span class="counter">1 / 4</span>
+        </div>
+        <div class="body">
+          <div class="price tnum">₹2.45 Cr</div>
+          <div class="title">3 BHK Corner Residence in Indiranagar</div>
+          <div class="loc">📍 Indiranagar, Bengaluru</div>
+          <div class="specs tnum">3 BHK · 1,750 sq.ft. · 3 Baths</div>
+        </div>
+        <div class="foot">
+          <span style="font-size:12px;color:var(--muted);">Avenue Realty</span>
+          <span class="btn-primary">View Details →</span>
+        </div>
+      </article>
+      <div class="notes"><strong>Assessment:</strong> Fast scan and familiar Indian portal hierarchy, but generic inline bullets and flat gray footer lack Property25 brand warmth.</div>
+    </div>
+
+    <!-- CONCEPT B -->
+    <div class="wrap">
+      <div class="meta"><span class="meta-title">Concept B — Photo-First</span><span class="pill">Airbnb Inspired</span></div>
+      <article class="card-b">
+        <div class="media">
+          <img src="../../../../public/images/categories/residential-apartments.jpg" alt="3 BHK Residence in Whitefield" />
+          <span class="heart">♡</span>
+          <div class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+        <div class="body">
+          <div class="row"><span class="title">Indiranagar, Bengaluru</span><span class="price tnum">₹2.45 Cr</span></div>
+          <div class="sub">3 BHK Corner Residence · Ready to Move</div>
+          <div class="sub tnum">1,750 sq.ft. Carpet · 3 Baths</div>
+        </div>
+      </article>
+      <div class="notes"><strong>Assessment:</strong> Visually airy and photography-led, but omits explicit advertiser disclosure, category badge, and clear CTA needed for Indian real estate trust.</div>
+    </div>
+
+    <!-- CONCEPT C -->
+    <div class="wrap">
+      <div class="meta"><span class="meta-title">Concept C — Dense Grid</span><span class="pill">Data-Heavy</span></div>
+      <article class="card-c">
+        <div class="media">
+          <img src="../../../../public/images/categories/residential-apartments.jpg" alt="3 BHK Residence in Whitefield" />
+          <span class="badge-top">RERA Registered</span><span class="heart">♡</span>
+        </div>
+        <div class="body">
+          <div class="cat">For Sale · Apartment</div>
+          <div class="price-row"><span class="price tnum">₹2.45 Cr</span><span class="rate tnum">₹14,000/sq.ft.</span></div>
+          <div style="font-size:14px;font-weight:700;">3 BHK Corner Residence in Indiranagar</div>
+          <div class="grid-spec tnum">
+            <div><span>Config</span><strong>3 BHK</strong></div>
+            <div><span>Carpet</span><strong>1,750 ft²</strong></div>
+            <div><span>Status</span><strong>Ready</strong></div>
+          </div>
+          <div class="acts">
+            <span class="btn-ghost">Quick Specs</span>
+            <span class="btn-primary" style="justify-content:center;">View Details</span>
+          </div>
+        </div>
+      </article>
+      <div class="notes"><strong>Assessment:</strong> Strong numerical comparison, but boxed spreadsheet lines feel clinical and dual full-width buttons create visual weight.</div>
+    </div>
+
+    <!-- CONCEPT D -->
+    <div class="wrap">
+      <div class="meta"><span class="meta-title">Concept D — Signature P25</span><span class="pill pill-win">Selected</span></div>
+      <article class="card-d">
+        <div class="media">
+          <img src="../../../../public/images/categories/residential-apartments.jpg" alt="3 BHK Residence in Whitefield" />
+          <span class="badge-top">Featured</span><span class="heart">♡</span>
+          <div class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+          <span class="counter tnum">1 / 4</span>
+        </div>
+        <div class="body">
+          <div class="cat-row">
+            <span class="cat-pill">For Sale · Apartment</span>
+            <span class="status-pill">Ready to Move</span>
+          </div>
+          <div>
+            <div class="price tnum">₹2.45 Cr</div>
+            <div class="rate tnum">₹14,000 / sq.ft. · Negotiable</div>
+          </div>
+          <div class="title">3 BHK Corner Residence in Indiranagar</div>
+          <div class="loc">📍 Indiranagar, Bengaluru</div>
+          <div class="spec-box tnum">
+            <div><span>Config</span>3 BHK</div>
+            <div><span>Carpet Area</span>1,750 sq.ft.</div>
+            <div><span>Bathrooms</span>3 Baths</div>
+          </div>
+        </div>
+        <div class="foot">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--deep-slate);">Avenue Realty</div>
+            <div style="font-size:10.5px;color:var(--muted);">Channel Partner</div>
+          </div>
+          <span class="btn-primary">View Details →</span>
+        </div>
+      </article>
+      <div class="notes"><strong>Selected Direction:</strong> Unites crisp 16:10 photography &amp; carousel dots, zero-clutter single priority badge, Slate Blue taxonomy pill, tabular INR price, Ivory structured spec box, clean lister disclosure (zero internal IDs), and single Burgundy primary CTA.</div>
+    </div>
+  </div>
+</body>
+</html>

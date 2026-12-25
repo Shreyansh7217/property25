@@ -1,6 +1,10 @@
 import type { Prisma } from "@/lib/db/types";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import {
+  invalidatePublicMarketplaceCache,
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/cache/public-cache";
+import {
   AuthorizationError,
   assertPermission,
   type AuthorizationActor,
@@ -32,7 +36,13 @@ export interface AdminPropertyRowDto {
   locality: string;
   state: string;
   ownerName: string;
+  ownerRoles?: string[];
   organizationName: string | null;
+  projectName?: string | null;
+  bedrooms?: number | null;
+  carpetAreaSqft?: number | null;
+  builtUpAreaSqft?: number | null;
+  plotAreaSqft?: number | null;
   mediaCount: number;
   primaryImageUrl?: string | null;
   isVerified: boolean;
@@ -49,6 +59,7 @@ export interface AdminPropertyListResult {
   pageSize: number;
   totalPages: number;
   statusCounts: Record<string, number>;
+  featuredCount?: number;
   dbStatus: DatabaseConnectionStatus;
 }
 
@@ -95,6 +106,11 @@ export async function listAdminProperties(
       : query.verifiedOnly === "false"
         ? { isVerified: false }
         : {}),
+    ...(query.featuredOnly === "true"
+      ? { isFeatured: true }
+      : query.featuredOnly === "false"
+        ? { isFeatured: false }
+        : {}),
     ...(query.city
       ? { location: { city: { contains: query.city, mode: "insensitive" } } }
       : {}),
@@ -106,6 +122,7 @@ export async function listAdminProperties(
             { location: { city: { contains: query.q, mode: "insensitive" } } },
             { location: { locality: { contains: query.q, mode: "insensitive" } } },
             { owner: { fullName: { contains: query.q, mode: "insensitive" } } },
+            { project: { name: { contains: query.q, mode: "insensitive" } } },
           ],
         }
       : {}),
@@ -124,7 +141,7 @@ export async function listAdminProperties(
 
   try {
     const skip = (query.page - 1) * query.pageSize;
-    const [totalCount, rows, grouped] = await Promise.all([
+    const [totalCount, rows, grouped, featuredCount] = await Promise.all([
       prisma.property.count({ where }),
       prisma.property.findMany({
         where,
@@ -141,14 +158,27 @@ export async function listAdminProperties(
           category: true,
           propertyType: true,
           price: true,
+          bedrooms: true,
+          carpetAreaSqft: true,
+          builtUpAreaSqft: true,
+          plotAreaSqft: true,
           isVerified: true,
           isFeatured: true,
           publishedAt: true,
           createdAt: true,
           updatedAt: true,
           location: { select: { city: true, locality: true, state: true } },
-          owner: { select: { fullName: true } },
+          owner: {
+            select: {
+              fullName: true,
+              roleAssignments: {
+                where: { status: "ACTIVE" },
+                select: { role: true },
+              },
+            },
+          },
           organization: { select: { name: true } },
+          project: { select: { name: true } },
           media: {
             take: 1,
             orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
@@ -161,6 +191,9 @@ export async function listAdminProperties(
         by: ["status"],
         where: { deletedAt: null },
         _count: { _all: true },
+      }),
+      prisma.property.count({
+        where: { deletedAt: null, isFeatured: true },
       }),
     ]);
 
@@ -180,11 +213,17 @@ export async function listAdminProperties(
         category: r.category,
         propertyType: r.propertyType,
         price: Number(r.price),
+        bedrooms: r.bedrooms,
+        carpetAreaSqft: r.carpetAreaSqft,
+        builtUpAreaSqft: r.builtUpAreaSqft,
+        plotAreaSqft: r.plotAreaSqft,
         city: r.location.city,
         locality: r.location.locality,
         state: r.location.state,
         ownerName: r.owner.fullName,
+        ownerRoles: r.owner.roleAssignments.map((a: { role: string }) => a.role),
         organizationName: r.organization?.name ?? null,
+        projectName: r.project?.name ?? null,
         mediaCount: r._count.media,
         primaryImageUrl: r.media?.[0]?.url ?? null,
         isVerified: r.isVerified,
@@ -198,6 +237,7 @@ export async function listAdminProperties(
       pageSize: query.pageSize,
       totalPages: Math.ceil(totalCount / query.pageSize),
       statusCounts,
+      featuredCount,
       dbStatus: "connected",
     };
   } catch {
@@ -307,7 +347,7 @@ export async function transitionAdminPropertyStatus(
 
   const input = adminPropertyStatusUpdateSchema.parse(rawInput);
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.property.findFirst({
       where: { id: propertyId, deletedAt: null },
     });
@@ -464,4 +504,10 @@ export async function transitionAdminPropertyStatus(
 
     return updated;
   });
+
+  invalidatePublicMarketplaceCache({
+    tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES],
+  });
+
+  return result;
 }

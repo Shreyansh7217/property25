@@ -24,9 +24,20 @@ const REFERENCE_MODELS = new Set([
   "State",
   "District",
   "City",
+  "Locality",
+  "SubLocality",
   "SearchRegion",
   "SearchRegionCity",
   "LocationAlias",
+  "PropertyCategoryDefinition",
+  "PropertyTypeDefinition",
+  "PropertyFieldDefinition",
+  "PropertyTypeFieldConfig",
+  "PropertyCategoryFieldConfig",
+  "ListingPurpose",
+  "PropertyTypePurpose",
+  "AmenityDefinition",
+  "StampDutyRule",
 ]);
 
 interface CollectionCacheState {
@@ -38,6 +49,14 @@ interface CollectionCacheState {
 const globalCollectionCaches = new Map<string, CollectionCacheState>();
 const collectionCaches = globalCollectionCaches;
 const mongoTransaction = new AsyncLocalStorage<{ session: ClientSession; caches: Map<string, CollectionCacheState> }>();
+const queryReadSnapshot = new AsyncLocalStorage<Map<string, Promise<Map<string, LooseRecord>>>>();
+
+function runWithQueryReadSnapshot<T>(work: () => Promise<T>): Promise<T> {
+  if (queryReadSnapshot.getStore() || getMongoTransactionSession()) {
+    return work();
+  }
+  return queryReadSnapshot.run(new Map(), work);
+}
 export function getMongoTransactionSession() { return mongoTransaction.getStore()?.session; }
 export async function withMongoTransaction<T>(work: () => Promise<T>): Promise<T> {
   if (getMongoTransactionSession()) return work();
@@ -144,16 +163,31 @@ function cloneDocForCaller(meta: ModelMeta, doc: LooseRecord): LooseRecord {
 async function getModelDocsMap(
   meta: ModelMeta
 ): Promise<Map<string, LooseRecord>> {
+  const snapshot = queryReadSnapshot.getStore();
+  if (snapshot) {
+    const existing = snapshot.get(meta.name);
+    if (existing) return existing;
+  }
+
   const collectionCaches = mongoTransaction.getStore()?.caches ?? globalCollectionCaches;
   const now = Date.now();
-  const ttlMs = !getMongoTransactionSession() && AUTHORIZATION_MODELS.has(meta.name) ? 0 : REFERENCE_MODELS.has(meta.name)
-    ? REFERENCE_COLLECTION_CACHE_TTL_MS
-    : COLLECTION_CACHE_TTL_MS;
+  const isTestEnv = process.env.NODE_ENV === "test" || Boolean(process.env.VITEST);
+  const ttlMs = !getMongoTransactionSession() && AUTHORIZATION_MODELS.has(meta.name)
+    ? 0
+    : REFERENCE_MODELS.has(meta.name)
+      ? REFERENCE_COLLECTION_CACHE_TTL_MS
+      : COLLECTION_CACHE_TTL_MS;
   let state = collectionCaches.get(meta.name);
-  if (state && state.docsById.size > 0 && now - state.loadedAt < ttlMs) {
+  const cacheHit =
+    state &&
+    (isTestEnv ? state.docsById.size > 0 : state.loadedAt > 0) &&
+    now - state.loadedAt < ttlMs;
+  if (cacheHit && state) {
+    if (snapshot) snapshot.set(meta.name, Promise.resolve(state.docsById));
     return state.docsById;
   }
   if (state?.loadingPromise) {
+    if (snapshot) snapshot.set(meta.name, state.loadingPromise);
     return state.loadingPromise;
   }
 
@@ -166,7 +200,7 @@ async function getModelDocsMap(
     collectionCaches.set(meta.name, state);
   }
 
-  state.loadingPromise = (async () => {
+  const loadPromise = (async () => {
     await connectToMongoDB();
     const Model = getMongooseModel(meta.name);
     const rawDocs = await Model.find({}).session(getMongoTransactionSession() ?? null).lean();
@@ -184,7 +218,10 @@ async function getModelDocsMap(
     throw err;
   });
 
-  return state.loadingPromise;
+  state.loadingPromise = loadPromise;
+  if (snapshot) snapshot.set(meta.name, loadPromise);
+
+  return loadPromise;
 }
 
 function sanitizeForBson(value: unknown): unknown {
@@ -485,13 +522,15 @@ async function preloadWhereRelationMaps(
   if (!rawWhere || typeof rawWhere !== "object") return;
   const where = expandWhereUnique(meta, rawWhere);
 
+  const tasks: Array<Promise<void>> = [];
+
   for (const [key, cond] of Object.entries(where)) {
     if (cond === undefined || cond === null) continue;
 
     if (key === "AND" || key === "OR" || key === "NOT") {
       const list = Array.isArray(cond) ? cond : [cond];
       for (const item of list) {
-        await preloadWhereRelationMaps(meta, item as LooseRecord, loadedMaps);
+        tasks.push(preloadWhereRelationMaps(meta, item as LooseRecord, loadedMaps));
       }
       continue;
     }
@@ -501,26 +540,36 @@ async function preloadWhereRelationMaps(
       const targetModelName = fieldMeta.relationMeta.targetModel;
       const targetMeta = SCHEMA_MODELS[targetModelName];
       if (!targetMeta) continue;
-      if (!loadedMaps.has(targetModelName)) {
-        loadedMaps.set(targetModelName, await getModelDocsMap(targetMeta));
-      }
-      if (typeof cond === "object") {
-        const relCond = cond as LooseRecord;
-        if (fieldMeta.isList) {
-          if (relCond.some) await preloadWhereRelationMaps(targetMeta, relCond.some as LooseRecord, loadedMaps);
-          if (relCond.none) await preloadWhereRelationMaps(targetMeta, relCond.none as LooseRecord, loadedMaps);
-          if (relCond.every) await preloadWhereRelationMaps(targetMeta, relCond.every as LooseRecord, loadedMaps);
-        } else {
-          if (relCond.is && typeof relCond.is === "object") {
-            await preloadWhereRelationMaps(targetMeta, relCond.is as LooseRecord, loadedMaps);
-          } else if (relCond.isNot && typeof relCond.isNot === "object") {
-            await preloadWhereRelationMaps(targetMeta, relCond.isNot as LooseRecord, loadedMaps);
-          } else if (!("is" in relCond) && !("isNot" in relCond)) {
-            await preloadWhereRelationMaps(targetMeta, relCond, loadedMaps);
+      tasks.push(
+        (async () => {
+          if (!loadedMaps.has(targetModelName)) {
+            loadedMaps.set(targetModelName, await getModelDocsMap(targetMeta));
           }
-        }
-      }
+          if (typeof cond === "object") {
+            const relCond = cond as LooseRecord;
+            if (fieldMeta.isList) {
+              const subTasks: Array<Promise<void>> = [];
+              if (relCond.some) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.some as LooseRecord, loadedMaps));
+              if (relCond.none) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.none as LooseRecord, loadedMaps));
+              if (relCond.every) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.every as LooseRecord, loadedMaps));
+              if (subTasks.length > 0) await Promise.all(subTasks);
+            } else {
+              if (relCond.is && typeof relCond.is === "object") {
+                await preloadWhereRelationMaps(targetMeta, relCond.is as LooseRecord, loadedMaps);
+              } else if (relCond.isNot && typeof relCond.isNot === "object") {
+                await preloadWhereRelationMaps(targetMeta, relCond.isNot as LooseRecord, loadedMaps);
+              } else if (!("is" in relCond) && !("isNot" in relCond)) {
+                await preloadWhereRelationMaps(targetMeta, relCond, loadedMaps);
+              }
+            }
+          }
+        })()
+      );
     }
+  }
+
+  if (tasks.length > 0) {
+    await Promise.all(tasks);
   }
 }
 
@@ -752,44 +801,54 @@ async function projectDoc(
 
   if (select) {
     const selectedOut: LooseRecord = {};
+    const relationEntries: Array<[string, Promise<unknown>]> = [];
     for (const [key, spec] of Object.entries(select)) {
       if (!spec) continue;
       if (key === "_count") {
-        selectedOut._count = await computeRelationCounts(meta, doc, spec);
+        relationEntries.push([key, computeRelationCounts(meta, doc, spec)]);
         continue;
       }
       const fieldMeta = meta.fields[key];
       if (fieldMeta?.isModelRelation) {
-        selectedOut[key] = await resolveRelationProjection(
-          meta,
-          doc,
-          fieldMeta,
-          spec
-        );
+        relationEntries.push([
+          key,
+          resolveRelationProjection(meta, doc, fieldMeta, spec),
+        ]);
       } else {
         selectedOut[key] = base[key];
       }
     }
+    if (relationEntries.length > 0) {
+      const resolved = await Promise.all(relationEntries.map(([, p]) => p));
+      relationEntries.forEach(([key], idx) => {
+        selectedOut[key] = resolved[idx];
+      });
+    }
     return selectedOut;
   }
 
-  // include mode: keep all base scalar fields + add included relations
+  // include mode: keep all base scalar fields + add included relations concurrently
   const includedOut: LooseRecord = { ...base };
+  const includeEntries: Array<[string, Promise<unknown>]> = [];
   for (const [key, spec] of Object.entries(include ?? {})) {
     if (!spec) continue;
     if (key === "_count") {
-      includedOut._count = await computeRelationCounts(meta, doc, spec);
+      includeEntries.push([key, computeRelationCounts(meta, doc, spec)]);
       continue;
     }
     const fieldMeta = meta.fields[key];
     if (fieldMeta?.isModelRelation) {
-      includedOut[key] = await resolveRelationProjection(
-        meta,
-        doc,
-        fieldMeta,
-        spec
-      );
+      includeEntries.push([
+        key,
+        resolveRelationProjection(meta, doc, fieldMeta, spec),
+      ]);
     }
+  }
+  if (includeEntries.length > 0) {
+    const resolved = await Promise.all(includeEntries.map(([, p]) => p));
+    includeEntries.forEach(([key], idx) => {
+      includedOut[key] = resolved[idx];
+    });
   }
   return includedOut;
 }
@@ -873,11 +932,7 @@ async function resolveRelationProjection(
       : undefined;
 
   if (fieldMeta.isList) {
-    const out: LooseRecord[] = [];
-    for (const rd of relDocs) {
-      out.push(await projectDoc(targetMeta, rd, projectOpts));
-    }
-    return out;
+    return Promise.all(relDocs.map((rd) => projectDoc(targetMeta, rd, projectOpts)));
   } else {
     const first = relDocs[0];
     if (!first) return null;
@@ -1226,12 +1281,14 @@ function createModelDelegate(
   return {
     async findUnique(args?: LooseRecord) {
       if (!args?.where) return null;
-      const matches = await findMatchingRawDocs({ where: args.where, take: 1 });
-      const first = matches[0];
-      if (!first) return null;
-      return projectDoc(meta, first, {
-        select: args.select,
-        include: args.include,
+      return runWithQueryReadSnapshot(async () => {
+        const matches = await findMatchingRawDocs({ where: args.where, take: 1 });
+        const first = matches[0];
+        if (!first) return null;
+        return projectDoc(meta, first, {
+          select: args.select,
+          include: args.include,
+        });
       });
     },
 
@@ -1247,15 +1304,17 @@ function createModelDelegate(
     },
 
     async findFirst(args?: LooseRecord) {
-      const matches = await findMatchingRawDocs({
-        ...args,
-        take: 1,
-      });
-      const first = matches[0];
-      if (!first) return null;
-      return projectDoc(meta, first, {
-        select: args?.select,
-        include: args?.include,
+      return runWithQueryReadSnapshot(async () => {
+        const matches = await findMatchingRawDocs({
+          ...args,
+          take: 1,
+        });
+        const first = matches[0];
+        if (!first) return null;
+        return projectDoc(meta, first, {
+          select: args?.select,
+          include: args?.include,
+        });
       });
     },
 
@@ -1271,22 +1330,24 @@ function createModelDelegate(
     },
 
     async findMany(args?: LooseRecord) {
-      const matches = await findMatchingRawDocs(args);
-      const out: LooseRecord[] = [];
-      for (const doc of matches) {
-        out.push(
-          await projectDoc(meta, doc, {
-            select: args?.select,
-            include: args?.include,
-          })
+      return runWithQueryReadSnapshot(async () => {
+        const matches = await findMatchingRawDocs(args);
+        return Promise.all(
+          matches.map((doc) =>
+            projectDoc(meta, doc, {
+              select: args?.select,
+              include: args?.include,
+            })
+          )
         );
-      }
-      return out;
+      });
     },
 
     async count(args?: LooseRecord) {
-      const matches = await findMatchingRawDocs(args);
-      return matches.length;
+      return runWithQueryReadSnapshot(async () => {
+        const matches = await findMatchingRawDocs(args);
+        return matches.length;
+      });
     },
 
     async create(args: LooseRecord) {

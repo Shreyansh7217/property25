@@ -17,9 +17,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Shared Enterprise Admin Design System Primitives (UI-06 & UI-07 Ready)
- * Palette: Primary Navy #101F34, Accent Blue #2563EB, Slate Text #0F172A/#64748B,
- * Canvas #F8FAFC (bg-section), Cards #FFFFFF (bg-surface), Border #E2E8F0 (border-border).
+ * Shared Enterprise Admin Design System Primitives (Property25 Brand System)
+ * Palette: Burgundy Prime #6B0F29, Slate Blue #2F4A64, Soft Gray #D5D9DD,
+ * Ivory Creme #F8F4EA, Deep Slate #1E2936, Elevated Cards #FFFFFF.
  */
 
 export interface AdminKpiCardProps {
@@ -63,16 +63,16 @@ export function AdminKpiCard({
     tone === "success"
       ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
       : tone === "warning"
-        ? "bg-amber-50 text-amber-700 border-amber-200/80"
+        ? "bg-amber-50 text-amber-800 border-amber-200/80"
         : tone === "accent"
-          ? "bg-accent-subtle text-accent border-accent/20"
-          : "bg-section text-primary border-border";
+          ? "bg-burgundy-50 text-burgundy-700 border-burgundy-200/80"
+          : "bg-ivory-50 text-slate-blue-700 border-p25-neutral-200";
 
   const cardClasses = cn(
     "group block w-full rounded-xl border bg-surface p-4 text-left shadow-subtle transition-all duration-fast ease-architectural sm:p-5",
     active
-      ? "border-accent bg-accent-subtle/20 ring-2 ring-accent/15 shadow-architectural"
-      : "border-border hover:border-slate-300 hover:shadow-architectural",
+      ? "border-burgundy-700 bg-ivory-50/70 ring-2 ring-burgundy-700/15 shadow-architectural"
+      : "border-p25-neutral-200 hover:border-burgundy-300 hover:shadow-architectural",
     (href || onClick) && "cursor-pointer",
     className
   );
@@ -242,7 +242,7 @@ export function AdminDataTableToolbar({
         className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
       >
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-0 w-full flex-1 sm:min-w-[220px] sm:max-w-sm">
+          <div className="relative min-w-0 basis-full sm:min-w-[220px] sm:max-w-sm sm:basis-auto sm:flex-1">
             <label htmlFor="admin-toolbar-search" className="sr-only">
               {searchLabel}
             </label>

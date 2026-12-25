@@ -1,40 +1,40 @@
 "use client";
 
 import * as React from "react";
-import {
-  ChevronDown,
-  ChevronRight,
-  Info,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { AlertCircle, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { AreaRangeFilter } from "@/components/search/area-range-filter";
+import { BudgetRangeFilter } from "@/components/search/budget-range-filter";
+import { FilterGroupSection } from "@/components/search/filter-group-section";
+import { PropertyTypeFilter } from "@/components/search/property-type-filter";
 import {
-  AREA_METRICS,
-  AREA_METRIC_LABELS,
   AREA_UNIT_LABELS,
-  SEARCH_AREA_UNITS,
   formatBudgetLabel,
 } from "@/components/search/filter-helpers";
 import type {
   ResolvedSearchFilterItem,
   ResolvedSearchFilterSchema,
 } from "@/modules/search/filter-resolver";
-import type {
-  AdvancedPropertySearchFilters,
-  AreaMetricValue,
-  SearchAreaUnitValue,
-} from "@/validations/search-config";
+import type { PublicPropertyTypeDto } from "@/modules/taxonomy/service";
+import type { AdvancedPropertySearchFilters } from "@/validations/search-config";
 import { cn } from "@/lib/utils/cn";
 
 export interface AdvancedFilterPanelProps {
   filters: AdvancedPropertySearchFilters;
   schema: ResolvedSearchFilterSchema;
   onChange: (next: AdvancedPropertySearchFilters) => void;
+  /** Available property subtypes for the currently active category */
+  propertyTypes?: readonly PublicPropertyTypeDto[];
+  /** Unique prefix so desktop sidebar & mobile drawer never collide on input IDs */
+  idPrefix?: string;
+  /** Non-blocking indicator while fetching category-specific filter schema */
+  loadingSchema?: boolean;
+  /** Recoverable error message if `/api/search/filters` failed */
+  schemaError?: string | null;
+  onRetrySchema?: () => void;
   className?: string;
 }
 
@@ -108,6 +108,47 @@ function getFilterSelectionCount(
       );
     default:
       return filters.dynamic[filter.filterKey] !== undefined ? 1 : 0;
+  }
+}
+
+function getCollapsedSummary(
+  filter: ResolvedSearchFilterItem,
+  filters: AdvancedPropertySearchFilters
+): string | null {
+  switch (filter.filterKey) {
+    case "budget": {
+      if (filters.minPrice === undefined && filters.maxPrice === undefined) return null;
+      const lo =
+        filters.minPrice !== undefined ? formatBudgetLabel(filters.minPrice) : "Any";
+      const hi =
+        filters.maxPrice !== undefined ? formatBudgetLabel(filters.maxPrice) : "Any";
+      return `${lo} – ${hi}`;
+    }
+    case "bhk":
+      if (filters.bhk.length === 0) return null;
+      return filters.bhk
+        .map((n) => (n === 0 ? "1 RK" : n >= 5 ? "5+ BHK" : `${n} BHK`))
+        .join(", ");
+    case "area":
+      if (filters.minArea === undefined && filters.maxArea === undefined) return null;
+      return `${filters.minArea ?? "Any"}–${filters.maxArea ?? "Any"} ${AREA_UNIT_LABELS[filters.areaUnit]}`;
+    case "furnishing":
+      if (filters.furnishing.length === 0) return null;
+      return filters.furnishing
+        .map((v) => filter.options.find((o) => o.value === v)?.label ?? v)
+        .join(", ");
+    case "possession":
+      if (filters.possession.length === 0) return null;
+      return filters.possession
+        .map((v) => filter.options.find((o) => o.value === v)?.label ?? v)
+        .join(", ");
+    case "posted_by":
+      if (filters.postedBy.length === 0) return null;
+      return filters.postedBy
+        .map((v) => filter.options.find((o) => o.value === v)?.label ?? v)
+        .join(", ");
+    default:
+      return null;
   }
 }
 
@@ -185,57 +226,36 @@ function parseOptionalPositiveNum(raw: string): number | undefined {
   return Number.isFinite(num) && num >= 0 ? num : undefined;
 }
 
+const EMPTY_PROPERTY_TYPES: readonly PublicPropertyTypeDto[] = [];
+
 /**
- * property25 — UI-11 Contextual Search Filter Sidebar (`SearchFilterSidebar`)
- * - Preserves collapsed section states without dropping active selections.
- * - Debounces & validates numeric ranges (Budget, Area, Deposit) before emitting updates
- *   so mid-typing never triggers HTTP 400 validation errors or request storms.
- * - Displays per-section selection counts, quick reset actions, Indian INR formatting,
- *   explicit Area measurement basis rules, and expandable Amenities search.
+ * Property25 — Phase 12 Production Advanced Filter Panel (`SearchFilterSidebar`)
+ * - Calm single-surface architecture (`divide-y divide-border/75`) shared cleanly between
+ *   the 272px sticky desktop sidebar and the staged mobile bottom filter drawer.
+ * - Level 1 (Essential): Property Type multi-select, Non-linear Budget Range Filter, BHK.
+ * - Level 2 (Refinement): Area Range Filter (basis + units + slider), Furnishing, Possession, Posted By.
+ * - Level 3 (Progressive Advanced Disclosure): Age, Floor, Facing, Ownership, Bathrooms, Parking,
+ *   Searchable Amenities, Listing Quality & Media, and dynamic category attributes (`dyn_*`).
  */
 export function AdvancedFilterPanel({
   filters,
   schema,
   onChange,
+  propertyTypes = EMPTY_PROPERTY_TYPES,
+  idPrefix = "filter",
+  loadingSchema = false,
+  schemaError = null,
+  onRetrySchema,
   className,
 }: AdvancedFilterPanelProps) {
   const [showAllAdvanced, setShowAllAdvanced] = React.useState(false);
   const [amenityQuery, setAmenityQuery] = React.useState("");
   const [showAllAmenities, setShowAllAmenities] = React.useState(false);
+  const [propertyTypesOpen, setPropertyTypesOpen] = React.useState(true);
 
-  // Buffered numeric text inputs to prevent mid-typing 400 errors & request storms
-  const [minPriceDraft, setMinPriceDraft] = React.useState(
-    filters.minPrice !== undefined ? String(filters.minPrice) : ""
-  );
-  const [maxPriceDraft, setMaxPriceDraft] = React.useState(
-    filters.maxPrice !== undefined ? String(filters.maxPrice) : ""
-  );
-  const [minAreaDraft, setMinAreaDraft] = React.useState(
-    filters.minArea !== undefined ? String(filters.minArea) : ""
-  );
-  const [maxAreaDraft, setMaxAreaDraft] = React.useState(
-    filters.maxArea !== undefined ? String(filters.maxArea) : ""
-  );
   const [depositDraft, setDepositDraft] = React.useState(
     filters.depositMax !== undefined ? String(filters.depositMax) : ""
   );
-
-  // Keep buffered drafts aligned when external filters reset (e.g. preset click / Clear All / chip remove)
-  React.useEffect(() => {
-    setMinPriceDraft(filters.minPrice !== undefined ? String(filters.minPrice) : "");
-  }, [filters.minPrice]);
-
-  React.useEffect(() => {
-    setMaxPriceDraft(filters.maxPrice !== undefined ? String(filters.maxPrice) : "");
-  }, [filters.maxPrice]);
-
-  React.useEffect(() => {
-    setMinAreaDraft(filters.minArea !== undefined ? String(filters.minArea) : "");
-  }, [filters.minArea]);
-
-  React.useEffect(() => {
-    setMaxAreaDraft(filters.maxArea !== undefined ? String(filters.maxArea) : "");
-  }, [filters.maxArea]);
 
   React.useEffect(() => {
     setDepositDraft(filters.depositMax !== undefined ? String(filters.depositMax) : "");
@@ -252,8 +272,7 @@ export function AdvancedFilterPanel({
     return initial;
   });
 
-  // Only initialize newly introduced filter keys when category schema changes;
-  // NEVER forcibly re-open a section the user intentionally collapsed (Phase 10).
+  // Initialize newly introduced schema keys without forcibly re-opening collapsed groups
   React.useEffect(() => {
     setExpandedSections((prev) => {
       let changed = false;
@@ -280,40 +299,6 @@ export function AdvancedFilterPanel({
     [filters, onChange]
   );
 
-  // Debounced commit for typed Budget range (only emits valid min <= max)
-  const budgetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scheduleBudgetCommit = (nextMinStr: string, nextMaxStr: string) => {
-    if (budgetTimerRef.current) clearTimeout(budgetTimerRef.current);
-    budgetTimerRef.current = setTimeout(() => {
-      const nextMin = parseOptionalPositiveNum(nextMinStr);
-      const nextMax = parseOptionalPositiveNum(nextMaxStr);
-      if (nextMin !== undefined && nextMax !== undefined && nextMax < nextMin) {
-        return; // Wait until user finishes typing a valid max >= min
-      }
-      if (nextMin !== filters.minPrice || nextMax !== filters.maxPrice) {
-        onChange({ ...filters, minPrice: nextMin, maxPrice: nextMax, page: 1 });
-      }
-    }, 360);
-  };
-
-  // Debounced commit for typed Area range (only emits valid min <= max)
-  const areaTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scheduleAreaCommit = (nextMinStr: string, nextMaxStr: string) => {
-    if (areaTimerRef.current) clearTimeout(areaTimerRef.current);
-    areaTimerRef.current = setTimeout(() => {
-      const rawMin = parseOptionalPositiveNum(nextMinStr);
-      const rawMax = parseOptionalPositiveNum(nextMaxStr);
-      const nextMin = rawMin && rawMin > 0 ? rawMin : undefined;
-      const nextMax = rawMax && rawMax > 0 ? rawMax : undefined;
-      if (nextMin !== undefined && nextMax !== undefined && nextMax < nextMin) {
-        return;
-      }
-      if (nextMin !== filters.minArea || nextMax !== filters.maxArea) {
-        onChange({ ...filters, minArea: nextMin, maxArea: nextMax, page: 1 });
-      }
-    }, 360);
-  };
-
   const depositTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const scheduleDepositCommit = (nextDepositStr: string) => {
     if (depositTimerRef.current) clearTimeout(depositTimerRef.current);
@@ -327,8 +312,6 @@ export function AdvancedFilterPanel({
 
   React.useEffect(() => {
     return () => {
-      if (budgetTimerRef.current) clearTimeout(budgetTimerRef.current);
-      if (areaTimerRef.current) clearTimeout(areaTimerRef.current);
       if (depositTimerRef.current) clearTimeout(depositTimerRef.current);
     };
   }, []);
@@ -342,135 +325,49 @@ export function AdvancedFilterPanel({
   );
   const hiddenAdvancedCount = enabledFilters.length - visibleFilters.length;
 
+  const isRentalBudget =
+    schema.purposeCode === "RENT" ||
+    schema.purposeCode === "LEASE" ||
+    schema.supportsPg;
+
+  const activePropertyTypeSlugs = React.useMemo(() => {
+    const set = new Set<string>([
+      ...(filters.type ? [filters.type] : []),
+      ...filters.types,
+    ]);
+    return Array.from(set);
+  }, [filters.type, filters.types]);
+
+  const propertyTypeCollapsedSummary = React.useMemo(() => {
+    if (activePropertyTypeSlugs.length === 0) return null;
+    return activePropertyTypeSlugs
+      .map(
+        (slug) => propertyTypes.find((pt) => pt.slug === slug)?.name ?? slug
+      )
+      .join(", ");
+  }, [activePropertyTypeSlugs, propertyTypes]);
+
   const renderFilterBody = (filter: ResolvedSearchFilterItem) => {
     switch (filter.filterKey) {
-      case "budget": {
-        const draftMin = parseOptionalPositiveNum(minPriceDraft);
-        const draftMax = parseOptionalPositiveNum(maxPriceDraft);
-        const rangeError =
-          draftMin !== undefined &&
-          draftMax !== undefined &&
-          draftMax < draftMin;
-
+      case "budget":
         return (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label
-                  htmlFor="filter-min-budget"
-                  className="mb-1 block text-[11px] font-semibold text-muted-foreground"
-                >
-                  Min Budget (₹)
-                </label>
-                <Input
-                  id="filter-min-budget"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  step={5000}
-                  placeholder="Min"
-                  aria-label="Minimum budget in INR"
-                  aria-invalid={rangeError}
-                  value={minPriceDraft}
-                  onChange={(e) => {
-                    const nextVal = e.target.value;
-                    setMinPriceDraft(nextVal);
-                    scheduleBudgetCommit(nextVal, maxPriceDraft);
-                  }}
-                  className="h-9 rounded-lg text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="filter-max-budget"
-                  className="mb-1 block text-[11px] font-semibold text-muted-foreground"
-                >
-                  Max Budget (₹)
-                </label>
-                <Input
-                  id="filter-max-budget"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  step={5000}
-                  placeholder="Max"
-                  aria-label="Maximum budget in INR"
-                  aria-invalid={rangeError}
-                  value={maxPriceDraft}
-                  onChange={(e) => {
-                    const nextVal = e.target.value;
-                    setMaxPriceDraft(nextVal);
-                    scheduleBudgetCommit(minPriceDraft, nextVal);
-                  }}
-                  className="h-9 rounded-lg text-xs tabular-nums"
-                />
-              </div>
-            </div>
-
-            {rangeError ? (
-              <p role="alert" className="text-[11px] font-semibold text-destructive">
-                Maximum budget must be greater than or equal to minimum budget.
-              </p>
-            ) : draftMin !== undefined || draftMax !== undefined ? (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-section px-2.5 py-1.5 text-[11px] font-semibold text-primary tabular-nums">
-                <span>
-                  {draftMin !== undefined ? formatBudgetLabel(draftMin) : "Any"} –{" "}
-                  {draftMax !== undefined ? formatBudgetLabel(draftMax) : "Any"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (budgetTimerRef.current) clearTimeout(budgetTimerRef.current);
-                    setMinPriceDraft("");
-                    setMaxPriceDraft("");
-                    update({ minPrice: undefined, maxPrice: undefined });
-                  }}
-                  className="text-[10px] font-semibold text-accent hover:underline"
-                >
-                  Clear
-                </button>
-              </div>
-            ) : null}
-
-            {filter.quickSelectRanges.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Preset budget ranges">
-                {filter.quickSelectRanges.map((range) => {
-                  const active =
-                    filters.minPrice === range.min && filters.maxPrice === range.max;
-                  return (
-                    <button
-                      key={range.label}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        if (budgetTimerRef.current) clearTimeout(budgetTimerRef.current);
-                        const nextMin = active ? undefined : range.min;
-                        const nextMax = active ? undefined : range.max;
-                        setMinPriceDraft(nextMin !== undefined ? String(nextMin) : "");
-                        setMaxPriceDraft(nextMax !== undefined ? String(nextMax) : "");
-                        update({ minPrice: nextMin, maxPrice: nextMax });
-                      }}
-                      className={cn(
-                        "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        active
-                          ? "border-accent bg-accent text-accent-foreground shadow-subtle"
-                          : "border-border bg-section/60 text-primary hover:border-accent/50 hover:bg-accent-subtle/50"
-                      )}
-                    >
-                      {range.label}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-          </div>
+          <BudgetRangeFilter
+            isRental={isRentalBudget}
+            minPrice={filters.minPrice}
+            maxPrice={filters.maxPrice}
+            quickSelectRanges={filter.quickSelectRanges}
+            idPrefix={idPrefix}
+            onChange={(patch) => update(patch)}
+          />
         );
-      }
 
       case "bhk":
         return (
           <div
-            className="grid grid-cols-3 gap-1.5"
+            className={cn(
+              "grid gap-1.5",
+              idPrefix === "desktop-filter" ? "grid-cols-2" : "grid-cols-3"
+            )}
             role="group"
             aria-label="BHK configuration"
           >
@@ -484,10 +381,10 @@ export function AdvancedFilterPanel({
                   aria-pressed={active}
                   onClick={() => update({ bhk: toggleArrayValue(filters.bhk, num) })}
                   className={cn(
-                    "h-9 rounded-lg border px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "min-h-10 whitespace-nowrap rounded-lg border px-2 py-1.5 text-xs font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                      : "border-border bg-surface text-primary hover:border-slate-300 hover:bg-section"
+                      : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"
                   )}
                 >
                   {opt.label}
@@ -497,162 +394,18 @@ export function AdvancedFilterPanel({
           </div>
         );
 
-      case "area": {
-        const draftMin = parseOptionalPositiveNum(minAreaDraft);
-        const draftMax = parseOptionalPositiveNum(maxAreaDraft);
-        const areaError =
-          draftMin !== undefined &&
-          draftMax !== undefined &&
-          draftMin > 0 &&
-          draftMax > 0 &&
-          draftMax < draftMin;
-
-        const allowedUnits: SearchAreaUnitValue[] = schema.supportsPlot
-          ? [...SEARCH_AREA_UNITS]
-          : SEARCH_AREA_UNITS.filter((u) => u !== "HECTARE");
-
+      case "area":
         return (
-          <div className="space-y-3">
-            {!schema.supportsPlot ? (
-              <div className="space-y-1.5">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  Measurement Basis
-                </span>
-                <div className="flex flex-wrap gap-1" role="group" aria-label="Area measurement basis">
-                  {AREA_METRICS.filter((m) => m !== "plot").map((metric) => (
-                    <button
-                      key={metric}
-                      type="button"
-                      aria-pressed={filters.areaMetric === metric}
-                      onClick={() =>
-                        update({ areaMetric: metric as AreaMetricValue })
-                      }
-                      className={cn(
-                        "rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        filters.areaMetric === metric
-                          ? "border-accent bg-accent-subtle text-accent"
-                          : "border-border bg-surface text-muted-foreground hover:text-primary"
-                      )}
-                    >
-                      {AREA_METRIC_LABELS[metric]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-section px-2.5 py-1 text-[11px] font-semibold text-primary">
-                <span>Basis: Plot Area</span>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                Area Unit
-              </span>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Area measurement unit">
-                {allowedUnits.map((unit) => (
-                  <button
-                    key={unit}
-                    type="button"
-                    aria-pressed={filters.areaUnit === unit}
-                    onClick={() => update({ areaUnit: unit })}
-                    className={cn(
-                      "rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      filters.areaUnit === unit
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-surface text-muted-foreground hover:text-primary"
-                    )}
-                  >
-                    {AREA_UNIT_LABELS[unit]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <Input
-                type="number"
-                inputMode="decimal"
-                min={0}
-                placeholder={`Min (${AREA_UNIT_LABELS[filters.areaUnit]})`}
-                aria-label={`Minimum ${AREA_METRIC_LABELS[filters.areaMetric]} in ${AREA_UNIT_LABELS[filters.areaUnit]}`}
-                aria-invalid={areaError}
-                value={minAreaDraft}
-                onChange={(e) => {
-                  const nextVal = e.target.value;
-                  setMinAreaDraft(nextVal);
-                  scheduleAreaCommit(nextVal, maxAreaDraft);
-                }}
-                className="h-9 rounded-lg text-xs tabular-nums"
-              />
-              <Input
-                type="number"
-                inputMode="decimal"
-                min={0}
-                placeholder={`Max (${AREA_UNIT_LABELS[filters.areaUnit]})`}
-                aria-label={`Maximum ${AREA_METRIC_LABELS[filters.areaMetric]} in ${AREA_UNIT_LABELS[filters.areaUnit]}`}
-                aria-invalid={areaError}
-                value={maxAreaDraft}
-                onChange={(e) => {
-                  const nextVal = e.target.value;
-                  setMaxAreaDraft(nextVal);
-                  scheduleAreaCommit(minAreaDraft, nextVal);
-                }}
-                className="h-9 rounded-lg text-xs tabular-nums"
-              />
-            </div>
-
-            {areaError ? (
-              <p role="alert" className="text-[11px] font-semibold text-destructive">
-                Maximum area must be greater than or equal to minimum area.
-              </p>
-            ) : null}
-
-            {filter.quickSelectRanges.length > 0 && filters.areaUnit === "SQFT" ? (
-              <div className="flex flex-wrap gap-1.5">
-                {filter.quickSelectRanges.map((range) => {
-                  const active =
-                    filters.minArea === range.min && filters.maxArea === range.max;
-                  return (
-                    <button
-                      key={range.label}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        if (areaTimerRef.current) clearTimeout(areaTimerRef.current);
-                        const nextMin = active ? undefined : range.min;
-                        const nextMax = active ? undefined : range.max;
-                        setMinAreaDraft(nextMin !== undefined ? String(nextMin) : "");
-                        setMaxAreaDraft(nextMax !== undefined ? String(nextMax) : "");
-                        update({ minArea: nextMin, maxArea: nextMax });
-                      }}
-                      className={cn(
-                        "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        active
-                          ? "border-accent bg-accent-subtle text-accent"
-                          : "border-border bg-section/60 text-primary hover:border-accent/40"
-                      )}
-                    >
-                      {range.label}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-
-            <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>
-                Matches strictly against recorded{" "}
-                <strong className="font-semibold text-primary">
-                  {AREA_METRIC_LABELS[filters.areaMetric]}
-                </strong>{" "}
-                converted to Sq. Ft.
-              </span>
-            </p>
-          </div>
+          <AreaRangeFilter
+            supportsPlot={schema.supportsPlot}
+            areaMetric={filters.areaMetric}
+            areaUnit={filters.areaUnit}
+            minArea={filters.minArea}
+            maxArea={filters.maxArea}
+            quickSelectRanges={filter.quickSelectRanges}
+            onChange={(patch) => update(patch)}
+          />
         );
-      }
 
       case "furnishing":
       case "possession":
@@ -677,7 +430,11 @@ export function AdvancedFilterPanel({
           filter.filterKey === "pg_sharing" ? "pgSharing" : filter.filterKey;
 
         return (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={filter.displayLabel}>
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label={filter.displayLabel}
+          >
             {filter.options.map((opt) => {
               const active = currentArr.includes(opt.value);
               return (
@@ -691,10 +448,10 @@ export function AdvancedFilterPanel({
                     } as Partial<AdvancedPropertySearchFilters>)
                   }
                   className={cn(
-                    "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "min-h-9 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
-                      ? "border-accent bg-accent-subtle font-semibold text-accent"
-                      : "border-border bg-surface text-primary hover:border-slate-300 hover:bg-section"
+                      ? "border-primary/35 bg-primary-subtle font-semibold text-primary"
+                      : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"
                   )}
                 >
                   {opt.label}
@@ -751,7 +508,11 @@ export function AdvancedFilterPanel({
                         : undefined;
 
         return (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={filter.displayLabel}>
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label={filter.displayLabel}
+          >
             {filter.options.map((opt) => {
               const active = currentVal === opt.value;
               return (
@@ -789,10 +550,10 @@ export function AdvancedFilterPanel({
                     }
                   }}
                   className={cn(
-                    "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "min-h-9 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
-                      ? "border-accent bg-accent-subtle font-semibold text-accent"
-                      : "border-border bg-surface text-primary hover:border-slate-300 hover:bg-section"
+                      ? "border-primary/35 bg-primary-subtle font-semibold text-primary"
+                      : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"
                   )}
                 >
                   {opt.label}
@@ -805,7 +566,7 @@ export function AdvancedFilterPanel({
 
       case "deposit_max":
         return (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <Input
               type="number"
               inputMode="numeric"
@@ -838,10 +599,10 @@ export function AdvancedFilterPanel({
                         update({ depositMax: next });
                       }}
                       className={cn(
-                        "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        "min-h-8 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
                         active
-                          ? "border-accent bg-accent-subtle font-semibold text-accent"
-                          : "border-border bg-section/60 text-primary hover:border-accent/40"
+                          ? "border-primary/35 bg-primary-subtle font-semibold text-primary"
+                          : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"
                       )}
                     >
                       {opt.label}
@@ -864,9 +625,10 @@ export function AdvancedFilterPanel({
               : filters.wifiAvailable === true;
 
         return (
-          <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary">
+          <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
             <Checkbox
               checked={checked}
+              aria-label={`${filter.displayLabel} — Required / Included`}
               onCheckedChange={(state) => {
                 const next = state ? true : undefined;
                 if (filter.filterKey === "pg_food") update({ foodIncluded: next });
@@ -907,37 +669,38 @@ export function AdvancedFilterPanel({
                   onChange={(e) => setAmenityQuery(e.target.value)}
                   placeholder="Search amenities…"
                   aria-label="Filter amenities list"
-                  className="h-8 rounded-lg pl-8 text-xs"
+                  className="h-9 rounded-lg pl-8 text-xs"
                 />
               </div>
             ) : null}
 
             {filters.amenities.length > 0 ? (
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-accent">
+                <span className="font-semibold text-primary">
                   {filters.amenities.length}{" "}
                   {filters.amenities.length === 1 ? "amenity" : "amenities"} selected
                 </span>
                 <button
                   type="button"
                   onClick={() => update({ amenities: [] })}
-                  className="font-semibold text-muted-foreground hover:text-primary hover:underline"
+                  className="font-semibold text-slate-blue-700 hover:text-primary hover:underline"
                 >
                   Clear
                 </button>
               </div>
             ) : null}
 
-            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+            <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {displayedOptions.map((opt) => {
                 const checked = filters.amenities.includes(opt.value);
                 return (
                   <label
                     key={opt.value}
-                    className="flex cursor-pointer items-center gap-2.5 text-xs text-primary hover:text-accent"
+                    className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13px] text-foreground transition-colors hover:bg-surface-muted/50"
                   >
                     <Checkbox
                       checked={checked}
+                      aria-label={opt.label}
                       onCheckedChange={() =>
                         update({
                           amenities: toggleArrayValue(filters.amenities, opt.value),
@@ -959,7 +722,7 @@ export function AdvancedFilterPanel({
               <button
                 type="button"
                 onClick={() => setShowAllAmenities((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-slate-blue-700 hover:text-primary hover:underline"
               >
                 <span>
                   {showAllAmenities
@@ -974,17 +737,18 @@ export function AdvancedFilterPanel({
 
       case "posted_by":
         return (
-          <div className="space-y-2">
+          <div className="space-y-1.5" role="group" aria-label="Posted By">
             {filter.options.map((opt) => {
               const val = opt.value as "OWNER" | "BROKER" | "BUILDER";
               const checked = filters.postedBy.includes(val);
               return (
                 <label
                   key={opt.value}
-                  className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary"
+                  className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-muted/50"
                 >
                   <Checkbox
                     checked={checked}
+                    aria-label={opt.label}
                     onCheckedChange={() =>
                       update({ postedBy: toggleArrayValue(filters.postedBy, val) })
                     }
@@ -999,31 +763,35 @@ export function AdvancedFilterPanel({
       case "listing_attributes":
         return (
           <div className="space-y-3">
-            <div className="space-y-2">
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary">
+            <div className="space-y-1.5">
+              <label className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13px] font-medium text-foreground hover:bg-surface-muted/50">
                 <Checkbox
                   checked={filters.verifiedOnly}
+                  aria-label="Verified Listings Only"
                   onCheckedChange={(s) => update({ verifiedOnly: Boolean(s) })}
                 />
                 <span>Verified Listings Only</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary">
+              <label className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13px] font-medium text-foreground hover:bg-surface-muted/50">
                 <Checkbox
                   checked={filters.featuredOnly}
+                  aria-label="Featured Highlights Only"
                   onCheckedChange={(s) => update({ featuredOnly: Boolean(s) })}
                 />
                 <span>Featured Highlights Only</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary">
+              <label className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13px] font-medium text-foreground hover:bg-surface-muted/50">
                 <Checkbox
                   checked={filters.hasPhotos}
+                  aria-label="With Photos"
                   onCheckedChange={(s) => update({ hasPhotos: Boolean(s) })}
                 />
                 <span>With Photos</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary">
+              <label className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-md px-1 text-[13px] font-medium text-foreground hover:bg-surface-muted/50">
                 <Checkbox
                   checked={filters.hasVideos}
+                  aria-label="With Video Tour"
                   onCheckedChange={(s) => update({ hasVideos: Boolean(s) })}
                 />
                 <span>With Video Tour</span>
@@ -1046,10 +814,10 @@ export function AdvancedFilterPanel({
                       })
                     }
                     className={cn(
-                      "rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                      "min-h-8 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                       filters.recentlyPostedDays === days
-                        ? "border-accent bg-accent-subtle text-accent"
-                        : "border-border bg-surface text-primary hover:bg-section"
+                        ? "border-primary/35 bg-primary-subtle text-primary"
+                        : "border-border bg-surface text-foreground hover:bg-surface-muted/60"
                     )}
                   >
                     Last {days}d
@@ -1065,9 +833,10 @@ export function AdvancedFilterPanel({
         if (filter.controlType === "BOOLEAN_TOGGLE") {
           const checked = currentDyn === true;
           return (
-            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-primary">
+            <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[13px] font-medium text-foreground">
               <Checkbox
                 checked={checked}
+                aria-label={`${filter.displayLabel} — Yes / Required`}
                 onCheckedChange={(s) => {
                   const nextDyn = { ...filters.dynamic };
                   if (s) nextDyn[filter.filterKey] = true;
@@ -1097,10 +866,10 @@ export function AdvancedFilterPanel({
                       update({ dynamic: nextDyn });
                     }}
                     className={cn(
-                      "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                       active
-                        ? "border-accent bg-accent-subtle font-semibold text-accent"
-                        : "border-border bg-surface text-primary hover:bg-section"
+                        ? "border-primary/35 bg-primary-subtle font-semibold text-primary"
+                        : "border-border bg-surface text-foreground hover:bg-surface-muted/60"
                     )}
                   >
                     {opt.label}
@@ -1116,109 +885,119 @@ export function AdvancedFilterPanel({
   };
 
   return (
-    <div className={cn("space-y-2.5", className)}>
-      {visibleFilters.map((filter) => {
-        const isOpen =
-          expandedSections[filter.filterKey] ?? filter.isDefaultExpanded;
-        const activeCount = getFilterSelectionCount(filter, filters);
-
-        return (
-          <section
-            key={filter.filterKey}
-            className="overflow-hidden rounded-xl border border-border bg-surface shadow-subtle"
-          >
-            <div className="flex items-center justify-between gap-1 pr-2">
+    <div className={cn("divide-y divide-border/75", className)}>
+      {schemaError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="font-semibold">{schemaError}</p>
+            {onRetrySchema ? (
               <button
                 type="button"
-                onClick={() => toggleSection(filter.filterKey)}
-                aria-expanded={isOpen}
-                className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-section/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                onClick={onRetrySchema}
+                className="font-semibold underline underline-offset-2 hover:opacity-80"
               >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-display text-[13px] font-bold text-primary">
-                    {filter.displayLabel}
-                  </span>
-                  {activeCount > 0 ? (
-                    <Badge
-                      variant="accent"
-                      className="h-4 shrink-0 px-1.5 text-[10px] font-semibold tabular-nums"
-                    >
-                      {activeCount > 1 ? activeCount : "Active"}
-                    </Badge>
-                  ) : null}
-                </div>
-                {isOpen ? (
-                  <ChevronDown
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <ChevronRight
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                )}
+                Retry loading category filters
               </button>
-
-              {activeCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (filter.filterKey === "budget") {
-                      if (budgetTimerRef.current) clearTimeout(budgetTimerRef.current);
-                      setMinPriceDraft("");
-                      setMaxPriceDraft("");
-                    } else if (filter.filterKey === "area") {
-                      if (areaTimerRef.current) clearTimeout(areaTimerRef.current);
-                      setMinAreaDraft("");
-                      setMaxAreaDraft("");
-                    } else if (filter.filterKey === "deposit_max") {
-                      if (depositTimerRef.current) clearTimeout(depositTimerRef.current);
-                      setDepositDraft("");
-                    }
-                    update(clearSingleFilterSection(filter.filterKey, filters));
-                  }}
-                  aria-label={`Reset ${filter.displayLabel}`}
-                  title={`Reset ${filter.displayLabel}`}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-section hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                </button>
-              ) : null}
-            </div>
-
-            {isOpen ? (
-              <div className="border-t border-border/70 px-4 py-3.5">
-                {filter.helpText ? (
-                  <p className="mb-2.5 text-[11px] leading-relaxed text-muted-foreground">
-                    {filter.helpText}
-                  </p>
-                ) : null}
-                {renderFilterBody(filter)}
-              </div>
             ) : null}
-          </section>
-        );
-      })}
+          </div>
+        </div>
+      ) : null}
 
-      {hiddenAdvancedCount > 0 || showAllAdvanced ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setShowAllAdvanced((prev) => !prev)}
-          className="h-9 w-full justify-center gap-1.5 rounded-xl border-dashed border-border bg-surface text-xs font-semibold text-primary hover:border-accent/40 hover:bg-section"
+      {loadingSchema ? (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Updating category filters..."
+          className="space-y-3 bg-surface px-4 py-4"
         >
-          <SlidersHorizontal
-            className="h-3.5 w-3.5 text-accent"
-            aria-hidden="true"
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-4 w-32" />
+          <div className="grid grid-cols-3 gap-1.5">
+            <Skeleton className="h-9 rounded-lg" />
+            <Skeleton className="h-9 rounded-lg" />
+            <Skeleton className="h-9 rounded-lg" />
+          </div>
+        </div>
+      ) : null}
+
+      {/* Level 1 Essential Filter: Multi-Select Property Subtype (from active category) */}
+      {!loadingSchema && propertyTypes.length > 0 ? (
+        <FilterGroupSection
+          title="Property Type"
+          isOpen={propertyTypesOpen}
+          onToggle={() => setPropertyTypesOpen((prev) => !prev)}
+          activeCount={activePropertyTypeSlugs.length}
+          collapsedSummary={propertyTypeCollapsedSummary}
+          onReset={() => update({ type: undefined, types: [] })}
+        >
+          <PropertyTypeFilter
+            propertyTypes={propertyTypes}
+            selectedType={filters.type}
+            selectedTypes={filters.types}
+            onChange={(patch) => update(patch)}
           />
-          <span>
-            {showAllAdvanced
-              ? "Show Essential Filters"
-              : `More Filters (+${hiddenAdvancedCount})`}
-          </span>
-        </Button>
+        </FilterGroupSection>
+      ) : null}
+
+      {/* Schema-Driven Dynamic Filter Groups (Levels 1, 2 & Progressive Level 3) */}
+      {!loadingSchema &&
+        visibleFilters.map((filter) => {
+          const isOpen =
+            expandedSections[filter.filterKey] ?? filter.isDefaultExpanded;
+          const activeCount = getFilterSelectionCount(filter, filters);
+
+          const suppressDescription =
+            filter.filterKey === "budget" ||
+            filter.filterKey === "bhk" ||
+            filter.filterKey === "area";
+
+          return (
+            <FilterGroupSection
+              key={filter.filterKey}
+              title={filter.displayLabel}
+              description={suppressDescription ? null : filter.helpText}
+              isOpen={isOpen}
+              onToggle={() => toggleSection(filter.filterKey)}
+              activeCount={activeCount}
+              collapsedSummary={getCollapsedSummary(filter, filters)}
+              onReset={() => {
+                if (filter.filterKey === "deposit_max") {
+                  if (depositTimerRef.current) clearTimeout(depositTimerRef.current);
+                  setDepositDraft("");
+                }
+                update(clearSingleFilterSection(filter.filterKey, filters));
+              }}
+            >
+              {renderFilterBody(filter)}
+            </FilterGroupSection>
+          );
+        })}
+
+      {!loadingSchema && (hiddenAdvancedCount > 0 || showAllAdvanced) ? (
+        <div className="bg-surface p-3.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowAllAdvanced((prev) => !prev)}
+            className="h-9 w-full justify-center gap-1.5 rounded-lg border-border bg-surface text-xs font-semibold text-foreground hover:border-slate-blue-400 hover:bg-surface-muted/60"
+          >
+            <SlidersHorizontal
+              className="h-3.5 w-3.5 text-slate-blue-700"
+              aria-hidden="true"
+            />
+            <span>
+              {showAllAdvanced
+                ? "Show Essential Filters"
+                : `More Filters (+${hiddenAdvancedCount})`}
+            </span>
+          </Button>
+        </div>
       ) : null}
     </div>
   );

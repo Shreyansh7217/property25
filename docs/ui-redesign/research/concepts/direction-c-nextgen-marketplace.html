@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Concept Direction C: Next-Generation Brand-Led Marketplace</title>
+  <style>
+    @font-face {
+      font-family: "InterLocal";
+      src: url("../../../../src/app/fonts/Inter-Variable.ttf") format("truetype");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ManropeLocal";
+      src: url("../../../../src/app/fonts/Manrope-Variable.ttf") format("truetype");
+      font-weight: 500 800;
+      font-display: swap;
+    }
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-hover: #560C21;
+      --burgundy-tint: #F7ECEF;
+      --slate-blue: #2F4A64;
+      --slate-blue-tint: #EBF0F4;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --deep-slate: #1E2936;
+      --muted: #526170;
+      --surface: #FFFFFF;
+      --success: #18794E;
+      --font-sans: "InterLocal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "ManropeLocal", "InterLocal", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--deep-slate);
+      background: var(--ivory);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; background: none; border: none; }
+
+    .concept-banner {
+      background: var(--deep-slate);
+      color: var(--ivory);
+      font-size: 12px;
+      padding: 7px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .concept-badge {
+      border: 1px solid rgba(248,244,234,0.3);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Airbnb-Inspired Header with Embedded Pill Omnibox */
+    .next-header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--soft-gray);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-grid {
+      height: 78px;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand img { width: 34px; height: 34px; object-fit: contain; }
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--deep-slate);
+    }
+    .brand-wordmark span { color: var(--burgundy); }
+
+    /* Center Floating Search Pill */
+    .center-pill {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 640px;
+      height: 52px;
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(30,41,54,0.08);
+      display: flex;
+      align-items: center;
+      padding: 4px 5px 4px 20px;
+      gap: 0;
+    }
+    .pill-seg {
+      flex: 1;
+      text-align: left;
+      padding: 0 14px;
+      border-right: 1px solid var(--soft-gray);
+      min-width: 0;
+    }
+    .pill-seg:first-child { padding-left: 0; flex: 1.4; }
+    .pill-seg:last-of-type { border-right: none; }
+    .pill-seg span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-blue);
+    }
+    .pill-seg strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill-go {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      color: #FFFFFF;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .link-post {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--burgundy);
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--burgundy-tint);
+      white-space: nowrap;
+    }
+    .acct-pill {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--soft-gray);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep-slate);
+    }
+
+    /* Category Icon Rail */
+    .category-rail {
+      background: var(--surface);
+      border-bottom: 1px solid var(--soft-gray);
+    }
+    .rail-inner {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .rail-items {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+    }
+    .rail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 2px;
+      border-bottom: 2px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .rail-item.active {
+      color: var(--deep-slate);
+      border-bottom-color: var(--burgundy);
+    }
+    .rail-item .ico { font-size: 16px; }
+    .rail-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tool-chip {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--soft-gray);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep-slate);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-chip.dark {
+      background: var(--slate-blue);
+      border-color: var(--slate-blue);
+      color: #FFFFFF;
+    }
+
+    /* Editorial Asymmetric Opening Band (Warm Ivory Creme) */
+    .editorial-band {
+      padding: 32px 0 28px;
+    }
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .editorial-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--burgundy);
+    }
+    .editorial-h1 {
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      color: var(--deep-slate);
+    }
+    .editorial-lead {
+      font-size: 15.5px;
+      color: var(--muted);
+      max-width: 520px;
+    }
+    .intent-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .intent-mini {
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+    }
+    .intent-mini.featured {
+      border-color: var(--burgundy);
+      background: var(--burgundy);
+      color: #FFFFFF;
+    }
+    .intent-mini strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .intent-mini span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    .editorial-visual {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 310px;
+      border: 1px solid var(--soft-gray);
+      box-shadow: 0 18px 40px rgba(30,41,54,0.10);
+    }
+    .editorial-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .floating-pin-card {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .floating-pin-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--deep-slate);
+    }
+    .floating-pin-card span { font-size: 12.5px; color: var(--muted); }
+    .floating-price {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--burgundy);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Image-First 4-Column Gallery Grid (Airbnb-Inspired Restraint) */
+    .gallery-section {
+      background: var(--surface);
+      border-top: 1px solid var(--soft-gray);
+      padding: 36px 0 56px;
+    }
+    .sec-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      gap: 16px;
+    }
+    .sec-bar h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+    .img-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .img-frame {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #E9ECEF;
+    }
+    .img-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.94);
+      color: var(--deep-slate);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .img-heart {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(30,41,54,0.45);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .img-caption {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cap-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .cap-loc {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--deep-slate);
+    }
+    .cap-type {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-blue);
+    }
+    .cap-spec {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cap-price {
+      margin-top: 3px;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--deep-slate);
+      font-variant-numeric: tabular-nums;
+    }
+    .cap-price span {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .mobile-float-map { display: none; }
+    .mobile-bottom { display: none; }
+
+    @media (max-width: 900px) {
+      .wrap { padding: 0 16px; }
+      .header-grid {
+        height: auto;
+        grid-template-columns: 1fr;
+        padding: 12px 0;
+        gap: 10px;
+      }
+      .brand { display: inline-flex; }
+      .brand img { width: 26px; height: 26px; }
+      .brand-wordmark { font-size: 17px; }
+      .mobile-top-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+      .right-controls { display: none; }
+      .mobile-float-map { display: none !important; }
+      .center-pill {
+        max-width: none;
+        height: 50px;
+        padding: 4px 6px 4px 16px;
+      }
+      .pill-seg:not(:first-child) { display: none; }
+      .pill-seg:first-child { border-right: none; }
+      .rail-tools { display: none; }
+      .editorial-grid { grid-template-columns: 1fr; gap: 18px; }
+      .editorial-h1 { font-size: 28px; }
+      .intent-cards { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .intent-mini { padding: 10px; }
+      .editorial-visual { min-height: 220px; }
+      .cards-4 { grid-template-columns: 1fr; gap: 22px; }
+      body { padding-bottom: 72px; }
+      .mobile-float-map {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        position: fixed;
+        bottom: 76px;
+        left: 50%;
+        transform: translateX(-50%);
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--deep-slate);
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(30,41,54,0.28);
+        z-index: 45;
+      }
+      .mobile-bottom {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: var(--surface);
+        border-top: 1px solid var(--soft-gray);
+        z-index: 50;
+      }
+      .mobile-bottom a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        gap: 2px;
+      }
+      .mobile-bottom a.active { color: var(--burgundy); }
+    }
+  </style>
+</head>
+<body>
+  <div class="concept-banner">
+    <span><strong>CONCEPT DIRECTION C — Next-Generation Brand-Led Marketplace</strong> (Airbnb + Modern Product Systems + Warm Editorial Canvas)</span>
+    <span class="concept-badge">Illustrative Placeholder Data Only · Approved Property25 Palette</span>
+  </div>
+
+  <!-- Header with Embedded Pill Search -->
+  <header class="next-header">
+    <div class="wrap header-grid">
+      <a href="#" class="brand">
+        <img src="../../../../public/branding/property25-mark.png" alt="property25" />
+        <span class="brand-wordmark">property<span>25</span></span>
+      </a>
+
+      <div class="center-pill" role="search">
+        <div class="pill-seg">
+          <span>Where</span>
+          <strong>Search city, locality, or project</strong>
+        </div>
+        <div class="pill-seg">
+          <span>Intent</span>
+          <strong>Buy · Residential</strong>
+        </div>
+        <div class="pill-seg">
+          <span>Budget &amp; BHK</span>
+          <strong>Any budget</strong>
+        </div>
+        <button class="pill-go" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      </div>
+
+      <div class="right-controls">
+        <a href="#" class="link-post">Post Property</a>
+        <button class="acct-pill">☰ <span>Account</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Icon Category Strip -->
+  <div class="category-rail">
+    <div class="wrap rail-inner">
+      <div class="rail-items">
+        <a href="#" class="rail-item active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>Apartments</a>
+        <a href="#" class="rail-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Villas</a>
+        <a href="#" class="rail-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>Plots &amp; Land</a>
+        <a href="#" class="rail-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Offices</a>
+        <a href="#" class="rail-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/></svg>Retail</a>
+        <a href="#" class="rail-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>PG / Co-living</a>
+        <a href="#" class="rail-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 22h20"/><path d="M6 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14"/></svg>New Projects</a>
+      </div>
+      <div class="rail-tools">
+        <button class="tool-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/></svg> Filters</button>
+        <button class="tool-chip dark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg> Map View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warm Ivory Creme Editorial Opening -->
+  <section class="editorial-band">
+    <div class="wrap editorial-grid">
+      <div class="editorial-left">
+        <p class="eyebrow">Property25 · Pan-India Real Estate</p>
+        <h1 class="editorial-h1">Discover homes &amp; spaces designed around real specs.</h1>
+        <p class="editorial-lead">Skip duplicate broker spam. Browse verified locations, transparent carpet areas, and direct owner or RERA partner contacts.</p>
+        <div class="intent-cards">
+          <a href="#" class="intent-mini featured">
+            <strong>Buy Home</strong>
+            <span>Flats, Villas, Plots</span>
+          </a>
+          <a href="#" class="intent-mini">
+            <strong>Rent Space</strong>
+            <span>Homes &amp; PG</span>
+          </a>
+          <a href="#" class="intent-mini">
+            <strong>Commercial</strong>
+            <span>Offices &amp; Retail</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="editorial-visual">
+        <img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Contemporary residence interior" />
+        <div class="floating-pin-card">
+          <div>
+            <strong>Illustrative Featured Residence · Worli, Mumbai</strong>
+            <span>4 BHK · 2,200 sq.ft. Carpet · Ready to Move</span>
+          </div>
+          <span class="floating-price">₹14.85 Cr</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Image-First 4-Column Gallery -->
+  <section class="gallery-section">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <p class="eyebrow" style="color:var(--slate-blue);">Image-First Discovery · Sample Fixtures</p>
+          <h2>Explore Homes Across Major Indian Cities</h2>
+        </div>
+        <a href="#" style="font-size:13.5px;font-weight:700;color:var(--burgundy);">View All Listings →</a>
+      </div>
+
+      <div class="cards-4">
+        <article class="img-card">
+          <div class="img-frame">
+            <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Apartment" />
+            <span class="img-tag">RERA Recorded</span>
+            <button class="img-heart" aria-label="Save">♡</button>
+          </div>
+          <div class="img-caption">
+            <div class="cap-top"><span class="cap-loc">Whitefield, Bengaluru</span><span class="cap-type">Buy</span></div>
+            <span class="cap-spec">3 BHK · 1,185 sq.ft. Carpet · Ready</span>
+            <div class="cap-price">₹2.48 Cr <span>· ₹15,500/sq.ft.</span></div>
+          </div>
+        </article>
+
+        <article class="img-card">
+          <div class="img-frame">
+            <img src="../../../../public/images/categories/independent-villas.jpg" alt="Noida Sector 43" />
+            <span class="img-tag">New Phase</span>
+            <button class="img-heart" aria-label="Save">♡</button>
+          </div>
+          <div class="img-caption">
+            <div class="cap-top"><span class="cap-loc">Sector 43, Noida</span><span class="cap-type">Buy</span></div>
+            <span class="cap-spec">3 BHK · 1,180 sq.ft. Carpet · Floor 11</span>
+            <div class="cap-price">₹3.45 Cr <span>· ₹20,499/sq.ft.</span></div>
+          </div>
+        </article>
+
+        <article class="img-card">
+          <div class="img-frame">
+            <img src="../../../../public/images/properties/sobha-dream-acres.jpg" alt="Panathur Township" />
+            <span class="img-tag">Direct Owner</span>
+            <button class="img-heart" aria-label="Save">♡</button>
+          </div>
+          <div class="img-caption">
+            <div class="cap-top"><span class="cap-loc">Panathur, Bengaluru</span><span class="cap-type">Buy</span></div>
+            <span class="cap-spec">2 BHK · 785 sq.ft. Carpet · Ready</span>
+            <div class="cap-price">₹1.42 Cr <span>· ₹13,004/sq.ft.</span></div>
+          </div>
+        </article>
+
+        <article class="img-card">
+          <div class="img-frame">
+            <img src="../../../../public/images/categories/commercial-offices.jpg" alt="Commercial Office" />
+            <span class="img-tag">Commercial</span>
+            <button class="img-heart" aria-label="Save">♡</button>
+          </div>
+          <div class="img-caption">
+            <div class="cap-top"><span class="cap-loc">Cyber City, Gurugram</span><span class="cap-type">Lease</span></div>
+            <span class="cap-spec">Grade-A Office · 2,400 sq.ft. · Fitted</span>
+            <div class="cap-price">₹2.40 L <span>/ month (sample)</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <a href="#" class="mobile-float-map">🗺 Map</a>
+  <nav class="mobile-bottom" aria-label="Mobile navigation">
+    <a href="#" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Explore</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Saved</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>Post</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account</a>
+  </nav>
+</body>
+</html>

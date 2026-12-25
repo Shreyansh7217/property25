@@ -1,0 +1,77 @@
+{
+  "capturedAt": "2026-12-15T12:50:51.672Z",
+  "desktop": [
+    {
+      "path": "/resources",
+      "file": "tools-hub-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Make Smarter Property Decisions."
+    },
+    {
+      "path": "/resources/emi-calculator",
+      "file": "emi-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Home Loan EMI, Amortization & Prepayment Calculator"
+    },
+    {
+      "path": "/resources/affordability-calculator",
+      "file": "affordability-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Property Affordability & Budget Planner"
+    },
+    {
+      "path": "/resources/rental-yield-calculator",
+      "file": "rental-yield-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Gross & Net Rental Yield Calculator"
+    },
+    {
+      "path": "/resources/area-converter",
+      "file": "area-converter-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Indian Property Area Converter & Price-per-Area Calculator"
+    },
+    {
+      "path": "/resources/stamp-duty-calculator",
+      "file": "stamp-duty-desktop-1440.png",
+      "status": 200,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "State-Wise Stamp Duty & Registration Fee Estimator"
+    }
+  ],
+  "mobile": [
+    {
+      "path": "/resources/emi-calculator",
+      "file": "emi-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/resources/area-converter",
+      "file": "area-converter-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    }
+  ]
+}

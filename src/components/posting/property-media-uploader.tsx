@@ -11,6 +11,7 @@ import {
   ImagePlus,
   Layers,
   Loader2,
+  Maximize2,
   RefreshCw,
   Star,
   Trash2,
@@ -18,6 +19,12 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -84,6 +91,9 @@ export function PropertyMediaUploader({
     "IMAGE" | "FLOOR_PLAN" | "VIDEO" | "BROCHURE"
   >("IMAGE");
   const [bannerError, setBannerError] = React.useState<string | null>(null);
+  const [previewItem, setPreviewItem] = React.useState<PropertyMediaInputItem | null>(
+    null
+  );
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const mediaRef = React.useRef(media);
   mediaRef.current = media;
@@ -343,28 +353,34 @@ export function PropertyMediaUploader({
   return (
     <div className="space-y-5">
       {/* Storage Provider & Guidance Bar */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-warm/65 p-4 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-foreground">{guidanceTitle}</p>
             <Badge
               variant={storageStatus.available ? "outline" : "destructive"}
-              className="text-[11px]"
+              className="bg-surface text-[11px]"
             >
               {storageStatus.modeLabel}
             </Badge>
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-ink-slate">
             {guidanceBody ||
               storageStatus.reason ||
               `Up to ${limits.maxImages} photos (${limits.maxImageSizeMb}MB), ${limits.maxFloorPlans} floor plans, ${limits.maxVideos} videos.`}
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap gap-2 text-xs text-muted-foreground">
-          <Badge variant="secondary">Photos: {photos.length}/{limits.maxImages}</Badge>
-          <Badge variant="secondary">Plans: {floorPlans.length}/{limits.maxFloorPlans}</Badge>
-          <Badge variant="secondary">Videos: {videos.length}/{limits.maxVideos}</Badge>
+        <div className="flex shrink-0 flex-wrap gap-1.5 text-xs">
+          <Badge variant="outline" className="bg-surface font-mono text-[11px]">
+            Photos: {photos.length}/{limits.maxImages}
+          </Badge>
+          <Badge variant="outline" className="bg-surface font-mono text-[11px]">
+            Plans: {floorPlans.length}/{limits.maxFloorPlans}
+          </Badge>
+          <Badge variant="outline" className="bg-surface font-mono text-[11px]">
+            Videos: {videos.length}/{limits.maxVideos}
+          </Badge>
         </div>
       </div>
 
@@ -412,13 +428,13 @@ export function PropertyMediaUploader({
           handleSelectedFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-colors sm:p-8",
+          "flex min-h-[188px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-colors sm:p-8",
           dragOver
-            ? "border-accent bg-accent-subtle/40"
-            : "border-border bg-surface-muted/25 hover:border-accent/50"
+            ? "border-primary bg-primary-subtle/50"
+            : "border-border-strong bg-warm/45 hover:border-primary/50"
         )}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-surface text-primary shadow-subtle">
           <UploadCloud className="h-6 w-6" aria-hidden="true" />
         </div>
         <div className="space-y-1">
@@ -451,7 +467,7 @@ export function PropertyMediaUploader({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button
             type="button"
-            variant="accent"
+            variant="primary"
             size="sm"
             disabled={!storageStatus.available}
             onClick={() => fileInputRef.current?.click()}
@@ -530,50 +546,71 @@ export function PropertyMediaUploader({
           {uploadQueue.map((q) => (
             <div
               key={q.localId}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3 text-xs"
+              className="space-y-2 rounded-xl border border-border bg-surface p-3 text-xs"
             >
-              <div className="flex min-w-0 items-center gap-2.5">
-                {q.status === "uploading" ? (
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" />
-                ) : (
-                  <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
-                )}
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-foreground">{q.file.name}</p>
-                  <p className="text-muted-foreground">
-                    {q.status === "uploading"
-                      ? "Uploading and verifying file signature..."
-                      : q.errorMessage}
-                  </p>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {q.status === "uploading" ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-foreground">{q.file.name}</p>
+                    <p className="text-muted-foreground">
+                      {q.status === "uploading"
+                        ? `Uploading (${q.progressPct}%) and verifying file signature...`
+                        : q.errorMessage}
+                    </p>
+                  </div>
                 </div>
+                {q.status === "error" ? (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        void executeSingleUpload(q.file, q.mediaType, q.localId)
+                      }
+                      className="h-7 gap-1 px-2 text-xs"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>Retry</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        setUploadQueue((prev) =>
+                          prev.filter((item) => item.localId !== q.localId)
+                        )
+                      }
+                      className="h-7 px-2 text-xs"
+                    >
+                      Dismiss
+                    </Button>
+                  </div>
+                ) : (
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-primary tabular-nums">
+                    {q.progressPct}%
+                  </span>
+                )}
               </div>
-              {q.status === "error" ? (
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      void executeSingleUpload(q.file, q.mediaType, q.localId)
-                    }
-                    className="h-7 gap-1 px-2 text-xs"
-                  >
-                    <RefreshCw className="h-3 w-3" />
-                    <span>Retry</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      setUploadQueue((prev) =>
-                        prev.filter((item) => item.localId !== q.localId)
-                      )
-                    }
-                    className="h-7 px-2 text-xs"
-                  >
-                    Dismiss
-                  </Button>
+              {q.status === "uploading" ? (
+                <div
+                  role="progressbar"
+                  aria-valuenow={q.progressPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`Uploading ${q.file.name}`}
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+                >
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-200"
+                    style={{ width: `${q.progressPct}%` }}
+                  />
                 </div>
               ) : null}
             </div>
@@ -583,7 +620,7 @@ export function PropertyMediaUploader({
 
       {/* Uploaded Media Management Grid */}
       {media.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {media.map((item, idx) => {
             const isPhoto =
               item.mediaType === "IMAGE" || item.mediaType === "SITE_PLAN";
@@ -595,10 +632,10 @@ export function PropertyMediaUploader({
                 key={`${item.assetId ?? item.url}-${idx}`}
                 className={cn(
                   "flex flex-col overflow-hidden rounded-xl border bg-surface shadow-subtle",
-                  item.isPrimary ? "border-accent ring-1 ring-accent" : "border-border"
+                  item.isPrimary ? "border-primary ring-1 ring-primary" : "border-border"
                 )}
               >
-                <div className="relative aspect-[16/10] w-full bg-surface-muted">
+                <div className="relative aspect-[4/3] w-full bg-surface-muted">
                   {item.mediaType === "VIDEO" ? (
                     <video
                       src={item.url}
@@ -608,7 +645,7 @@ export function PropertyMediaUploader({
                     />
                   ) : isPdf ? (
                     <div className="flex h-full flex-col items-center justify-center gap-1.5 p-4 text-center">
-                      <FileText className="h-8 w-8 text-accent" />
+                      <FileText className="h-8 w-8 text-primary" />
                       <p className="line-clamp-1 text-xs font-medium text-foreground">
                         {item.floorPlanTitle || item.altText || "PDF Document"}
                       </p>
@@ -619,22 +656,36 @@ export function PropertyMediaUploader({
                       alt={item.altText || `Uploaded property media ${idx + 1}`}
                       fill
                       unoptimized
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className={
+                        item.mediaType === "FLOOR_PLAN"
+                          ? "object-contain p-1.5"
+                          : "object-cover"
+                      }
                     />
                   )}
 
                   <div className="absolute left-2 top-2 flex flex-wrap gap-1">
-                    <Badge variant="secondary" className="bg-black/65 text-[10px] text-white">
+                    <span className="rounded bg-foreground/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                       {item.mediaType.replaceAll("_", " ")}
-                    </Badge>
+                    </span>
                     {item.isPrimary ? (
-                      <Badge variant="accent" className="gap-1 text-[10px]">
+                      <span className="inline-flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
                         <Star className="h-2.5 w-2.5 fill-current" />
                         <span>Cover Photo</span>
-                      </Badge>
+                      </span>
                     ) : null}
                   </div>
+                  {item.mediaType !== "VIDEO" && !isPdf ? (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(item)}
+                      aria-label={`Preview ${item.floorPlanTitle || item.altText || `media ${idx + 1}`}`}
+                      className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/75 text-white backdrop-blur-sm transition hover:bg-foreground"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
 
                 <div className="space-y-2.5 p-3">
@@ -748,6 +799,39 @@ export function PropertyMediaUploader({
           })}
         </div>
       ) : null}
+
+      <Dialog
+        open={Boolean(previewItem)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewItem(null);
+        }}
+      >
+        <DialogContent className="max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface p-4 sm:p-6">
+          <DialogTitle className="font-display text-base font-bold text-foreground">
+            {previewItem?.floorPlanTitle ||
+              previewItem?.caption ||
+              previewItem?.altText ||
+              "Property media preview"}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {previewItem?.mediaType === "FLOOR_PLAN"
+              ? "Floor plan displayed in full without cropping."
+              : "Uploaded property photograph preview."}
+          </DialogDescription>
+          {previewItem ? (
+            <div className="relative h-[55vh] min-h-[260px] w-full overflow-hidden rounded-xl border border-border bg-background">
+              <Image
+                src={previewItem.url}
+                alt={previewItem.altText || "Property media preview"}
+                fill
+                unoptimized
+                sizes="(max-width: 1024px) 100vw, 760px"
+                className="object-contain p-2"
+              />
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

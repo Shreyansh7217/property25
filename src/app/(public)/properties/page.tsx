@@ -11,7 +11,10 @@ import {
   getPublishedSeoLocationMetadata,
   resolveAdvancedSearchSeoMetadata,
 } from "@/modules/seo/service";
-import { buildFaqPageJsonLd } from "@/modules/seo/structured-data";
+import {
+  buildFaqPageJsonLd,
+  serializeSafeJsonLd,
+} from "@/modules/seo/structured-data";
 import type { PublicCityOrRegionDto } from "@/modules/locations/service";
 import { searchPanIndiaCities } from "@/modules/locations/pan-india-queries";
 import {
@@ -274,7 +277,7 @@ export default async function PropertiesSearchPage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+            __html: serializeSafeJsonLd(faqJsonLd),
           }}
         />
       ) : null}

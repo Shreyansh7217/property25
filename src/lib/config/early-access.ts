@@ -1,4 +1,3 @@
-import { isPublicWaitlistMode } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured } from "@/lib/db/client";
 import { connectToMongoDB } from "@/lib/db/mongodb";
 import { EarlyAccessCampaignSettings } from "@/modules/accounts/models";
@@ -76,7 +75,7 @@ function fromEnvironment() {
 export async function getEarlyAccessCampaignConfig(now = new Date(), forceRefresh = false): Promise<EarlyAccessCampaignConfig> {
   if (!forceRefresh && cachedConfig && Date.now() - cachedConfig.cachedAt < CACHE_MS) {
     const cached = cachedConfig.config;
-    const active = isPublicWaitlistMode() && cached.campaignEnabled &&
+    const active = cached.campaignEnabled &&
       (!cached.startsAt || now >= new Date(cached.startsAt)) &&
       (!cached.endsAt || now <= new Date(cached.endsAt));
     return { ...cached, enabled: active };
@@ -114,9 +113,11 @@ export async function getEarlyAccessCampaignConfig(now = new Date(), forceRefres
     (!settings.startsAt || now >= new Date(settings.startsAt)) &&
     (!settings.endsAt || now <= new Date(settings.endsAt));
   const config: EarlyAccessCampaignConfig = {
-    enabled: isPublicWaitlistMode() && settings.campaignEnabled && datesActive,
+    enabled: settings.campaignEnabled && datesActive,
     campaignEnabled: settings.campaignEnabled,
-    displayDelayMs: EARLY_ACCESS_POPUP_INTERVAL_MS,
+    displayDelayMs: Number.isFinite(settings.displayDelayMs) && settings.displayDelayMs >= 500
+      ? settings.displayDelayMs
+      : EARLY_ACCESS_POPUP_INTERVAL_MS,
     repeatFrequencyDays: 0,
     headline: settings.headline,
     offerPrice: settings.offerPrice,

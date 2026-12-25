@@ -1,0 +1,12 @@
+# 08 — Competitor Quality Comparison (Phase 10)
+
+Grounded strictly in verified competitor research from Prompt 01 (`docs/ui-redesign/research/`) and live rendered screenshots of Property25 (`final-desktop/`, `final-tablet/`, `final-mobile/`).
+
+| Dimension | Indian Leaders (99acres, Housing.com, Magicbricks, Square Yards, NoBroker) | International Leaders (Property Finder, Bayut, Zillow, Airbnb, Compass) | Property25 Final Homepage Assessment |
+|---|---|---|---|
+| **First-Viewport Clarity & Search** | High search dominance (99acres/Housing.com), though often crowded by ad banners & popups | Clean hero framing with prominent omnibox (Zillow/Property Finder) | **Strong:** Ivory architectural stage + un-darkened sunlit courtyard + elevated White omnibox visible immediately above the fold on desktop & mobile without dark-overlay cliché |
+| **Brand Distinctiveness** | Saturated blues/reds/purples with heavy ad units | Restrained palettes & clear typographic identity (Compass/Airbnb) | **Strong:** Immediately recognizable Burgundy Prime + Slate Blue + Ivory Creme + Deep Slate identity with zero template SaaS aesthetics |
+| **Property Card Scannability** | Dense multi-line specs that frequently wrap or truncate | Clean photography + price + 3–4 core attributes (Airbnb/Property Finder) | **Strong:** Concept D cards with clickable photography, deep-slate tabular INR pricing, Ivory structured spec boxes, single Burgundy CTA, and zero mid-word truncation |
+| **City & Category Discovery** | Text-heavy link walls or mixed stock imagery | Photography-led city & category tiles | **Strong:** Zero-hole Concept C Category Mosaic + 7 verified Indian metro skylines with alias-normalized active counts + `5,055`-city Pan-India directory |
+| **Conversion & Promotional Trust** | Aggressive popups & unverified lead guarantees | Calm professional partner funnels | **Strong:** Separated Owner (Ivory) and Broker/₹25 (Burgundy/Ivory) conversion panels; strict one-time auto-popup; zero fabricated stats, testimonials, or fake urgency |
+| **Where Competitors Currently Lead (Honest Gaps)** | Massive live multi-photo property inventory, published builder projects, rich locality price-trend charts | Deep interactive map-first browsing & multi-photo swipeable listings on every card | Live local DB currently holds 5 single-image listings and 0 published projects — UI infrastructure (carousel, `ProjectCard`, `NewResidentialProjectsSection`) is built & verified, awaiting real production inventory seeding |

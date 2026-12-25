@@ -1,0 +1,79 @@
+/* ==========================================================================
+ * Property25 — Primitive Color & Scale CSS Tokens
+ * Single authoritative CSS source for the five permanently approved brand colors
+ * and their controlled tonal scales (Burgundy 50–950, Slate Blue 50–950, Neutral 0–950).
+ * ========================================================================== */
+
+:root {
+  /* ---- Exact Approved Brand Primitives ---- */
+  --brand-burgundy: #6B0F29;
+  --brand-slate-blue: #2F4A64;
+  --brand-soft-gray: #D5D9DD;
+  --brand-ivory: #F8F4EA;
+  --brand-deep-slate: #1E2936;
+  --neutral-white: #FFFFFF;
+
+  /* Exact HSL Channels for Tailwind 3 opacity modifiers (e.g. bg-burgundy-700/10) */
+  --brand-burgundy-hsl: 343.0435 75.4098% 23.9216%;
+  --brand-slate-blue-hsl: 209.4340 36.0544% 28.8235%;
+  --brand-soft-gray-hsl: 210.0000 10.2564% 85.2941%;
+  --brand-ivory-hsl: 42.8571 50.0000% 94.5098%;
+  --brand-deep-slate-hsl: 212.5000 28.5714% 16.4706%;
+  --neutral-white-hsl: 0 0% 100%;
+
+  /* ---- Burgundy Prime Scale (700 = Exact #6B0F29) ---- */
+  --burgundy-50: #FDF5F7;
+  --burgundy-100: #F7ECEF;
+  --burgundy-200: #ECD1D9;
+  --burgundy-300: #D9A4B4;
+  --burgundy-400: #BC6983;
+  --burgundy-500: #9B3455;
+  --burgundy-600: #811A3A;
+  --burgundy-700: #6B0F29;
+  --burgundy-800: #560C21;
+  --burgundy-900: #430A19;
+  --burgundy-950: #2B050F;
+
+  /* ---- Slate Blue Scale (700 = Exact #2F4A64) ---- */
+  --slate-blue-50: #F3F6F9;
+  --slate-blue-100: #E8EEF3;
+  --slate-blue-200: #CEDAE5;
+  --slate-blue-300: #A7BDD0;
+  --slate-blue-400: #7A99B5;
+  --slate-blue-500: #547797;
+  --slate-blue-600: #3E5E7C;
+  --slate-blue-700: #2F4A64;
+  --slate-blue-800: #243A4F;
+  --slate-blue-900: #1C2E40;
+  --slate-blue-950: #111D29;
+
+  /* ---- Neutral Scale (200 = Exact Soft Gray #D5D9DD · 900 = Exact Deep Slate #1E2936) ---- */
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F8F9FA;
+  --neutral-100: #F0F2F4;
+  --neutral-200: #D5D9DD;
+  --neutral-300: #B8C0C9;
+  --neutral-400: #94A0AD;
+  --neutral-500: #738190;
+  --neutral-600: #546373;
+  --neutral-700: #3E4D5D;
+  --neutral-800: #2B3846;
+  --neutral-900: #1E2936;
+  --neutral-950: #121A23;
+
+  /* ---- Ivory Creme Scale (100 = Exact #F8F4EA) ---- */
+  --ivory-50: #FCFBF7;
+  --ivory-100: #F8F4EA;
+  --ivory-200: #EFE8D6;
+  --ivory-300: #E2D7BC;
+
+  /* ---- Semantic Status Primitives (WCAG 2.2 AA Verified) ---- */
+  --status-success-base: #18794E;
+  --status-success-tint: #E7F5EE;
+  --status-warning-base: #935500;
+  --status-warning-tint: #FEF4E6;
+  --status-error-base: #B42318;
+  --status-error-tint: #FDECEB;
+  --status-info-base: #2F4A64;
+  --status-info-tint: #E8EEF3;
+}

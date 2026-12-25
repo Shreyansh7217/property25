@@ -1,0 +1,137 @@
+{
+  "capturedAt": "2026-12-15T14:59:29.373Z",
+  "pages": [
+    {
+      "viewport": "1440x900",
+      "path": "/login",
+      "status": 200,
+      "title": "Sign in | property25",
+      "h1Count": 1,
+      "h1Text": "Welcome back",
+      "overflowPx": 0,
+      "bodyHeight": 1881,
+      "file": "baseline-login-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/register",
+      "status": 200,
+      "title": "Create account | property25",
+      "h1Count": 1,
+      "h1Text": "Create your account",
+      "overflowPx": 0,
+      "bodyHeight": 2137,
+      "file": "baseline-register-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/register?intent=lister&accountType=BROKER",
+      "status": 200,
+      "title": "Create account | property25",
+      "h1Count": 1,
+      "h1Text": "Create your account",
+      "overflowPx": 0,
+      "bodyHeight": 2569,
+      "file": "baseline-register-lister-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/broker/login",
+      "status": 200,
+      "title": "Broker Login | property25 | property25",
+      "h1Count": 1,
+      "h1Text": "Broker Login",
+      "overflowPx": 0,
+      "bodyHeight": 2071,
+      "file": "baseline-broker-login-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/forgot-password",
+      "status": 200,
+      "title": "Reset password | property25",
+      "h1Count": 1,
+      "h1Text": "Reset your password",
+      "overflowPx": 0,
+      "bodyHeight": 1484,
+      "file": "baseline-forgot-password-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/verify-email",
+      "status": 200,
+      "title": "Verify email | property25",
+      "h1Count": 1,
+      "h1Text": "Verify your email",
+      "overflowPx": 0,
+      "bodyHeight": 1547,
+      "file": "baseline-verify-email-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/account/access-review",
+      "status": 200,
+      "title": "property25 | Buy, Sell & Rent Properties | Property25",
+      "h1Count": 1,
+      "h1Text": "Account access review",
+      "overflowPx": 0,
+      "bodyHeight": 1026,
+      "file": "baseline-access-review-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/account/restricted",
+      "status": 200,
+      "title": "property25 | Buy, Sell & Rent Properties | Property25",
+      "h1Count": 1,
+      "h1Text": "Account access restricted",
+      "overflowPx": 0,
+      "bodyHeight": 954,
+      "file": "baseline-restricted-1440.png"
+    },
+    {
+      "viewport": "1440x900",
+      "path": "/login?redirectTo=%2Fproperty%2Flodha-world-towers-worli-mumbai",
+      "status": 200,
+      "title": "Sign in | property25",
+      "h1Count": 1,
+      "h1Text": "Welcome back",
+      "overflowPx": 0,
+      "bodyHeight": 1881,
+      "file": "baseline-contextual-pdp-login-1440.png"
+    },
+    {
+      "viewport": "390x844",
+      "path": "/login",
+      "status": 200,
+      "title": "Sign in | property25",
+      "h1Count": 1,
+      "h1Text": "Welcome back",
+      "overflowPx": 0,
+      "bodyHeight": 2417,
+      "file": "baseline-login-mobile-390.png"
+    },
+    {
+      "viewport": "390x844",
+      "path": "/register",
+      "status": 200,
+      "title": "Create account | property25",
+      "h1Count": 1,
+      "h1Text": "Create your account",
+      "overflowPx": 0,
+      "bodyHeight": 2807,
+      "file": "baseline-register-mobile-390.png"
+    },
+    {
+      "viewport": "390x844",
+      "path": "/broker/login",
+      "status": 200,
+      "title": "Broker Login | property25 | property25",
+      "h1Count": 1,
+      "h1Text": "Broker Login",
+      "overflowPx": 0,
+      "bodyHeight": 2640,
+      "file": "baseline-broker-login-mobile-390.png"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { FeatureManagementConsole } from "@/components/admin/feature-management-console";
+import { AdminGovernanceSubnav } from "@/components/admin/security-governance-primitives";
 import {
   AuthorizationError,
   assertPermission,
@@ -35,7 +36,10 @@ export default async function AdminFeatureManagementPage() {
       eyebrow="Release & Module Governance"
       description="Control which property25 platform modules are active, locked, or ready to enable for the current release. Protected core modules cannot be locked, and in-development modules cannot be force-enabled."
     >
-      <FeatureManagementConsole initialOverview={initialOverview} />
+      <div className="space-y-5">
+        <AdminGovernanceSubnav active="features" />
+        <FeatureManagementConsole initialOverview={initialOverview} />
+      </div>
     </AdminShell>
   );
 }

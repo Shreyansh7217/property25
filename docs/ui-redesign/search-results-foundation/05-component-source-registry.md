@@ -1,0 +1,18 @@
+# 05 — Component Source Registry (Phase 11)
+
+All production search results components reuse Property25's existing verified Phase 04–08 component architecture. **Zero new npm packages were installed in Phase 11.**
+
+| Component / Primitive | Local Production Path | Verified Upstream Reference | License | Dependencies | Property25 Customizations |
+|---|---|---|---|---|---|
+| Select (City, Subtype, Sort) | `src/components/ui/select.tsx` | https://ui.shadcn.com/docs/components/select · https://www.radix-ui.com/primitives/docs/components/select | MIT | `@radix-ui/react-select`, `lucide-react` | Deep Slate (`text-foreground`) trigger text, Slate Blue leading icons, `h-10` toolbar / `h-9` sort sizing, Burgundy focus ring |
+| Sheet (Mobile Search & Mobile Filter Drawer) | `src/components/ui/sheet.tsx` | https://ui.shadcn.com/docs/components/sheet · https://www.radix-ui.com/primitives/docs/components/dialog | MIT | `@radix-ui/react-dialog` | Top sheet for mobile search editing; `90dvh` bottom sheet with Ivory Creme header & sticky `Cancel / Clear All / Apply Filters` footer |
+| Breadcrumb | `src/components/ui/breadcrumb.tsx` | https://ui.shadcn.com/docs/components/breadcrumb | MIT | `@radix-ui/react-slot`, `lucide-react` | Semantic `Home / Purpose / Category / Location` clickable trail with mobile truncation |
+| Checkbox (Posted By, Amenities, Attributes) | `src/components/ui/checkbox.tsx` | https://ui.shadcn.com/docs/components/checkbox · https://www.radix-ui.com/primitives/docs/components/checkbox | MIT | `@radix-ui/react-checkbox` | Burgundy Prime checked fill, Deep Slate label typography |
+| Dialog (Quick Specs, Contact Advertiser, Recent Searches) | `src/components/ui/dialog.tsx` | https://ui.shadcn.com/docs/components/dialog · https://www.radix-ui.com/primitives/docs/components/dialog | MIT | `@radix-ui/react-dialog` | Focus trap, Escape dismissal, Ivory spec panels, zero fake phone numbers |
+| Skeleton (`PropertyCardSkeleton`, `PropertySearchSkeleton`) | `src/components/ui/skeleton-patterns.tsx` | https://ui.shadcn.com/docs/components/skeleton | MIT | Tailwind CSS (`prefers-reduced-motion`) | Exact `1280px` Concept C rail, `272px` sidebar, and `248/244/288px` horizontal card dimensions |
+| Horizontal & Mobile `PropertyCard` | `src/components/property/property-card.tsx` | Property25 Phase 08 Concept D + Phase 03 SRP horizontal composition (`srp-list-sidebar-1440.png`) | Internal | `lucide-react`, Next.js `Link`/`Image` | Responsive split header (`md:order-2` right-aligned price on desktop, top price on mobile), 4-cell Ivory specs, sibling photo buttons |
+| `LocationAutocomplete` | `src/components/search/location-autocomplete.tsx` | WAI-ARIA Combobox pattern (`originui.com` / Radix combobox guidelines) | Internal | `lucide-react` | Existing `/api/locations/autocomplete` endpoint, keyboard arrow selection, `<mark>` match highlights, alias resolution |
+| `EmptyState` & `ErrorState` | `src/components/ui/empty-state.tsx`, `error-state.tsx` | Property25 Phase 05 production components | Internal | `Button`, `Badge` | Clear empty-vs-error distinction, contextual recovery CTAs, zero fabricated fallback inventory |
+| `LazySearchMapView` | `src/components/search/search-map-view.tsx` | Leaflet / OpenStreetMap (existing repo dependency) | BSD-2-Clause | `leaflet` (dynamic `ssr: false`) | Preserved intact; synchronous honest fallback card when `0` geocoded listings exist |
+
+*Note: External competitor sites (`99acres.com`, `housing.com`, `propertyfinder.ae`, `zillow.com`, etc.) were synthesized from verified Phase 01–03 research artifacts under `docs/ui-redesign/research/`; no third-party proprietary UI code was copied.*

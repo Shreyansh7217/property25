@@ -15,7 +15,9 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import { AdminMetricCard } from "@/components/admin/admin-enterprise-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminPropertySubnav } from "@/components/admin/property-management-primitives";
 import { TaxonomyIcon } from "@/components/property/taxonomy-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -556,11 +558,22 @@ export function TaxonomyCategoriesConsole() {
       description="Manage database-driven categories, property subtypes, cross-category display contexts, visibility, and eligible listing purposes."
       actions={
         <>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/properties/field-configurations">
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Field Attributes</span>
+            </Link>
+          </Button>
           <Button type="button" variant="outline" size="sm" onClick={openCreateCategory}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Category</span>
           </Button>
-          <Button type="button" variant="accent" size="sm" onClick={openCreateType}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={openCreateType}
+            className="gap-1 bg-burgundy-700 text-white hover:bg-burgundy-800"
+          >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Property Type</span>
           </Button>
@@ -568,6 +581,7 @@ export function TaxonomyCategoriesConsole() {
       }
     >
       <div className="space-y-6">
+        <AdminPropertySubnav active="catalog" />
         {error ? (
           <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {error}
@@ -582,39 +596,27 @@ export function TaxonomyCategoriesConsole() {
 
         {/* Summary Metrics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">Active Categories</p>
-                <p className="mt-1 font-display text-2xl font-bold">
-                  {categories.filter((c) => c.status === "ACTIVE").length}
-                </p>
-              </div>
-              <FolderTree className="h-5 w-5 text-accent" aria-hidden="true" />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">Active Property Subtypes</p>
-                <p className="mt-1 font-display text-2xl font-bold">
-                  {types.filter((t) => t.status === "ACTIVE").length}
-                </p>
-              </div>
-              <SlidersHorizontal className="h-5 w-5 text-accent" aria-hidden="true" />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="flex items-center justify-between p-5">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">Enabled Listing Purposes</p>
-                <p className="mt-1 font-display text-2xl font-bold">
-                  {purposes.filter((p) => p.enabled).map((p) => p.name).join(" • ") || "None"}
-                </p>
-              </div>
-              <CheckCircle2 className="h-5 w-5 text-success" aria-hidden="true" />
-            </CardContent>
-          </Card>
+          <AdminMetricCard
+            label="Active Categories"
+            value={categories.filter((c) => c.status === "ACTIVE").length}
+            supportingText="Primary marketplace taxonomy groups"
+            icon={<FolderTree className="h-4 w-4" aria-hidden="true" />}
+            tone="brand"
+          />
+          <AdminMetricCard
+            label="Active Property Subtypes"
+            value={types.filter((t) => t.status === "ACTIVE").length}
+            supportingText="Mapped to dynamic posting schemas"
+            icon={<SlidersHorizontal className="h-4 w-4" aria-hidden="true" />}
+            tone="slate"
+          />
+          <AdminMetricCard
+            label="Enabled Listing Purposes"
+            value={purposes.filter((p) => p.enabled).length}
+            supportingText={purposes.filter((p) => p.enabled).map((p) => p.name).join(" • ") || "None"}
+            icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+            tone="success"
+          />
         </div>
 
         {/* Search & Status Filters */}

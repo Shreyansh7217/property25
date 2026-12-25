@@ -1,43 +1,82 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import {
+  AccountStatusNotice,
+  AuthPageLayout,
+} from "@/components/auth/auth-layout";
+import { BrokerStatusRefresh } from "@/components/auth/broker-status-refresh";
 import { getCurrentActor } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/client";
-import { BrokerStatusRefresh } from "@/components/auth/broker-status-refresh";
+
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Broker Application Status",
+  robots: { index: false, follow: false },
+};
+
 export default async function Page() {
   const actor = await getCurrentActor();
-  if (!actor.userId) redirect("/login");
+  if (!actor.userId) redirect("/login?redirectTo=%2Fbroker%2Fstatus");
   if (actor.roles.includes("BROKER")) redirect("/dashboard/broker");
+
   const state = await prisma.businessVerification.findUnique({
     where: { userId_type: { userId: actor.userId, type: "BROKER" } },
     select: { status: true, decisionReason: true },
   });
+
+  const isPending = state?.status === "PENDING_REVIEW";
+  const isRejected =
+    state?.status === "REJECTED" || state?.status === "SUSPENDED";
+  const badgeText = isPending
+    ? "Pending Review"
+    : state?.status
+      ? state.status.replaceAll("_", " ")
+      : "Action Required";
+
   return (
-    <section className="mx-auto my-12 max-w-xl space-y-5 rounded-3xl border bg-white p-8">
-      {state?.status === "PENDING_REVIEW" && <BrokerStatusRefresh />}
-      <h1 className="text-3xl font-bold">Broker application</h1>
-      <p className="font-semibold">
-        {state?.status === "PENDING_REVIEW"
-          ? "Your application is under review"
-          : (state?.status?.replaceAll("_", " ") ??
-            "Complete your application")}
-      </p>
-      {state?.decisionReason && <p>{state.decisionReason}</p>}
-      <p className="text-sm text-muted-foreground">
-        Broker approval and property approval are separate. Your existing
-        account and drafts are preserved.
-      </p>
-      {state?.status !== "PENDING_REVIEW" && (
-        <Link href="/broker/onboarding" className="block underline">
-          Complete or correct business details
-        </Link>
-      )}
-      <Link href="/dashboard/support" className="block underline">
-        Contact support
-      </Link>
-      <Link href="/dashboard" className="block underline">
-        Refresh account status
-      </Link>
-    </section>
+    <AuthPageLayout
+      variant="centered"
+      backHref="/dashboard"
+      backLabel="Back to account"
+    >
+      {isPending ? <BrokerStatusRefresh /> : null}
+      <AccountStatusNotice
+        tone={isRejected ? "error" : isPending ? "info" : "warning"}
+        badge={badgeText}
+        title={
+          isPending
+            ? "Your broker application is under review"
+            : "Broker application status"
+        }
+        description="Broker approval and property approval are separate. Your existing account and saved property drafts remain preserved."
+        detail={state?.decisionReason ?? null}
+        primaryAction={
+          !isPending
+            ? {
+                label: "Complete or update business details",
+                href: "/broker/onboarding",
+              }
+            : { label: "Refresh account status", href: "/dashboard" }
+        }
+        secondaryAction={{
+          label: "Contact Support",
+          href: "/dashboard/support",
+        }}
+      >
+        {!isPending ? (
+          <p className="text-xs text-muted-foreground">
+            Already updated?{" "}
+            <Link
+              href="/dashboard"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Refresh account status
+            </Link>
+          </p>
+        ) : null}
+      </AccountStatusNotice>
+    </AuthPageLayout>
   );
 }

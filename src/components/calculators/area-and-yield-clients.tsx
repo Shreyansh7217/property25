@@ -1,10 +1,13 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeftRight,
+  ArrowRight,
   Check,
+  ChevronDown,
   Copy,
   Ruler,
   TrendingUp,
@@ -14,12 +17,16 @@ import {
   CalculationErrorState,
   CalculatorActionBar,
   CalculatorResetButton,
+  CalculatorResultHero,
   CalculatorShell,
   HowThisWorksSection,
   NumericFieldWithSlider,
   type PropertyPrefillContext,
 } from "@/components/calculators/calculator-primitives";
-import { HorizontalComparisonBars } from "@/components/calculators/financial-charts";
+import {
+  HorizontalComparisonBars,
+  P25_CHART_COLORS,
+} from "@/components/calculators/financial-charts";
 import {
   AREA_SEMANTIC_METADATA,
   calculateDetailedRentalYield,
@@ -37,11 +44,36 @@ import {
 } from "@/lib/calculators/financial-formatters";
 
 // ---------------------------------------------------------------------------
-// PHASES 21–23 — AREA CONVERTER & PRICE-PER-AREA CALCULATOR
+// LAND AREA CONVERTER & PRICE-PER-AREA CALCULATOR
 // ---------------------------------------------------------------------------
 
 const STANDARD_UNITS = EXTENDED_AREA_UNITS_CATALOG.filter((u) => !u.isRegional);
 const REGIONAL_UNITS = EXTENDED_AREA_UNITS_CATALOG.filter((u) => u.isRegional);
+
+const QUICK_PLOT_PRESETS = [
+  { label: "900 sq.ft.", amount: "900", unit: "SQFT" as ExtendedAreaUnitCode },
+  { label: "1,200 sq.ft.", amount: "1200", unit: "SQFT" as ExtendedAreaUnitCode },
+  { label: "1,800 sq.ft.", amount: "1800", unit: "SQFT" as ExtendedAreaUnitCode },
+  { label: "200 sq.yd.", amount: "200", unit: "SQYD" as ExtendedAreaUnitCode },
+  { label: "1 Acre", amount: "1", unit: "ACRE" as ExtendedAreaUnitCode },
+] as const;
+
+const REFERENCE_REGIONAL_CODES: readonly ExtendedAreaUnitCode[] = [
+  "GUNTHA",
+  "GROUND",
+  "CENT",
+  "MARLA_PUNJAB_HARYANA",
+  "KANAL_PUNJAB_HARYANA",
+  "BIGHA_UP_NCR_PUCCA",
+  "BIGHA_WEST_BENGAL",
+];
+
+function formatSwapInputValue(exact: number): string {
+  if (!Number.isFinite(exact) || exact <= 0) return "0";
+  // Trim trailing fractional zeros while keeping high readability for editing
+  const rounded = Number(exact.toFixed(6));
+  return String(rounded);
+}
 
 export function AreaConverterClient({
   initialPrefill,
@@ -63,6 +95,9 @@ export function AreaConverterClient({
   const [fromUnit, setFromUnit] = React.useState<ExtendedAreaUnitCode>("SQFT");
   const [toUnit, setToUnit] = React.useState<ExtendedAreaUnitCode>("SQM");
   const [copiedValue, setCopiedValue] = React.useState(false);
+
+  // Full-precision anchor preserved across consecutive unit swaps to eliminate rounding drift
+  const swapAnchorSqftRef = React.useRef<number | null>(null);
 
   // Integrated Price-per-Area section
   const [ppaPriceRaw, setPpaPriceRaw] = React.useState(prefillPrice);
@@ -91,11 +126,32 @@ export function AreaConverterClient({
     [ppaPriceRaw]
   );
 
+  const handleManualAmountChange = (nextRaw: string) => {
+    swapAnchorSqftRef.current = null;
+    setAmountRaw(nextRaw);
+  };
+
+  const handleFromUnitChange = (nextUnit: ExtendedAreaUnitCode) => {
+    swapAnchorSqftRef.current = null;
+    setFromUnit(nextUnit);
+  };
+
+  const handlePresetApply = (amount: string, unit: ExtendedAreaUnitCode) => {
+    swapAnchorSqftRef.current = null;
+    setAmountRaw(amount);
+    setFromUnit(unit);
+  };
+
   const conversionResult = React.useMemo(() => {
     if (!pAmount.valid || pAmount.value === null) return null;
     try {
+      const fromMeta = EXTENDED_AREA_UNITS_CATALOG.find((u) => u.code === fromUnit);
+      const effectiveAmount =
+        swapAnchorSqftRef.current !== null && fromMeta
+          ? swapAnchorSqftRef.current / fromMeta.sqftPerUnit
+          : pAmount.value;
       return convertExtendedPropertyArea({
-        amount: pAmount.value,
+        amount: effectiveAmount,
         fromUnit,
         toUnit,
       });
@@ -126,7 +182,21 @@ export function AreaConverterClient({
     }
   }, [pPpaPrice, pAmount, fromUnit, ppaAreaType]);
 
+  /**
+   * Precision-preserving unit swap (Prompt 23 Section 34):
+   * - Swaps source & destination units.
+   * - Preserves the represented physical area using the converted numeric value as new source.
+   * - Maintains exact underlying square feet so repeated back-and-forth swaps incur zero drift.
+   */
   const handleSwap = () => {
+    if (conversionResult && fromUnit !== toUnit) {
+      const exactSqft =
+        swapAnchorSqftRef.current ??
+        conversionResult.inputAmount * conversionResult.fromUnit.sqftPerUnit;
+      swapAnchorSqftRef.current = exactSqft;
+      const newSourceExact = exactSqft / conversionResult.toUnit.sqftPerUnit;
+      setAmountRaw(formatSwapInputValue(newSourceExact));
+    }
     setFromUnit(toUnit);
     setToUnit(fromUnit);
   };
@@ -144,6 +214,7 @@ export function AreaConverterClient({
   };
 
   const handleReset = () => {
+    swapAnchorSqftRef.current = null;
     setAmountRaw("1200");
     setFromUnit("SQFT");
     setToUnit("SQM");
@@ -151,20 +222,43 @@ export function AreaConverterClient({
     setPpaAreaType("CARPET");
   };
 
+  const referenceRows = React.useMemo(() => {
+    if (!conversionResult) return [];
+    const totalSqft =
+      swapAnchorSqftRef.current ??
+      conversionResult.inputAmount * conversionResult.fromUnit.sqftPerUnit;
+    const targetUnits = [
+      ...STANDARD_UNITS,
+      ...REGIONAL_UNITS.filter((u) => REFERENCE_REGIONAL_CODES.includes(u.code)),
+    ];
+    return targetUnits.map((unit) => {
+      const exact = totalSqft / unit.sqftPerUnit;
+      return {
+        code: unit.code,
+        label: unit.label,
+        shortLabel: unit.shortLabel,
+        regionLabel: unit.regionLabel,
+        isRegional: unit.isRegional,
+        value: Number(exact.toFixed(exact >= 100 ? 2 : 4)),
+      };
+    });
+  }, [conversionResult]);
+
   const summaryText = conversionResult
-    ? `property25 — Property Area Conversion\nInput: ${conversionResult.inputAmount} ${conversionResult.fromUnit.label}\nConverted: ${conversionResult.convertedValue} ${conversionResult.toUnit.label}\nFormula: ${conversionResult.conversionFormulaText}\nEquivalents: ${conversionResult.equivalentSqft} sq.ft. | ${conversionResult.equivalentSqm} sq.m. | ${conversionResult.equivalentSqyd} sq.yd.`
+    ? `property25 — Property Area Conversion\nInput: ${formatIndianNumber(conversionResult.inputAmount, true)} ${conversionResult.fromUnit.label}\nConverted: ${formatIndianNumber(conversionResult.convertedValue, true)} ${conversionResult.toUnit.label}\nFormula: ${conversionResult.conversionFormulaText}\nEquivalents: ${conversionResult.equivalentSqft} sq.ft. | ${conversionResult.equivalentSqm} sq.m. | ${conversionResult.equivalentSqyd} sq.yd. | ${conversionResult.equivalentAcres} acres`
     : "";
 
   return (
     <CalculatorShell
       activeHref="/resources/area-converter"
       badge="Exact & Regional Land Units"
-      badgeIcon={<Ruler className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+      badgeIcon={<Ruler className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />}
       breadcrumbLabel="Area Converter & Price/Sq.Ft."
       title="Indian Property Area Converter & Price-per-Area Calculator"
       description="Convert accurately between Square Feet, Square Metres, Square Yards (Gaj), Acres, Hectares, and verified state-specific Indian revenue units—plus compute comparable rates per sq.ft. by area type."
       prefill={initialPrefill}
       onClearPrefill={handleReset}
+      workspaceLayout="balanced"
       inputsSlot={
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -173,7 +267,7 @@ export function AreaConverterClient({
                 Measurement Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
-                Regional units always show explicit state definitions
+                Regional Indian units always display explicit state conventions
               </p>
             </div>
             <CalculatorResetButton onReset={handleReset} />
@@ -183,7 +277,7 @@ export function AreaConverterClient({
             id="area-amount"
             label="Area Value"
             rawValue={amountRaw}
-            onRawChange={setAmountRaw}
+            onRawChange={handleManualAmountChange}
             numericValue={pAmount.value}
             sliderMin={100}
             sliderMax={10_000}
@@ -194,44 +288,73 @@ export function AreaConverterClient({
             error={pAmount.error}
           />
 
+          {/* Common Plot Size Quick Presets */}
+          <div className="flex flex-wrap items-center gap-1.5 print:hidden">
+            <span className="mr-1 text-[11px] font-semibold text-muted-foreground">
+              Common sizes:
+            </span>
+            {QUICK_PLOT_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => handlePresetApply(preset.amount, preset.unit)}
+                className="rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
           <div className="space-y-3">
             <div className="space-y-1.5">
               <label
                 htmlFor="area-from-unit"
-                className="block text-xs font-semibold uppercase tracking-wider text-primary"
+                className="block text-[13px] font-semibold text-foreground"
               >
                 From Unit
               </label>
-              <select
-                id="area-from-unit"
-                value={fromUnit}
-                onChange={(e) => setFromUnit(e.target.value as ExtendedAreaUnitCode)}
-                className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
-              >
-                <optgroup label="Standard Pan-India & Metric Units">
-                  {STANDARD_UNITS.map((u) => (
-                    <option key={u.code} value={u.code}>
-                      {u.label}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="State-Specific Indian Regional Land Units">
-                  {REGIONAL_UNITS.map((u) => (
-                    <option key={u.code} value={u.code}>
-                      {u.label}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
+              <div className="relative">
+                <select
+                  id="area-from-unit"
+                  value={fromUnit}
+                  onChange={(e) =>
+                    handleFromUnitChange(e.target.value as ExtendedAreaUnitCode)
+                  }
+                  className="h-12 w-full appearance-none rounded-[10px] border border-border bg-surface pl-3.5 pr-10 text-sm font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                >
+                  <optgroup label="Standard Pan-India & Metric Units">
+                    {STANDARD_UNITS.map((u) => (
+                      <option key={u.code} value={u.code}>
+                        {u.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="State-Specific Indian Regional Land Units">
+                    {REGIONAL_UNITS.map((u) => (
+                      <option key={u.code} value={u.code}>
+                        {u.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-blue-700"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <div className="flex justify-center">
               <button
                 type="button"
                 onClick={handleSwap}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-section px-3.5 text-xs font-semibold text-primary transition hover:border-accent hover:text-accent"
+                data-testid="area-swap-units-btn"
+                className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-border bg-warm/60 px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowLeftRight
+                  className="h-3.5 w-3.5 text-slate-blue-700"
+                  aria-hidden="true"
+                />
                 <span>Swap Units</span>
               </button>
             </div>
@@ -239,31 +362,37 @@ export function AreaConverterClient({
             <div className="space-y-1.5">
               <label
                 htmlFor="area-to-unit"
-                className="block text-xs font-semibold uppercase tracking-wider text-primary"
+                className="block text-[13px] font-semibold text-foreground"
               >
                 To Unit
               </label>
-              <select
-                id="area-to-unit"
-                value={toUnit}
-                onChange={(e) => setToUnit(e.target.value as ExtendedAreaUnitCode)}
-                className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
-              >
-                <optgroup label="Standard Pan-India & Metric Units">
-                  {STANDARD_UNITS.map((u) => (
-                    <option key={u.code} value={u.code}>
-                      {u.label}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="State-Specific Indian Regional Land Units">
-                  {REGIONAL_UNITS.map((u) => (
-                    <option key={u.code} value={u.code}>
-                      {u.label}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
+              <div className="relative">
+                <select
+                  id="area-to-unit"
+                  value={toUnit}
+                  onChange={(e) => setToUnit(e.target.value as ExtendedAreaUnitCode)}
+                  className="h-12 w-full appearance-none rounded-[10px] border border-border bg-surface pl-3.5 pr-10 text-sm font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                >
+                  <optgroup label="Standard Pan-India & Metric Units">
+                    {STANDARD_UNITS.map((u) => (
+                      <option key={u.code} value={u.code}>
+                        {u.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="State-Specific Indian Regional Land Units">
+                    {REGIONAL_UNITS.map((u) => (
+                      <option key={u.code} value={u.code}>
+                        {u.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-blue-700"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </div>
 
@@ -273,7 +402,7 @@ export function AreaConverterClient({
               <h3 className="font-display text-sm font-bold text-foreground">
                 Price per Area Calculator
               </h3>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[11.5px] text-muted-foreground">
                 Compute comparable rate per sq.ft., sq.m., and sq.yd. using strict area semantics.
               </p>
             </div>
@@ -298,27 +427,33 @@ export function AreaConverterClient({
             <div className="space-y-1.5">
               <label
                 htmlFor="ppa-area-type"
-                className="block text-xs font-semibold uppercase tracking-wider text-primary"
+                className="block text-[13px] font-semibold text-foreground"
               >
                 Area Measurement Type
               </label>
-              <select
-                id="ppa-area-type"
-                value={ppaAreaType}
-                onChange={(e) =>
-                  setPpaAreaType(e.target.value as PropertyAreaSemanticType)
-                }
-                className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-primary focus:border-accent focus:outline-none"
-              >
-                {(
-                  ["CARPET", "BUILT_UP", "SUPER_BUILT_UP", "PLOT"] as const
-                ).map((t) => (
-                  <option key={t} value={t}>
-                    {AREA_SEMANTIC_METADATA[t].label}
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] text-muted-foreground">
+              <div className="relative">
+                <select
+                  id="ppa-area-type"
+                  value={ppaAreaType}
+                  onChange={(e) =>
+                    setPpaAreaType(e.target.value as PropertyAreaSemanticType)
+                  }
+                  className="h-12 w-full appearance-none rounded-[10px] border border-border bg-surface pl-3.5 pr-10 text-sm font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                >
+                  {(
+                    ["CARPET", "BUILT_UP", "SUPER_BUILT_UP", "PLOT"] as const
+                  ).map((t) => (
+                    <option key={t} value={t}>
+                      {AREA_SEMANTIC_METADATA[t].label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-blue-700"
+                  aria-hidden="true"
+                />
+              </div>
+              <p className="text-[11.5px] text-muted-foreground">
                 {AREA_SEMANTIC_METADATA[ppaAreaType].explanation}
               </p>
             </div>
@@ -328,46 +463,40 @@ export function AreaConverterClient({
       resultsSlot={
         conversionResult ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            {/* Primary Conversion Result */}
-            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
-                    Converted Area Result
-                  </p>
-                  <p
-                    data-testid="area-converted-value"
-                    className="mt-1.5 font-display text-3xl font-bold text-white sm:text-4xl"
-                  >
-                    {formatIndianNumber(conversionResult.convertedValue, true)}{" "}
-                    <span className="text-xl font-semibold text-inverse-foreground/90">
-                      {conversionResult.toUnit.shortLabel}
-                    </span>
-                  </p>
-                  <p className="mt-1.5 text-xs text-slate-300">
-                    {conversionResult.conversionFormulaText}
-                  </p>
-                </div>
+            {/* Primary Conversion Result (Warm Ivory Creme + Burgundy Prime Typography) */}
+            <CalculatorResultHero
+              eyebrow="Converted Area Result"
+              valueTestId="area-converted-value"
+              value={
+                <>
+                  {formatIndianNumber(conversionResult.convertedValue, true)}{" "}
+                  <span className="text-xl font-semibold text-slate-blue-700 sm:text-2xl">
+                    {conversionResult.toUnit.shortLabel}
+                  </span>
+                </>
+              }
+              subtitle={conversionResult.conversionFormulaText}
+              rightSlot={
                 <button
                   type="button"
                   onClick={handleCopyResult}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 print:hidden"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-surface px-3 text-xs font-semibold text-foreground shadow-subtle transition hover:border-border-strong hover:text-primary print:hidden"
                 >
                   {copiedValue ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                   )}
                   <span>{copiedValue ? "Copied" : "Copy Result"}</span>
                 </button>
-              </div>
-            </div>
+              }
+            />
 
             {/* Regional Land Unit Disclosure whenever regional unit selected */}
             {conversionResult.involvesRegionalUnit ? (
-              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950">
+              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950">
                 <AlertTriangle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-800"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
@@ -384,80 +513,110 @@ export function AreaConverterClient({
               </div>
             ) : null}
 
-            {/* Multi-Unit Reference Matrix */}
+            {/* Multi-Unit Standard Reference Tiles */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Square Feet</p>
-                <p className="mt-1 font-display text-sm font-bold text-primary">
+              <div className="rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">Square Feet</p>
+                <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentSqft)} sq.ft.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Square Metres</p>
-                <p className="mt-1 font-display text-sm font-bold text-primary">
+              <div className="rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">Square Metres</p>
+                <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentSqm)} sq.m.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Square Yards (Gaj)</p>
-                <p className="mt-1 font-display text-sm font-bold text-primary">
+              <div className="rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  Square Yards (Gaj)
+                </p>
+                <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentSqyd)} sq.yd.
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Acres</p>
-                <p className="mt-1 font-display text-sm font-bold text-primary">
+              <div className="rounded-xl border border-border bg-warm/45 p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">Acres</p>
+                <p className="mt-1 font-display text-sm font-bold text-slate-blue-700 tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentAcres, true)} ac
                 </p>
               </div>
             </div>
 
-            {/* PHASE 23 — PRICE PER AREA OUTPUT CARD */}
+            {/* Comparable Price per Area Output */}
             {pricePerAreaResult ? (
-              <div className="space-y-3 rounded-xl border border-border bg-section/60 p-4 sm:p-5">
+              <div className="space-y-3 rounded-xl border border-border bg-warm/35 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-base font-bold text-foreground">
                     Comparable Price per Unit ({pricePerAreaResult.areaTypeLabel})
                   </h3>
-                  <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                  <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-slate-blue-700 tabular-nums">
                     {formatIndianCompactInr(pricePerAreaResult.propertyPriceInr)}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-border bg-surface p-3.5">
-                    <p className="text-[11px] text-muted-foreground">Price / Sq.Ft.</p>
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Price / Sq.Ft.
+                    </p>
                     <p
                       data-testid="price-per-sqft-value"
-                      className="mt-1 font-display text-lg font-bold text-primary"
+                      className="mt-1 font-display text-lg font-bold text-foreground tabular-nums"
                     >
                       {formatInrExact(pricePerAreaResult.pricePerSqftInr)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-border bg-surface p-3.5">
-                    <p className="text-[11px] text-muted-foreground">Price / Sq.M.</p>
-                    <p className="mt-1 font-display text-lg font-bold text-primary">
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Price / Sq.M.
+                    </p>
+                    <p className="mt-1 font-display text-lg font-bold text-foreground tabular-nums">
                       {formatInrExact(pricePerAreaResult.pricePerSqmInr)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-border bg-surface p-3.5">
-                    <p className="text-[11px] text-muted-foreground">Price / Sq.Yd.</p>
-                    <p className="mt-1 font-display text-lg font-bold text-primary">
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Price / Sq.Yd.
+                    </p>
+                    <p className="mt-1 font-display text-lg font-bold text-foreground tabular-nums">
                       {formatInrExact(pricePerAreaResult.pricePerSqydInr)}
                     </p>
                   </div>
                 </div>
 
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  <strong className="text-primary">Comparability Rule:</strong>{" "}
+                <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                  <strong className="font-semibold text-foreground">
+                    Comparability Rule:
+                  </strong>{" "}
                   {pricePerAreaResult.comparabilityWarning}
                 </p>
               </div>
             ) : null}
 
+            <div className="flex flex-wrap items-center gap-3 print:hidden">
+              <Link
+                href="/categories/land-plots"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-white shadow-subtle transition-colors hover:bg-primary/90"
+              >
+                <span>Explore Plots &amp; Land</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/properties?purpose=buy&category=land-plots"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
+              >
+                <span>Search Plotted Inventory</span>
+              </Link>
+            </div>
+
             <AssumptionDisclosure title="Exact Conversion Standards">
               <p>
-                Standard conversions use exact international definitions: 1 sq.yd. = 9 sq.ft., 1 sq.ft. = 0.09290304 sq.m., 1 Acre = 43,560 sq.ft., and 1 Hectare = 10,000 sq.m. Regional units (Bigha, Biswa, Katha, Marla, Kanal, Guntha, Ground, Cent) vary by Indian state and local Tehsil survey records.
+                Standard conversions use exact international definitions: 1 sq.yd. = 9
+                sq.ft., 1 sq.ft. = 0.09290304 sq.m., 1 Acre = 43,560 sq.ft., and 1
+                Hectare = 10,000 sq.m. Regional units (Bigha, Biswa, Katha, Marla, Kanal,
+                Guntha, Ground, Cent) vary by Indian state and local Tehsil survey
+                records.
               </p>
             </AssumptionDisclosure>
 
@@ -471,6 +630,75 @@ export function AreaConverterClient({
         )
       }
     >
+      {/* QUICK AREA CONVERSION REFERENCE TABLE (Prompt 23 Section 35) */}
+      {conversionResult && referenceRows.length > 0 ? (
+        <section
+          aria-labelledby="area-reference-table-heading"
+          data-testid="area-conversion-table"
+          className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                Multi-Unit Reference Matrix
+              </p>
+              <h2
+                id="area-reference-table-heading"
+                className="mt-1 font-display text-xl font-bold text-foreground"
+              >
+                Quick Conversion Table for{" "}
+                {formatIndianNumber(conversionResult.inputAmount, true)}{" "}
+                {conversionResult.fromUnit.shortLabel}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Calculated from a single exact base in square feet with state-explicit scope for Indian regional revenue units.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+            <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
+              <thead className="bg-warm/55 text-[11px] uppercase tracking-wider text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Unit
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Converted Value
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-foreground">
+                    Applicable Region / Standard
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {referenceRows.map((row) => (
+                  <tr key={row.code} className="bg-surface hover:bg-warm/30">
+                    <td className="px-4 py-2.5 font-semibold text-foreground">
+                      {row.label}
+                    </td>
+                    <td className="px-4 py-2.5 font-display font-bold text-primary tabular-nums">
+                      {formatIndianNumber(row.value, true)} {row.shortLabel}
+                    </td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      <span
+                        className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                          row.isRegional
+                            ? "border border-border bg-warm/60 text-slate-blue-700"
+                            : "bg-section text-muted-foreground"
+                        }`}
+                      >
+                        {row.regionLabel}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
       <HowThisWorksSection
         heading="Understanding Indian Land & RERA Area Measurements"
         items={[
@@ -494,7 +722,7 @@ export function AreaConverterClient({
 }
 
 // ---------------------------------------------------------------------------
-// PHASES 24–25 — GROSS & UNLEVERED NET RENTAL YIELD CALCULATOR
+// GROSS & UNLEVERED NET RENTAL YIELD CALCULATOR
 // ---------------------------------------------------------------------------
 
 const DEF_YIELD_PRICE = "12000000";
@@ -641,7 +869,16 @@ export function RentalYieldCalculatorClient({
     } catch {
       return null;
     }
-  }, [result, pPrice.value, pRent.value, pMaint.value, pOther.value, pVacancy.value, pAcq.value, includeAcqInDenom]);
+  }, [
+    result,
+    pPrice.value,
+    pRent.value,
+    pMaint.value,
+    pOther.value,
+    pVacancy.value,
+    pAcq.value,
+    includeAcqInDenom,
+  ]);
 
   const handleReset = () => {
     setPriceRaw(DEF_YIELD_PRICE);
@@ -661,12 +898,13 @@ export function RentalYieldCalculatorClient({
     <CalculatorShell
       activeHref="/resources/rental-yield-calculator"
       badge="Cashflow Analysis"
-      badgeIcon={<TrendingUp className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+      badgeIcon={<TrendingUp className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />}
       breadcrumbLabel="Rental Yield Calculator"
       title="Gross & Net Rental Yield Calculator"
       description="Evaluate gross rental yield vs unlevered net operating yield after society maintenance, municipal property tax, vacancy assumptions, and optional acquisition costs."
       prefill={initialPrefill}
       onClearPrefill={handleReset}
+      workspaceLayout="balanced"
       inputsSlot={
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -714,10 +952,10 @@ export function RentalYieldCalculatorClient({
             sliderAriaLabel="Monthly Rent Range Control"
           />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
             <NumericFieldWithSlider
               id="ry-maint"
-              label="Annual Maintenance Costs"
+              label="Annual Maintenance"
               rawValue={maintRaw}
               onRawChange={setMaintRaw}
               numericValue={pMaint.value}
@@ -733,7 +971,7 @@ export function RentalYieldCalculatorClient({
             />
             <NumericFieldWithSlider
               id="ry-other"
-              label="Property Tax & Other Annual Costs"
+              label="Property Tax & Other"
               rawValue={otherExpRaw}
               onRawChange={setOtherExpRaw}
               numericValue={pOther.value}
@@ -764,13 +1002,13 @@ export function RentalYieldCalculatorClient({
             error={pVacancy.error}
           />
 
-          <div className="space-y-3 rounded-xl border border-border bg-section/60 p-4">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-primary">
+          <div className="space-y-3 rounded-xl border border-border bg-warm/35 p-4">
+            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-foreground">
               <input
                 type="checkbox"
                 checked={includeAcqInDenom}
                 onChange={(e) => setIncludeAcqInDenom(e.target.checked)}
-                className="h-4 w-4 rounded border-border accent-accent"
+                className="h-4 w-4 rounded border-border accent-primary"
               />
               <span>Include Stamp Duty &amp; Acquisition Costs in Net Yield Denominator</span>
             </label>
@@ -797,34 +1035,36 @@ export function RentalYieldCalculatorClient({
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:grid-cols-2 sm:p-6">
+            {/* Warm Ivory Creme Dual Yield Header — Zero Arbitrary Green Investment Grading */}
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-warm/65 p-5 sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
-                  Gross Rental Yield
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                  Estimated Gross Rental Yield
                 </p>
                 <p
                   data-testid="rental-gross-yield"
-                  className="mt-1.5 font-display text-3xl font-bold text-white sm:text-4xl"
+                  className="mt-1.5 font-display text-3xl font-extrabold text-primary tabular-nums sm:text-[42px] sm:leading-[1.1]"
                 >
                   {result.grossYieldPct}%
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
-                  Gross Annual Rent ({formatInrExact(result.grossAnnualRentInr)}) ÷ Property Price
+                <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                  Gross Annual Rent ({formatInrExact(result.grossAnnualRentInr)}) ÷
+                  Property Price
                 </p>
               </div>
-              <div className="border-t border-white/15 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
+              <div className="border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Illustrative Net Rental Yield
                 </p>
                 <p
                   data-testid="rental-net-yield"
-                  className={`mt-1.5 font-display text-3xl font-bold sm:text-4xl ${
-                    result.isNegativeCashflow ? "text-amber-300" : "text-emerald-300"
+                  className={`mt-1.5 font-display text-3xl font-extrabold tabular-nums sm:text-[42px] sm:leading-[1.1] ${
+                    result.isNegativeCashflow ? "text-destructive" : "text-slate-blue-700"
                   }`}
                 >
                   {result.netYieldPct}%
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
                   NOI ({formatInrExact(result.netOperatingIncomeInr)}) ÷{" "}
                   {result.denominatorBasisLabel}
                 </p>
@@ -834,33 +1074,49 @@ export function RentalYieldCalculatorClient({
             {result.isNegativeCashflow ? (
               <AssumptionDisclosure title="Negative Operating Cash Flow" tone="amber">
                 <p>
-                  Entered operating expenses ({formatInrExact(result.totalAnnualOperatingExpensesInr)}) exceed effective annual rental income ({formatInrExact(result.effectiveAnnualRentInr)}), producing negative net operating income.
+                  Entered operating expenses (
+                  {formatInrExact(result.totalAnnualOperatingExpensesInr)}) exceed
+                  effective annual rental income (
+                  {formatInrExact(result.effectiveAnnualRentInr)}), producing negative
+                  net operating income.
                 </p>
               </AssumptionDisclosure>
             ) : null}
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Gross Annual Rent</p>
-                <p className="mt-1 font-display text-sm font-bold text-primary">
+              <div className="rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  Gross Annual Rent
+                </p>
+                <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatInrExact(result.grossAnnualRentInr)}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Effective Rent</p>
-                <p className="mt-1 font-display text-sm font-bold text-primary">
+              <div className="rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  Effective Rent
+                </p>
+                <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatInrExact(result.effectiveAnnualRentInr)}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Operating Costs</p>
-                <p className="mt-1 font-display text-sm font-bold text-amber-700">
+              <div className="rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  Operating Costs
+                </p>
+                <p className="mt-1 font-display text-sm font-bold text-slate-blue-700 tabular-nums">
                   {formatInrExact(result.totalAnnualOperatingExpensesInr)}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-3.5">
-                <p className="text-[11px] text-muted-foreground">Net Operating Income</p>
-                <p className="mt-1 font-display text-sm font-bold text-emerald-700">
+              <div className="rounded-xl border border-border bg-warm/45 p-3.5">
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  Net Operating Income
+                </p>
+                <p
+                  className={`mt-1 font-display text-sm font-bold tabular-nums ${
+                    result.isNegativeCashflow ? "text-destructive" : "text-primary"
+                  }`}
+                >
                   {formatInrExact(result.netOperatingIncomeInr)}
                 </p>
               </div>
@@ -874,70 +1130,105 @@ export function RentalYieldCalculatorClient({
                   label: "Gross Annual Rent (12 months)",
                   value: result.grossAnnualRentInr,
                   displayValue: formatInrExact(result.grossAnnualRentInr),
-                  colorClass: "bg-primary",
+                  colorHex: P25_CHART_COLORS.primary,
                 },
                 {
                   id: "effective",
                   label: `Effective Annual Rent (${result.assumptions.occupancyPct}% occupancy)`,
                   value: result.effectiveAnnualRentInr,
                   displayValue: formatInrExact(result.effectiveAnnualRentInr),
-                  colorClass: "bg-accent",
+                  colorHex: P25_CHART_COLORS.secondary,
                 },
                 {
                   id: "expenses",
                   label: "Annual Maintenance & Property Expenses",
                   value: result.totalAnnualOperatingExpensesInr,
                   displayValue: formatInrExact(result.totalAnnualOperatingExpensesInr),
-                  colorClass: "bg-amber-500",
+                  colorHex: P25_CHART_COLORS.deepSlate,
                 },
                 {
                   id: "noi",
                   label: "Net Operating Income (Before Tax & Financing)",
                   value: Math.max(0, result.netOperatingIncomeInr),
                   displayValue: formatInrExact(result.netOperatingIncomeInr),
-                  colorClass: "bg-emerald-600",
+                  colorHex: P25_CHART_COLORS.primary,
                 },
               ]}
             />
 
-            {/* PHASE 25 — TRANSPARENT ASSUMPTIONS PANEL */}
-            <div className="space-y-2.5 rounded-xl border border-border bg-section/60 p-4 text-xs">
-              <p className="font-semibold text-primary">Transparent Assumptions Panel</p>
+            {/* Transparent Assumptions Panel */}
+            <div className="space-y-2.5 rounded-xl border border-border bg-warm/35 p-4 text-xs">
+              <p className="font-semibold text-foreground">Transparent Assumptions Panel</p>
               <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">Occupancy Assumption</dt>
-                  <dd className="font-medium text-primary">
-                    {result.assumptions.occupancyPct}% ({pVacancy.value ?? 0} months vacant/year)
+                  <dt className="text-[11px] text-muted-foreground">
+                    Occupancy Assumption
+                  </dt>
+                  <dd className="font-medium text-foreground tabular-nums">
+                    {result.assumptions.occupancyPct}% ({pVacancy.value ?? 0} months
+                    vacant/year)
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">Investment Denominator</dt>
-                  <dd className="font-medium text-primary">
+                  <dt className="text-[11px] text-muted-foreground">
+                    Investment Denominator
+                  </dt>
+                  <dd className="font-medium text-foreground tabular-nums">
                     {result.denominatorBasisLabel} (
                     {formatInrExact(result.investmentDenominatorInr)})
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-[11px] text-muted-foreground">Financing Exclusion</dt>
-                  <dd className="font-medium text-primary">
+                  <dt className="text-[11px] text-muted-foreground">
+                    Financing Exclusion
+                  </dt>
+                  <dd className="font-medium text-foreground">
                     {result.assumptions.financingTreatment}
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="text-[11px] text-muted-foreground">Tax Treatment</dt>
-                  <dd className="font-medium text-primary">
+                  <dd className="font-medium text-foreground">
                     {result.assumptions.taxTreatment}
                   </dd>
                 </div>
               </dl>
               {stressVacancyResult ? (
-                <p className="border-t border-border pt-2 text-[11px] text-muted-foreground">
-                  <strong className="text-primary">Vacancy Sensitivity (+1 vacant month):</strong>{" "}
-                  Net yield shifts from <strong>{result.netYieldPct}%</strong> to{" "}
-                  <strong>{stressVacancyResult.netYieldPct}%</strong> (NOI:{" "}
-                  {formatInrExact(stressVacancyResult.netOperatingIncomeInr)}).
+                <p className="border-t border-border pt-2 text-[11.5px] text-muted-foreground">
+                  <strong className="font-semibold text-foreground">
+                    Vacancy Sensitivity (+1 vacant month):
+                  </strong>{" "}
+                  Net yield shifts from{" "}
+                  <strong className="text-foreground tabular-nums">
+                    {result.netYieldPct}%
+                  </strong>{" "}
+                  to{" "}
+                  <strong className="text-foreground tabular-nums">
+                    {stressVacancyResult.netYieldPct}%
+                  </strong>{" "}
+                  (NOI:{" "}
+                  <span className="tabular-nums">
+                    {formatInrExact(stressVacancyResult.netOperatingIncomeInr)}
+                  </span>
+                  ).
                 </p>
               ) : null}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 print:hidden">
+              <Link
+                href="/properties?purpose=rent"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-white shadow-subtle transition-colors hover:bg-primary/90"
+              >
+                <span>Browse Rental Properties</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/categories/commercial"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
+              >
+                <span>Explore Commercial Lease Spaces</span>
+              </Link>
             </div>
 
             <AssumptionDisclosure title="No Guaranteed Rental Returns" tone="amber">

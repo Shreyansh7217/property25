@@ -1,0 +1,50 @@
+# 08 — Visual Quality Review & Before-and-After Audit (Phase 11)
+
+## 1. Baseline Defects Identified (Pre-Phase 11)
+Inspected from live local Chromium baseline captures under [screenshots/baseline/](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/baseline/):
+
+1. **Burgundy Text Flood (`text-primary` legacy token bug):** Because Phase 04 remapped `--primary` to Burgundy Prime (`#6B0F29`), legacy `text-primary` classes painted filter titles, dropdown triggers, result counts, Quick Filter pills, Compare buttons, and breadcrumb leaves burgundy instead of Deep Slate (`#1E2936`).
+2. **Uniform Beige Page Surface:** Applying `bg-section` (`#F8F4EA`) across the entire search canvas violated brand restraint guidelines ("Use predominantly white functional surfaces... Do not make every page uniformly beige").
+3. **Severe Above-the-Fold Chrome Bloat:** A 3-row search bar + 8 sparkle Quick Filter pills + a `160px` duplicate stock-photo banner pushed Listing #1 down to `y = 556px` on `1440×900` desktop (`61%` of viewport burned), `y = 666px` on `390×844` mobile (`79%`), and `y = 691px` on `/search`.
+4. **Fragmented Stacked Filter Boxes & Misaligned Rail:** Each filter group rendered as an independent bordered floating card (`space-y-2.5`) inside a `max-w-[1440px]` wrapper misaligned by `48px` against the `1280px` Global Header and Footer.
+5. **Bloated Horizontal Card Height (`360px`):** Vertical stacking of price above title left empty right-hand space and inflated card height beyond the `210–295px` commercial comparison sweet spot.
+
+## 2. Visual Corrections Implemented Across Two Live Chromium Passes
+
+### Pass 1 Core Redesign
+- Unified `/properties` and `/search` onto `max-w-[1280px]` aligned flush with Global Header and Footer on `bg-surface-muted/45`.
+- Replaced legacy `text-primary` chrome across `advanced-search-workspace.tsx`, `advanced-filter-panel.tsx`, `active-filter-chips.tsx`, `share-and-recent-search.tsx`, `saved-searches-control.tsx`, `property-compare.tsx`, and `search/page.tsx` with Deep Slate (`text-foreground`) and Slate Blue (`text-slate-blue-700`).
+- Eliminated the `160px` duplicate stock-photo banner and 8 sparkle preset pills in favor of a compact refinement toolbar, semantic `<Breadcrumb>`, contextual `<h1>`, and quiet inline `Quick:` presets on `xl+`.
+- Consolidated desktop filters into ONE calm unified `272px` sticky card (`bg-warm/70` header + `divide-y divide-border/75` internal sections).
+- Built a dedicated Concept C horizontal `PropertyCard` (`variant="list"`): split header (Left Title/Location | Right-Aligned Tabular Price on `md+`, Price-First on `< md`), structured Ivory specification grid, and compact warm Ivory advertiser footer.
+
+### Pass 2 Defect Fixes Caught on Live Screenshots
+1. **Tablet `768px` & `1024px` Search Bar Squeeze:** Shifted inline toolbar wrap breakpoint from `lg:flex-nowrap` to `xl:flex-nowrap` (`w-full md:block xl:w-auto xl:flex-1`), giving all 4 search fields full container width on `768px–1279px` (eliminated `"Project, RERA"` squeezing to `"P"`).
+2. **Tablet `768px` & `1024px` Spec Grid Truncation:** Changed horizontal spec grid from `sm:grid-cols-4` to `grid-cols-2 xl:grid-cols-4` and refined photo column widths (`248px` `md` / `244px` `lg` / `288px` `xl`), eliminating every `CONFIGU...` / `FURNISHI...` ellipsis.
+3. **Duplicate Map Control on Tablet (`640px–1023px`):** Scoped Results Toolbar `Map` button to `hidden lg:inline-flex` so `< lg` shows one `Map` toggle in the sticky mobile/tablet bar and `lg+` shows one `Map` toggle in the Results Toolbar.
+4. **Stale Result Count During Error State:** Replaced stale `"5 properties found"` during failed requests with `"Results temporarily unavailable"`.
+5. **BHK `"Studio / 1 RK"` Vertical Tightness & Empty State CTA:** Adjusted BHK button height to `min-h-9 py-1.5 leading-tight text-[11px]` and promoted `Explore All India` to `variant="primary"` when no active chips exist.
+
+## 3. Quantitative Before vs. After Comparison
+
+| Metric | Baseline (Before) | Final (After Pass 2) | Improvement |
+|---|---|---|---|
+| Desktop `1440×900` `<h1>` Top (`y`) | `362 px` | **`230 px`** | **-132 px** |
+| Desktop `1440×900` First Listing Top (`y`) | `556 px` | **`380 px`** | **-176 px** |
+| Desktop `1440×900` Horizontal Card Height | `360 px` | **`293 px`** | **-67 px** |
+| Tablet `768×1024` First Listing Top (`y`) | `713 px` | **`540 px`** | **-173 px** |
+| Mobile `390×844` `<h1>` Top (`y`) | `320 px` | **`214 px`** | **-106 px** |
+| Mobile `390×844` First Listing Top (`y`) | `666 px` | **`449 px`** | **-217 px** |
+| Horizontal Overflow (`320px`–`1920px`, 10 viewports) | `0 px` | **`0 px` (10/10)** | Maintained |
+| Broken Images / Console Errors / Page Errors | — | **`0 / 0 / 0`** | Clean |
+
+## 4. Before-and-After & Component Screenshot Index
+- **Before (Baseline):** [properties-buy-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/baseline/properties-buy-desktop-1440.png) · [properties-buy-tablet-768.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/baseline/properties-buy-tablet-768.png) · [properties-buy-mobile-390.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/baseline/properties-buy-mobile-390.png) · [search-intent-buy-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/baseline/search-intent-buy-1440.png)
+- **After (Production Pass 2):** [properties-desktop-1920.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-desktop-1920.png) · [properties-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-desktop-1440.png) · [properties-desktop-1280.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-desktop-1280.png) · [properties-tablet-1024.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-tablet-1024.png) · [properties-tablet-768.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-tablet-768.png) · [properties-mobile-390.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-mobile-390.png) · [properties-mobile-320.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-mobile-320.png) · [properties-grid-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/properties-grid-desktop-1440.png) · [search-intent-buy-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/after/search-intent-buy-1440.png)
+- **Components:** [horizontal-listing-card-desktop.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/horizontal-listing-card-desktop.png) · [mobile-listing-card-390.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/mobile-listing-card-390.png) · [search-refinement-toolbar-desktop.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/search-refinement-toolbar-desktop.png) · [filter-sidebar-desktop.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/filter-sidebar-desktop.png) · [mobile-filter-drawer-390.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/mobile-filter-drawer-390.png) · [active-filters-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/active-filters-desktop-1440.png) · [sort-control-open-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/components/sort-control-open-1440.png)
+- **Edge Cases:** [edge-case-cards-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/edge-cases/edge-case-cards-desktop-1440.png) · [loading-skeleton-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/edge-cases/loading-skeleton-desktop-1440.png) · [empty-results-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/edge-cases/empty-results-desktop-1440.png) · [error-state-desktop-1440.png](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/search-results-foundation/screenshots/edge-cases/error-state-desktop-1440.png)
+
+## 5. Remaining Intentional Limitations (Scoped for Later Phases)
+- **Deep Advanced Filter UX (Prompt 12):** Budget dual-thumb slider, enhanced BHK/Area interactive controls, and rich mobile filter grouping remain queued for Prompt 12.
+- **Local DB Inventory Breadth:** Local database holds `5` active residential sale records (single page, shared placeholder apartment photo, zero rental/commercial/geocoded records); multi-page pagination, multi-image carousel, rental/commercial/plot/missing-image cards, and 503 error recovery were verified via isolated Playwright route mocks and unit tests without modifying or polluting DB inventory.
+- **Hercules MCP / CLI:** Unavailable in this environment; full E2E verification was performed via Playwright Chromium + Vitest Testing Library.

@@ -2,10 +2,24 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, CircleUserRound } from "lucide-react";
+import {
+  Briefcase,
+  ChevronDown,
+  CircleUserRound,
+  HelpCircle,
+  LayoutDashboard,
+  LogIn,
+  MessageSquare,
+  Settings,
+  ShieldCheck,
+  User,
+  UserPlus,
+  type LucideIcon,
+} from "lucide-react";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils/cn";
 
 export interface PublicAccountNavigation {
   name: string;
@@ -20,39 +34,82 @@ export function hasPublicAccountMenu(account: PublicAccountNavigation) {
 }
 
 export function hasPublicDashboardLinks(account: PublicAccountNavigation) {
-  return account.isAuthenticated && !account.publicLaunchMode && /^\/dashboard(?:\/|$)/.test(account.destination);
+  return (
+    account.isAuthenticated &&
+    !account.publicLaunchMode &&
+    /^\/dashboard(?:\/|$)/.test(account.destination)
+  );
 }
 
-function accountLinks(account: PublicAccountNavigation) {
+function accountRoleLabel(account: PublicAccountNavigation): string | null {
+  if (!account.isAuthenticated) return null;
+  if (account.isAdmin && (account.publicLaunchMode || account.destination === "/admin")) {
+    return "Super Admin";
+  }
+  if (account.destination.startsWith("/dashboard/owner")) return "Property Owner";
+  if (account.destination.startsWith("/dashboard/broker")) return "Verified Broker";
+  if (account.destination.startsWith("/dashboard/builder")) return "Developer Workspace";
+  if (account.destination.startsWith("/dashboard/buyer")) return "Buyer Account";
+  if (account.destination.startsWith("/dashboard/tenant")) return "Tenant Account";
+  return "Property25 Member";
+}
+
+function accountInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0];
+  if (!first) return "A";
+  if (parts.length === 1) return first.slice(0, 1).toUpperCase();
+  const last = parts[parts.length - 1] ?? first;
+  return `${first.slice(0, 1)}${last.slice(0, 1)}`.toUpperCase();
+}
+
+interface AccountNavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+function accountLinks(account: PublicAccountNavigation): AccountNavItem[] {
   if (!hasPublicAccountMenu(account)) return [];
-  if (!account.isAuthenticated) return [
-    { label: "Log in", href: "/login" },
-    { label: "Register", href: "/register" },
-  ];
+  if (!account.isAuthenticated) {
+    return [
+      { label: "Log in", href: "/login", icon: LogIn },
+      { label: "Register", href: "/register", icon: UserPlus },
+    ];
+  }
 
   if (account.isAdmin && (account.publicLaunchMode || account.destination === "/admin")) {
-    return [{ label: "Admin Console", href: "/admin" }];
+    return [{ label: "Admin Console", href: "/admin", icon: ShieldCheck }];
   }
 
   if (hasPublicDashboardLinks(account)) {
     const { destination } = account;
-    const roleLinks = destination.startsWith("/dashboard/owner")
-      ? [{ label: "Listing enquiries", href: "/dashboard/owner/enquiries" }]
+    const roleLinks: AccountNavItem[] = destination.startsWith("/dashboard/owner")
+      ? [{ label: "Listing enquiries", href: "/dashboard/owner/enquiries", icon: MessageSquare }]
       : destination.startsWith("/dashboard/broker")
-        ? [{ label: "Leads", href: "/dashboard/broker/leads" }]
+        ? [{ label: "Leads", href: "/dashboard/broker/leads", icon: MessageSquare }]
         : [];
     const label = destination.startsWith("/dashboard/owner")
       ? "Owner dashboard"
       : destination.startsWith("/dashboard/broker")
         ? "Broker dashboard"
-        : destination.startsWith("/dashboard/builder") ? "Builder dashboard" : "Dashboard";
-    const workspaceLinks = [
-      { label: "Profile", href: "/dashboard/profile" },
+        : destination.startsWith("/dashboard/builder")
+          ? "Builder dashboard"
+          : "Dashboard";
+    const workspaceLinks: AccountNavItem[] = [
+      { label: "Profile", href: "/dashboard/profile", icon: User },
       ...roleLinks,
-      { label: "Settings", href: "/dashboard/settings" },
-      { label: "Help & Support", href: "/dashboard/support" },
+      { label: "Settings", href: "/dashboard/settings", icon: Settings },
+      { label: "Help & Support", href: "/dashboard/support", icon: HelpCircle },
     ].filter(({ href }) => href !== destination);
-    return [{ label: destination === "/dashboard/profile" ? "Profile" : label, href: destination }, ...workspaceLinks];
+    return [
+      {
+        label: destination === "/dashboard/profile" ? "Profile" : label,
+        href: destination,
+        icon: destination === "/dashboard/profile" ? User : LayoutDashboard,
+      },
+      ...workspaceLinks,
+    ];
   }
 
   const label = account.destination.startsWith("/complete-profile")
@@ -61,10 +118,12 @@ function accountLinks(account: PublicAccountNavigation) {
       ? "Set up broker access"
       : account.destination.startsWith("/broker/status")
         ? "Broker application status"
-        : account.destination.startsWith("/account/") ? "Account access" : "Browse properties";
+        : account.destination.startsWith("/account/")
+          ? "Account access"
+          : "Browse properties";
   return [
-    { label, href: account.destination },
-    { label: "Help & Support", href: "/contact" },
+    { label, href: account.destination, icon: User },
+    { label: "Help & Support", href: "/contact", icon: HelpCircle },
   ];
 }
 
@@ -77,22 +136,40 @@ export function PublicAccountLinks({
 }) {
   return (
     <div className="space-y-1">
-      {accountLinks(account).map(({ href, label }) => (
+      {accountLinks(account).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           prefetch={false}
           onClick={onNavigate}
-          className="flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="group flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors duration-fast hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          {label}
+          <Icon
+            size={16}
+            className="shrink-0 text-slate-blue-700 transition-colors group-hover:text-primary"
+            aria-hidden="true"
+          />
+          <span>{label}</span>
         </Link>
       ))}
-      {account.isAuthenticated && (
+      {!account.isAuthenticated && !account.publicLaunchMode ? (
+        <div className="mt-2 border-t border-border pt-2">
+          <Link
+            href="/broker/login"
+            prefetch={false}
+            onClick={onNavigate}
+            className="group flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-warm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <Briefcase size={14} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
+            <span>Broker Partner Sign In</span>
+          </Link>
+        </div>
+      ) : null}
+      {account.isAuthenticated ? (
         <div className="mt-2 border-t border-border px-1 pt-2">
           <SignOutButton />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -109,6 +186,9 @@ export function HeaderAccountMenu({
 
   if (!hasPublicAccountMenu(account)) return null;
 
+  const roleLabel = accountRoleLabel(account);
+  const shortName = account.name.trim().split(/\s+/)[0] || "Account";
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -116,24 +196,78 @@ export function HeaderAccountMenu({
           type="button"
           variant="ghost"
           aria-label="Account menu"
-          className="hidden size-11 shrink-0 gap-1.5 px-0 md:inline-flex md:w-auto md:px-2 xl:border xl:border-border"
+          className={cn(
+            "hidden h-10 min-h-0 shrink-0 gap-1.5 rounded-[10px] border border-border bg-surface px-2.5 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm md:inline-flex xl:px-3",
+            open && "border-primary bg-primary-subtle text-primary",
+          )}
         >
           {account.isAuthenticated ? (
-            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold text-primary">
-              {account.name.trim().slice(0, 1).toUpperCase() || "A"}
+            <span
+              aria-hidden="true"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+            >
+              {accountInitials(account.name)}
             </span>
           ) : (
-            <CircleUserRound size={19} className="shrink-0 text-supporting" aria-hidden="true" />
+            <CircleUserRound
+              size={18}
+              className={cn("shrink-0", open ? "text-primary" : "text-slate-blue-700")}
+              aria-hidden="true"
+            />
           )}
-          {!account.isAuthenticated && <span className="hidden 2xl:inline">Account</span>}
-          <ChevronDown size={14} className="hidden shrink-0 text-supporting sm:inline" aria-hidden="true" />
+          <span className="hidden max-w-[6.5rem] truncate xl:inline">
+            {account.isAuthenticated ? shortName : "Account"}
+          </span>
+          <ChevronDown
+            size={13}
+            className={cn(
+              "hidden shrink-0 text-slate-blue-700 transition-transform duration-base sm:inline",
+              open && "rotate-180 text-primary",
+            )}
+            aria-hidden="true"
+          />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" aria-label="Account" className="w-60 p-2" sideOffset={10}>
-        {account.isAuthenticated && (
-          <p className="mb-1 break-words border-b border-border px-3 py-2 text-sm font-semibold text-foreground">{account.name}</p>
-        )}
-        <PublicAccountLinks account={account} onNavigate={() => setOpen(false)} />
+      <PopoverContent
+        align="end"
+        aria-label="Account"
+        className="w-72 overflow-hidden rounded-xl border border-border bg-surface p-0 shadow-floating"
+        sideOffset={10}
+      >
+        <div className="border-b border-border bg-warm/70 px-4 py-3">
+          {account.isAuthenticated ? (
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+              >
+                {accountInitials(account.name)}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate font-display text-sm font-bold text-foreground">
+                  {account.name}
+                </p>
+                {roleLabel ? (
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-blue-700">
+                    {roleLabel}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <div>
+              <p className="font-display text-sm font-bold text-foreground">
+                Your Property25 Account
+              </p>
+              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                Sign in to save homes, track enquiries, and manage listings.
+              </p>
+            </div>
+          )}
+        </div>
+        <div className="p-2">
+          <PublicAccountLinks account={account} onNavigate={() => setOpen(false)} />
+        </div>
       </PopoverContent>
     </Popover>
   );

@@ -1,0 +1,18 @@
+# 11 — Component Source Registry
+
+## 1. Zero New External Dependencies Installed
+`package.json` was **not modified**. All 25 feature icons (`ListChecks`, `Target`, `Gauge`, `CopyCheck`, `ShieldCheck`, `ShieldAlert`, `ArrowLeftRight`, `MessageCircle`, `MessagesSquare`, `CalendarDays`, `History`, `Bot`, `PhoneCall`, `Workflow`, `Sparkles`, `Upload`, `FileText`, `Share2`, `CalendarClock`, `ContactRound`, `UsersRound`, `UserRoundCheck`, `Network`, `Handshake`, `ChartNoAxesCombined`) were verified present in the installed `lucide-react` package (`29/29` verified via Node ESM probe).
+
+## 2. Production Files Created / Modified & Adopted Reference Patterns
+
+| Component / Module | File Path | Adopted Reference Source | License / Dependency |
+|---|---|---|---|
+| Centralized Feature Registry | [`src/lib/broker/broker-feature-registry.ts`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/lib/broker/broker-feature-registry.ts) | Property25 Architecture (inspired by Linear / Attio metadata-driven navigation) | Internal TypeScript (`0` deps) |
+| Feature Icon Renderer | [`src/components/broker/broker-feature-icon.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-feature-icon.tsx) | Lucide React (`https://lucide.dev/icons/`) | ISC (already installed) |
+| Coming Soon Dialog & Previews | [`src/components/broker/broker-coming-soon-dialog.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-coming-soon-dialog.tsx) | Radix UI Dialog (`https://www.radix-ui.com/primitives/docs/components/dialog`) + shadcn/ui Dialog (`https://ui.shadcn.com/docs/components/dialog`) | MIT (already installed) |
+| Upcoming Features Directory | [`src/components/broker/broker-upcoming-features-directory.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-upcoming-features-directory.tsx) | Property25 `DashboardPageHeader` + shadcn/ui `Badge`, `Button`, `Input` | MIT (already installed) |
+| Directory SSR Route & Skeleton | [`src/app/dashboard/broker/upcoming-features/page.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/app/dashboard/broker/upcoming-features/page.tsx), [`loading.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/app/dashboard/broker/upcoming-features/loading.tsx) | Next.js 15 App Router SSR | MIT (already installed) |
+| Broker Navigation Config | [`src/components/broker/broker-navigation-config.ts`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-navigation-config.ts) | Property25 Broker Shell Architecture | Internal TypeScript |
+| Broker Collapsible Sidebar & Locked Nav | [`src/components/broker/broker-shell.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-shell.tsx) | shadcn/ui Sidebar (`https://ui.shadcn.com/docs/components/sidebar`) + Radix Tooltip (`https://www.radix-ui.com/primitives/docs/components/tooltip`) + Radix Sheet | MIT (already installed) |
+| Rollout Gate Prop Forwarding | [`src/app/dashboard/layout.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/app/dashboard/layout.tsx), [`src/components/dashboard/dashboard-frame.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/dashboard/dashboard-frame.tsx) | Existing `isWhatsappAiModuleEnabled()` gate (untouched) | Internal TypeScript |
+| Dev-Only QA Showroom | [`src/app/design-system/showroom/broker-upcoming-features/page.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/app/design-system/showroom/broker-upcoming-features/page.tsx) | Sealed with `notFound()` outside `development` | Dev-only |

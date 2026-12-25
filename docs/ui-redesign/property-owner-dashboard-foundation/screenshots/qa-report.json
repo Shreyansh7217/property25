@@ -1,0 +1,198 @@
+{
+  "baseUrl": "http://127.0.0.1:3098/design-system/showroom/owner-dashboard",
+  "timestamp": "2026-12-16T18:30:19.664Z",
+  "captures": [
+    {
+      "label": "Multi-Property Desktop 1440px",
+      "file": "desktop/01-owner-multi-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Collapsed Sidebar Desktop 1440px",
+      "file": "desktop/02-owner-collapsed-sidebar-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Account Menu Open 1440px",
+      "file": "desktop/03-owner-account-menu-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Property Action Menu Open 1440px",
+      "file": "desktop/04-owner-property-actions-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Desktop 1920px",
+      "file": "desktop/05-owner-multi-1920.png",
+      "viewport": "1920x1080",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920
+    },
+    {
+      "label": "Laptop 1366px",
+      "file": "desktop/06-owner-multi-1366.png",
+      "viewport": "1366x768",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366
+    },
+    {
+      "label": "Small Desktop 1280px",
+      "file": "desktop/07-owner-multi-1280.png",
+      "viewport": "1280x800",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    {
+      "label": "Single-Property Spotlight 1440px",
+      "file": "states/08-owner-single-property-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "First-Time Owner Empty State 1440px",
+      "file": "states/09-owner-first-time-empty-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Loading Skeleton State 1440px",
+      "file": "states/10-owner-loading-skeleton-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Recoverable Error State 1440px",
+      "file": "states/11-owner-error-recovery-1440.png",
+      "viewport": "1440x900",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "label": "Tablet 1024px",
+      "file": "tablet/12-owner-tablet-1024.png",
+      "viewport": "1024x768",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    {
+      "label": "Tablet 820px",
+      "file": "tablet/13-owner-tablet-820.png",
+      "viewport": "820x1180",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 820,
+      "innerWidth": 820
+    },
+    {
+      "label": "Tablet 768px Single Property",
+      "file": "tablet/14-owner-tablet-768.png",
+      "viewport": "768x1024",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    {
+      "label": "Mobile 430px Multi-Property",
+      "file": "mobile/15-owner-mobile-430.png",
+      "viewport": "430x932",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 430,
+      "innerWidth": 430
+    },
+    {
+      "label": "Mobile 390px Multi-Property",
+      "file": "mobile/16-owner-mobile-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "label": "Mobile 390px Navigation Drawer",
+      "file": "mobile/17-owner-mobile-nav-drawer-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "label": "Mobile 390px Single Property",
+      "file": "mobile/18-owner-mobile-single-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "label": "Mobile 390px First-Time Empty",
+      "file": "mobile/19-owner-mobile-empty-390.png",
+      "viewport": "390x844",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "label": "Mobile 360px",
+      "file": "mobile/20-owner-mobile-360.png",
+      "viewport": "360x800",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 360,
+      "innerWidth": 360
+    },
+    {
+      "label": "Mobile 320px Minimum Width",
+      "file": "mobile/21-owner-mobile-320.png",
+      "viewport": "320x720",
+      "docOverflow": false,
+      "mainOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "brokenImages": []
+}

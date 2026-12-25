@@ -16,10 +16,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const categories = await listPublicEditorialCategories("BLOG");
   const cat = categories.find((c) => c.slug === slug);
-  if (!cat) return { title: "Category Not Found | property25 Blog" };
+  if (!cat) return { title: { absolute: "Category Not Found | property25 Blog" } };
 
   return {
-    title: `${cat.name} Articles & Guides | property25 Real Estate Blog`,
+    title: { absolute: `${cat.name} Articles & Guides | property25 Real Estate Blog` },
     description: cat.description,
     alternates: { canonical: `/blog/category/${cat.slug}` },
   };

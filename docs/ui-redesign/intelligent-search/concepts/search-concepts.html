@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Phase 13 Intelligent Search Concepts (A / B / C)</title>
+  <style>
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-tint: #F7ECEF;
+      --slate-blue: #2F4A64;
+      --slate-blue-tint: #EBF1F6;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --deep-slate: #1E2936;
+      --muted: #546373;
+      --surface: #FFFFFF;
+      --page: #F5F6F8;
+      --radius: 12px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Manrope", "Inter", -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--page);
+      color: var(--deep-slate);
+      padding: 32px;
+      line-height: 1.45;
+    }
+    .canvas {
+      max-width: 1180px;
+      margin: 0 auto 48px;
+      background: var(--surface);
+      border: 1px solid var(--soft-gray);
+      border-radius: 18px;
+      padding: 28px 32px 36px;
+      box-shadow: 0 8px 24px rgba(30, 41, 54, 0.06);
+    }
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--soft-gray);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--slate-blue);
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--deep-slate);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--soft-gray);
+      background: var(--ivory);
+      color: var(--deep-slate);
+      white-space: nowrap;
+    }
+    .tag.selected {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #fff;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 28px;
+      align-items: start;
+    }
+    .desktop-frame {
+      background: var(--ivory);
+      border: 1px solid var(--soft-gray);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .mobile-frame {
+      background: #fff;
+      border: 2px solid var(--deep-slate);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(30, 41, 54, 0.14);
+    }
+    .label-bar {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-blue);
+      margin-bottom: 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--soft-gray);
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2.5px solid transparent;
+    }
+    .tab.active {
+      color: var(--burgundy);
+      border-bottom-color: var(--burgundy);
+    }
+    .search-box {
+      background: #fff;
+      border: 1px solid var(--soft-gray);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .select-box {
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--soft-gray);
+      border-radius: 10px;
+      background: var(--ivory);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .input-box {
+      flex: 1;
+      height: 48px;
+      padding: 0 14px;
+      border: 2px solid var(--burgundy);
+      border-radius: 10px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-primary {
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--burgundy);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      white-space: nowrap;
+    }
+    .dropdown {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid var(--soft-gray);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(30, 41, 54, 0.12);
+    }
+    .dd-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--ivory);
+      border-bottom: 1px solid var(--soft-gray);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-blue);
+    }
+    .dd-group {
+      padding: 7px 14px;
+      background: #F9FAFB;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slate-blue);
+      border-bottom: 1px solid #ECEFF2;
+    }
+    .dd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #F0F2F4;
+    }
+    .dd-row.active {
+      background: var(--burgundy-tint);
+    }
+    .dd-row:last-child { border-bottom: none; }
+    .dd-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--deep-slate);
+    }
+    .dd-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hl {
+      background: var(--burgundy-tint);
+      color: var(--burgundy);
+      font-weight: 700;
+      border-radius: 2px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #F0F2F4;
+      color: var(--slate-blue);
+    }
+    .pill.project {
+      background: var(--burgundy-tint);
+      color: var(--burgundy);
+    }
+    .chip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .loc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--burgundy-tint);
+      color: var(--burgundy);
+      border: 1px solid rgba(107, 15, 41, 0.22);
+    }
+    .recent-box {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--soft-gray);
+      background: #fff;
+    }
+    .recent-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate-blue);
+      margin-bottom: 8px;
+    }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #F9FAFB;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .mob-hdr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--ivory);
+      border-bottom: 1px solid var(--soft-gray);
+    }
+    .mob-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid var(--burgundy);
+      background: #fff;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .mob-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--soft-gray);
+      background: #fff;
+    }
+    .mob-tab {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--soft-gray);
+      color: var(--muted);
+    }
+    .mob-tab.active {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #fff;
+    }
+    .mob-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--soft-gray);
+      background: #fff;
+      display: flex;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- CONCEPT A -->
+  <section id="concept-a" class="canvas">
+    <div class="canvas-header">
+      <div>
+        <div class="eyebrow">Concept A — Professional Indian Marketplace Search</div>
+        <h2>Dense City + Multi-Dropdown Portal Search</h2>
+      </div>
+      <span class="tag">Evaluated — Dense Traditional</span>
+    </div>
+    <div class="split">
+      <div class="desktop-frame">
+        <div class="label-bar">Desktop Search Bar & Compact Suggestion List</div>
+        <div class="search-box">
+          <div class="tabs">
+            <div class="tab active">Buy</div>
+            <div class="tab">Rent</div>
+            <div class="tab">New Projects</div>
+            <div class="tab">Commercial</div>
+            <div class="tab">Plots</div>
+          </div>
+          <div class="search-row">
+            <div class="select-box">Noida ▾</div>
+            <div class="input-box"><span>Sector 150</span><span style="color:var(--muted)">✕</span></div>
+            <div class="select-box" style="background:#fff">Budget ▾</div>
+            <button class="btn-primary">Search</button>
+          </div>
+          <div class="dropdown">
+            <div class="dd-row active">
+              <div><div class="dd-title"><span class="hl">Sector 150</span>, Noida</div><div class="dd-sub">Uttar Pradesh · 201310</div></div>
+              <span class="pill">LOCALITY</span>
+            </div>
+            <div class="dd-row">
+              <div><div class="dd-title"><span class="hl">Noida</span></div><div class="dd-sub">Gautam Buddha Nagar, UP</div></div>
+              <span class="pill">CITY</span>
+            </div>
+            <div class="dd-row">
+              <div><div class="dd-title">Greater <span class="hl">Noida</span></div><div class="dd-sub">Gautam Buddha Nagar, UP</div></div>
+              <span class="pill">CITY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-frame">
+        <div class="mob-hdr">
+          <span style="font-weight:700">←</span>
+          <div class="mob-input"><span>Sector 150</span><span>✕</span></div>
+        </div>
+        <div class="dd-row active"><div><div class="dd-title">Sector 150</div><div class="dd-sub">Noida, UP</div></div><span class="pill">Locality</span></div>
+        <div class="dd-row"><div><div class="dd-title">Noida</div><div class="dd-sub">Uttar Pradesh</div></div><span class="pill">City</span></div>
+        <div style="padding:12px 14px; font-size:12px; color:var(--muted)">Pros: Familiar Indian portal speed. Weakness: Cramped inline Budget select, flat ungrouped rows, no recent search controls.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT B -->
+  <section id="concept-b" class="canvas">
+    <div class="canvas-header">
+      <div>
+        <div class="eyebrow">Concept B — International Premium Unified Search</div>
+        <h2>Minimal Single-Field Editorial Search</h2>
+      </div>
+      <span class="tag">Evaluated — Minimal Single Input</span>
+    </div>
+    <div class="split">
+      <div class="desktop-frame" style="background:#fff">
+        <div class="label-bar">Desktop Single Unified Search Field</div>
+        <div class="search-box" style="border-radius:18px; padding:20px">
+          <div class="search-row">
+            <div class="input-box" style="border-radius:999px; border-width:1.5px; height:54px; padding:0 18px">
+              <span>🔍 &nbsp; Gurugram</span>
+              <span style="font-size:12px; color:var(--slate-blue); font-weight:600">Buy ▾</span>
+            </div>
+            <button class="btn-primary" style="border-radius:999px; height:54px; padding:0 26px">Explore</button>
+          </div>
+          <div class="dropdown" style="margin-top:12px">
+            <div class="dd-group">Cities</div>
+            <div class="dd-row active">
+              <div><div class="dd-title">Gurugram</div><div class="dd-sub">Gurugram District, Haryana</div></div>
+              <span class="pill">City</span>
+            </div>
+            <div class="dd-group">Localities</div>
+            <div class="dd-row">
+              <div><div class="dd-title">DLF Phase 4</div><div class="dd-sub">Gurugram, Haryana</div></div>
+              <span class="pill">Locality</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-frame">
+        <div class="mob-hdr" style="background:#fff">
+          <span>✕</span>
+          <div class="mob-input" style="border-radius:999px"><span>Gurugram</span><span>🔍</span></div>
+        </div>
+        <div class="dd-group">Suggestions</div>
+        <div class="dd-row active"><div><div class="dd-title">Gurugram</div><div class="dd-sub">Haryana</div></div></div>
+        <div style="padding:12px 14px; font-size:12px; color:var(--muted)">Pros: High editorial calm. Weakness: Hides city scoping, multi-locality selection, and Indian BHK/Budget cues needed for high-intent buyers.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT C -->
+  <section id="concept-c" class="canvas" style="border: 2px solid var(--burgundy)">
+    <div class="canvas-header">
+      <div>
+        <div class="eyebrow">Concept C — Signature Property25 Intelligent Search</div>
+        <h2>Context-Aware Pan-India Search, Disambiguated Grouping &amp; Mobile Overlay</h2>
+      </div>
+      <span class="tag selected">★ Selected Production Architecture</span>
+    </div>
+    <div class="split">
+      <div class="desktop-frame">
+        <div class="label-bar">Desktop Omnibox &amp; Results Refinement (Burgundy Prime + Slate Blue + Ivory Creme)</div>
+        <div class="search-box">
+          <div class="tabs">
+            <div class="tab active">Buy</div>
+            <div class="tab">Rent</div>
+            <div class="tab">New Projects</div>
+            <div class="tab">Commercial</div>
+            <div class="tab">PG / Co-living</div>
+            <div class="tab">Plots / Land</div>
+          </div>
+          <div class="search-row">
+            <div class="select-box">📍 Noida ▾</div>
+            <div class="input-box">
+              <span>🔍 &nbsp; <strong style="color:var(--deep-slate)">Noida</strong></span>
+              <span style="font-size:11px; font-weight:700; color:var(--slate-blue); background:var(--ivory); padding:3px 8px; border-radius:6px">Esc to close</span>
+            </div>
+            <button class="btn-primary">Search Properties</button>
+          </div>
+          <div class="chip-strip">
+            <span class="loc-chip">Sector 150, Noida ✕</span>
+            <span class="loc-chip" style="background:var(--slate-blue-tint); color:var(--slate-blue); border-color:rgba(47,74,100,0.2)">Compatible filters preserved (3 BHK · ₹1 Cr–₹3 Cr)</span>
+          </div>
+          <div class="dropdown">
+            <div class="dd-meta">
+              <span>Searching in Noida &amp; Across India</span>
+              <span>↑↓ Navigate · Enter Select</span>
+            </div>
+            <div class="recent-box">
+              <div class="recent-head">
+                <span>⏱ Recent Searches (This Browser)</span>
+                <span style="color:var(--burgundy)">Clear Recent</span>
+              </div>
+              <div class="recent-item">
+                <span><strong>Buy · Noida</strong> — Sector 150 · 3 BHK</span>
+                <span style="color:var(--muted)">✕</span>
+              </div>
+            </div>
+            <div class="dd-group">Cities &amp; Search Regions</div>
+            <div class="dd-row active">
+              <div>
+                <div class="dd-title"><span class="hl">Noida</span></div>
+                <div class="dd-sub">Gautam Buddha Nagar District, Uttar Pradesh</div>
+              </div>
+              <span class="pill">City</span>
+            </div>
+            <div class="dd-row">
+              <div>
+                <div class="dd-title">Greater <span class="hl">Noida</span></div>
+                <div class="dd-sub">Gautam Buddha Nagar District, Uttar Pradesh</div>
+              </div>
+              <span class="pill">City</span>
+            </div>
+            <div class="dd-group">Localities &amp; Sectors</div>
+            <div class="dd-row">
+              <div>
+                <div class="dd-title">Sector 150</div>
+                <div class="dd-sub"><span class="hl">Noida</span>, Uttar Pradesh</div>
+              </div>
+              <span class="pill">Locality</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-frame">
+        <div class="mob-hdr">
+          <span style="font-weight:800; color:var(--deep-slate)">←</span>
+          <div class="mob-input">
+            <span>Noida</span>
+            <span style="color:var(--muted)">✕</span>
+          </div>
+        </div>
+        <div class="mob-tabs">
+          <span class="mob-tab active">Buy</span>
+          <span class="mob-tab">Rent</span>
+          <span class="mob-tab">Commercial</span>
+          <span class="mob-tab">Plots</span>
+        </div>
+        <div style="padding:8px 14px; border-bottom:1px solid var(--soft-gray); display:flex; gap:6px; flex-wrap:wrap">
+          <span class="loc-chip" style="font-size:11px">📍 Noida ✕</span>
+          <span class="loc-chip" style="font-size:11px">Sector 150 ✕</span>
+        </div>
+        <div class="dd-group">Cities &amp; Regions</div>
+        <div class="dd-row active">
+          <div><div class="dd-title"><span class="hl">Noida</span></div><div class="dd-sub">Gautam Buddha Nagar, UP</div></div>
+          <span class="pill">City</span>
+        </div>
+        <div class="dd-group">Localities &amp; Sectors</div>
+        <div class="dd-row">
+          <div><div class="dd-title">Sector 150</div><div class="dd-sub">Noida, Uttar Pradesh</div></div>
+          <span class="pill">Locality</span>
+        </div>
+        <div class="recent-box" style="border-bottom:none">
+          <div class="recent-head"><span>⏱ Recent Searches</span><span style="color:var(--burgundy)">Clear</span></div>
+          <div class="recent-item"><span>Buy · Gurugram · 4 BHK</span><span>✕</span></div>
+        </div>
+        <div class="mob-footer">
+          <button class="btn-primary" style="flex:1; height:44px">Search Properties</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

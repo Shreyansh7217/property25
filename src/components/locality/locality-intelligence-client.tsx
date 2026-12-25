@@ -26,6 +26,8 @@ import {
 } from "@/components/locality/locality-market-insights";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { startNavigationProgress } from "@/components/loading/navigation-progress";
+import { cn } from "@/lib/utils/cn";
 import type { LocalityIntelligenceDto } from "@/modules/locality/service";
 
 const LazyLocalityInteractiveMap = dynamic(
@@ -62,44 +64,86 @@ export function LocalityIntelligenceClient({
     city.name
   )}&locality=${encodeURIComponent(locality.name)}`;
 
-  const navSections = [
-    { id: "inventory-snapshot", label: "Inventory" },
-    { id: "locality-map", label: "Neighborhood Map" },
-    { id: "market-insights", label: "Sale Insights" },
-    { id: "rental-insights", label: "Rental Insights" },
-    { id: "connectivity", label: "Connectivity & POIs" },
-    ...(projects.length > 0 ? [{ id: "locality-projects", label: "New Projects" }] : []),
-    { id: "locality-listings", label: `Properties (${properties.length})` },
-    ...(nearbyLocalities.length > 0 ? [{ id: "nearby-localities", label: "Nearby & Compare" }] : []),
-  ];
+  const hasActiveInventory = market.inventory.totalActive > 0;
+  const navSections = React.useMemo(
+    () => [
+      ...(hasActiveInventory ? [{ id: "inventory-snapshot", label: "Inventory" }] : []),
+      { id: "locality-listings", label: `Properties (${properties.length})` },
+      { id: "locality-map", label: "Neighborhood Map" },
+      { id: "market-insights", label: "Sale Insights" },
+      { id: "rental-insights", label: "Rental Insights" },
+      { id: "connectivity", label: "Connectivity & POIs" },
+      ...(projects.length > 0 ? [{ id: "locality-projects", label: "New Projects" }] : []),
+      ...(nearbyLocalities.length > 0 ? [{ id: "nearby-localities", label: "Nearby & Compare" }] : []),
+    ],
+    [hasActiveInventory, properties.length, projects.length, nearbyLocalities.length]
+  );
+
+  const [activeSectionId, setActiveSectionId] = React.useState<string>(
+    navSections[0]?.id ?? "locality-listings"
+  );
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
+    const elements = navSections
+      .map((s) => document.getElementById(s.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSectionId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-140px 0px -60% 0px", threshold: [0.1, 0.3] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [navSections]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {/* Sticky Section Navigation */}
       <nav
         aria-label="Locality intelligence sections"
-        className="sticky top-[var(--public-header-offset,68px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+        className="sticky top-[var(--public-header-offset,64px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
       >
-        <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto py-2.5">
-          {navSections.map((sec) => (
-            <a
-              key={sec.id}
-              href={`#${sec.id}`}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-section hover:text-primary"
-            >
-              {sec.label}
-            </a>
-          ))}
+        <div className="no-scrollbar mx-auto flex max-w-[1360px] items-center gap-1 overflow-x-auto py-2">
+          {navSections.map((sec) => {
+            const isActive = activeSectionId === sec.id;
+            return (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                onClick={() => setActiveSectionId(sec.id)}
+                className={cn(
+                  "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  isActive
+                    ? "bg-primary-subtle text-primary"
+                    : "text-muted-foreground hover:bg-warm/70 hover:text-foreground"
+                )}
+              >
+                {sec.label}
+              </a>
+            );
+          })}
         </div>
       </nav>
 
-      {/* 1. Property Inventory Snapshot */}
-      <LocalityInventorySnapshot
-        localityName={locality.name}
-        cityName={city.name}
-        citySlug={city.slug}
-        inventory={market.inventory}
-      />
+      {/* 1. Property Inventory Snapshot (rendered only when active listings exist to avoid duplicate empty banners) */}
+      {hasActiveInventory ? (
+        <LocalityInventorySnapshot
+          localityName={locality.name}
+          cityName={city.name}
+          citySlug={city.slug}
+          inventory={market.inventory}
+        />
+      ) : null}
 
       {/* 2. Available Properties Early for Fast Discovery */}
       <section
@@ -109,9 +153,12 @@ export function LocalityIntelligenceClient({
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              Locality Inventory
+            </p>
             <h2
               id="locality-listings-heading"
-              className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+              className="mt-1 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
             >
               Available Properties in {locality.name}
             </h2>
@@ -121,7 +168,12 @@ export function LocalityIntelligenceClient({
           </div>
           {properties.length > 0 ? (
             <Button asChild variant="outline" size="sm" className="bg-surface">
-              <Link href={searchLocalityHref}>Open in Full Search →</Link>
+              <Link
+                href={searchLocalityHref}
+                onClick={() => startNavigationProgress(searchLocalityHref)}
+              >
+                Open in Full Search →
+              </Link>
             </Button>
           ) : null}
         </div>
@@ -132,10 +184,10 @@ export function LocalityIntelligenceClient({
           <DiscoveryEmptyState
             badge={`${locality.name}, ${city.name}`}
             title={`No published properties are currently available in ${locality.name}`}
-            description={`Explore nearby localities in ${city.name} or browse all active listings across ${city.name}.`}
+            description={`Only active, approved public listings in ${locality.name} are shown. Explore all active properties across ${city.name} or broaden your search.`}
             primaryHref={`/cities/${encodeURIComponent(city.slug)}`}
             primaryLabel={`Explore All of ${city.name}`}
-            secondaryHref="/properties"
+            secondaryHref="/search"
             secondaryLabel="Browse All Properties"
           />
         )}
@@ -351,8 +403,11 @@ export function LocalityIntelligenceClient({
             Ready to inspect available properties in {locality.name}?
           </h2>
         </div>
-        <Button asChild variant="accent" size="sm" className="w-fit gap-1.5 px-5 font-semibold">
-          <Link href={searchLocalityHref}>
+        <Button asChild variant="primary" size="sm" className="w-fit gap-1.5 px-5 font-semibold">
+          <Link
+            href={searchLocalityHref}
+            onClick={() => startNavigationProgress(searchLocalityHref)}
+          >
             <span>Open {locality.name} in Search</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

@@ -105,7 +105,7 @@ export function EditorialPageHero({
       ? "max-w-5xl"
       : containerWidth === "compact"
         ? "max-w-4xl"
-        : "max-w-[1440px]";
+        : "max-w-[1280px]";
 
   const isCentered = align === "center";
 
@@ -139,11 +139,11 @@ export function EditorialPageHero({
         >
           <div className={cn("min-w-0", isCentered ? "w-full" : "max-w-3xl")}>
             {badge ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-surface/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent shadow-subtle">
+              <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                 {badgeIcon ? (
                   badgeIcon
                 ) : (
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                 )}
                 <span>{badge}</span>
               </span>
@@ -256,8 +256,8 @@ export function EditorialFaqAccordion({
             className={cn(
               "overflow-hidden rounded-2xl border bg-surface transition-colors",
               isOpen
-                ? "border-accent/40 shadow-subtle"
-                : "border-border hover:border-primary/25"
+                ? "border-primary/35 shadow-subtle"
+                : "border-border hover:border-border-strong"
             )}
           >
             <h3 className="m-0">
@@ -273,18 +273,18 @@ export function EditorialFaqAccordion({
                   {item.category || item.featured ? (
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       {item.category ? (
-                        <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <span className="rounded-md bg-warm px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-blue-700">
                           {item.category}
                         </span>
                       ) : null}
                       {item.featured ? (
-                        <span className="rounded-full bg-accent-subtle px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                        <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
                           Common Question
                         </span>
                       ) : null}
                     </div>
                   ) : null}
-                  <span className="block font-display text-[15px] font-semibold leading-snug text-primary sm:text-base">
+                  <span className="block font-display text-[15px] font-bold leading-snug text-foreground sm:text-base">
                     {item.question}
                   </span>
                 </div>
@@ -293,7 +293,7 @@ export function EditorialFaqAccordion({
                   className={cn(
                     "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-200",
                     isOpen
-                      ? "rotate-180 border-accent/30 bg-accent-subtle text-accent"
+                      ? "rotate-180 border-primary/30 bg-primary-subtle text-primary"
                       : "border-border bg-surface-muted text-muted-foreground"
                   )}
                 >
@@ -373,10 +373,10 @@ export function ArticleTableOfContents({
           type="button"
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-primary"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-foreground"
         >
           <span className="inline-flex items-center gap-2">
-            <List className="h-4 w-4 text-accent" aria-hidden="true" />
+            <List className="h-4 w-4 text-primary" aria-hidden="true" />
             <span>
               {title} ({items.length})
             </span>
@@ -400,8 +400,8 @@ export function ArticleTableOfContents({
                     className={cn(
                       "flex items-start gap-2 rounded-lg px-2.5 py-1.5 transition-colors",
                       activeId === item.id
-                        ? "bg-accent-subtle font-semibold text-accent"
-                        : "text-muted-foreground hover:bg-surface-muted hover:text-primary"
+                        ? "bg-primary-subtle font-semibold text-primary"
+                        : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                     )}
                   >
                     <span className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
@@ -422,7 +422,7 @@ export function ArticleTableOfContents({
         className="hidden rounded-2xl border border-border bg-surface p-5 shadow-subtle lg:block"
       >
         <div className="flex items-center gap-2 border-b border-border pb-3">
-          <List className="h-4 w-4 text-accent" aria-hidden="true" />
+          <List className="h-4 w-4 text-primary" aria-hidden="true" />
           <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-foreground">
             {title}
           </h2>
@@ -438,14 +438,14 @@ export function ArticleTableOfContents({
                   className={cn(
                     "group flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors",
                     isActive
-                      ? "bg-accent-subtle font-semibold text-accent"
-                      : "text-muted-foreground hover:bg-surface-muted hover:text-primary"
+                      ? "bg-primary-subtle font-semibold text-primary"
+                      : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                   )}
                 >
                   <span
                     className={cn(
-                      "mt-0.5 shrink-0 text-[11px] font-semibold",
-                      isActive ? "text-accent" : "text-muted-foreground"
+                      "mt-0.5 shrink-0 font-mono text-[11px] font-semibold",
+                      isActive ? "text-primary" : "text-muted-foreground"
                     )}
                   >
                     {String(idx + 1).padStart(2, "0")}
@@ -502,8 +502,8 @@ export function EditorialCTASection({
           {eyebrow ? (
             <p
               className={cn(
-                "text-[11px] font-semibold uppercase tracking-[0.16em]",
-                isNavy ? "text-inverse-foreground/90" : "text-accent"
+                "text-[11px] font-bold uppercase tracking-[0.16em]",
+                isNavy ? "text-warm" : "text-primary"
               )}
             >
               {eyebrow}
@@ -532,12 +532,7 @@ export function EditorialCTASection({
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           <Link
             href={primaryAction.href}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              isNavy
-                ? "bg-accent text-white hover:bg-accent-hover"
-                : "bg-primary text-white hover:bg-primary-hover"
-            )}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-subtle transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>{primaryAction.label}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -598,16 +593,16 @@ export function ContactInfoCard({
         {safeEmail ? (
           <a
             href={`mailto:${safeEmail}`}
-            className="flex items-center gap-3 rounded-xl border border-border bg-section px-3.5 py-3 text-sm font-medium text-primary transition-colors hover:border-accent/40 hover:bg-accent-subtle/40"
+            className="flex items-center gap-3 rounded-xl border border-border bg-warm/50 px-3.5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary-subtle/40"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-subtle text-accent">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
               <Mail className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="min-w-0">
               <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Email Desk
               </span>
-              <span className="block truncate font-semibold text-primary">{safeEmail}</span>
+              <span className="block truncate font-semibold text-foreground">{safeEmail}</span>
             </span>
           </a>
         ) : null}
@@ -615,16 +610,16 @@ export function ContactInfoCard({
         {safePhone ? (
           <a
             href={`tel:${safePhone.replace(/\s+/g, "")}`}
-            className="flex items-center gap-3 rounded-xl border border-border bg-section px-3.5 py-3 text-sm font-medium text-primary transition-colors hover:border-accent/40 hover:bg-accent-subtle/40"
+            className="flex items-center gap-3 rounded-xl border border-border bg-warm/50 px-3.5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary-subtle/40"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-subtle text-accent">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-subtle text-primary">
               <Phone className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="min-w-0">
               <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Phone Support
               </span>
-              <span className="block truncate font-semibold text-primary">{safePhone}</span>
+              <span className="block truncate font-semibold text-foreground">{safePhone}</span>
             </span>
           </a>
         ) : null}
@@ -681,7 +676,7 @@ export function ContentEmptyState({
           {actionLabel && actionHref ? (
             <Link
               href={actionHref}
-              className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
             >
               <span>{actionLabel}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -749,7 +744,7 @@ export function ContentSkeleton({
   return (
     <div className="min-h-[60vh] bg-section" aria-busy="true" aria-label="Loading content">
       <div className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
           <div className="h-3.5 w-36 animate-pulse rounded bg-surface-muted" />
           <div className="mt-4 h-6 w-28 animate-pulse rounded-full bg-surface-muted" />
           <div className="mt-4 h-10 w-2/3 max-w-xl animate-pulse rounded-xl bg-surface-muted" />
@@ -757,7 +752,7 @@ export function ContentSkeleton({
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
         {variant === "article" ? (
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-8">

@@ -35,14 +35,17 @@ export function LocationDisplay({
   return (
     <div
       className={cn(
-        "inline-flex min-w-0 max-w-full gap-1.5 text-sm text-muted-foreground",
+        "inline-flex min-w-0 max-w-full gap-1.5 text-[13px] text-muted-foreground",
         compact ? "items-center" : "items-start",
         className
       )}
       {...props}
     >
       <MapPin
-        className={cn("h-3.5 w-3.5 shrink-0 text-accent", !compact && "mt-0.5")}
+        className={cn(
+          "h-3.5 w-3.5 shrink-0 text-slate-blue-700",
+          !compact && "mt-0.5"
+        )}
         aria-hidden="true"
       />
       <span className={compact ? "min-w-0 truncate" : "min-w-0 break-words"}>
@@ -52,4 +55,3 @@ export function LocationDisplay({
     </div>
   );
 }
-

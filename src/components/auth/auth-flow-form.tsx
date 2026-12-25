@@ -4,18 +4,29 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowRight,
   Briefcase,
   CheckCircle2,
   Eye,
-  EyeOff,
   Home,
   KeyRound,
+  MailCheck,
   ShieldCheck,
 } from "lucide-react";
+import { PasswordRequirementsChecklist } from "@/components/account/account-settings-primitives";
+import {
+  ContextualAuthPrompt,
+  type ContextualPromptInfo,
+} from "@/components/auth/auth-layout";
+import {
+  PasswordInputField,
+  PhoneNumberInput,
+} from "@/components/auth/auth-inputs";
+import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Field as FieldGroup, InputGroup, Label } from "@/components/ui/field";
+import { Field as FieldGroup, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -24,7 +35,11 @@ import {
 } from "@/lib/auth/firebase-client";
 
 type AuthMode =
-  "login" | "register" | "forgot-password" | "reset-password" | "verify-email";
+  | "login"
+  | "register"
+  | "forgot-password"
+  | "reset-password"
+  | "verify-email";
 type AccountType = "BUYER" | "TENANT" | "OWNER" | "BROKER" | "BUILDER";
 
 const accountChoices: Array<{
@@ -56,7 +71,6 @@ function Field({
   value,
   onChange,
   placeholder,
-  trailing,
 }: {
   label: string;
   name: string;
@@ -66,25 +80,12 @@ function Field({
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
-  trailing?: React.ReactNode;
 }) {
   const id = React.useId();
-  const input = (
-    <Input
-      id={id}
-      name={name}
-      type={type}
-      required={required}
-      autoComplete={autoComplete}
-      value={value}
-      onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-      placeholder={placeholder}
-    />
-  );
 
   return (
     <FieldGroup>
-      <Label htmlFor={id}>
+      <Label htmlFor={id} className="text-foreground">
         {label}
         {required ? (
           <span aria-hidden="true" className="text-destructive">
@@ -93,7 +94,17 @@ function Field({
           </span>
         ) : null}
       </Label>
-      {trailing ? <InputGroup trailing={trailing}>{input}</InputGroup> : input}
+      <Input
+        id={id}
+        name={name}
+        type={type}
+        required={required}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+        placeholder={placeholder}
+        className="h-12 text-[15px] text-foreground"
+      />
     </FieldGroup>
   );
 }
@@ -107,6 +118,9 @@ export function AuthFlowForm({
   publicLaunchMode = false,
   audience = "general",
   initialIntent,
+  contextualPrompt = null,
+  compact = false,
+  onSwitchMode,
 }: {
   mode: AuthMode;
   title: string;
@@ -116,6 +130,9 @@ export function AuthFlowForm({
   publicLaunchMode?: boolean;
   audience?: "general" | "broker";
   initialIntent?: "VIEWER" | "LISTER";
+  contextualPrompt?: ContextualPromptInfo | null;
+  compact?: boolean;
+  onSwitchMode?: (nextMode: "login" | "register") => void;
 }) {
   const router = useRouter();
   const [working, setWorking] = React.useState(false);
@@ -124,31 +141,74 @@ export function AuthFlowForm({
   const [deliveryNote, setDeliveryNote] = React.useState("");
   const [passwordVisible, setPasswordVisible] = React.useState(false);
   const [googleWorking, setGoogleWorking] = React.useState(false);
-  const [accountIntent, setAccountIntent] = React.useState<"VIEWER" | "LISTER" | "">(initialIntent ?? (audience === "broker" || initialAccountType === "BROKER" || initialAccountType === "OWNER" ? "LISTER" : initialAccountType === "BUYER" ? "VIEWER" : ""));
-  const effectiveRedirect = accountIntent === "VIEWER" && redirectTo.startsWith("/dashboard") ? "/properties" : audience === "broker" && accountIntent !== "LISTER" ? "/dashboard" : redirectTo;
-  const [accountType, setAccountType] = React.useState<AccountType | "">(
-    accountIntent === "VIEWER" ? "BUYER" : initialAccountType === "BROKER" || initialAccountType === "OWNER"
-      ? initialAccountType
-      : "",
+  const [emailInput, setEmailInput] = React.useState("");
+  const [accountIntent, setAccountIntent] = React.useState<
+    "VIEWER" | "LISTER" | ""
+  >(
+    initialIntent ??
+      (audience === "broker" ||
+      initialAccountType === "BROKER" ||
+      initialAccountType === "OWNER"
+        ? "LISTER"
+        : initialAccountType === "BUYER"
+          ? "VIEWER"
+          : "")
   );
-  const authLinkQuery = new URLSearchParams({...(accountIntent ? {intent:accountIntent.toLowerCase()} : {}),...(accountType ? {accountType} : {}),redirectTo:effectiveRedirect}).toString();
+
+  const effectiveRedirect =
+    accountIntent === "VIEWER" && redirectTo.startsWith("/dashboard")
+      ? "/properties"
+      : audience === "broker" && accountIntent !== "LISTER"
+        ? "/dashboard"
+        : redirectTo;
+
+  const [accountType, setAccountType] = React.useState<AccountType | "">(
+    accountIntent === "VIEWER"
+      ? "BUYER"
+      : initialAccountType === "BROKER" || initialAccountType === "OWNER"
+        ? initialAccountType
+        : ""
+  );
+
+  const authLinkQuery = new URLSearchParams({
+    ...(accountIntent ? { intent: accountIntent.toLowerCase() } : {}),
+    ...(accountType ? { accountType } : {}),
+    redirectTo: effectiveRedirect,
+  }).toString();
+
   const [viewerPhone, setViewerPhone] = React.useState("");
   const [token, setToken] = React.useState("");
+  const [passwordDraft, setPasswordDraft] = React.useState("");
+  const [confirmPasswordDraft, setConfirmPasswordDraft] = React.useState("");
+  const [recoverySubmitted, setRecoverySubmitted] = React.useState(false);
+  const [resetCompleted, setResetCompleted] = React.useState(false);
+  const [tokenExpiredError, setTokenExpiredError] = React.useState(false);
   const [termsAccepted, setTermsAccepted] = React.useState(false);
   const googleEnabled = isFirebaseGoogleConfigured();
 
   async function handleGoogleSignIn() {
+    if (working || googleWorking) return;
     setError("");
     setMessage("");
     setDeliveryNote("");
     setGoogleWorking(true);
     try {
-      if (!publicLaunchMode && !accountIntent) throw new Error("Choose Property Viewer or Property Lister first.");
-      if (mode === "register" && !accountType)
-        throw new Error("Choose Broker or Self Owner under Property Lister first.");
-      if (mode === "register" && !termsAccepted)
+      if (!publicLaunchMode && !accountIntent) {
+        throw new Error("Choose Property Viewer or Property Lister first.");
+      }
+      if (mode === "register" && !accountType) {
+        throw new Error(
+          "Choose Broker or Self Owner under Property Lister first."
+        );
+      }
+      if (mode === "register" && !termsAccepted) {
         throw new Error("Accept the account terms to continue with Google.");
-      if (accountIntent === "VIEWER" && !viewerPhone.trim()) throw new Error("Add your mobile number before continuing with Google.");
+      }
+      if (accountIntent === "VIEWER" && !viewerPhone.trim()) {
+        throw new Error(
+          "Add your mobile number before continuing with Google."
+        );
+      }
       const { idToken } = await signInWithFirebaseGooglePopup();
       const response = await fetch("/api/auth/firebase-google", {
         method: "POST",
@@ -172,28 +232,31 @@ export function AuthFlowForm({
       if (!response.ok) {
         if (
           ["ACCOUNT_TYPE_REQUIRED", "TERMS_REQUIRED"].includes(
-            result.error ?? "",
+            result.error ?? ""
           )
         ) {
-          router.push(
-            `/register?${authLinkQuery}`,
-          );
+          if (onSwitchMode) {
+            onSwitchMode("register");
+          } else {
+            router.push(`/register?${authLinkQuery}`);
+          }
           return;
         }
         throw new Error(
-          result.message || "Google sign-in could not be completed.",
+          result.message || "Google sign-in could not be completed."
         );
       }
-      window.location.assign(
+      const target =
         typeof result.redirectTo === "string"
           ? result.redirectTo
-          : "/dashboard",
-      );
+          : "/dashboard";
+      startNavigationProgress(target);
+      window.location.assign(target);
     } catch (reason) {
       setError(
         reason instanceof Error
           ? reason.message
-          : "Google sign-in could not be completed.",
+          : "Google sign-in could not be completed."
       );
     } finally {
       setGoogleWorking(false);
@@ -205,32 +268,43 @@ export function AuthFlowForm({
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const value = fragment.get("token") ?? "";
     if (value) setToken(value);
-    if (window.location.hash)
+    if (window.location.hash) {
       window.history.replaceState(
         null,
         "",
-        `${window.location.pathname}${window.location.search}`,
+        `${window.location.pathname}${window.location.search}`
       );
+    }
   }, [mode]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (working || googleWorking) return;
     setError("");
     setMessage("");
     setDeliveryNote("");
+    setTokenExpiredError(false);
     setWorking(true);
     const form = new FormData(event.currentTarget);
     const value = (key: string) => String(form.get(key) ?? "").trim();
     let endpoint = "";
     let body: Record<string, unknown> = {};
-    if (!publicLaunchMode && (mode === "login" || mode === "register") && !accountIntent) {
-      setError("Choose Property Viewer or Property Lister to continue.");setWorking(false);return;
+
+    if (
+      !publicLaunchMode &&
+      (mode === "login" || mode === "register") &&
+      !accountIntent
+    ) {
+      setError("Choose Property Viewer or Property Lister to continue.");
+      setWorking(false);
+      return;
     }
     if (mode === "register" && !accountType) {
       setError("Choose Broker or Self Owner to continue.");
       setWorking(false);
       return;
     }
+
     if (mode === "login") {
       endpoint = "/api/auth/login";
       body = {
@@ -284,6 +358,7 @@ export function AuthFlowForm({
       endpoint = "/api/auth/resend-verification";
       body = { email: value("email") };
     }
+
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -299,21 +374,31 @@ export function AuthFlowForm({
         requiresLogin?: boolean;
         redirectTo?: string;
       };
-      if (!response.ok)
+      if (!response.ok) {
+        if (
+          mode === "reset-password" &&
+          /expired|invalid|token|used/i.test(
+            `${result.error ?? ""} ${result.message ?? ""}`
+          )
+        ) {
+          setTokenExpiredError(true);
+        }
         throw new Error(
-          result.message || "We could not complete this request.",
+          result.message || "We could not complete this request."
         );
+      }
       if (mode === "login") {
-        window.location.assign(
+        const target =
           typeof result.redirectTo === "string"
             ? result.redirectTo
-            : "/dashboard",
-        );
+            : "/dashboard";
+        startNavigationProgress(target);
+        window.location.assign(target);
         return;
       }
       if (mode === "register") {
         setMessage(
-          "Your account has been created and is waiting for email verification.",
+          "Your account has been created and is waiting for email verification."
         );
         setDeliveryNote(
           result.deliveryStatus === "sent"
@@ -322,48 +407,51 @@ export function AuthFlowForm({
               ? "Development email captured locally. Open the local mail inbox to verify the address."
               : result.deliveryAvailable
                 ? "The verification message could not be delivered. Request a new link after checking the email settings."
-                : "Email delivery is not configured. The account exists, but it cannot be verified until email delivery is enabled.",
+                : "Email delivery is not configured. The account exists, but it cannot be verified until email delivery is enabled."
         );
       } else if (mode === "forgot-password") {
+        setRecoverySubmitted(true);
         setMessage(
           result.message ??
-            "If an eligible account exists, reset instructions will be sent.",
+            "If an eligible account exists, reset instructions will be sent."
         );
         setDeliveryNote(
           result.deliveryAvailable
-            ? "Check your inbox if the account is eligible."
-            : "Email delivery is not configured, so no reset email was sent.",
+            ? "Check your inbox (and spam folder) if an eligible account exists."
+            : "Email delivery is not configured, so no reset email was sent."
         );
       } else if (mode === "reset-password") {
+        setResetCompleted(true);
         setMessage(
-          "Your password has been changed. Sign in with the new password.",
+          "Your password has been updated and previous sessions have been signed out. Sign in with your new password."
         );
-        window.setTimeout(() => router.push("/login"), 1000);
+        window.setTimeout(() => router.push("/login"), 1400);
       } else if (token) {
         setMessage(
           result.requiresLogin
             ? "Email confirmed. Sign in again to continue."
-            : "Your email is verified. You can now sign in.",
+            : "Your email is verified. You can now sign in."
         );
-        window.location.assign(
-          `/login?redirectTo=${encodeURIComponent(result.redirectTo ?? redirectTo)}`,
-        );
+        const loginTarget = `/login?redirectTo=${encodeURIComponent(result.redirectTo ?? redirectTo)}`;
+        startNavigationProgress(loginTarget);
+        window.location.assign(loginTarget);
       } else {
+        setRecoverySubmitted(true);
         setMessage(
           result.message ??
-            "If the account needs verification, a new link will be sent when delivery is available.",
+            "If the account needs verification, a new link will be sent when delivery is available."
         );
         setDeliveryNote(
           result.deliveryAvailable
-            ? "Check your inbox if the account needs verification."
-            : "Email delivery is not configured, so no verification email was sent.",
+            ? "Check your inbox (and spam folder) if the account needs verification."
+            : "Email delivery is not configured, so no verification email was sent."
         );
       }
     } catch (reason) {
       setError(
         reason instanceof Error
           ? reason.message
-          : "We could not complete this request.",
+          : "We could not complete this request."
       );
     } finally {
       setWorking(false);
@@ -373,108 +461,303 @@ export function AuthFlowForm({
   const register = mode === "register";
   const hasPassword =
     mode === "login" || mode === "register" || mode === "reset-password";
+  const HeadingTag = compact ? "h2" : "h1";
 
   return (
-    <div className="mx-auto w-full max-w-xl">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-subtle">
-          <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            {publicLaunchMode
-              ? "property25 Super Admin Console"
-              : "property25 account"}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {publicLaunchMode
-              ? "Authorized platform governance & CMS operations"
-              : "Secure access for your property journey"}
-          </p>
-        </div>
-      </div>
-      <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        {title}
-      </h1>
-      <p className="mt-2.5 max-w-lg text-sm leading-6 text-muted-foreground">
-        {summary}
-      </p>
+    <div className="w-full">
+      <ContextualAuthPrompt prompt={contextualPrompt} />
 
-      <form onSubmit={submit} className="mt-7 space-y-4">
-        {!publicLaunchMode && (mode === "login" || register) && <div className="space-y-3">
-          <p className="text-sm font-medium">Are you here to view or list properties?</p>
-          <div className="grid grid-cols-2 gap-3" role="group" aria-label="Choose Property Viewer or Property Lister">
-            {([
-              {value:"VIEWER",label:"Property Viewer",description:"Browse properties, photos and locations",icon:Eye},
-              {value:"LISTER",label:"Property Lister",description:"Post properties as a Broker or Self Owner",icon:Home},
-            ] as const).map(choice => <button key={choice.value} type="button" aria-pressed={accountIntent === choice.value}
-              onClick={() => {setAccountIntent(choice.value);setAccountType(choice.value === "VIEWER" ? "BUYER" : accountType === "BROKER" || accountType === "OWNER" ? accountType : "");setError("");setMessage("");}}
-              className={cn("min-w-0 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",accountIntent === choice.value ? "border-accent bg-accent-subtle/70 shadow-subtle" : "border-border hover:bg-surface-muted")}>
-              <choice.icon aria-hidden="true" className="mb-2 h-5 w-5 text-accent"/>
-              <span className="block text-sm font-semibold">{choice.label}</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">{choice.description}</span>
-            </button>)}
+      <div className="space-y-1.5">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>
+            {publicLaunchMode
+              ? "Super Admin Console"
+              : audience === "broker"
+                ? "Broker Partner Access"
+                : mode === "forgot-password" || mode === "reset-password"
+                  ? "Account Recovery"
+                  : mode === "verify-email"
+                    ? "Email Verification"
+                    : "Property25 Account"}
+          </span>
+        </span>
+        <HeadingTag className="font-display text-[26px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
+          {title}
+        </HeadingTag>
+        <p className="text-sm leading-6 text-ink-slate">{summary}</p>
+      </div>
+
+      {recoverySubmitted &&
+      (mode === "forgot-password" || (mode === "verify-email" && !token)) ? (
+        <div
+          role="status"
+          className="mt-6 space-y-4 rounded-2xl border border-border bg-warm/60 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-subtle text-primary">
+              <MailCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <h2 className="font-display text-base font-bold text-foreground">
+                {mode === "forgot-password"
+                  ? "Check your email for reset instructions"
+                  : "Verification request received"}
+              </h2>
+              <p className="text-sm leading-6 text-foreground">{message}</p>
+              {deliveryNote ? (
+                <p className="text-xs leading-5 text-muted-foreground">
+                  {deliveryNote}
+                </p>
+              ) : null}
+            </div>
           </div>
-          {accountIntent && <p className="text-xs leading-5 text-muted-foreground">{accountIntent === "VIEWER" ? "Sign in to view properties directly. No dashboard or listing details—just your account and mobile number." : register ? "Choose Broker to list client properties, or Self Owner to list your own property." : "Sign in with your existing Broker or Self Owner account to open your listing dashboard."}</p>}
-        </div>}
-        {register && accountIntent === "LISTER" && (<>            <div className="space-y-2">
-              <span className="block text-sm font-medium text-foreground">
-                What type of property lister are you?
-              </span>
-              <div
-                role="radiogroup"
-                aria-label="Account type"
-                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Button asChild variant="primary" size="default">
+              <Link href="/login">Return to sign in</Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              onClick={() => {
+                setRecoverySubmitted(false);
+                setMessage("");
+                setDeliveryNote("");
+              }}
+            >
+              Try another email
+            </Button>
+            {deliveryNote.startsWith("Development email captured") ? (
+              <Link
+                href="/dev-mail"
+                className="text-xs font-semibold text-primary underline underline-offset-4"
               >
-                {accountChoices.map((choice) => {
-                  const Icon = choice.icon;
-                  const selected = accountType === choice.value;
-                  return (
-                    <button
-                      key={choice.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setAccountType(choice.value)}
-                      className={cn(
-                        "flex items-start gap-3 rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        selected
-                          ? "border-accent bg-accent-subtle/70 shadow-subtle"
-                          : "border-border bg-surface hover:border-slate-300 hover:bg-surface-muted/50",
-                      )}
-                    >
-                      <div
+                Open local email inbox
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : resetCompleted && mode === "reset-password" ? (
+        <div
+          role="status"
+          className="mt-6 space-y-4 rounded-2xl border border-success/30 bg-success/10 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <CheckCircle2
+              className="mt-0.5 h-5 w-5 shrink-0 text-success"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <h2 className="font-display text-base font-bold text-foreground">
+                Password updated
+              </h2>
+              <p className="text-sm leading-6 text-foreground">{message}</p>
+            </div>
+          </div>
+          <Button asChild variant="primary" size="default">
+            <Link href="/login">Sign in with new password</Link>
+          </Button>
+        </div>
+      ) : mode === "reset-password" && (!token || tokenExpiredError) ? (
+        <div
+          role="alert"
+          className="mt-6 space-y-4 rounded-2xl border border-warning/35 bg-warm/70 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-warning/30 bg-warning/10 text-warning">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <h2 className="font-display text-base font-bold text-foreground">
+                {tokenExpiredError
+                  ? "This reset link is no longer valid"
+                  : "Reset link is missing or incomplete"}
+              </h2>
+              <p className="text-sm leading-6 text-muted-foreground">
+                {error ||
+                  "Open the full password reset link from your email, or request a fresh one-time link below."}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Button asChild variant="primary" size="default">
+              <Link href="/forgot-password">Request a new reset link</Link>
+            </Button>
+            <Button asChild variant="outline" size="default">
+              <Link href="/login">Return to sign in</Link>
+            </Button>
+            <Link
+              href="/contact"
+              className="text-xs font-semibold text-slate-blue-700 underline-offset-4 hover:text-primary hover:underline"
+            >
+              Contact support
+            </Link>
+          </div>
+        </div>
+      ) : (
+      <form onSubmit={submit} className="mt-5 space-y-4">
+        {!publicLaunchMode && (mode === "login" || register) && (
+          <div className="space-y-2.5">
+            <p className="text-sm font-semibold text-foreground">
+              Are you here to view or list properties?
+            </p>
+            <div
+              className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2"
+              role="group"
+              aria-label="Choose Property Viewer or Property Lister"
+            >
+              {(
+                [
+                  {
+                    value: "VIEWER",
+                    label: "Property Viewer",
+                    description: "Browse properties, photos and locations",
+                    icon: Eye,
+                  },
+                  {
+                    value: "LISTER",
+                    label: "Property Lister",
+                    description: "Post properties as a Broker or Self Owner",
+                    icon: Home,
+                  },
+                ] as const
+              ).map((choice) => {
+                const selected = accountIntent === choice.value;
+                return (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setAccountIntent(choice.value);
+                      setAccountType(
+                        choice.value === "VIEWER"
+                          ? "BUYER"
+                          : accountType === "BROKER" || accountType === "OWNER"
+                            ? accountType
+                            : ""
+                      );
+                      setError("");
+                      setMessage("");
+                    }}
+                    className={cn(
+                      "group relative min-w-0 rounded-xl border p-3.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                      selected
+                        ? "border-primary bg-primary-subtle/75 shadow-subtle ring-1 ring-primary/20"
+                        : "border-border bg-surface hover:border-border-strong hover:bg-warm/50"
+                    )}
+                  >
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span
                         className={cn(
-                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                          "flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
                           selected
-                            ? "border-accent/30 bg-accent text-accent-foreground"
-                            : "border-border bg-surface-muted text-muted-foreground",
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-warm/80 text-slate-blue-700 group-hover:text-primary"
                         )}
                       >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-sm font-semibold text-foreground">
-                            {choice.label}
-                          </span>
-                          {selected ? (
-                            <CheckCircle2
-                              className="h-4 w-4 shrink-0 text-accent"
-                              aria-hidden="true"
-                            />
-                          ) : null}
-                        </div>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {choice.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                        <choice.icon aria-hidden="true" className="h-4 w-4" />
+                      </span>
+                      {selected ? (
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 rounded-full border border-border-strong bg-surface"
+                        />
+                      )}
+                    </div>
+                    <span className="block text-sm font-semibold text-foreground">
+                      {choice.label}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
+                      {choice.description}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-</>)}
+            {accountIntent ? (
+              <p className="rounded-lg border border-border/80 bg-warm/60 px-3 py-2 text-xs leading-5 text-ink-slate">
+                {accountIntent === "VIEWER"
+                  ? "Sign in to view properties directly. No dashboard or listing details—just your account and mobile number."
+                  : register
+                    ? "Choose Broker to list client properties, or Self Owner to list your own property."
+                    : "Sign in with your existing Broker or Self Owner account to open your listing dashboard."}
+              </p>
+            ) : null}
+          </div>
+        )}
+
+        {register && accountIntent === "LISTER" && (
+          <div className="space-y-2">
+            <span className="block text-sm font-semibold text-foreground">
+              What type of property lister are you?
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Account type"
+              className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+            >
+              {accountChoices.map((choice) => {
+                const Icon = choice.icon;
+                const selected = accountType === choice.value;
+                return (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setAccountType(choice.value)}
+                    className={cn(
+                      "flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                      selected
+                        ? "border-primary bg-primary-subtle/75 shadow-subtle ring-1 ring-primary/20"
+                        : "border-border bg-surface hover:border-border-strong hover:bg-warm/50"
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
+                        selected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-warm/80 text-slate-blue-700"
+                      )}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-sm font-semibold text-foreground">
+                          {choice.label}
+                        </span>
+                        {selected ? (
+                          <CheckCircle2
+                            className="h-4 w-4 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0 rounded-full border border-border-strong bg-surface"
+                          />
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {choice.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {register && (
           <>
@@ -483,19 +766,22 @@ export function AuthFlowForm({
               name="fullName"
               required
               autoComplete="name"
+              placeholder="Aarav Sharma"
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <Field
                 label="Email address"
                 name="email"
                 type="email"
                 required
                 autoComplete="email"
+                placeholder="you@example.com"
+                value={emailInput}
+                onChange={setEmailInput}
               />
-              <Field
+              <PhoneNumberInput
                 label="Mobile number"
                 name="phone"
-                type="tel"
                 required
                 autoComplete="tel"
                 placeholder="+91 98765 43210"
@@ -503,6 +789,7 @@ export function AuthFlowForm({
                 onChange={setViewerPhone}
               />
             </div>
+
             {(accountType === "OWNER" ||
               accountType === "BUYER" ||
               accountType === "TENANT") && (
@@ -510,67 +797,98 @@ export function AuthFlowForm({
                 label="Preferred city (optional)"
                 name="preferredCity"
                 autoComplete="address-level2"
+                placeholder="e.g., Bengaluru, Gurugram, Pune"
               />
             )}
+
             {accountType === "BROKER" && (
-              <div className="grid gap-4 rounded-xl border border-border bg-surface-muted/40 p-4 sm:grid-cols-2">
-                <Field label="Agency name" name="agencyName" />
-                <Field label="Work city" name="brokerCity" required />
-                <Field
-                  label="Business email (optional)"
-                  name="businessEmail"
-                  type="email"
-                />
-                <Field
-                  label="Business phone (optional)"
-                  name="businessPhone"
-                  type="tel"
-                />
-                <Field
-                  label="RERA registration number (optional)"
-                  name="reraRegistrationNo"
-                />
+              <div className="space-y-3 rounded-xl border border-border bg-warm/50 p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+                  Broker Business Details
+                </p>
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <Field label="Agency name" name="agencyName" placeholder="Optional for independent brokers" />
+                  <Field label="Work city" name="brokerCity" required placeholder="e.g., Mumbai" />
+                  <Field
+                    label="Business email (optional)"
+                    name="businessEmail"
+                    type="email"
+                  />
+                  <Field
+                    label="Business phone (optional)"
+                    name="businessPhone"
+                    type="tel"
+                  />
+                  <div className="sm:col-span-2">
+                    <Field
+                      label="RERA registration number (optional)"
+                      name="reraRegistrationNo"
+                      placeholder="e.g., A51900012345"
+                    />
+                  </div>
+                </div>
               </div>
             )}
+
             {accountType === "BUILDER" && (
-              <div className="grid gap-4 rounded-xl border border-border bg-surface-muted/40 p-4 sm:grid-cols-2">
-                <Field label="Company name" name="companyName" required />
-                <Field
-                  label="Authorized representative"
-                  name="authorizedRepresentative"
-                  required
-                />
-                <Field
-                  label="Company email"
-                  name="businessEmail"
-                  type="email"
-                  required
-                />
-                <Field
-                  label="Business phone"
-                  name="businessPhone"
-                  type="tel"
-                  required
-                />
-                <Field
-                  label="Registered business name"
-                  name="registeredBusinessName"
-                  required
-                />
-                <Field
-                  label="Operating cities (comma separated)"
-                  name="operatingCities"
-                  required
-                />
-                <Field
-                  label="RERA registration number (optional)"
-                  name="reraRegistrationNo"
-                />
+              <div className="space-y-3 rounded-xl border border-border bg-warm/50 p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+                  Developer Organization Details
+                </p>
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <Field label="Company name" name="companyName" required />
+                  <Field
+                    label="Authorized representative"
+                    name="authorizedRepresentative"
+                    required
+                  />
+                  <Field
+                    label="Company email"
+                    name="businessEmail"
+                    type="email"
+                    required
+                  />
+                  <Field
+                    label="Business phone"
+                    name="businessPhone"
+                    type="tel"
+                    required
+                  />
+                  <Field
+                    label="Registered business name"
+                    name="registeredBusinessName"
+                    required
+                  />
+                  <Field
+                    label="Operating cities (comma separated)"
+                    name="operatingCities"
+                    required
+                  />
+                  <div className="sm:col-span-2">
+                    <Field
+                      label="RERA registration number (optional)"
+                      name="reraRegistrationNo"
+                    />
+                  </div>
+                </div>
               </div>
             )}
           </>
         )}
-        {mode === "login" && accountIntent === "VIEWER" && <div className="space-y-2"><Field label="Mobile number" name="phone" type="tel" required autoComplete="tel" value={viewerPhone} onChange={setViewerPhone} placeholder="+91 98765 43210"/><p className="text-xs text-muted-foreground">Required for email and Google sign-in. No mobile OTP is required for Property Viewers.</p></div>}
+
+        {mode === "login" && accountIntent === "VIEWER" && (
+          <PhoneNumberInput
+            label="Mobile number"
+            name="phone"
+            required
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            value={viewerPhone}
+            onChange={setViewerPhone}
+            helperText="Required for email and Google sign-in. No mobile OTP is required for Property Viewers."
+          />
+        )}
+
         {(mode === "login" || mode === "forgot-password") && (
           <Field
             label="Email address"
@@ -578,114 +896,161 @@ export function AuthFlowForm({
             type="email"
             required
             autoComplete="email"
+            placeholder="you@example.com"
+            value={emailInput}
+            onChange={setEmailInput}
           />
         )}
+
         {mode === "reset-password" && !token && (
-          <p className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
+          <Alert tone="warning">
             The reset link is missing or invalid. Open the full link from your
             email again.
-          </p>
+          </Alert>
         )}
+
         {mode === "verify-email" && !token && (
           <>
-            <p className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
-              Paste the email address you registered with and we’ll request a
+            <Alert tone="warning">
+              Enter the email address you registered with and we’ll request a
               fresh verification link.
-            </p>
+            </Alert>
             <Field
               label="Email address"
               name="email"
               type="email"
               required
               autoComplete="email"
+              placeholder="you@example.com"
+              value={emailInput}
+              onChange={setEmailInput}
             />
           </>
         )}
+
         {hasPassword && (
-          <div className="space-y-3">
-              <Field
-                label="Password"
-                name="password"
-                type={passwordVisible ? "text" : "password"}
-                required
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                trailing={
-                  <Button
-                    type="button"
-                    variant="icon"
-                    className="size-9"
-                    aria-label={passwordVisible ? "Hide password" : "Show password"}
-                    onClick={() => setPasswordVisible(!passwordVisible)}
-                  >
-                    {passwordVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-                  </Button>
-                }
-              />
+          <div className="space-y-3.5">
+            <PasswordInputField
+              label={mode === "reset-password" ? "New password" : "Password"}
+              name="password"
+              required
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              visible={passwordVisible}
+              onToggleVisible={() => setPasswordVisible((prev) => !prev)}
+              showMinLengthCue={register || mode === "reset-password"}
+              value={passwordDraft}
+              onChange={setPasswordDraft}
+              placeholder={
+                mode === "login" ? "Enter your password" : "At least 12 characters"
+              }
+            />
             {(register || mode === "reset-password") && (
               <>
-                <p className="-mt-1 text-xs text-muted-foreground">
-                  Use at least 12 characters. A longer passphrase is easier to
-                  remember.
-                </p>
-                <Field
+                <PasswordInputField
                   label="Confirm password"
                   name="confirmPassword"
-                  type={passwordVisible ? "text" : "password"}
                   required
                   autoComplete="new-password"
+                  visible={passwordVisible}
+                  onToggleVisible={() => setPasswordVisible((prev) => !prev)}
+                  value={confirmPasswordDraft}
+                  onChange={setConfirmPasswordDraft}
+                  placeholder="Re-enter your password"
+                />
+                <PasswordRequirementsChecklist
+                  password={passwordDraft}
+                  confirmPassword={confirmPasswordDraft}
                 />
               </>
             )}
           </div>
         )}
+
         {mode === "login" && (
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <input
-              name="rememberMe"
-              type="checkbox"
-              className="h-4 w-4 rounded border-input accent-accent"
-            />{" "}
-            Keep me signed in on this device
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-slate">
+              <input
+                name="rememberMe"
+                type="checkbox"
+                className="h-4 w-4 rounded border-input accent-primary"
+              />
+              <span>Keep me signed in on this device</span>
+            </label>
+            {!publicLaunchMode ? (
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            ) : null}
+          </div>
         )}
+
         {register && (
-          <label className="flex items-start gap-2 text-sm leading-5 text-muted-foreground">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-warm/50 p-3 text-xs leading-5 text-ink-slate">
             <input
               name="termsAccepted"
               type="checkbox"
               checked={termsAccepted}
               onChange={(e) => setTermsAccepted(e.target.checked)}
               required
-              className="mt-0.5 h-4 w-4 rounded border-input accent-accent"
+              className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
             />
             <span>
-              I agree to the Terms of Use and acknowledge the Privacy Policy.
+              I agree to the{" "}
+              <Link
+                href="/terms-and-conditions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Terms of Use
+              </Link>{" "}
+              and acknowledge the{" "}
+              <Link
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Privacy Policy
+              </Link>
+              .
             </span>
           </label>
         )}
+
         {error && <Alert tone="error">{error}</Alert>}
         {message && <Alert tone="success">{message}</Alert>}
+
         {register && (
           <p className="text-xs leading-5 text-muted-foreground">
             We use your account and property activity to help you discover
-            properties and respond to enquiries. A mobile number is required
-            for Viewers to access photos and exact locations; no mobile OTP is required. It does not grant marketing consent
-            or share your contact details with advertisers.{" "}
-            <Link href="/privacy-policy" className="underline">
+            properties and respond to enquiries. A mobile number is required for
+            Viewers to access photos and exact locations; no mobile OTP is
+            required. It does not grant marketing consent or share your contact
+            details with advertisers.{" "}
+            <Link
+              href="/privacy-policy"
+              className="font-medium text-slate-blue-700 underline underline-offset-2 hover:text-primary"
+            >
               Privacy policy
             </Link>
           </p>
         )}
+
         {deliveryNote && (
-          <p className="rounded-xl border border-border bg-surface-muted/60 px-4 py-3 text-sm text-muted-foreground">
-            {deliveryNote}
+          <div
+            role="status"
+            className="rounded-xl border border-border bg-warm/70 px-4 py-3 text-sm text-ink-slate"
+          >
+            <p>{deliveryNote}</p>
             {deliveryNote.startsWith("Development email captured") ? (
               <span className="mt-2 block">
                 <Link
                   href="/dev-mail"
-                  className="font-semibold text-accent underline"
+                  className="font-semibold text-primary underline underline-offset-4"
                 >
                   Open local email inbox
                 </Link>
@@ -695,14 +1060,15 @@ export function AuthFlowForm({
               <span className="mt-2 block">
                 <Link
                   href="/verify-email"
-                  className="font-semibold text-accent underline"
+                  className="font-semibold text-primary underline underline-offset-4"
                 >
                   Request a new verification link
                 </Link>
               </span>
             ) : null}
-          </p>
+          </div>
         )}
+
         <Button
           type="submit"
           variant="primary"
@@ -712,22 +1078,24 @@ export function AuthFlowForm({
           loadingText="Please wait…"
           disabled={googleWorking || (mode === "reset-password" && !token)}
           trailingIcon={!working && <ArrowRight />}
+          className="h-12 text-[15px]"
         >
           {mode === "login"
-              ? "Sign in securely"
-              : mode === "register"
-                ? "Create account"
-                : mode === "forgot-password"
-                  ? "Send reset instructions"
-                  : mode === "reset-password"
-                    ? "Set new password"
-                    : token
-                      ? "Verify email address"
-                      : "Send a new verification link"}
+            ? "Sign in securely"
+            : mode === "register"
+              ? "Create account"
+              : mode === "forgot-password"
+                ? "Send reset instructions"
+                : mode === "reset-password"
+                  ? "Set new password"
+                  : token
+                    ? "Verify email address"
+                    : "Send a new verification link"}
         </Button>
+
         {(mode === "login" || mode === "register") && (
-          <div className="space-y-3 pt-1">
-            <div className="relative flex items-center py-1">
+          <div className="space-y-3 pt-0.5">
+            <div className="relative flex items-center py-0.5">
               <div className="flex-grow border-t border-border" />
               <span className="mx-3 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Or continue with
@@ -743,7 +1111,7 @@ export function AuthFlowForm({
                   ? "Sign in with Google via Firebase"
                   : "Add NEXT_PUBLIC_FIREBASE_* keys in .env to enable Google Sign-In"
               }
-              className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-foreground shadow-subtle transition hover:bg-section disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-surface px-5 text-sm font-semibold text-foreground shadow-subtle transition-colors hover:border-border-strong hover:bg-warm/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <svg
                 className="h-4 w-4 shrink-0"
@@ -777,30 +1145,27 @@ export function AuthFlowForm({
             </button>
           </div>
         )}
+
         {mode === "login" && !publicLaunchMode && (
-          <div className="flex flex-wrap justify-between gap-2 text-sm">
-            <Link
-              href="/forgot-password"
-              className="font-medium text-accent hover:underline"
-            >
-              Forgot password?
-            </Link>
+          <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
             <Link
               href="/verify-email"
-              className="font-medium text-muted-foreground hover:text-foreground"
+              className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               Need a new verification link?
             </Link>
           </div>
         )}
       </form>
-      <div className="mt-7 border-t border-border pt-5 text-sm text-muted-foreground">
+      )}
+
+      <div className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
         {publicLaunchMode ? (
           <p className="text-xs text-muted-foreground">
             Looking to browse properties or submit a listing enquiry?{" "}
             <Link
               href="/"
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
             >
               Return to Public Marketplace
             </Link>
@@ -809,40 +1174,65 @@ export function AuthFlowForm({
           "login" ? (
           <p>
             New to property25?{" "}
-            <Link
-              href={`/register?${authLinkQuery}`}
-              className="font-semibold text-accent hover:underline"
-            >
-              Create an account
-            </Link>
+            {onSwitchMode ? (
+              <button
+                type="button"
+                onClick={() => onSwitchMode("register")}
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Create an account
+              </button>
+            ) : (
+              <Link
+                href={`/register?${authLinkQuery}`}
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Create an account
+              </Link>
+            )}
           </p>
         ) : mode === "register" ? (
           <p>
             Already have an account?{" "}
-            <Link
-              href={`/login?${authLinkQuery}`}
-              className="font-semibold text-accent hover:underline"
-            >
-              Sign in
-            </Link>
+            {onSwitchMode ? (
+              <button
+                type="button"
+                onClick={() => onSwitchMode("login")}
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Sign in
+              </button>
+            ) : (
+              <Link
+                href={`/login?${authLinkQuery}`}
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Sign in
+              </Link>
+            )}
           </p>
-        ) : (
+        ) : recoverySubmitted ||
+          resetCompleted ||
+          (mode === "reset-password" && (!token || tokenExpiredError)) ? null : (
           <p>
             <Link
               href={`/login?${authLinkQuery}`}
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
             >
               Return to sign in
             </Link>
           </p>
         )}
-        <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
+
+        <p className="mt-3.5 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
           <KeyRound
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-blue-700"
             aria-hidden="true"
           />
-          Passwords are protected with a salted, adaptive server-side hash. This
-          page never stores credentials in your browser.
+          <span>
+            Passwords are protected with a salted, adaptive server-side hash.
+            This page never stores credentials in your browser.
+          </span>
         </p>
       </div>
     </div>

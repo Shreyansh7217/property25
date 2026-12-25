@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Phase 14 Results Navigation & Browsing Concepts (A / B / C)</title>
+  <style>
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-tint: #F7ECEF;
+      --slate-blue: #2F4A64;
+      --slate-blue-tint: #EBF1F6;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --deep-slate: #1E2936;
+      --muted: #546373;
+      --surface: #FFFFFF;
+      --page: #F5F6F8;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "Manrope", "Inter", -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--page); color: var(--deep-slate); padding: 28px; line-height: 1.45; }
+    .canvas { max-width: 1180px; margin: 0 auto 44px; background: var(--surface); border: 1px solid var(--soft-gray); border-radius: 18px; padding: 26px 30px 32px; box-shadow: 0 8px 24px rgba(30,41,54,0.06); }
+    .hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--soft-gray); padding-bottom: 14px; margin-bottom: 22px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate-blue); margin-bottom: 4px; }
+    h2 { font-family: var(--font-display); font-size: 21px; font-weight: 800; }
+    .tag { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--soft-gray); background: var(--ivory); white-space: nowrap; }
+    .tag.selected { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--soft-gray); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+    .seg { display: inline-flex; gap: 2px; background: #F0F2F4; border: 1px solid var(--soft-gray); border-radius: 8px; padding: 2px; }
+    .seg span { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
+    .seg span.active { background: var(--burgundy); color: #fff; }
+    .sort-pill { display: inline-flex; align-items: center; gap: 6px; height: 38px; border: 1px solid var(--soft-gray); border-radius: 8px; padding: 0 12px; font-size: 12.5px; background: #fff; }
+    .map-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .card { border: 1px solid var(--soft-gray); border-radius: 12px; padding: 12px; background: #fff; }
+    .card.active { border-color: var(--burgundy); background: var(--burgundy-tint); }
+    .map-canvas { background: linear-gradient(135deg, #EEF2F5 0%, #E6ECEA 100%); border: 1px solid var(--soft-gray); border-radius: 12px; position: relative; min-height: 210px; padding: 12px; }
+    .pin { position: absolute; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--deep-slate); background: #fff; color: var(--deep-slate); box-shadow: 0 4px 10px rgba(30,41,54,0.16); }
+    .pin.active { background: var(--burgundy); border-color: #fff; color: #fff; transform: scale(1.08); }
+    .pager { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--soft-gray); border-radius: 12px; padding: 10px 14px; background: #fff; }
+    .pages { display: flex; gap: 6px; align-items: center; }
+    .pg { min-width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--soft-gray); border-radius: 8px; font-size: 12.5px; font-weight: 700; background: #fff; }
+    .pg.active { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .mob { border: 2px solid var(--deep-slate); border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 10px 24px rgba(30,41,54,0.12); }
+    .mob-top { padding: 12px 14px; background: var(--ivory); border-bottom: 1px solid var(--soft-gray); font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+    .radio-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #ECEFF2; font-size: 13px; font-weight: 600; }
+    .radio-row.active { background: var(--burgundy-tint); color: var(--burgundy); }
+    .dot { width: 16px; height: 16px; border-radius: 999px; border: 2px solid var(--soft-gray); }
+    .dot.active { border-color: var(--burgundy); background: radial-gradient(circle, var(--burgundy) 45%, #fff 50%); }
+  </style>
+</head>
+<body>
+  <!-- CONCEPT A -->
+  <section id="concept-a" class="canvas">
+    <div class="hdr">
+      <div><div class="eyebrow">Concept A — Professional Indian Marketplace</div><h2>Conventional Portal List, Dropdown Sort &amp; Compact Pager</h2></div>
+      <span class="tag">Evaluated — Traditional List</span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="toolbar">
+          <div><strong style="font-size:14px">248 properties found</strong> <span style="font-size:12px;color:var(--muted)">· Showing 1–12</span></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="seg"><span class="active">List</span><span>Grid</span></div>
+            <div class="sort-pill">Relevance ▾</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:12px"><strong>Lodha World Towers — 4 BHK Sea-View Sky Residence</strong> · <strong style="color:var(--burgundy)">₹14.85 Cr</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">Worli, Mumbai · 2,200 sq.ft. Carpet · 4 Baths · Semi-Furnished</div></div>
+        <div class="pager">
+          <span style="font-size:12px;color:var(--muted)">Page 1 of 21</span>
+          <div class="pages"><span class="pg">Prev</span><span class="pg active">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">Next</span></div>
+        </div>
+      </div>
+      <div class="mob">
+        <div class="mob-top"><span>5 properties found</span><span>Sort ▾</span></div>
+        <div style="padding:14px;font-size:12px;color:var(--muted)">Pros: Fast scanability. Weakness: No Map split view coordination, plain native mobile select, no Sort By context cue.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT B -->
+  <section id="concept-b" class="canvas">
+    <div class="hdr">
+      <div><div class="eyebrow">Concept B — International Premium Discovery</div><h2>Photography-Led Grid &amp; Minimal Map Controls</h2></div>
+      <span class="tag">Evaluated — Editorial Grid</span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="toolbar" style="border-radius:999px;padding:8px 18px">
+          <span style="font-size:13.5px;font-weight:700">248 homes available</span>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:12px;color:var(--slate-blue);font-weight:700">Price: Low to High ▾</span>
+            <div class="seg" style="border-radius:999px"><span>List</span><span class="active" style="border-radius:999px">Grid</span><span>Map</span></div>
+          </div>
+        </div>
+        <div class="map-split">
+          <div class="card"><strong>₹14.85 Cr</strong><div style="font-size:12px;color:var(--muted)">Lodha World Towers · Worli</div></div>
+          <div class="card"><strong>₹1.42 Cr</strong><div style="font-size:12px;color:var(--muted)">Sobha Dream Acres · Panathur</div></div>
+        </div>
+      </div>
+      <div class="mob">
+        <div class="mob-top" style="background:#fff"><span>248 homes</span><span>Map</span></div>
+        <div style="padding:14px;font-size:12px;color:var(--muted)">Pros: Clean photography-first rhythm. Weakness: Omits structured comparison tray, Indian spec density, and range summaries.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT C -->
+  <section id="concept-c" class="canvas" style="border:2px solid var(--burgundy)">
+    <div class="hdr">
+      <div><div class="eyebrow">Concept C — Signature Property25 Marketplace Browsing</div><h2>Cohesive Results Toolbar, Mobile Sort Sheet, 40px Pagination, Burgundy Map Pins &amp; Deep Slate Compare</h2></div>
+      <span class="tag selected">★ Selected Production Architecture</span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="toolbar">
+          <div>
+            <strong style="font-family:var(--font-display);font-size:14.5px">5 properties found</strong>
+            <span style="font-size:12px;color:var(--muted)"> · Showing 1–5 · in India</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="seg"><span class="active">List</span><span>Grid</span><span>Map</span></div>
+            <div class="sort-pill"><span style="color:var(--slate-blue);font-weight:600">Sort by:</span><strong>Price: Low to High</strong> ▾</div>
+          </div>
+        </div>
+        <div class="map-split">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="card active">
+              <div style="display:flex;justify-content:space-between"><strong style="color:var(--burgundy)">₹14.85 Cr</strong><span style="font-size:11px;color:var(--slate-blue);font-weight:700">Mumbai</span></div>
+              <div style="font-size:13px;font-weight:700;margin-top:3px">Lodha World Towers — 4 BHK</div>
+              <div style="font-size:11.5px;color:var(--muted)">Worli · 2,200 sq.ft. Carpet · 4 Baths</div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between"><strong>₹1.42 Cr</strong><span style="font-size:11px;color:var(--slate-blue);font-weight:700">Bangalore</span></div>
+              <div style="font-size:13px;font-weight:700;margin-top:3px">Sobha Dream Acres — 2 BHK</div>
+              <div style="font-size:11.5px;color:var(--muted)">Panathur · 785 sq.ft. Carpet · 2 Baths</div>
+            </div>
+          </div>
+          <div class="map-canvas">
+            <span style="font-size:10.5px;font-weight:700;background:#fff;border:1px solid var(--soft-gray);padding:3px 8px;border-radius:999px;color:var(--slate-blue)">Approximate locality pins · Privacy protected</span>
+            <span class="pin active" style="top:72px;left:48px">₹14.85 Cr</span>
+            <span class="pin" style="top:134px;left:165px">₹1.42 Cr</span>
+            <span style="position:absolute;bottom:10px;right:12px;font-size:10px;color:var(--muted)">© OpenStreetMap · Leaflet</span>
+          </div>
+        </div>
+        <div class="pager">
+          <span style="font-size:12px;color:var(--muted)">Showing <strong>1–12</strong> of <strong>24</strong> properties · Page <strong>1</strong> of <strong>2</strong></span>
+          <div class="pages"><span class="pg" style="opacity:0.45">‹ Prev</span><span class="pg active">1</span><span class="pg">2</span><span class="pg">Next ›</span></div>
+        </div>
+      </div>
+
+      <div class="mob">
+        <div class="mob-top"><span>Sort Properties</span><span style="color:var(--muted)">✕</span></div>
+        <div class="radio-row"><span>Relevance</span><span class="dot"></span></div>
+        <div class="radio-row"><span>Newest First</span><span class="dot"></span></div>
+        <div class="radio-row active"><span>Price: Low to High</span><span class="dot active"></span></div>
+        <div class="radio-row"><span>Price: High to Low</span><span class="dot"></span></div>
+        <div class="radio-row"><span>Area: Largest First</span><span class="dot"></span></div>
+        <div class="radio-row" style="border-bottom:none"><span>Area: Smallest First</span><span class="dot"></span></div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

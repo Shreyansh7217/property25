@@ -1,0 +1,223 @@
+{
+  "baseUrl": "http://127.0.0.1:3098",
+  "timestamp": "2026-12-16T17:15:20.574Z",
+  "captures": [
+    {
+      "label": "Overview 1920px",
+      "file": "desktop/01-overview-1920.png",
+      "viewport": "1920px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Overview 1440px",
+      "file": "desktop/02-overview-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Overview 1280px",
+      "file": "desktop/03-overview-1280.png",
+      "viewport": "1280px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Leads & Pipeline 1440px",
+      "file": "desktop/04-leads-pipeline-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Property Performance 1440px",
+      "file": "desktop/05-property-performance-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Commercial Spend 1440px",
+      "file": "desktop/06-commercial-spend-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Interaction: 7D Range Switch",
+      "file": "interaction-states/07-range-switch-7d-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Interaction: Chart Point Inspection",
+      "file": "interaction-states/08-chart-point-inspect-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Interaction: Accessible Data Table",
+      "file": "interaction-states/09-chart-data-table-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Interaction: MetricInfoPopover",
+      "file": "interaction-states/10-metric-info-popover-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Interaction: Metric Guide Drawer",
+      "file": "interaction-states/11-metric-guide-drawer-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Interaction: Lead Source Donut Focus",
+      "file": "interaction-states/12-lead-source-hover-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "State: Empty Analytics",
+      "file": "states/13-empty-analytics-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "State: Error Recovery Alert",
+      "file": "states/14-error-recovery-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "State: Loading Skeleton",
+      "file": "states/15-loading-skeleton-1440.png",
+      "viewport": "1440px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Overview 1024px",
+      "file": "tablet/16-overview-1024.png",
+      "viewport": "1024px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Overview 820px",
+      "file": "tablet/17-overview-820.png",
+      "viewport": "820px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Overview 768px",
+      "file": "tablet/18-overview-768.png",
+      "viewport": "768px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Tablet Leads 768px",
+      "file": "tablet/19-leads-768.png",
+      "viewport": "768px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Overview 430px",
+      "file": "mobile/20-overview-430.png",
+      "viewport": "430px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Overview 390px",
+      "file": "mobile/21-overview-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Overview 360px",
+      "file": "mobile/22-overview-360.png",
+      "viewport": "360px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Overview 320px",
+      "file": "mobile/23-overview-320.png",
+      "viewport": "320px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Leads & Pipeline 390px",
+      "file": "mobile/24-leads-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Property Perf 390px",
+      "file": "mobile/25-properties-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    },
+    {
+      "label": "Mobile Commercial Spend 390px",
+      "file": "mobile/26-commercial-spend-390.png",
+      "viewport": "390px",
+      "docOverflow": false,
+      "mainOverflow": false
+    }
+  ],
+  "overflows": [],
+  "brokenImages": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "interactionChecks": [
+    {
+      "check": "7D range switch",
+      "passed": true
+    },
+    {
+      "check": "Interactive traffic chart points rendered",
+      "passed": true,
+      "count": 30
+    },
+    {
+      "check": "Accessible Data Table toggle",
+      "passed": true
+    },
+    {
+      "check": "MetricInfoPopover inline definition",
+      "passed": true
+    },
+    {
+      "check": "Metric Guide Sheet drawer",
+      "passed": true
+    },
+    {
+      "check": "Recoverable error banner shown",
+      "passed": true
+    },
+    {
+      "check": "Retry clears error state cleanly",
+      "passed": true
+    }
+  ]
+}

@@ -6,7 +6,10 @@ import {
   getPublicEditorialArticleBySlug,
   resolveCmsRedirect,
 } from "@/modules/website/service";
-import { buildEditorialArticleJsonLd } from "@/modules/seo/structured-data";
+import {
+  buildEditorialArticleJsonLd,
+  serializeSafeJsonLd,
+} from "@/modules/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +21,11 @@ interface BlogArticlePageProps {
 export async function generateMetadata({ params }: BlogArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getPublicEditorialArticleBySlug("BLOG", slug);
-  if (!article) return { title: "Article Not Found | property25 Blog" };
+  if (!article) return { title: { absolute: "Article Not Found | property25 Blog" } };
 
+  const rawTitle = article.seoTitle ?? `${article.title} | property25 Blog`;
   return {
-    title: article.seoTitle ?? `${article.title} | property25 Blog`,
+    title: /property25/i.test(rawTitle) ? { absolute: rawTitle } : rawTitle,
     description: article.seoDescription ?? article.excerpt,
     alternates: { canonical: article.canonicalUrl ?? `/blog/${article.slug}` },
     openGraph: {
@@ -73,7 +77,7 @@ export default async function BlogArticleDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeSafeJsonLd(jsonLd),
         }}
       />
       <EditorialArticleDetailView article={article} />

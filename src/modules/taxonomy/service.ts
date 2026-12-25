@@ -449,6 +449,16 @@ export async function getAllowedPurposes(
   }
 }
 
+const FIELD_SCHEMA_CACHE_TTL_MS = 60_000;
+const propertyTypeRowCache = new Map<
+  string,
+  { row: unknown; expiresAt: number }
+>();
+
+export function clearPropertyFieldSchemaCache(): void {
+  propertyTypeRowCache.clear();
+}
+
 export async function getPropertyFieldSchema(
   propertyTypeIdentifier: string,
   listingPurpose?: ListingPurposeCodeValue,
@@ -470,40 +480,58 @@ export async function getPropertyFieldSchema(
 
   try {
     const token = propertyTypeIdentifier.trim();
-    const typeRow = await prisma.propertyTypeDefinition.findFirst({
-      where: {
-        ...(options?.includeInactive ? {} : { status: "ACTIVE", isVisible: true, category: { status: "ACTIVE", isVisible: true } }),
-        OR: [
-          { id: token },
-          { slug: token.toLowerCase() },
-          { code: token.toUpperCase() },
-        ],
-      },
-      include: {
-        category: { select: { id: true, code: true, slug: true, name: true } },
-        imageAsset: { select: { publicUrl: true } },
-        displayContexts: {
-          include: { category: { select: { code: true } } },
+    const canUseCache =
+      process.env.NODE_ENV !== "test" && !options?.includeInactive;
+    const cacheKey = token.toLowerCase();
+    const cached = canUseCache ? propertyTypeRowCache.get(cacheKey) : undefined;
+
+    const loadTypeRow = () =>
+      prisma.propertyTypeDefinition.findFirst({
+        where: {
+          ...(options?.includeInactive ? {} : { status: "ACTIVE", isVisible: true, category: { status: "ACTIVE", isVisible: true } }),
+          OR: [
+            { id: token },
+            { slug: token.toLowerCase() },
+            { code: token.toUpperCase() },
+          ],
         },
-        purposes: {
-          where: { enabled: true, purpose: { enabled: true } },
-          include: { purpose: true },
-          orderBy: { displayOrder: "asc" },
-        },
-        fields: {
-          include: {
-            fieldDefinition: {
-              include: {
-                options: {
-                  orderBy: { displayOrder: "asc" },
+        include: {
+          category: { select: { id: true, code: true, slug: true, name: true } },
+          imageAsset: { select: { publicUrl: true } },
+          displayContexts: {
+            include: { category: { select: { code: true } } },
+          },
+          purposes: {
+            where: { enabled: true, purpose: { enabled: true } },
+            include: { purpose: true },
+            orderBy: { displayOrder: "asc" },
+          },
+          fields: {
+            include: {
+              fieldDefinition: {
+                include: {
+                  options: {
+                    orderBy: { displayOrder: "asc" },
+                  },
                 },
               },
             },
+            orderBy: { displayOrder: "asc" },
           },
-          orderBy: { displayOrder: "asc" },
         },
-      },
-    });
+      });
+
+    const typeRow =
+      cached && cached.expiresAt > Date.now()
+        ? (cached.row as Awaited<ReturnType<typeof loadTypeRow>>)
+        : await loadTypeRow();
+
+    if (canUseCache && (!cached || cached.expiresAt <= Date.now())) {
+      propertyTypeRowCache.set(cacheKey, {
+        row: typeRow,
+        expiresAt: Date.now() + FIELD_SCHEMA_CACHE_TTL_MS,
+      });
+    }
 
     if (!typeRow) {
       return {

@@ -794,7 +794,7 @@ export function PageBuilderStudio({
       {showCreateModal ? (
         <form
           onSubmit={handleCreateNewPage}
-          className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5 shadow-sm"
+          className="rounded-2xl border border-slate-blue-200 bg-ivory-50/80 p-5 shadow-subtle"
         >
           <h2 className="font-heading text-base font-bold text-slate-900">
             Create New Dynamic CMS Page
@@ -835,7 +835,7 @@ export function PageBuilderStudio({
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+                className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
               >
                 Create Draft Page
               </button>
@@ -923,7 +923,7 @@ export function PageBuilderStudio({
               <Link
                 href={`/${draft.slug}?preview=1`}
                 target="_blank"
-                className="font-semibold text-brand-primary hover:underline"
+                className="font-semibold text-burgundy-700 hover:underline"
               >
                 Open Preview ↗
               </Link>
@@ -945,8 +945,8 @@ export function PageBuilderStudio({
                     key={sec.key}
                     className={`rounded-xl border p-3 transition ${
                       isSelected
-                        ? "border-brand-primary bg-blue-50/50"
-                        : "border-slate-200 bg-slate-50/60"
+                        ? "border-burgundy-700 bg-burgundy-50/60"
+                        : "border-p25-neutral-200 bg-ivory-50/50"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1027,7 +1027,7 @@ export function PageBuilderStudio({
                   key={tmpl.type}
                   type="button"
                   onClick={() => handleAddSection(tmpl.type)}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:border-brand-primary hover:bg-blue-50/40"
+                  className="flex items-center justify-between rounded-xl border border-p25-neutral-200 px-3 py-2 text-left text-xs font-semibold text-p25-neutral-800 hover:border-burgundy-700 hover:bg-burgundy-50/40"
                 >
                   <span>{tmpl.label}</span>
                   <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">
@@ -1150,7 +1150,7 @@ export function PageBuilderStudio({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-brand-primary px-4 py-2 text-xs font-bold text-white"
+                  className="rounded-xl bg-burgundy-700 px-4 py-2 text-xs font-bold text-white shadow-subtle hover:bg-burgundy-800"
                 >
                   Save Redirect Rule
                 </button>
@@ -1162,7 +1162,7 @@ export function PageBuilderStudio({
                     <div>
                       <span className="font-mono font-bold text-slate-900">{r.sourcePath}</span>
                       <span className="mx-2 text-slate-400">→</span>
-                      <span className="font-mono font-bold text-brand-primary">
+                      <span className="font-mono font-bold text-burgundy-700">
                         {r.destinationPath}
                       </span>
                       <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">
@@ -1177,7 +1177,7 @@ export function PageBuilderStudio({
             <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
-                  <span className="rounded bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-brand-primary">
+                  <span className="rounded bg-burgundy-50 px-2.5 py-1 font-mono text-xs font-bold text-burgundy-700">
                     {activeSection.type}
                   </span>
                   <h2 className="mt-1.5 font-heading text-lg font-bold text-slate-900">
@@ -1242,7 +1242,7 @@ export function PageBuilderStudio({
                   <p className="text-[11px] text-slate-500">
                     {activeSection.assetId ? (
                       <>
-                        Linked <code className="font-mono font-semibold text-brand-primary">{activeSection.assetId}</code> (reused across pages without duplicate upload)
+                        Linked <code className="font-mono font-semibold text-burgundy-700">{activeSection.assetId}</code> (reused across pages without duplicate upload)
                       </>
                     ) : (
                       "Select or upload an image/video from the Media Library to bind assetId & URL."

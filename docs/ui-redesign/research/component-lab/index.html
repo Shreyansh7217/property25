@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Phase 02 Interactive Component Laboratory</title>
+  <link rel="stylesheet" href="./lab.css" />
+</head>
+<body data-font-mode="manrope">
+  <a href="#lab-main" class="sr-only">Skip to Component Laboratory content</a>
+
+  <!-- Top Workbench Bar -->
+  <header class="lab-top-banner">
+    <div class="lab-top-inner">
+      <div class="lab-brand-meta">
+        <img src="../../../../public/branding/property25-mark.png" alt="Property25 official mark" />
+        <div>
+          <div class="lab-brand-title">Property25 Interactive Component Laboratory (Phase 02 / 50)</div>
+          <div class="lab-brand-sub">Isolated Prototype Workbench · Illustrative Fixture Data Only · Zero Production API Calls</div>
+        </div>
+      </div>
+
+      <div class="lab-controls">
+        <label for="fontModeSelect" class="sr-only">Compare display typography</label>
+        <select id="fontModeSelect" class="lab-select" aria-label="Compare display typography">
+          <option value="manrope">Typography: Manrope + Inter (Bundled)</option>
+          <option value="jakarta">Typography: Plus Jakarta Sans + Inter</option>
+          <option value="inter-only">Typography: Inter Only</option>
+        </select>
+        <button type="button" id="toggleReducedMotion" class="lab-ctrl-btn" aria-pressed="false">
+          Reduced Motion: Off
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Jump Navigation -->
+  <nav class="lab-nav-strip" aria-label="Component laboratory sections">
+    <div class="lab-nav-inner">
+      <a href="#lab-navigation" class="lab-jump active">01 Navigation</a>
+      <a href="#lab-hero-search" class="lab-jump">02 Hero &amp; Search</a>
+      <a href="#lab-cards" class="lab-jump">03 Property Cards</a>
+      <a href="#lab-gallery" class="lab-jump">04 Gallery &amp; Lightbox</a>
+      <a href="#lab-discovery" class="lab-jump">05 Category &amp; City</a>
+      <a href="#lab-filters" class="lab-jump">06 Filters &amp; Map SRP</a>
+      <a href="#lab-detail" class="lab-jump">07 Detail Summary</a>
+      <a href="#lab-forms" class="lab-jump">08 Enquiry &amp; ₹25 Offer</a>
+      <a href="#lab-states" class="lab-jump">09 Supporting &amp; States</a>
+      <a href="#lab-motion-type" class="lab-jump">10 Motion &amp; Type</a>
+    </div>
+  </nav>
+
+  <main id="lab-main" class="lab-main">
+
+    <!-- ====================================================================
+         01. GLOBAL NAVIGATION PROTOTYPES
+         ==================================================================== -->
+    <section id="lab-navigation" class="lab-board" aria-labelledby="h-nav">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">01 · Global Navigation &amp; Mega Menu</p>
+          <h1 id="h-nav" class="board-title">Header Alternatives, Mega Menu, City Picker &amp; Mobile Drawer</h1>
+          <p class="board-desc">Resolves Baseline Defect S1 (mobile wordmark clipping to "property2!" / "propert") and eliminates duplicate city selectors. Click Buy/Rent/Commercial or Menu to test live ARIA states &amp; Escape dismissal.</p>
+        </div>
+        <div class="board-meta-tags">
+          <span class="meta-tag winner">Winner: H1 Single-Row Commercial</span>
+          <span class="meta-tag">Radix NavigationMenu + Sheet</span>
+          <span class="meta-tag">Unclipped 320px–1920px</span>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <!-- Header Prototype H1 (Recommended) -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Header H1 — Single-Row Commercial Sticky (68px Desktop / 60px Mobile) <span class="badge-rec">RECOMMENDED</span></span>
+            <span class="source-note">Ref: Property Finder + shadcn/ui NavigationMenu + Radix Popover/Sheet</span>
+          </div>
+          <div class="proto-frame" id="headerH1Frame">
+            <div class="p25-header">
+              <button type="button" class="btn-icon mobile-menu-only" id="openMobileNavBtn" aria-label="Open mobile navigation menu" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+              </button>
+
+              <a href="#lab-navigation" class="p25-brand" aria-label="property25 Home">
+                <img src="../../../../public/branding/property25-mark.png" alt="" />
+                <span class="p25-wordmark">property<span>25</span></span>
+              </a>
+
+              <span class="p25-vdiv" aria-hidden="true"></span>
+
+              <button type="button" class="btn btn-sm btn-outline hide-sm" id="h1CityBtn" aria-haspopup="listbox" aria-expanded="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--slate-blue)" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="h1CityLabel">All India</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+
+              <ul class="p25-nav-list" role="menubar" aria-label="Marketplace categories">
+                <li><button type="button" class="p25-nav-trigger" data-mega="buy" aria-expanded="false">Buy <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></li>
+                <li><button type="button" class="p25-nav-trigger" data-mega="rent" aria-expanded="false">Rent <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></li>
+                <li><button type="button" class="p25-nav-trigger" data-mega="commercial" aria-expanded="false">Commercial <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></li>
+                <li><button type="button" class="p25-nav-trigger" data-mega="projects" aria-expanded="false">New Projects <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></li>
+                <li><button type="button" class="p25-nav-trigger" data-mega="tools" aria-expanded="false">Tools <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></li>
+              </ul>
+
+              <div class="p25-header-right">
+                <button type="button" class="saved-pill hide-sm" id="headerSavedBtn" aria-label="Saved properties">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  <span class="saved-count-dot tnum" id="globalSavedCount">1</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline hide-sm">Sign In</button>
+                <button type="button" class="btn btn-sm btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  <span>Post Property</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Mega Menu Panel -->
+            <div id="h1MegaPanel" class="mega-panel" role="region" aria-label="Category menu" hidden></div>
+            <!-- Interactive City Selector Popover -->
+            <div id="h1CityPopover" class="mega-panel" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));" role="listbox" aria-label="Choose Indian city" hidden></div>
+          </div>
+        </div>
+
+        <!-- Header Prototype H2 (Alternative) -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Header H2 — Two-Tier Utility Marketplace Header <span class="badge-alt">ALTERNATIVE</span></span>
+            <span class="source-note">Ref: Magicbricks utility bar · Rejected as default due to 100px vertical chrome height</span>
+          </div>
+          <div class="proto-frame">
+            <div class="utility-strip hide-sm">
+              <span>Pan-India Property Discovery · Residential, Commercial, Plots &amp; New Projects</span>
+              <div class="utility-links">
+                <a href="#lab-states">Calculators</a>
+                <a href="#lab-cards">Compare</a>
+                <a href="#lab-forms">For Brokers (₹25)</a>
+                <a href="#lab-forms">For Owners (₹99)</a>
+              </div>
+            </div>
+            <div class="p25-header" style="border-radius:0 0 var(--radius-lg) var(--radius-lg);">
+              <button type="button" class="btn-icon mobile-menu-only" aria-label="Open menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+              </button>
+              <a href="#lab-navigation" class="p25-brand">
+                <img src="../../../../public/branding/property25-mark.png" alt="" />
+                <span class="p25-wordmark">property<span>25</span></span>
+              </a>
+              <ul class="p25-nav-list">
+                <li><a href="#lab-hero-search" class="p25-nav-trigger">Buy</a></li>
+                <li><a href="#lab-hero-search" class="p25-nav-trigger">Rent</a></li>
+                <li><a href="#lab-hero-search" class="p25-nav-trigger">Commercial</a></li>
+                <li><a href="#lab-hero-search" class="p25-nav-trigger">Plots</a></li>
+                <li><a href="#lab-hero-search" class="p25-nav-trigger">Projects</a></li>
+              </ul>
+              <div class="p25-header-right">
+                <button type="button" class="btn btn-sm btn-primary">Post Property <span class="fee-tag hide-sm">FROM ₹25</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Bottom Navigation Preview Strip -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Mobile Contextual Bottom Navigation (4 Tabs · 54px + Safe Area)</span>
+            <span class="source-note">Auto-hides on PDP &amp; Checkout where sticky action bar takes priority</span>
+          </div>
+          <div style="max-width:390px;border:1px solid var(--soft-gray);border-radius:12px;overflow:hidden;">
+            <div class="mobile-nav-preview-bar" role="tablist" aria-label="Mobile bottom navigation preview">
+              <button type="button" class="active" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Explore</button>
+              <button type="button" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search</button>
+              <button type="button" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Saved</button>
+              <button type="button" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         02. HERO COMPOSITIONS & INTERACTIVE INTELLIGENT SEARCH PROTOTYPE
+         ==================================================================== -->
+    <section id="lab-hero-search" class="lab-board" aria-labelledby="h-hero">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">02 · Hero Composition &amp; Intelligent Search</p>
+          <h2 id="h-hero" class="board-title">3 Hero Architectures + Live Keyboard-Accessible Search Omnibox</h2>
+          <p class="board-desc">Switch between Hero A, Hero B (Recommended), and Hero C. Type into the live search box (try "Whitefield", "Mumbai", "Skyline", or "xyz"), use ArrowDown/ArrowUp/Enter/Escape, toggle popovers, or simulate loading.</p>
+        </div>
+        <div class="seg-bar" role="tablist" aria-label="Hero layout variants" id="heroVariantSwitcher">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-hero="b">Hero B · Daylight Commercial (Rec)</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-hero="a">Hero A · Utility Compact</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-hero="c">Hero C · Editorial Split</button>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div id="heroStageMount" class="hero-stage">
+          <!-- Hero wrapper changes class dynamically between hero-daylight, hero-utility, hero-split -->
+          <div id="heroShell" class="hero-daylight">
+            <div class="hero-daylight-bg" id="heroBgLayer">
+              <img src="../../../../public/images/marketplace-hero.jpg" alt="Contemporary residential architecture" />
+            </div>
+
+            <div class="hero-content" id="heroCopyBlock">
+              <h2 class="hero-h1">Find your next property with clarity.</h2>
+              <p class="hero-sub">Residential homes, commercial spaces, new projects, and plots across India — with structured specs and direct advertiser contact.</p>
+
+              <!-- 6 Real Property25 Intents -->
+              <div class="intent-rail" role="tablist" aria-label="Property search intent" id="searchIntentTabs">
+                <button type="button" class="intent-tab-btn" role="tab" aria-selected="true" data-intent="buy">Buy</button>
+                <button type="button" class="intent-tab-btn" role="tab" aria-selected="false" data-intent="rent">Rent</button>
+                <button type="button" class="intent-tab-btn" role="tab" aria-selected="false" data-intent="projects">New Projects</button>
+                <button type="button" class="intent-tab-btn" role="tab" aria-selected="false" data-intent="commercial">Commercial</button>
+                <button type="button" class="intent-tab-btn" role="tab" aria-selected="false" data-intent="pg">PG / Co-living</button>
+                <button type="button" class="intent-tab-btn" role="tab" aria-selected="false" data-intent="plots">Plots / Land</button>
+              </div>
+
+              <!-- Live Progressive Search Box -->
+              <div class="search-box-card">
+                <div class="omnibox-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--slate-blue)" stroke-width="2" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <div class="loc-chips-row" id="selectedLocationChips">
+                    <input
+                      type="text"
+                      id="labSearchInput"
+                      class="omnibox-input"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded="false"
+                      aria-controls="labAutocompleteList"
+                      aria-label="Search city, locality, society, or project"
+                      placeholder="City, locality, society, or project (e.g., Whitefield, Powai, Sector 43)..."
+                    />
+                  </div>
+                  <button type="button" class="btn btn-primary omnibox-submit-btn" id="labSearchSubmit">Search Properties</button>
+                </div>
+
+                <!-- Grouped Live Autocomplete Dropdown -->
+                <div id="labAutocompleteList" class="autocomplete-dropdown" role="listbox" aria-label="Location suggestions" hidden></div>
+
+                <!-- Progressive Disclosure Filter Popovers -->
+                <div class="popover-row">
+                  <div class="popover-group">
+                    <button type="button" class="pop-trigger" data-pop="type" id="popBtnType" aria-expanded="false">Property Type ▾</button>
+                    <button type="button" class="pop-trigger" data-pop="budget" id="popBtnBudget" aria-expanded="false">Budget (₹) ▾</button>
+                    <button type="button" class="pop-trigger" data-pop="bhk" id="popBtnBhk" aria-expanded="false">BHK ▾</button>
+                    <button type="button" class="pop-trigger" data-pop="status" id="popBtnStatus" aria-expanded="false">Possession ▾</button>
+                    <button type="button" class="pop-trigger" id="simSearchLoadingBtn">Simulate Loading</button>
+                    <button type="button" class="pop-trigger" id="resetHeroSearchBtn" hidden>Reset (<span id="heroAppliedCount" class="tnum">0</span>)</button>
+                  </div>
+                  <a href="#lab-filters" class="btn btn-sm btn-secondary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                    <span>Explore on Map</span>
+                  </a>
+                </div>
+
+                <!-- Active Popover Panel -->
+                <div id="heroPopoverPanel" class="inline-popover" role="region" aria-label="Quick search filter options" hidden></div>
+              </div>
+
+              <!-- Live Query Preview Bar (Demonstrates Preservation of /search & /properties Contracts!) -->
+              <div id="searchQueryPreview" style="margin-top:12px;padding:9px 14px;border-radius:10px;background:rgba(30,41,54,0.85);color:var(--ivory);font-size:12px;text-align:left;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+                <span><strong>Target URL Mapping (Preserved):</strong> <code id="mappedUrlOut">/search?intent=buy</code></span>
+                <span id="searchFeedbackOut">Ready · Type to search Pan-India fixture locations</span>
+              </div>
+            </div>
+
+            <!-- Extra split image shown only in Hero C -->
+            <div id="heroSplitImage" hidden style="border-radius:14px;overflow:hidden;border:1px solid var(--soft-gray);aspect-ratio:4/3;">
+              <img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Illustrative sunlit interior" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         03. PROPERTY CARD ALTERNATIVES (3 STANDARD + 7 SPECIALIZED CARDS)
+         ==================================================================== -->
+    <section id="lab-cards" class="lab-board" aria-labelledby="h-cards">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">03 · Property Card System</p>
+          <h2 id="h-cards" class="board-title">3 Standard Card Comparisons (Identical Data) + 7 Specialized Asset Cards</h2>
+          <p class="board-desc">Eliminates top-overlay badge collisions ("Verified I"), Burgundy reading text, and 9-spec overload. Hearts sync live with Header H1 Saved count; test inline carousel controls on the List Card.</p>
+        </div>
+        <div class="board-meta-tags">
+          <span class="meta-tag winner">Winner: Variant C1 Structured Commercial</span>
+          <span class="meta-tag">Max 1 Left Badge + 1 Right Heart</span>
+          <span class="meta-tag">Deep Slate #1E2936 Pricing</span>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <!-- Side-by-side 3 Standard Alternatives -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Direct Comparison — 3 Standard Discovery Cards (Same Illustrative Listing)</span>
+            <span class="source-note">Compare visual hierarchy, price legibility, and spec scan speed</span>
+          </div>
+
+          <div class="grid-3">
+            <!-- Variant C1: Commercial Structured (Recommended) -->
+            <div>
+              <div style="margin-bottom:8px;font-size:12px;font-weight:700;">Variant C1 — Commercial Structured <span class="badge-rec">RECOMMENDED</span></div>
+              <article class="p-card">
+                <div class="p-media">
+                  <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield 3 BHK Lake-View Residence" />
+                  <span class="trust-badge">✓ RERA Recorded</span>
+                  <button type="button" class="heart-btn" data-save-id="fix-01" aria-label="Save 3 BHK Lake-View Residence" aria-pressed="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </button>
+                  <span class="media-counter">1 / 3 · Sample</span>
+                </div>
+                <div class="p-body">
+                  <div class="p-meta-row"><span>For Sale · Apartment</span><span style="color:var(--muted-ink);font-weight:600;text-transform:none;">Ready to Move</span></div>
+                  <div class="p-price-row"><span class="p-price tnum">₹2.48 Cr</span><span class="p-rate tnum">₹15,500 / sq.ft.</span></div>
+                  <h3 class="p-title">3 BHK Lake-View Residence, Whitefield</h3>
+                  <p class="p-loc">Whitefield, Bengaluru · Illustrative Fixture</p>
+                  <div class="p-specs-inline"><span>3 Beds</span><span>·</span><span>3 Baths</span><span>·</span><span>1,185 sq.ft. Carpet</span><span>·</span><span>2 Parking</span></div>
+                </div>
+                <div class="p-footer">
+                  <div class="lister-box"><div class="lister-av">DO</div><div class="lister-txt"><strong>Direct Owner</strong>Bengaluru</div></div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm btn-outline-slate">Contact</button>
+                    <a href="#lab-detail" class="btn btn-sm btn-primary">Details</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Variant C2: Indian Spec-Box Grid -->
+            <div>
+              <div style="margin-bottom:8px;font-size:12px;font-weight:700;">Variant C2 — Indian 2×2 Spec Box <span class="badge-alt">ALTERNATIVE</span></div>
+              <article class="p-card">
+                <div class="p-media">
+                  <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield 3 BHK Lake-View Residence" />
+                  <span class="trust-badge">✓ RERA Recorded</span>
+                  <button type="button" class="heart-btn" data-save-id="fix-01-c2" aria-label="Save sample listing C2" aria-pressed="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </button>
+                </div>
+                <div class="p-body">
+                  <div class="p-price-row"><span class="p-price tnum">₹2.48 Cr</span><span class="p-rate tnum">₹15,500/sq.ft. · EMI ~₹1.72 L</span></div>
+                  <h3 class="p-title">3 BHK Lake-View Residence, Whitefield</h3>
+                  <p class="p-loc">Whitefield, Bengaluru · Illustrative Fixture</p>
+                  <div class="p-specs-box">
+                    <div class="spec-cell"><span>Carpet Area</span><strong>1,185 sq.ft.</strong></div>
+                    <div class="spec-cell"><span>Possession</span><strong>Ready to Move</strong></div>
+                    <div class="spec-cell"><span>Floor / Facing</span><strong>9 of 24 · NE</strong></div>
+                    <div class="spec-cell"><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+                  </div>
+                </div>
+                <div class="p-footer">
+                  <div class="lister-box"><div class="lister-txt"><strong>Direct Owner</strong>Posted recently</div></div>
+                  <button type="button" class="btn btn-sm btn-primary">Enquire →</button>
+                </div>
+              </article>
+            </div>
+
+            <!-- Variant C3: Image-First Minimalist (Airbnb-inspired) -->
+            <div>
+              <div style="margin-bottom:8px;font-size:12px;font-weight:700;">Variant C3 — Image-First Minimal <span class="badge-rej">TOO SPARSE FOR SRP</span></div>
+              <article class="p-card minimal">
+                <div class="p-media">
+                  <img src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield 3 BHK Lake-View Residence" />
+                  <span class="trust-badge slate">RERA Recorded</span>
+                  <button type="button" class="heart-btn" data-save-id="fix-01-c3" aria-label="Save sample listing C3" aria-pressed="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </button>
+                </div>
+                <div class="p-body" style="padding:12px 2px;">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                    <h3 class="p-title">Whitefield, Bengaluru</h3>
+                    <span style="font-size:12px;font-weight:700;color:var(--slate-blue);">Buy</span>
+                  </div>
+                  <p class="p-loc">3 BHK · 1,185 sq.ft. Carpet · Ready</p>
+                  <div class="p-price-row"><span class="p-price tnum" style="font-size:18px;">₹2.48 Cr</span><span class="p-rate tnum">₹15,500 / sq.ft.</span></div>
+                  <p style="font-size:12px;color:var(--muted-ink);margin-top:4px;">Note: Hides lister type, floor, facing, and quick contact CTA — best reserved for secondary visual carousels only.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Detailed SRP List Card (with live carousel!) -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Detailed Horizontal SRP List Card (Interactive Photo Carousel + 2×3 Spec Table) <span class="badge-rec">RECOMMENDED FOR /search &amp; /properties</span></span>
+            <span class="source-note">Hybrid of Property Finder horizontal anatomy + Magicbricks 2×3 spec clarity</span>
+          </div>
+          <article class="p-card p-card-horiz">
+            <div class="p-media" id="listCardCarousel">
+              <img id="listCarouselImg" src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Whitefield Residence Slide 1" />
+              <span class="trust-badge">✓ RERA Recorded</span>
+              <button type="button" class="heart-btn" data-save-id="fix-01-list" aria-label="Save horizontal listing" aria-pressed="false">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </button>
+              <button type="button" class="carousel-nav prev" id="listPrevBtn" aria-label="Previous photo">‹</button>
+              <button type="button" class="carousel-nav next" id="listNextBtn" aria-label="Next photo">›</button>
+              <span class="media-counter tnum" id="listSlideCounter">1 / 3</span>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div class="p-body">
+                <div class="p-meta-row">
+                  <span>For Sale · Residential Apartment</span>
+                  <span style="color:var(--muted-ink);font-weight:600;text-transform:none;">Listed 3 days ago · Ref SAMPLE-01</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;">
+                  <div>
+                    <h3 class="p-title" style="font-size:17.5px;">3 BHK Lake-View Residence, Whitefield</h3>
+                    <p class="p-loc">ITPL Main Road, Whitefield, Bengaluru · Illustrative Sample</p>
+                  </div>
+                  <div class="list-price-col">
+                    <div class="p-price tnum" style="font-size:23px;">₹2.48 Cr</div>
+                    <div class="p-rate tnum">₹15,500 / sq.ft. · Negotiable</div>
+                  </div>
+                </div>
+                <div class="p-specs-box cols-3">
+                  <div class="spec-cell"><span>Carpet Area</span><strong>1,185 sq.ft.</strong></div>
+                  <div class="spec-cell"><span>Configuration</span><strong>3 BHK · 3 Baths</strong></div>
+                  <div class="spec-cell"><span>Possession</span><strong>Ready to Move</strong></div>
+                  <div class="spec-cell"><span>Floor Level</span><strong>9 of 24 Floors</strong></div>
+                  <div class="spec-cell"><span>Orientation</span><strong>North-East</strong></div>
+                  <div class="spec-cell"><span>Furnishing</span><strong>Semi-Furnished</strong></div>
+                </div>
+              </div>
+              <div class="p-footer">
+                <div class="lister-box">
+                  <div class="lister-av">DO</div>
+                  <div class="lister-txt"><strong>Direct Owner</strong>Privacy-protected contact</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button type="button" class="btn btn-sm btn-outline" id="compareToggleDemoBtn" aria-pressed="false">Compare</button>
+                  <button type="button" class="btn btn-sm btn-outline-slate">Contact Advertiser</button>
+                  <a href="#lab-detail" class="btn btn-sm btn-primary">View Details →</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Specialized Asset Cards: Project, Commercial, Land/Plot, Rental, Map Popup -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Category-Specific Asset Cards (Project, Commercial, Land/Plot, Rental &amp; Map Preview)</span>
+            <span class="source-note">Unified visual language with asset-appropriate 4-slot specifications (no "0 BHK" on offices or plots!)</span>
+          </div>
+          <div class="grid-3">
+            <!-- Project Discovery Card -->
+            <article class="p-card">
+              <div class="p-media">
+                <img src="../../../../public/images/categories/residential-apartments.jpg" alt="Sample New Project" />
+                <span class="trust-badge slate">New Launch · RERA</span>
+                <span class="media-counter">Project Sample</span>
+              </div>
+              <div class="p-body">
+                <div class="p-meta-row"><span>New Residential Project</span><span style="color:var(--muted-ink);text-transform:none;">Possession Dec 2028</span></div>
+                <div class="p-price-row"><span class="p-price tnum">₹1.35 – ₹2.95 Cr</span></div>
+                <h3 class="p-title">Meridian Greens Township (Illustrative)</h3>
+                <p class="p-loc">Sarjapur Road, Bengaluru · By Sample Developers</p>
+                <div class="p-specs-box">
+                  <div class="spec-cell"><span>Configurations</span><strong>2, 3 &amp; 4 BHK</strong></div>
+                  <div class="spec-cell"><span>Scale</span><strong>4 Towers · 12 Acres</strong></div>
+                </div>
+              </div>
+              <div class="p-footer">
+                <span style="font-size:12px;color:var(--muted-ink);font-weight:600;">RERA Disclosed</span>
+                <button type="button" class="btn btn-sm btn-primary">Explore Project →</button>
+              </div>
+            </article>
+
+            <!-- Commercial Office Card -->
+            <article class="p-card">
+              <div class="p-media">
+                <img src="../../../../public/images/categories/commercial-offices.jpg" alt="Commercial Grade-A Office" />
+                <span class="trust-badge slate">Commercial · Fitted</span>
+              </div>
+              <div class="p-body">
+                <div class="p-meta-row"><span>For Lease · Grade-A Office</span><span style="color:var(--muted-ink);text-transform:none;">Ready to Occupy</span></div>
+                <div class="p-price-row"><span class="p-price tnum">₹2.40 L / mo</span><span class="p-rate tnum">₹100 / sq.ft.</span></div>
+                <h3 class="p-title">Fitted IT Office Suite, Cyber Corridor</h3>
+                <p class="p-loc">Gachibowli, Hyderabad · Sample Fixture</p>
+                <div class="p-specs-box">
+                  <div class="spec-cell"><span>Carpet Area</span><strong>2,400 sq.ft.</strong></div>
+                  <div class="spec-cell"><span>Seating</span><strong>38 Seats · 3 Cabins</strong></div>
+                </div>
+              </div>
+              <div class="p-footer">
+                <span style="font-size:12px;color:var(--muted-ink);font-weight:600;">Commercial Broker</span>
+                <button type="button" class="btn btn-sm btn-outline-slate">Request Floorplan</button>
+              </div>
+            </article>
+
+            <!-- Land & Plot Card -->
+            <article class="p-card">
+              <div class="p-media">
+                <img src="../../../../public/images/categories/land-plots.jpg" alt="Residential Plot" />
+                <span class="trust-badge">✓ Freehold Plot</span>
+              </div>
+              <div class="p-body">
+                <div class="p-meta-row"><span>For Sale · Residential Plot</span><span style="color:var(--muted-ink);text-transform:none;">East Corner</span></div>
+                <div class="p-price-row"><span class="p-price tnum">₹1.18 Cr</span><span class="p-rate tnum">₹44.2k / sq.yd.</span></div>
+                <h3 class="p-title">2,400 sq.ft. Gated Corner Plot, Devanahalli</h3>
+                <p class="p-loc">Devanahalli, Bengaluru · Sample Fixture</p>
+                <div class="p-specs-box">
+                  <div class="spec-cell"><span>Plot Area</span><strong>267 sq.yd. (40×60)</strong></div>
+                  <div class="spec-cell"><span>Approach Road</span><strong>40 ft Wide</strong></div>
+                </div>
+              </div>
+              <div class="p-footer">
+                <a href="#lab-filters" class="btn btn-sm btn-outline-slate">View on Map</a>
+                <button type="button" class="btn btn-sm btn-primary">Enquire</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;align-items:start;">
+            <!-- Rental Card -->
+            <article class="p-card">
+              <div class="p-body">
+                <div class="p-meta-row"><span>For Rent · Residential Apartment</span><span style="color:var(--muted-ink);text-transform:none;">Available Immediately</span></div>
+                <div class="p-price-row"><span class="p-price tnum">₹48,000 / mo</span><span class="p-rate tnum">+ ₹4,500 maint · Deposit ₹2.4 L</span></div>
+                <h3 class="p-title">2 BHK Semi-Furnished Flat near Indiranagar Metro</h3>
+                <p class="p-loc">Indiranagar, Bengaluru · Sample Rental</p>
+                <div class="p-specs-inline"><span>2 BHK</span><span>·</span><span>1,080 sq.ft. Carpet</span><span>·</span><span>Semi-Furnished</span><span>·</span><span>1 Parking</span></div>
+              </div>
+              <div class="p-footer">
+                <span style="font-size:12px;font-weight:700;color:var(--deep-slate);">Direct Owner</span>
+                <button type="button" class="btn btn-sm btn-primary">Contact Owner</button>
+              </div>
+            </article>
+
+            <!-- Compact Map Preview Popup Card -->
+            <div>
+              <div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--slate-blue);">Compact Map Preview Card (Leaflet Popup / Mobile Bottom Peek · 280px)</div>
+              <div class="map-popup-card">
+                <div class="p-media" style="aspect-ratio:16/9;">
+                  <img src="../../../../public/images/properties/sobha-dream-acres.jpg" alt="Map preview sample" />
+                  <span class="trust-badge">✓ RERA</span>
+                </div>
+                <div style="padding:12px;">
+                  <div class="p-price tnum" style="font-size:17px;">₹1.42 Cr</div>
+                  <div style="font-size:13px;font-weight:700;margin-top:2px;">2 BHK Township Flat, Panathur</div>
+                  <div style="font-size:12px;color:var(--muted-ink);">785 sq.ft. Carpet · Ready to Move</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         04. PROPERTY GALLERY & FULLSCREEN LIGHTBOX PROTOTYPE
+         ==================================================================== -->
+    <section id="lab-gallery" class="lab-board" aria-labelledby="h-gallery">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">04 · Property Media &amp; Gallery</p>
+          <h2 id="h-gallery" class="board-title">Asymmetric 1+2 Bento Gallery, Mode Tabs, Guest Preview &amp; Accessible Lightbox</h2>
+          <p class="board-desc">Replaces the jarring blank-grey guest box on Property25 PDP with an authentic cover preview + clear unlock overlay, plus keyboard-navigable fullscreen lightbox (ArrowLeft / ArrowRight / Escape with focus restoration).</p>
+        </div>
+        <div class="seg-bar" role="tablist" aria-label="Gallery mode states" id="galleryModeSwitcher">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-gmode="photos">Photos (4)</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-gmode="guest">Guest Phone-Gate Preview</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-gmode="loading">Loading State</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-gmode="missing">Missing Photo Fallback</button>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div id="galleryMount"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         05. CATEGORY & CITY DISCOVERY PROTOTYPES
+         ==================================================================== -->
+    <section id="lab-discovery" class="lab-board" aria-labelledby="h-disc">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">05 · Category &amp; Geographic Discovery</p>
+          <h2 id="h-disc" class="board-title">Balanced Asset-Class Grids, Icon Rail &amp; Photographed Metro Directory</h2>
+          <p class="board-desc">Eliminates Baseline's unbalanced 1+5 category hole and grey missing-city tiles on the homepage Bento. Uses only real verified city photography for metro tiles and clean architectural vector fallback for unphotographed towns.</p>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Category Prototype A — Balanced 4-Column Image-Led Grid <span class="badge-rec">RECOMMENDED FOR HOMEPAGE</span></span>
+            <span class="source-note">Maps strictly to real Property25 taxonomy (Residential, Villas, Commercial, Plots)</span>
+          </div>
+          <div class="grid-4">
+            <a href="#lab-filters" class="cat-photo-card"><img src="../../../../public/images/categories/residential-apartments.jpg" alt="Residential Apartments" /><strong>Residential Flats</strong><span style="font-size:12px;opacity:.88;">1–4 BHK &amp; Builder Floors</span></a>
+            <a href="#lab-filters" class="cat-photo-card"><img src="../../../../public/images/categories/independent-villas.jpg" alt="Independent Villas" /><strong>Villas &amp; Houses</strong><span style="font-size:12px;opacity:.88;">Row Villas &amp; Estates</span></a>
+            <a href="#lab-filters" class="cat-photo-card"><img src="../../../../public/images/categories/commercial-offices.jpg" alt="Commercial Offices" /><strong>Commercial</strong><span style="font-size:12px;opacity:.88;">Offices, Retail &amp; Warehouses</span></a>
+            <a href="#lab-filters" class="cat-photo-card"><img src="../../../../public/images/categories/land-plots.jpg" alt="Plots and Land" /><strong>Plots &amp; Land</strong><span style="font-size:12px;opacity:.88;">Freehold &amp; Gated Plots</span></a>
+          </div>
+        </div>
+
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Category Prototype B — Monochrome SVG Icon Rail <span class="badge-alt">RECOMMENDED FOR SRP SUB-BAR</span></span>
+            <span class="source-note">Adapted from Airbnb + Lucide icons · Zero emojis</span>
+          </div>
+          <div class="icon-rail" id="catIconRail" role="tablist" aria-label="Property categories">
+            <button type="button" class="icon-rail-btn active" role="tab" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/></svg>Apartments</button>
+            <button type="button" class="icon-rail-btn" role="tab" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Villas</button>
+            <button type="button" class="icon-rail-btn" role="tab" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>Plots &amp; Land</button>
+            <button type="button" class="icon-rail-btn" role="tab" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Offices</button>
+            <button type="button" class="icon-rail-btn" role="tab" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg>Retail</button>
+            <button type="button" class="icon-rail-btn" role="tab" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/></svg>PG / Co-living</button>
+            <button type="button" class="icon-rail-btn" role="tab" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 22h20"/><path d="M6 18V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14"/></svg>New Projects</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">City Discovery — 6-Col Photographed Metro Cards + Graceful Unphotographed Town Card <span class="badge-rec">RECOMMENDED</span></span>
+            <span class="source-note">Zero fabricated listing counts · Distinguishes directory coverage from active inventory</span>
+          </div>
+          <div class="city-grid-6">
+            <a href="#lab-filters" class="city-tile"><img src="../../../../public/images/cities/bengaluru.jpg" alt="Bengaluru" /><div class="city-tile-cap"><strong>Bengaluru</strong><span>Karnataka</span></div></a>
+            <a href="#lab-filters" class="city-tile"><img src="../../../../public/images/cities/mumbai.jpg" alt="Mumbai" /><div class="city-tile-cap"><strong>Mumbai</strong><span>Maharashtra</span></div></a>
+            <a href="#lab-filters" class="city-tile"><img src="../../../../public/images/cities/gurugram.jpg" alt="Gurugram" /><div class="city-tile-cap"><strong>Gurugram</strong><span>Haryana</span></div></a>
+            <a href="#lab-filters" class="city-tile"><img src="../../../../public/images/cities/noida.jpg" alt="Noida" /><div class="city-tile-cap"><strong>Noida</strong><span>Uttar Pradesh</span></div></a>
+            <a href="#lab-filters" class="city-tile"><img src="../../../../public/images/cities/hyderabad.jpg" alt="Hyderabad" /><div class="city-tile-cap"><strong>Hyderabad</strong><span>Telangana</span></div></a>
+            <a href="#lab-filters" class="city-tile">
+              <div class="city-tile-fallback" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div class="city-tile-cap"><strong>Jaipur</strong><span>Directory Fallback</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         06. WORKING INTERACTIVE FILTER & SEARCH RESULTS + SPLIT-MAP WORKBENCH
+         ==================================================================== -->
+    <section id="lab-filters" class="lab-board" aria-labelledby="h-filters">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">06 · Interactive Filters, Results &amp; Split-Map Sync</p>
+          <h2 id="h-filters" class="board-title">Live Filter Engine, Dual-Range INR Budget Slider, Mobile Sheet &amp; Map Hover Sync</h2>
+          <p class="board-desc">Compresses `/properties` stacked 550–630px chrome into a single clean filter bar + sidebar/drawer. Try toggling BHK, sliding max budget, removing active chips, switching to Split Map, or hovering cards to highlight pins.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn btn-sm btn-outline" id="openMobileFiltersBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/></svg>
+            <span>Filters (<span id="mobileFilterCount" class="tnum">0</span>)</span>
+          </button>
+          <div class="seg-bar" role="tablist" aria-label="Results view mode" id="srpViewSwitcher">
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-view="grid">Grid</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="split-map">Split Map</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <!-- Active Chips + Sort Bar -->
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--soft-gray);border-radius:12px;background:var(--ivory);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;" id="activeFilterChipsRow">
+            <strong class="tnum" id="srpResultCount" style="font-size:14px;">6 illustrative listings</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="srpSortSelect" style="font-size:12.5px;font-weight:700;color:var(--muted-ink);">Sort:</label>
+            <select id="srpSortSelect" class="num-input" style="width:auto;min-height:38px;">
+              <option value="relevance">Relevance</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="srp-layout">
+          <!-- Desktop Sidebar Filters -->
+          <aside class="srp-sidebar" aria-label="Property filters" id="desktopFilterControls">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-family:var(--font-display);font-size:15px;">Refine Listings</strong>
+              <button type="button" id="resetAllFiltersBtn" style="font-size:12px;font-weight:700;color:var(--burgundy);">Reset All</button>
+            </div>
+
+            <div class="filter-block">
+              <h4>Asset Category</h4>
+              <div class="chip-wrap" id="filterCategoryGroup">
+                <button type="button" class="f-chip" data-fcat="ALL" aria-pressed="true">All</button>
+                <button type="button" class="f-chip" data-fcat="Residential" aria-pressed="false">Residential</button>
+                <button type="button" class="f-chip" data-fcat="Commercial" aria-pressed="false">Commercial</button>
+                <button type="button" class="f-chip" data-fcat="Plots & Land" aria-pressed="false">Plots &amp; Land</button>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <h4>Max Budget (₹ Lakhs / Cr)</h4>
+              <div class="dual-range-box">
+                <div class="dual-range-inputs">
+                  <div>
+                    <label for="minBudgetInput" style="font-size:11px;color:var(--muted-ink);font-weight:600;">Min (₹ L)</label>
+                    <input type="number" id="minBudgetInput" class="num-input tnum" value="0" min="0" max="400" step="10" />
+                  </div>
+                  <div>
+                    <label for="maxBudgetInput" style="font-size:11px;color:var(--muted-ink);font-weight:600;">Max (₹ L)</label>
+                    <input type="number" id="maxBudgetInput" class="num-input tnum" value="400" min="10" max="400" step="10" />
+                  </div>
+                </div>
+                <input type="range" id="maxBudgetSlider" class="range-slider" min="50" max="400" step="10" value="400" aria-label="Maximum budget in Lakhs" />
+                <div style="font-size:12px;font-weight:700;color:var(--slate-blue);" class="tnum" id="budgetReadout">Up to ₹4.00 Cr</div>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <h4>BHK Configuration</h4>
+              <div class="chip-wrap" id="filterBhkGroup">
+                <button type="button" class="f-chip" data-fbhk="2" aria-pressed="false">2 BHK</button>
+                <button type="button" class="f-chip" data-fbhk="3" aria-pressed="false">3 BHK</button>
+                <button type="button" class="f-chip" data-fbhk="4" aria-pressed="false">4 BHK</button>
+              </div>
+            </div>
+
+            <div class="filter-block">
+              <h4>Verification</h4>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;">
+                <input type="checkbox" id="filterReraCheck" style="width:17px;height:17px;accent-color:var(--burgundy);" />
+                <span>RERA Recorded Only</span>
+              </label>
+            </div>
+          </aside>
+
+          <!-- Live Filtered Results Mount -->
+          <div id="srpResultsMount" style="min-width:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         07. PROPERTY DETAIL SUMMARY PROTOTYPE (3 LAYOUT COMPARISONS)
+         ==================================================================== -->
+    <section id="lab-detail" class="lab-board" aria-labelledby="h-detail">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">07 · Property Details Summary Architecture</p>
+          <h2 id="h-detail" class="board-title">Grouped Commercial Summary vs. Dense Specs vs. Editorial Progressive</h2>
+          <p class="board-desc">Fixes Baseline's truncated highlight tiles ("4 BHK · 5 Baths · ...") and links asking price directly to Property25's live prefilled EMI and Stamp Duty calculators.</p>
+        </div>
+        <div class="seg-bar" role="tablist" aria-label="Detail summary variants" id="detailModeSwitcher">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-dmode="grouped">Grouped Commercial (Rec)</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-dmode="dense">Dense Spec Table</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-dmode="editorial">Editorial Disclosure</button>
+        </div>
+      </div>
+      <div class="board-body">
+        <div id="detailSummaryMount"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         08. ENQUIRY FORM & ISOLATED ₹25 EARLY ACCESS OFFER PROTOTYPES
+         ==================================================================== -->
+    <section id="lab-forms" class="lab-board" aria-labelledby="h-forms">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">08 · Conversion Forms &amp; Genuine ₹25 Offer Presentation</p>
+          <h2 id="h-forms" class="board-title">Accessible Enquiry / Site-Visit Form + Non-Blocking ₹25 Offer Patterns</h2>
+          <p class="board-desc">Zero production writes. Submit empty to test inline accessible validation, enter valid details to test loading → confirmation, or trigger simulated network error. Consent is NEVER preselected.</p>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div class="grid-2" style="align-items:start;">
+          <!-- Interactive Enquiry & Site Visit Form -->
+          <div class="form-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+              <h3 style="font-family:var(--font-display);font-size:17px;font-weight:800;">Contact Advertiser (Prototype)</h3>
+              <div class="seg-bar" role="tablist" id="enquiryModeTabs">
+                <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-emode="enquiry" style="min-height:34px;padding:0 10px;font-size:12px;">Enquiry</button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-emode="visit" style="min-height:34px;padding:0 10px;font-size:12px;">Schedule Visit</button>
+              </div>
+            </div>
+
+            <div id="enquiryStatusBanner" hidden></div>
+
+            <form id="labEnquiryForm" novalidate>
+              <div class="field-stack">
+                <label for="enqName">Full Name <span style="color:var(--error);">*</span></label>
+                <input id="enqName" name="fullName" type="text" class="field-input" placeholder="e.g. Aarav Sharma" autocomplete="name" required />
+                <span class="field-err" id="errEnqName" role="alert"></span>
+              </div>
+
+              <div class="field-stack">
+                <label for="enqPhone">Mobile / WhatsApp Number <span style="color:var(--error);">*</span></label>
+                <div class="phone-group">
+                  <span class="phone-prefix">+91</span>
+                  <input id="enqPhone" name="phone" type="tel" inputmode="numeric" maxlength="10" class="field-input tnum" placeholder="9876543210" required />
+                </div>
+                <span class="field-err" id="errEnqPhone" role="alert"></span>
+              </div>
+
+              <div class="field-stack" id="visitDateWrap" hidden>
+                <label for="enqVisitDate">Preferred Visit Date <span style="color:var(--error);">*</span></label>
+                <input id="enqVisitDate" name="visitDate" type="date" class="field-input" />
+                <span class="field-err" id="errEnqDate" role="alert"></span>
+              </div>
+
+              <div class="field-stack">
+                <label for="enqMsg">Message (Optional)</label>
+                <textarea id="enqMsg" rows="2" class="field-input" style="padding:10px 12px;min-height:68px;" placeholder="I am interested in floor plan details and availability."></textarea>
+              </div>
+
+              <label class="consent-box" for="enqConsent">
+                <input type="checkbox" id="enqConsent" />
+                <span>I consent to Property25 sharing my contact details solely with this listing's verified advertiser for this enquiry. (Not preselected · Preserves <code>consentVersion</code>)</span>
+              </label>
+              <span class="field-err" id="errEnqConsent" role="alert" style="display:block;margin:-8px 0 12px;"></span>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="submit" class="btn btn-primary" id="enqSubmitBtn" style="flex:1;">Send Prototype Enquiry</button>
+                <button type="button" class="btn btn-outline" id="enqSimErrBtn">Simulate Error</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Genuine ₹25 Offer Prototypes (Non-Blocking Banner + Dismissible Modal Trigger) -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="form-card" style="background:var(--slate-blue);color:#FFFFFF;border-color:var(--slate-blue);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div>
+                  <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(248,244,234,0.16);color:var(--ivory);font-size:11px;font-weight:700;letter-spacing:0.06em;">GENUINE EARLY ACCESS OFFER</span>
+                  <h3 style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-top:8px;">List from ₹25 per property on Property25</h3>
+                  <p style="font-size:13.5px;color:rgba(248,244,234,0.88);margin-top:6px;">Honest introductory 30-day listing pricing: ₹25/property for Brokers (5–100 pack) and ₹99 for Self Owners. Interest registration only — no payment collected during waitlist.</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+                <button type="button" class="btn btn-ivory" id="openOfferModalBtn">Preview Dismissible ₹25 Offer Dialog</button>
+                <span style="font-size:12px;color:rgba(248,244,234,0.8);align-self:center;">Zero fake timers · Clear close control</span>
+              </div>
+            </div>
+
+            <!-- Non-Blocking Inline Announcement Bar -->
+            <div id="dismissibleOfferBar" style="padding:12px 16px;border-radius:12px;border:1px solid rgba(107,15,41,0.22);background:var(--burgundy-tint);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div style="font-size:13px;color:var(--deep-slate);">
+                <strong style="color:var(--burgundy);">Early Access:</strong> Register for the ₹25 Broker introductory listing offer. No payment collected now.
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-sm btn-primary" id="openOfferModalBtn2">Claim ₹25 Offer</button>
+                <button type="button" class="btn-icon" style="width:36px;height:36px;" id="dismissOfferBarBtn" aria-label="Dismiss announcement">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         09. SUPPORTING HOMEPAGE SECTIONS, LOADING, EMPTY & ERROR STATES
+         ==================================================================== -->
+    <section id="lab-states" class="lab-board" aria-labelledby="h-states">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">09 · Supporting Modules &amp; Resilience States</p>
+          <h2 id="h-states" class="board-title">Calculators, FAQ Accordion, Dimension-Matched Skeletons, Empty &amp; Error States</h2>
+          <p class="board-desc">Ensures zero layout shift (CLS) during loading and professional, non-cartoonish recovery states across search, wishlist, and network failures.</p>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <!-- Dimension-Matched Card Skeleton + Empty + Error States -->
+        <div class="grid-3">
+          <!-- Loading Skeleton matching C1 height -->
+          <div class="p-card" aria-label="Loading property card skeleton">
+            <div class="skel" style="aspect-ratio:16/10;border-radius:0;"></div>
+            <div class="p-body">
+              <div class="skel" style="height:14px;width:45%;"></div>
+              <div class="skel" style="height:24px;width:62%;"></div>
+              <div class="skel" style="height:16px;width:90%;"></div>
+              <div class="skel" style="height:13px;width:70%;"></div>
+              <div class="skel" style="height:14px;width:100%;margin-top:8px;"></div>
+            </div>
+            <div class="p-footer">
+              <div class="skel" style="height:28px;width:40%;"></div>
+              <div class="skel" style="height:34px;width:38%;"></div>
+            </div>
+          </div>
+
+          <!-- Empty State (Restrained, Useful) -->
+          <div class="form-card" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;background:var(--ivory);">
+            <span class="meta-tag">Empty Wishlist / No Results</span>
+            <h3 style="font-family:var(--font-display);font-size:17px;font-weight:800;">No properties match these filters</h3>
+            <p style="font-size:13px;color:var(--muted-ink);">Try widening your budget range, clearing BHK selections, or exploring nearby corridors in Bengaluru.</p>
+            <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary">Clear All Filters</button>
+              <button type="button" class="btn btn-sm btn-outline">Explore Nearby</button>
+            </div>
+          </div>
+
+          <!-- Error State with Retry -->
+          <div class="form-card" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;border-color:rgba(180,35,24,0.28);">
+            <span class="badge-rej">Network / API Error</span>
+            <h3 style="font-family:var(--font-display);font-size:17px;font-weight:800;">Could not load latest listings</h3>
+            <p style="font-size:13px;color:var(--muted-ink);">Our search service took longer than expected. Your applied filters are preserved.</p>
+            <button type="button" class="btn btn-sm btn-outline-slate" id="retryDemoBtn">Retry Search</button>
+          </div>
+        </div>
+
+        <!-- Accessible FAQ Accordion -->
+        <div>
+          <div class="variant-label-bar">
+            <span class="variant-name">Accessible Disclosure Accordion (Radix Accordion + Motion Primitives Transition)</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="labFaqAccordion">
+            <div class="acc-item">
+              <button type="button" class="acc-trigger" aria-expanded="true" aria-controls="faq-1">
+                <span>How does Property25 verify listings and protect personal phone numbers?</span>
+                <span aria-hidden="true">−</span>
+              </button>
+              <div id="faq-1" class="acc-panel">Every listing undergoes moderation review and displays recorded RERA identifiers where available. Personal phone numbers and exact unit addresses remain privacy-protected behind controlled enquiry workflows.</div>
+            </div>
+            <div class="acc-item">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="faq-2">
+                <span>What is the difference between Broker and Self Owner listing plans?</span>
+                <span aria-hidden="true">+</span>
+              </button>
+              <div id="faq-2" class="acc-panel" hidden>Brokers can publish batch packs of 5 to 100 active properties starting at ₹25 per property for 30 days (₹49 renewal). Individual homeowners list 1 active slot at ₹99 for 30 days (₹149 renewal).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         10. MOTION GOVERNANCE & TYPOGRAPHY COMPATIBILITY BOARD
+         ==================================================================== -->
+    <section id="lab-motion-type" class="lab-board" aria-labelledby="h-motion">
+      <div class="board-head">
+        <div>
+          <p class="board-eyebrow">10 · Motion Governance &amp; Typography Matrix</p>
+          <h2 id="h-motion" class="board-title">Approved Functional Motion vs. Rejected Effects + INR Typography Specimen</h2>
+          <p class="board-desc">Use the top toolbar to toggle <code>prefers-reduced-motion</code> and switch display fonts between Manrope, Plus Jakarta Sans, and Inter to compare INR Crore/Lakh price legibility.</p>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div class="grid-2">
+          <!-- Typography INR Specimen -->
+          <div class="form-card">
+            <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;margin-bottom:12px;">INR Price &amp; Spec Typography Verification (<code style="font-size:11.5px;">U+20B9 ₹</code> + <code style="font-size:11.5px;">tabular-nums</code>)</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-variant-numeric:tabular-nums;">
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid #EEF0F2;padding-bottom:6px;">
+                <span style="font-size:12.5px;color:var(--muted-ink);">Ultra-Prime Sale</span>
+                <strong style="font-family:var(--font-display);font-size:24px;font-weight:800;">₹62.00 Cr</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid #EEF0F2;padding-bottom:6px;">
+                <span style="font-size:12.5px;color:var(--muted-ink);">Standard Residential</span>
+                <strong style="font-family:var(--font-display);font-size:24px;font-weight:800;">₹2.48 Cr</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid #EEF0F2;padding-bottom:6px;">
+                <span style="font-size:12.5px;color:var(--muted-ink);">Rate per sq.ft.</span>
+                <strong style="font-size:16px;font-weight:700;color:var(--slate-blue);">₹15,500 / sq.ft.</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="font-size:12.5px;color:var(--muted-ink);">Monthly Rental</span>
+                <strong style="font-size:16px;font-weight:700;">₹48,000 / mo</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Motion Classification Card -->
+          <div class="form-card" style="background:var(--ivory);">
+            <h3 style="font-family:var(--font-display);font-size:15px;font-weight:800;margin-bottom:10px;">Motion Policy (Native <code>motion</code> v12.4.7)</h3>
+            <ul style="padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong style="color:var(--success);">Approved Functional:</strong> 150–220ms `cubic-bezier(0.22,1,0.36,1)` tab indicator glide, drawer/sheet enter-exit, accordion height disclosure, heart scale confirmation.</li>
+              <li><strong style="color:var(--slate-blue);">Approved Supporting:</strong> Subtle `1.03x` card image hover zoom on fine pointers, restrained fade-in on non-critical editorial sections.</li>
+              <li><strong style="color:var(--error);">Strictly Rejected:</strong> Continuous Border Beam loops, 3D Tilted Card mouse tracking, Blur/Decrypted text on prices/titles, WebGL Globe, GSAP ScrollTrigger parallax.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Navigation Drawer (Accessible Sheet) -->
+  <div id="mobileNavDrawer" class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="mobNavTitle" hidden>
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--soft-gray);padding-bottom:12px;">
+        <div class="p25-brand">
+          <img src="../../../../public/branding/property25-mark.png" alt="" />
+          <span id="mobNavTitle" class="p25-wordmark">property<span>25</span></span>
+        </div>
+        <button type="button" class="btn-icon" id="closeMobileNavBtn" aria-label="Close navigation drawer">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <a href="#lab-hero-search" class="btn btn-outline" style="justify-content:flex-start;">Buy Residential</a>
+        <a href="#lab-hero-search" class="btn btn-outline" style="justify-content:flex-start;">Rent Homes &amp; PG</a>
+        <a href="#lab-hero-search" class="btn btn-outline" style="justify-content:flex-start;">Commercial Spaces</a>
+        <a href="#lab-hero-search" class="btn btn-outline" style="justify-content:flex-start;">New Projects</a>
+        <a href="#lab-hero-search" class="btn btn-outline" style="justify-content:flex-start;">Plots &amp; Land</a>
+        <a href="#lab-states" class="btn btn-outline" style="justify-content:flex-start;">Calculators &amp; Tools</a>
+      </div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--soft-gray);padding-top:14px;">
+        <button type="button" class="btn btn-primary" style="width:100%;">Post Property</button>
+        <button type="button" class="btn btn-outline-slate" style="width:100%;">Sign In / Broker Portal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Filter Drawer Sheet -->
+  <div id="mobileFilterDrawer" class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="mobFilterTitle" hidden>
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--soft-gray);padding-bottom:12px;">
+        <h3 id="mobFilterTitle" style="font-family:var(--font-display);font-size:17px;font-weight:800;">Filter Properties</h3>
+        <button type="button" class="btn-icon" id="closeMobileFilterBtn" aria-label="Close filters">✕</button>
+      </div>
+      <div id="mobileFilterBody" style="display:flex;flex-direction:column;gap:14px;"></div>
+      <div style="margin-top:auto;display:flex;gap:8px;border-top:1px solid var(--soft-gray);padding-top:14px;">
+        <button type="button" class="btn btn-outline" id="mobResetFiltersBtn" style="flex:1;">Reset</button>
+        <button type="button" class="btn btn-primary" id="mobApplyFiltersBtn" style="flex:1.4;">Show Results</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Accessible Gallery Lightbox -->
+  <div id="galleryLightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+    <div class="modal-card" style="background:var(--deep-slate);color:#FFFFFF;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <span id="lightboxCaption" style="font-weight:700;font-size:14px;">Photo 1 of 4</span>
+        <button type="button" class="btn btn-sm btn-ivory" id="closeLightboxBtn" aria-label="Close lightbox">Close (Esc)</button>
+      </div>
+      <div style="position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0F1720;">
+        <img id="lightboxImg" src="../../../../public/images/properties/prestige-lakeside-habitat.jpg" alt="Exterior Elevation — Whitefield Residence" style="width:100%;height:100%;object-fit:contain;" />
+        <button type="button" class="carousel-nav prev" id="lbPrevBtn" aria-label="Previous image">‹</button>
+        <button type="button" class="carousel-nav next" id="lbNextBtn" aria-label="Next image">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dismissible ₹25 Early Access Offer Dialog -->
+  <div id="offerDialog" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="offerDialogTitle" hidden>
+    <div class="modal-card" style="max-width:500px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="meta-tag winner">EARLY ACCESS · ₹25 OFFER</span>
+        <button type="button" class="btn-icon" id="closeOfferDialogBtn" aria-label="Close offer dialog">✕</button>
+      </div>
+      <h3 id="offerDialogTitle" style="font-family:var(--font-display);font-size:22px;font-weight:800;">Register for ₹25 Introductory Broker Listings</h3>
+      <p style="font-size:13.5px;color:var(--muted-ink);margin:8px 0 16px;">Share your details and our team will connect when full self-serve publishing opens. Interest registration only — no payment collected now.</p>
+      <div class="consent-box">
+        <input type="checkbox" id="offerConsentCheck" />
+        <label for="offerConsentCheck">I agree to be contacted by Property25 regarding the ₹25 early-access listing offer.</label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" id="cancelOfferDialogBtn">Continue Browsing</button>
+        <button type="button" class="btn btn-primary" id="confirmOfferDemoBtn">Preview Registration</button>
+      </div>
+      <p id="offerDemoFeedback" style="font-size:12px;color:var(--success);font-weight:700;margin-top:10px;" hidden>Prototype confirmation — no live lead submitted.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./lab-app.js"></script>
+</body>
+</html>

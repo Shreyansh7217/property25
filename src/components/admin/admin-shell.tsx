@@ -10,12 +10,14 @@ import {
   Building2,
   ChevronDown,
   ChevronRight,
+  Compass,
   CreditCard,
   ExternalLink,
   FileText,
   FolderTree,
   Home,
   Image as ImageIcon,
+  KeyRound,
   LayoutDashboard,
   LayoutTemplate,
   Loader2,
@@ -37,15 +39,26 @@ import {
   X,
 } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
+import { AdminComingSoonDialog } from "@/components/admin/admin-coming-soon-dialog";
+import { AdminCommandCenter } from "@/components/admin/admin-command-center";
+import { AdminPageHeader } from "@/components/admin/admin-enterprise-primitives";
 import {
+  useAdminPermissionContext,
   useAdminProfile,
   useInitialActiveFeatureKeys,
 } from "@/components/admin/admin-feature-context";
-import { AdminCommandCenter } from "@/components/admin/admin-command-center";
+import { AdminFeatureRegistrySheet } from "@/components/admin/admin-feature-registry-sheet";
+import { AdminPanelIcon } from "@/components/admin/admin-panel-icon";
+import { AdminQuickActionsMenu } from "@/components/admin/admin-quick-actions-menu";
 import { GlobalNotificationBell } from "@/components/notifications/global-notification-bell";
 import { FeatureLockedScreen } from "@/components/shared/feature-locked-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Sheet,
   SheetContent,
@@ -54,6 +67,22 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  getSuperAdminCategoriesByTier,
+  getSuperAdminRegistryCounts,
+  getSuperAdminSidebarCategoryPanels,
+  resolveAdminPanelEffectiveStatus,
+  SUPER_ADMIN_COMPLETE_REGISTRY,
+  type AdminCategoryId,
+  type AdminCategoryMeta,
+  type AdminPanelDefinition,
+} from "@/lib/admin/super-admin-feature-registry";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -109,11 +138,11 @@ const FEATURE_ICON_COMPONENTS: Record<
 const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Command Center",
     items: [
       {
         href: "/admin",
-        label: "Admin Dashboard",
+        label: "Executive Dashboard",
         icon: LayoutDashboard,
         exact: true,
       },
@@ -217,6 +246,7 @@ export interface AdminShellProps {
   eyebrow?: string;
   description?: string;
   actions?: React.ReactNode;
+  hidePageHeader?: boolean;
   children: React.ReactNode;
 }
 
@@ -225,16 +255,34 @@ export function AdminShell({
   eyebrow = "Platform Administration",
   description,
   actions,
+  hidePageHeader = false,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const initialActiveKeys = useInitialActiveFeatureKeys();
   const adminProfile = useAdminProfile();
+  const permissionContext = useAdminPermissionContext();
 
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [collapsed, setCollapsed] = React.useState(false);
   const [collapsedGroups, setCollapsedGroups] = React.useState<Record<string, boolean>>({});
+  /**
+   * Command Center 23-category groups start collapsed by default so the sidebar
+   * remains clean, compact, and scannable while keeping all 173 capabilities
+   * immediately discoverable on demand.
+   */
+  const [expandedCategories, setExpandedCategories] = React.useState<
+    Partial<Record<AdminCategoryId, boolean>>
+  >({});
+  const [openRailPopoverId, setOpenRailPopoverId] =
+    React.useState<AdminCategoryId | null>(null);
+  const [selectedComingSoonPanel, setSelectedComingSoonPanel] =
+    React.useState<AdminPanelDefinition | null>(null);
+  const [comingSoonOpen, setComingSoonOpen] = React.useState(false);
+  const [registrySheetOpen, setRegistrySheetOpen] = React.useState(false);
+  const lastLockedTriggerRef = React.useRef<HTMLElement | null>(null);
+
   const [lockedGroupCollapsed, setLockedGroupCollapsed] = React.useState(false);
   const [selectedLockedFeature, setSelectedLockedFeature] =
     React.useState<FeatureRegistryDefinition | null>(null);
@@ -269,7 +317,7 @@ export function AdminShell({
     });
   };
 
-  // Escape & outside-click handling for profile menu and locked-feature dialog
+  // Escape & outside-click handling for profile menu and release-lock dialog
   React.useEffect(() => {
     if (!profileMenuOpen && !selectedLockedFeature) return;
 
@@ -349,7 +397,76 @@ export function AdminShell({
     }
   };
 
+  const openComingSoonPanel = React.useCallback(
+    (panel: AdminPanelDefinition, triggerElement?: HTMLElement | null) => {
+      if (triggerElement) {
+        lastLockedTriggerRef.current = triggerElement;
+      }
+      setOpenRailPopoverId(null);
+      setMobileOpen(false);
+      setRegistrySheetOpen(false);
+      setSelectedComingSoonPanel(panel);
+      setComingSoonOpen(true);
+    },
+    []
+  );
+
+  const openRegistrySheet = React.useCallback(() => {
+    setOpenRailPopoverId(null);
+    setMobileOpen(false);
+    setComingSoonOpen(false);
+    setRegistrySheetOpen(true);
+  }, []);
+
   const visibleNavGroups = ADMIN_NAV_GROUPS;
+
+  const registryCounts = React.useMemo(
+    () => getSuperAdminRegistryCounts(permissionContext),
+    [permissionContext]
+  );
+
+  const coreCategoriesWithPanels = React.useMemo(() => {
+    return getSuperAdminCategoriesByTier("CORE_MANAGEMENT")
+      .map((category) => ({
+        category,
+        panels: getSuperAdminSidebarCategoryPanels(category.id, permissionContext),
+      }))
+      .filter((entry) => entry.panels.length > 0);
+  }, [permissionContext]);
+
+  const marketplaceCategoriesWithPanels = React.useMemo(
+    () =>
+      coreCategoriesWithPanels.filter(({ category }) =>
+        category.number >= 2 && category.number <= 6
+      ),
+    [coreCategoriesWithPanels]
+  );
+
+  const businessCategoriesWithPanels = React.useMemo(
+    () =>
+      coreCategoriesWithPanels.filter(({ category }) =>
+        category.number >= 7 && category.number <= 10
+      ),
+    [coreCategoriesWithPanels]
+  );
+
+  const futureCategoriesWithPanels = React.useMemo(() => {
+    return getSuperAdminCategoriesByTier("FUTURE_EXPANSION")
+      .map((category) => ({
+        category,
+        panels: getSuperAdminSidebarCategoryPanels(category.id, permissionContext),
+      }))
+      .filter((entry) => entry.panels.length > 0);
+  }, [permissionContext]);
+
+  const adminCategoriesWithPanels = React.useMemo(() => {
+    return getSuperAdminCategoriesByTier("ADMINISTRATION")
+      .map((category) => ({
+        category,
+        panels: getSuperAdminSidebarCategoryPanels(category.id, permissionContext),
+      }))
+      .filter((entry) => entry.panels.length > 0);
+  }, [permissionContext]);
 
   const lockedSidebarItems = React.useMemo(
     () =>
@@ -378,13 +495,21 @@ export function AdminShell({
     "admin_contact_and_essential_settings"
   );
 
-  const allNavHrefs = React.useMemo(
-    () => [
-      ...visibleNavGroups.flatMap((g) => g.items.map((i) => i.href)),
-      ...unlockedSidebarItems.map((u) => u.adminHref),
-    ],
-    [visibleNavGroups, unlockedSidebarItems]
-  );
+  const allNavHrefs = React.useMemo(() => {
+    const registryRoutes = SUPER_ADMIN_COMPLETE_REGISTRY.filter(
+      (panel) =>
+        panel.existingRoute &&
+        resolveAdminPanelEffectiveStatus(panel, permissionContext) === "AVAILABLE"
+    ).map((panel) => panel.existingRoute!);
+
+    return Array.from(
+      new Set([
+        ...visibleNavGroups.flatMap((g) => g.items.map((i) => i.href)),
+        ...unlockedSidebarItems.map((u) => u.adminHref),
+        ...registryRoutes,
+      ])
+    );
+  }, [visibleNavGroups, unlockedSidebarItems, permissionContext]);
 
   const activeHref = React.useMemo(() => {
     if (!pathname) return null;
@@ -400,9 +525,291 @@ export function AdminShell({
     setCollapsedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const toggleCategory = (categoryId: AdminCategoryId) => {
+    setExpandedCategories((prev) => ({
+      ...prev,
+      [categoryId]: !prev[categoryId],
+    }));
+  };
+
+  const renderCategoryAccordion = (
+    category: AdminCategoryMeta,
+    panels: readonly AdminPanelDefinition[],
+    isCompact: boolean
+  ) => {
+    const isExpanded = Boolean(expandedCategories[category.id]);
+    const liveCount = panels.filter((p) => p.status === "AVAILABLE").length;
+    const lockedCount = panels.length - liveCount;
+    const hasActiveRoute = panels.some(
+      (p) => p.status === "AVAILABLE" && p.existingRoute === activeHref
+    );
+
+    // Collapsed Desktop Icon Rail (w-20): Popover + Tooltip with zero forced expansion
+    if (isCompact) {
+      return (
+        <Popover
+          key={category.id}
+          open={openRailPopoverId === category.id}
+          onOpenChange={(nextOpen) =>
+            setOpenRailPopoverId(nextOpen ? category.id : null)
+          }
+        >
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  data-testid={`admin-rail-category-${category.id}`}
+                  aria-label={`${category.name} (${panels.length} modules)`}
+                  className={cn(
+                    "relative flex w-full items-center justify-center rounded-lg px-2 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    hasActiveRoute
+                      ? "bg-burgundy-50 text-burgundy-700"
+                      : "text-slate-blue-700/80 hover:bg-section hover:text-burgundy-700"
+                  )}
+                >
+                  <AdminPanelIcon name={category.icon} className="h-4 w-4 shrink-0" />
+                  {lockedCount > 0 && liveCount === 0 ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-slate-blue-400"
+                    />
+                  ) : null}
+                </button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="text-xs font-medium">
+              {category.name}
+            </TooltipContent>
+          </Tooltip>
+
+          <PopoverContent
+            side="right"
+            align="start"
+            data-testid={`admin-rail-popover-${category.id}`}
+            className="w-72 rounded-xl border border-p25-neutral-200 bg-white p-2.5 shadow-elevated"
+          >
+            <div className="mb-2 border-b border-border/80 px-2 pb-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                {String(category.number).padStart(2, "0")} · {category.sectionKind === "CORE" ? "Core" : "Future Expansion"}
+              </p>
+              <p className="mt-0.5 font-display text-sm font-bold text-p25-neutral-900">
+                {category.name}
+              </p>
+            </div>
+            <div className="max-h-72 space-y-0.5 overflow-y-auto pr-0.5">
+              {panels.map((panel) => {
+                const effective = resolveAdminPanelEffectiveStatus(
+                  panel,
+                  permissionContext
+                );
+                if (effective === "AVAILABLE" && panel.existingRoute) {
+                  const isActive = panel.existingRoute === activeHref;
+                  return (
+                    <Link
+                      key={panel.id}
+                      href={panel.existingRoute}
+                      prefetch={false}
+                      onClick={() => setOpenRailPopoverId(null)}
+                      className={cn(
+                        "flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
+                        isActive
+                          ? "bg-burgundy-50 font-semibold text-burgundy-700"
+                          : "text-p25-neutral-800 hover:bg-ivory-50 hover:text-burgundy-700"
+                      )}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <AdminPanelIcon
+                          name={panel.icon}
+                          className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                        />
+                        <span className="truncate">{panel.shortName}</span>
+                      </span>
+                      <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-700">
+                        Live
+                      </span>
+                    </Link>
+                  );
+                }
+
+                return (
+                  <button
+                    key={panel.id}
+                    type="button"
+                    data-testid={`admin-rail-panel-${panel.id}`}
+                    onClick={(event) =>
+                      openComingSoonPanel(panel, event.currentTarget)
+                    }
+                    className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-slate-blue-700/85 transition-colors hover:bg-ivory-50 hover:text-burgundy-700"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <AdminPanelIcon
+                        name={panel.icon}
+                        className="h-3.5 w-3.5 shrink-0 text-slate-blue-500"
+                      />
+                      <span className="truncate">{panel.shortName}</span>
+                    </span>
+                    <Lock
+                      className="h-3 w-3 shrink-0 text-slate-blue-500"
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </PopoverContent>
+        </Popover>
+      );
+    }
+
+    // Expanded Desktop & Mobile Accordion
+    return (
+      <div
+        key={category.id}
+        data-testid={`admin-category-group-${category.id}`}
+        className="space-y-0.5"
+      >
+        <button
+          type="button"
+          data-testid={`admin-category-toggle-${category.id}`}
+          aria-expanded={isExpanded}
+          aria-controls={`admin-category-list-${category.id}`}
+          onClick={() => toggleCategory(category.id)}
+          className={cn(
+            "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isExpanded || hasActiveRoute
+              ? "bg-ivory-50 text-p25-neutral-900"
+              : "text-p25-neutral-700 hover:bg-section hover:text-p25-neutral-900"
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <AdminPanelIcon
+              name={category.icon}
+              className={cn(
+                "h-3.5 w-3.5 shrink-0",
+                hasActiveRoute ? "text-burgundy-700" : "text-slate-blue-700"
+              )}
+            />
+            <span className="truncate">{category.shortName}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1">
+            {category.sectionKind === "ADVANCED" && liveCount === 0 ? (
+              <Lock
+                className="h-2.5 w-2.5 text-slate-blue-500"
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="rounded bg-p25-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700 tabular-nums">
+              {panels.length}
+            </span>
+            <ChevronDown
+              className={cn(
+                "h-3 w-3 text-p25-neutral-500 transition-transform duration-150",
+                !isExpanded && "-rotate-90"
+              )}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+
+        {isExpanded ? (
+          <div
+            id={`admin-category-list-${category.id}`}
+            className="ml-2.5 space-y-0.5 border-l border-p25-neutral-200 pl-2 pt-0.5"
+          >
+            {panels.map((panel) => {
+              const effective = resolveAdminPanelEffectiveStatus(
+                panel,
+                permissionContext
+              );
+
+              if (effective === "AVAILABLE" && panel.existingRoute) {
+                const isActive = panel.existingRoute === activeHref;
+                return (
+                  <Link
+                    key={panel.id}
+                    href={panel.existingRoute}
+                    prefetch={false}
+                    data-testid={`admin-panel-item-${panel.id}`}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "relative flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors",
+                      isActive
+                        ? "bg-burgundy-50 font-semibold text-burgundy-700"
+                        : "text-p25-neutral-800 hover:bg-section hover:text-burgundy-700"
+                    )}
+                  >
+                    {isActive ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-1 left-0 w-[2.5px] rounded-r-full bg-burgundy-700"
+                      />
+                    ) : null}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <AdminPanelIcon
+                        name={panel.icon}
+                        className={cn(
+                          "h-3.5 w-3.5 shrink-0",
+                          isActive ? "text-burgundy-700" : "text-slate-blue-700"
+                        )}
+                      />
+                      <span className="truncate">{panel.shortName}</span>
+                    </span>
+                    {category.sectionKind === "ADVANCED" ? (
+                      <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-700">
+                        Live
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              }
+
+              return (
+                <button
+                  key={panel.id}
+                  type="button"
+                  data-testid={`admin-panel-item-${panel.id}`}
+                  aria-label={
+                    effective === "PARTIAL"
+                      ? `${panel.name} — Partially available, planned expansion coming soon`
+                      : `${panel.name} — Coming Soon`
+                  }
+                  onClick={(event) =>
+                    openComingSoonPanel(panel, event.currentTarget)
+                  }
+                  className="flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-left text-[12px] font-medium text-slate-blue-700/80 transition-colors hover:border-p25-neutral-200 hover:bg-ivory-50 hover:text-burgundy-700 focus-visible:border-burgundy-700 focus-visible:outline-none"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <AdminPanelIcon
+                      name={panel.icon}
+                      className="h-3.5 w-3.5 shrink-0 text-slate-blue-500"
+                    />
+                    <span className="truncate">{panel.shortName}</span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1 rounded border px-1 py-0.5 text-[9px] font-semibold",
+                      effective === "PARTIAL"
+                        ? "border-slate-blue-200 bg-slate-blue-50 text-slate-blue-700"
+                        : "border-p25-neutral-200 bg-surface text-slate-blue-600"
+                    )}
+                  >
+                    <Lock className="h-2.5 w-2.5" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
   const renderNavContent = (isCompact = false) => (
     <div className="flex h-full flex-col justify-between py-4">
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Sidebar Brand Header */}
         <div
           className={cn(
@@ -435,6 +842,7 @@ export function AdminShell({
 
         {/* Navigation Groups */}
         <nav aria-label="Admin navigation" className="space-y-4 px-3">
+          {/* TIER 1 — Quick Operational Workspace */}
           {visibleNavGroups.map((group) => {
             const isGroupCollapsed = !isCompact && Boolean(collapsedGroups[group.id]);
             return (
@@ -474,20 +882,20 @@ export function AdminShell({
                             "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
                             isCompact && "justify-center px-2",
                             isActive
-                              ? "bg-accent-subtle font-semibold text-accent"
-                              : "text-primary/80 hover:bg-section hover:text-primary"
+                              ? "bg-burgundy-50 font-semibold text-burgundy-700"
+                              : "text-p25-neutral-800 hover:bg-ivory-50 hover:text-burgundy-700"
                           )}
                         >
                           {isActive && !isCompact ? (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-accent"
+                              className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-burgundy-700"
                             />
                           ) : null}
                           <Icon
                             className={cn(
                               "h-4 w-4 shrink-0",
-                              isActive ? "text-accent" : "text-muted-foreground"
+                              isActive ? "text-burgundy-700" : "text-slate-blue-700"
                             )}
                             aria-hidden="true"
                           />
@@ -501,7 +909,7 @@ export function AdminShell({
             );
           })}
 
-          {/* Dynamically Unlocked Modules */}
+          {/* Dynamically Unlocked Release Modules */}
           {unlockedSidebarItems.length > 0 ? (
             <div className="space-y-1 border-t border-border/80 pt-3">
               {!isCompact ? (
@@ -546,7 +954,134 @@ export function AdminShell({
             </div>
           ) : null}
 
-          {/* Locked Future Features */}
+          {/* SECTIONS B & C — MARKETPLACE & BUSINESS MANAGEMENT (Categories 02–10) */}
+          {coreCategoriesWithPanels.length > 0 ? (
+            <div
+              data-testid="admin-sidebar-core-management"
+              className="space-y-3 border-t border-p25-neutral-200 pt-3"
+            >
+              {marketplaceCategoriesWithPanels.length > 0 ? (
+                <div className="space-y-1">
+                  {!isCompact ? (
+                    <div className="flex items-center justify-between px-2 py-0.5">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                        Marketplace
+                      </span>
+                      <span className="rounded bg-ivory-100 px-1.5 py-0.5 text-[10px] font-semibold text-burgundy-700 tabular-nums">
+                        {marketplaceCategoriesWithPanels.length}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="space-y-0.5">
+                    {marketplaceCategoriesWithPanels.map(({ category, panels }) =>
+                      renderCategoryAccordion(category, panels, isCompact)
+                    )}
+                  </div>
+                </div>
+              ) : null}
+
+              {businessCategoriesWithPanels.length > 0 ? (
+                <div className="space-y-1 border-t border-p25-neutral-200/70 pt-2.5">
+                  {!isCompact ? (
+                    <div className="flex items-center justify-between px-2 py-0.5">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                        Business Management
+                      </span>
+                      <span className="rounded bg-ivory-100 px-1.5 py-0.5 text-[10px] font-semibold text-burgundy-700 tabular-nums">
+                        {businessCategoriesWithPanels.length}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="space-y-0.5">
+                    {businessCategoriesWithPanels.map(({ category, panels }) =>
+                      renderCategoryAccordion(category, panels, isCompact)
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* TIER 3 — FUTURE EXPANSION (Categories 12–23) */}
+          {futureCategoriesWithPanels.length > 0 ? (
+            <div
+              data-testid="admin-sidebar-future-expansion"
+              className="space-y-1.5 border-t border-p25-neutral-200 pt-3"
+            >
+              {!isCompact ? (
+                <>
+                  <div className="flex items-center justify-between px-2 py-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                      Future Expansion
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded bg-slate-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700 tabular-nums">
+                      <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                      {futureCategoriesWithPanels.length}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid="open-admin-registry-sheet"
+                    onClick={openRegistrySheet}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-burgundy-200/80 bg-ivory-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-burgundy-700 transition-colors hover:border-burgundy-300 hover:bg-burgundy-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        Explore Registry ({registryCounts.visibleTotal})
+                      </span>
+                    </span>
+                    <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      data-testid="open-admin-registry-sheet-rail"
+                      aria-label={`Explore Command Center Registry (${registryCounts.visibleTotal} modules)`}
+                      onClick={openRegistrySheet}
+                      className="flex w-full items-center justify-center rounded-lg border border-burgundy-200 bg-ivory-50 px-2 py-2 text-burgundy-700 transition-colors hover:bg-burgundy-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Compass className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="text-xs font-medium">
+                    Explore Registry ({registryCounts.visibleTotal} modules)
+                  </TooltipContent>
+                </Tooltip>
+              )}
+
+              <div className="space-y-0.5">
+                {futureCategoriesWithPanels.map(({ category, panels }) =>
+                  renderCategoryAccordion(category, panels, isCompact)
+                )}
+              </div>
+            </div>
+          ) : null}
+
+          {/* TIER 4 — ADMINISTRATION & SECURITY (Category 11) */}
+          {adminCategoriesWithPanels.length > 0 ? (
+            <div
+              data-testid="admin-sidebar-administration-security"
+              className="space-y-1.5 border-t border-p25-neutral-200 pt-3"
+            >
+              {!isCompact ? (
+                <p className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                  Administration
+                </p>
+              ) : null}
+              <div className="space-y-0.5">
+                {adminCategoriesWithPanels.map(({ category, panels }) =>
+                  renderCategoryAccordion(category, panels, isCompact)
+                )}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Release Feature Lock Governance (Preserved Legacy Contract) */}
           <div
             data-testid="admin-sidebar-locked-features"
             className="space-y-1.5 border-t border-border/80 pt-3"
@@ -559,7 +1094,7 @@ export function AdminShell({
                 className="flex w-full items-center justify-between rounded-md px-2.5 py-1 text-left transition-colors hover:bg-section"
               >
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-600">
-                  Future &amp; Locked
+                  Release Locks
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
@@ -661,267 +1196,360 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-section text-foreground lg:flex">
-      {/* Persistent Desktop Sidebar (264px expanded / 80px collapsed) */}
-      <aside
-        aria-label="Desktop admin sidebar"
-        className={cn(
-          "hidden shrink-0 border-r border-border bg-surface transition-[width] duration-200 lg:block",
-          collapsed ? "w-20" : "w-[264px]"
-        )}
-      >
-        <div className="sticky top-0 h-[100dvh] overflow-y-auto">
-          {renderNavContent(collapsed)}
-        </div>
-      </aside>
+    <TooltipProvider delayDuration={180}>
+      <div className="min-h-screen min-h-[100dvh] bg-ivory-50/45 text-p25-neutral-900 lg:flex">
+        {/* Persistent Desktop Sidebar (264px expanded / 80px collapsed) */}
+        <aside
+          aria-label="Desktop admin sidebar"
+          className={cn(
+            "hidden shrink-0 border-r border-p25-neutral-200 bg-surface transition-[width] duration-200 lg:block",
+            collapsed ? "w-20" : "w-[264px]"
+          )}
+        >
+          <div className="sticky top-0 h-[100dvh] overflow-y-auto">
+            {renderNavContent(collapsed)}
+          </div>
+        </aside>
 
-      {/* Main Content Shell */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Enterprise Sticky Topbar */}
-        <header className="sticky top-0 z-30 border-b border-border bg-surface/95 shadow-subtle backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-            <div className="flex min-w-0 items-start gap-3">
-              {/* Mobile Sidebar Drawer Trigger */}
-              <div className="lg:hidden">
-                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                  <SheetTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label="Open admin navigation"
-                      className="h-11 w-11 shrink-0"
+        {/* Main Content Shell */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Enterprise Compact Single-Row Sticky Global Header (64px) */}
+          <header
+            data-testid="admin-global-header"
+            className="sticky top-0 z-30 border-b border-p25-neutral-200 bg-surface/95 shadow-subtle backdrop-blur-md"
+          >
+            <div className="mx-auto flex h-16 max-w-[1640px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+              <div className="flex min-w-0 items-center gap-3">
+                {/* Mobile Sidebar Drawer Trigger */}
+                <div className="lg:hidden">
+                  <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                    <SheetTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Open admin navigation"
+                        className="h-10 w-10 shrink-0 border-p25-neutral-200"
+                      >
+                        <Menu className="h-5 w-5 text-p25-neutral-800" aria-hidden="true" />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent
+                      side="left"
+                      className="overscroll-contain-safe h-[100dvh] w-72 overflow-y-auto p-0 pb-[max(1rem,env(safe-area-inset-bottom))]"
                     >
-                      <Menu className="h-5 w-5" aria-hidden="true" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent
-                    side="left"
-                    className="overscroll-contain-safe h-[100dvh] w-72 overflow-y-auto p-0 pb-[max(1rem,env(safe-area-inset-bottom))]"
-                  >
-                    <SheetHeader className="sr-only">
-                      <SheetTitle>Admin Navigation</SheetTitle>
-                      <SheetDescription>
-                        Navigate property25 administration tools
-                      </SheetDescription>
-                    </SheetHeader>
-                    {renderNavContent(false)}
-                  </SheetContent>
-                </Sheet>
-              </div>
+                      <SheetHeader className="sr-only">
+                        <SheetTitle>Admin Navigation</SheetTitle>
+                        <SheetDescription>
+                          Navigate Property25 Super Admin Command Center modules
+                        </SheetDescription>
+                      </SheetHeader>
+                      {renderNavContent(false)}
+                    </SheetContent>
+                  </Sheet>
+                </div>
 
-              <div className="min-w-0">
+                {/* Compact Enterprise Breadcrumb Trail (Overflow-safe across 320px–1920px) */}
                 <nav
                   aria-label="Admin breadcrumb"
-                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+                  className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-xs font-medium text-slate-blue-700"
                 >
-                  <Link href="/admin" className="transition-colors hover:text-accent">
-                    Admin
+                  <Link
+                    href="/admin"
+                    className="shrink-0 font-bold text-burgundy-700 transition-colors hover:text-burgundy-800"
+                  >
+                    <span className="hidden xl:inline">Command Center</span>
+                    <span className="xl:hidden">Admin</span>
                   </Link>
-                  <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span className="truncate text-accent">{eyebrow}</span>
-                </nav>
-                <h1 className="mt-0.5 truncate font-display text-xl font-bold tracking-tight text-primary sm:text-2xl">
-                  {title}
-                </h1>
-                {description ? (
-                  <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {description}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
-              <AdminCommandCenter activeFeatureKeys={activeFeatureKeys} />
-              {!lockedCurrentRouteFeature ? actions : null}
-              {notificationsUnlocked ? <GlobalNotificationBell /> : null}
-
-              {/* Admin Profile Menu */}
-              <div ref={profileMenuRef} className="relative">
-                <button
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded={profileMenuOpen}
-                  aria-label="Admin profile menu"
-                  data-testid="admin-profile-menu-trigger"
-                  onClick={() => setProfileMenuOpen((open) => !open)}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-primary transition-colors hover:border-accent/40 hover:bg-section focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-white">
-                    {getInitials(adminProfile.fullName)}
-                  </span>
-                  <span className="hidden max-w-[120px] truncate sm:inline">
-                    {adminProfile.fullName}
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      "h-3.5 w-3.5 text-muted-foreground transition-transform",
-                      profileMenuOpen && "rotate-180"
-                    )}
+                  <ChevronRight
+                    className="hidden h-3.5 w-3.5 shrink-0 text-p25-neutral-400 xl:inline"
                     aria-hidden="true"
                   />
-                </button>
+                  <span className="hidden shrink-0 text-slate-blue-700 xl:inline">
+                    {eyebrow}
+                  </span>
+                  <ChevronRight
+                    className="hidden h-3.5 w-3.5 shrink-0 text-p25-neutral-400 sm:inline"
+                    aria-hidden="true"
+                  />
+                  <span className="hidden truncate font-semibold text-p25-neutral-900 sm:inline">
+                    {title}
+                  </span>
+                </nav>
+              </div>
 
-                {profileMenuOpen ? (
-                  <div
-                    role="menu"
-                    aria-label="Administrator account actions"
-                    data-testid="admin-profile-menu"
-                    className="absolute right-0 mt-2 w-60 rounded-xl border border-border bg-surface p-1.5 shadow-elevated"
+              <div className="flex shrink-0 items-center gap-2">
+                <AdminCommandCenter
+                  activeFeatureKeys={activeFeatureKeys}
+                  actorPermissionContext={permissionContext}
+                  onSelectComingSoonPanel={(panel) => openComingSoonPanel(panel)}
+                />
+                <AdminQuickActionsMenu
+                  permissionContext={permissionContext}
+                  activeFeatureKeys={activeFeatureKeys}
+                />
+                {notificationsUnlocked ? <GlobalNotificationBell /> : null}
+
+                {/* Administrator Account Menu */}
+                <div ref={profileMenuRef} className="relative">
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={profileMenuOpen}
+                    aria-label="Admin profile menu"
+                    data-testid="admin-profile-menu-trigger"
+                    onClick={() => setProfileMenuOpen((open) => !open)}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-p25-neutral-200 bg-surface px-2.5 text-xs font-semibold text-p25-neutral-900 transition-colors hover:border-burgundy-300 hover:bg-ivory-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <div className="border-b border-border px-3 py-2.5">
-                      <p className="truncate text-xs font-bold text-primary">
-                        {adminProfile.fullName}
-                      </p>
-                      {adminProfile.email ? (
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                          {adminProfile.email}
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-burgundy-700 text-[10px] font-bold text-white">
+                      {getInitials(adminProfile.fullName)}
+                    </span>
+                    <span className="hidden max-w-[120px] truncate sm:inline">
+                      {adminProfile.fullName}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 text-slate-blue-700 transition-transform",
+                        profileMenuOpen && "rotate-180"
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {profileMenuOpen ? (
+                    <div
+                      role="menu"
+                      aria-label="Administrator account actions"
+                      data-testid="admin-profile-menu"
+                      className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-p25-neutral-200 bg-surface p-1.5 shadow-elevated"
+                    >
+                      <div className="border-b border-p25-neutral-200/80 px-3 py-2.5">
+                        <p className="truncate text-xs font-bold text-p25-neutral-900">
+                          {adminProfile.fullName}
                         </p>
-                      ) : null}
-                      <span className="mt-1.5 inline-flex rounded bg-accent-subtle px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
-                        {adminProfile.roleLabel}
-                      </span>
-                    </div>
+                        {adminProfile.email ? (
+                          <p className="mt-0.5 truncate text-[11px] text-slate-blue-700">
+                            {adminProfile.email}
+                          </p>
+                        ) : null}
+                        <span className="mt-1.5 inline-flex rounded bg-ivory-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-burgundy-700">
+                          {adminProfile.roleLabel}
+                        </span>
+                      </div>
 
-                    <div className="py-1">
-                      <Link
-                        role="menuitem"
-                        href="/admin/settings/features"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-section"
-                      >
-                        <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-                        <span>Feature Management</span>
-                      </Link>
-                      <Link
-                        role="menuitem"
-                        href="/"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-section"
-                      >
-                        <ExternalLink
-                          className="h-3.5 w-3.5 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                        <span>View Public Website</span>
-                      </Link>
-                    </div>
+                      <div className="py-1">
+                        <Link
+                          role="menuitem"
+                          href="/dashboard/profile"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-p25-neutral-900 transition-colors hover:bg-ivory-50"
+                        >
+                          <UserRound className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          <span>My Profile</span>
+                        </Link>
+                        <Link
+                          role="menuitem"
+                          href="/dashboard/settings"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-p25-neutral-900 transition-colors hover:bg-ivory-50"
+                        >
+                          <Settings className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          <span>Account Settings</span>
+                        </Link>
+                        <Link
+                          role="menuitem"
+                          href="/dashboard/sessions"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-p25-neutral-900 transition-colors hover:bg-ivory-50"
+                        >
+                          <KeyRound className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          <span>Security &amp; Sessions</span>
+                        </Link>
+                      </div>
 
-                    <div className="border-t border-border pt-1">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        disabled={signingOut}
-                        onClick={() => void handleSignOut()}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
-                      >
-                        {signingOut ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
-                      </button>
+                      <div className="border-t border-p25-neutral-200/80 py-1">
+                        <Link
+                          role="menuitem"
+                          href="/admin/settings/features"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-p25-neutral-900 transition-colors hover:bg-ivory-50"
+                        >
+                          <Lock className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          <span>Feature Management</span>
+                        </Link>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setProfileMenuOpen(false);
+                            openRegistrySheet();
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-p25-neutral-900 transition-colors hover:bg-ivory-50"
+                        >
+                          <Compass className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                          <span>Command Center Registry</span>
+                        </button>
+                        <Link
+                          role="menuitem"
+                          href="/"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-p25-neutral-900 transition-colors hover:bg-ivory-50"
+                        >
+                          <ExternalLink
+                            className="h-3.5 w-3.5 text-slate-blue-700"
+                            aria-hidden="true"
+                          />
+                          <span>View Public Website</span>
+                        </Link>
+                      </div>
+
+                      <div className="border-t border-p25-neutral-200/80 pt-1">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={signingOut}
+                          onClick={() => void handleSignOut()}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-60"
+                        >
+                          {signingOut ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            {lockedCurrentRouteFeature ? (
+              <FeatureLockedScreen featureKey={lockedCurrentRouteFeature} />
+            ) : (
+              <div className="space-y-6">
+                {!hidePageHeader ? (
+                  <AdminPageHeader
+                    eyebrow={eyebrow}
+                    title={title}
+                    description={description}
+                    actions={actions}
+                  />
                 ) : null}
+                {children}
               </div>
-            </div>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {lockedCurrentRouteFeature ? (
-            <FeatureLockedScreen featureKey={lockedCurrentRouteFeature} />
-          ) : (
-            children
-          )}
-        </main>
-      </div>
-
-      {/* Feature Locked Information Dialog */}
-      {selectedLockedFeature ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="locked-feature-dialog-title"
-          data-testid="feature-locked-dialog"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedLockedFeature(null);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-elevated">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-section text-primary">
-                <Lock className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedLockedFeature(null)}
-                aria-label="Close Feature Locked dialog"
-                className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-section hover:text-primary"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">LOCKED</Badge>
-              <span className="text-xs font-semibold text-muted-foreground">
-                {selectedLockedFeature.categoryLabel}
-              </span>
-            </div>
-
-            <h2
-              id="locked-feature-dialog-title"
-              className="mt-3 font-display text-xl font-bold text-primary"
-            >
-              {LOCKED_FEATURE_MODAL_COPY.title}
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {LOCKED_FEATURE_MODAL_COPY.description}
-            </p>
-
-            <div className="mt-4 rounded-xl border border-border bg-section p-3.5 text-xs leading-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-primary">
-                  {selectedLockedFeature.displayName}
-                </span>
-                <code className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                  {selectedLockedFeature.featureKey}
-                </code>
-              </div>
-              <p className="mt-1.5 text-muted-foreground">
-                {selectedLockedFeature.description}
-              </p>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                <strong className="text-primary">Readiness:</strong>{" "}
-                {selectedLockedFeature.readiness}
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-              <Link
-                href="/admin/settings/features"
-                onClick={() => setSelectedLockedFeature(null)}
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:bg-section"
-              >
-                Manage Features
-              </Link>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setSelectedLockedFeature(null)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
+            )}
+          </main>
         </div>
-      ) : null}
-    </div>
+
+        {/* Single Reusable Super Admin Coming Soon Modal */}
+        <AdminComingSoonDialog
+          panel={selectedComingSoonPanel}
+          open={comingSoonOpen}
+          onOpenChange={(nextOpen) => {
+            setComingSoonOpen(nextOpen);
+            if (!nextOpen) {
+              setSelectedComingSoonPanel(null);
+            }
+          }}
+          onExploreAll={openRegistrySheet}
+          restoreFocusRef={lastLockedTriggerRef}
+        />
+
+        {/* Compact Searchable Command Center Registry Discovery Sheet */}
+        <AdminFeatureRegistrySheet
+          open={registrySheetOpen}
+          onOpenChange={setRegistrySheetOpen}
+          actorContext={permissionContext}
+          onSelectComingSoonPanel={(panel) => openComingSoonPanel(panel)}
+        />
+
+        {/* Legacy Release Feature Lock Information Dialog (Preserved Contract) */}
+        {selectedLockedFeature ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="locked-feature-dialog-title"
+            data-testid="feature-locked-dialog"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedLockedFeature(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          >
+            <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-elevated">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-section text-primary">
+                  <Lock className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedLockedFeature(null)}
+                  aria-label="Close Feature Locked dialog"
+                  className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-section hover:text-primary"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Badge variant="secondary">LOCKED</Badge>
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {selectedLockedFeature.categoryLabel}
+                </span>
+              </div>
+
+              <h2
+                id="locked-feature-dialog-title"
+                className="mt-3 font-display text-xl font-bold text-primary"
+              >
+                {LOCKED_FEATURE_MODAL_COPY.title}
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {LOCKED_FEATURE_MODAL_COPY.description}
+              </p>
+
+              <div className="mt-4 rounded-xl border border-border bg-section p-3.5 text-xs leading-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-primary">
+                    {selectedLockedFeature.displayName}
+                  </span>
+                  <code className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                    {selectedLockedFeature.featureKey}
+                  </code>
+                </div>
+                <p className="mt-1.5 text-muted-foreground">
+                  {selectedLockedFeature.description}
+                </p>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  <strong className="text-primary">Readiness:</strong>{" "}
+                  {selectedLockedFeature.readiness}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+                <Link
+                  href="/admin/settings/features"
+                  onClick={() => setSelectedLockedFeature(null)}
+                  className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-primary transition-colors hover:bg-section"
+                >
+                  Manage Features
+                </Link>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setSelectedLockedFeature(null)}
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </TooltipProvider>
   );
 }

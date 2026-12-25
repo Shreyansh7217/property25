@@ -1,32 +1,38 @@
-import { getAccountDestination } from "@/modules/auth/destination";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2 } from "lucide-react";
-import { BrandLogo, BrandSymbol } from "@/components/brand/brand-logo";
+import { BrandSymbol } from "@/components/brand/brand-logo";
 import { AuthFlowForm } from "@/components/auth/auth-flow-form";
+import {
+  AuthBrandPanel,
+  AuthPageLayout,
+  resolveContextualAuthPrompt,
+} from "@/components/auth/auth-layout";
 import { getCurrentActor } from "@/lib/auth/session";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 import { BRAND_NAME } from "@/lib/constants/brand";
 import { getAuthPageCopy } from "@/modules/auth/cms-copy";
+import { getAccountDestination } from "@/modules/auth/destination";
 import { isFeatureEnabledServer } from "@/modules/features/service";
-import { safeRedirectPath, accountTypeSchema } from "@/validations/auth";
+import { accountTypeSchema, safeRedirectPath } from "@/validations/auth";
 
 const copy = {
   login: {
     slug: "auth-login",
     title: "Welcome back",
-    summary: "Choose Property Viewer to find a home, or Property Lister to manage your listings.",
+    summary:
+      "Choose Property Viewer to explore homes, or Property Lister to manage listings.",
   },
   register: {
     slug: "auth-register",
     title: "Create your account",
-    summary: "One account for your property search, ownership journey or real estate business.",
+    summary:
+      "One Property25 account for property discovery, ownership, or brokerage operations.",
   },
   "forgot-password": {
     slug: "auth-forgot-password",
     title: "Reset your password",
-    summary: "We’ll send a one-time reset link if an eligible account exists and email delivery is available.",
+    summary:
+      "We’ll send a one-time reset link if an eligible account exists and email delivery is available.",
   },
   "reset-password": {
     slug: "auth-reset-password",
@@ -36,7 +42,8 @@ const copy = {
   "verify-email": {
     slug: "auth-verify-email",
     title: "Verify your email",
-    summary: "Confirm your email address to activate your account. You can also request a fresh link below.",
+    summary:
+      "Confirm your email address to activate your account, or request a fresh link below.",
   },
 } as const;
 
@@ -51,160 +58,159 @@ export async function AuthScreen({
 }) {
   const params = searchParams ? await searchParams : {};
   const launchMode = isPublicLaunchMode();
-  const publicRegistrationEnabled = await isFeatureEnabledServer("public_account_registration");
+  const publicRegistrationEnabled = await isFeatureEnabledServer(
+    "public_account_registration"
+  );
+
   if (mode === "login" || mode === "register") {
     const actor = await getCurrentActor();
     if (actor.isAuthenticated) {
-      redirect(await getAccountDestination(actor, typeof params.redirectTo === "string" ? params.redirectTo : undefined));
+      redirect(
+        await getAccountDestination(
+          actor,
+          typeof params.redirectTo === "string"
+            ? params.redirectTo
+            : typeof params.next === "string"
+              ? params.next
+              : undefined
+        )
+      );
     }
   }
+
   const pageCopy = await getAuthPageCopy(copy[mode].slug, copy[mode]);
   const onboardingCopy =
     mode === "register"
       ? await getAuthPageCopy("auth-onboarding", {
           title: "Your account, your workspace",
           summary:
-            "After email verification, your dashboard brings account activity, preferences and security together.",
+            "After email verification, your workspace brings saved homes, enquiries, listings, and security controls together.",
         })
       : null;
+
   const rawRedirect = params.redirectTo ?? params.next;
+  const rawRedirectString = Array.isArray(rawRedirect)
+    ? rawRedirect[0]
+    : rawRedirect;
   const defaultRedirect = launchMode ? "/admin" : "/dashboard";
-  const parsedRedirect = safeRedirectPath(
-    Array.isArray(rawRedirect) ? rawRedirect[0] : rawRedirect,
-    defaultRedirect
-  );
+  const parsedRedirect = safeRedirectPath(rawRedirectString, defaultRedirect);
   const redirectTo =
     launchMode && parsedRedirect.startsWith("/dashboard")
       ? "/admin"
       : parsedRedirect;
+
   const rawAccountType = params.accountType;
   const parsedAccountType = accountTypeSchema.safeParse(
     Array.isArray(rawAccountType) ? rawAccountType[0] : rawAccountType
   );
-  const initialAccountType = parsedAccountType.success ? parsedAccountType.data : undefined;
+  const initialAccountType = parsedAccountType.success
+    ? parsedAccountType.data
+    : undefined;
+
+  const rawReason = params.reason ?? (params.expired === "1" ? "session_expired" : undefined);
+  const reason = Array.isArray(rawReason) ? rawReason[0] : rawReason;
+  const rawContext = Array.isArray(params.context) ? params.context[0] : params.context;
+  const validContext =
+    rawContext === "wishlist" ||
+    rawContext === "enquiry" ||
+    rawContext === "post-property" ||
+    rawContext === "broker" ||
+    rawContext === "offer-25"
+      ? rawContext
+      : undefined;
+
+  const contextualPrompt =
+    !launchMode && (mode === "login" || mode === "register")
+      ? resolveContextualAuthPrompt({
+          redirectTo: rawRedirectString ? parsedRedirect : undefined,
+          reason,
+          context: validContext,
+        })
+      : null;
 
   if (!publicRegistrationEnabled && mode === "register") {
     return (
-      <div className="bg-background px-4 py-12 sm:px-6 lg:py-16">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-surface p-8 text-center shadow-elevated sm:p-10">
+      <AuthPageLayout variant="centered" backHref="/" backLabel="Back to Property25">
+        <div className="space-y-4 text-center">
           <div className="mx-auto flex justify-center">
-            <BrandSymbol framed className="h-12 w-12" />
+            <BrandSymbol framed className="h-12 w-12 shadow-subtle" />
           </div>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {BRAND_NAME} Public Marketplace
           </p>
-          <h1 className="mt-2 font-display text-2xl font-bold text-foreground sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             No Account Required to Browse or Enquire
           </h1>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+          <p className="mx-auto max-w-md text-sm leading-6 text-ink-slate">
             Public visitors can explore verified properties, contact advertisers, request callbacks, and submit property listing requests directly on {BRAND_NAME} without creating an account.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               href="/properties"
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-brand-primary-hover"
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-subtle transition hover:bg-primary-hover"
             >
               Browse Properties
             </Link>
             <Link
               href="/post-property"
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-5 text-sm font-semibold text-foreground transition hover:bg-surface-muted"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-surface px-5 text-sm font-semibold text-foreground transition hover:border-primary/40 hover:bg-warm/60"
             >
               List Your Property
             </Link>
             <Link
               href="/login"
-              className="inline-flex h-10 items-center justify-center rounded-xl px-4 text-xs font-semibold text-muted-foreground transition hover:text-foreground"
+              className="inline-flex h-11 items-center justify-center rounded-lg px-4 text-xs font-semibold text-slate-blue-700 transition hover:text-primary"
             >
               Super Admin Sign In
             </Link>
           </div>
         </div>
-      </div>
+      </AuthPageLayout>
     );
   }
 
   return (
-    <div className="bg-background px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
-      <div className="mx-auto grid max-w-6xl overflow-hidden rounded-2xl border border-border bg-surface shadow-elevated lg:grid-cols-[0.88fr_1.12fr]">
-        {/* Desktop Split Architectural Panel */}
-        <aside className="p25-inverse relative hidden flex-col justify-between overflow-hidden bg-inverse p-10 text-inverse-foreground lg:flex xl:p-12">
-          <Image
-            src="/images/auth/auth-architecture.jpg"
-            alt="Contemporary residential architecture at twilight"
-            fill
-            sizes="(max-width: 1280px) 40vw, 480px"
-            priority
-            className="object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-overlay/80"
-          />
-
-          <div className="relative space-y-6">
-            <div className="inline-flex items-center rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-sm">
-              <BrandLogo variant="dark" subtitle="Real Estate Platform" />
-            </div>
-
-            <div className="space-y-4 pt-6">
-              <h2 className="font-display text-3xl font-bold leading-tight text-inverse-foreground xl:text-4xl">
-                A clearer way to discover spaces and manage property operations.
-              </h2>
-              <p className="max-w-sm text-sm leading-7 text-inverse-foreground/90">
-                Centralized publishing, verified property inventory, enquiry workflows, and brand controls powered by {BRAND_NAME}.
-              </p>
-            </div>
-
-            {onboardingCopy ? (
-              <div className="max-w-sm rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <p className="text-sm font-semibold">{onboardingCopy.title}</p>
-                <p className="mt-1.5 text-xs leading-6 text-inverse-foreground/90">{onboardingCopy.summary}</p>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="relative space-y-3.5 pt-8">
-            {[
-              "Protected session authentication with role-based access control",
-              "Real-time property inventory, enquiries, and CMS publishing",
-              "Active sessions can be inspected and revoked at any time",
-            ].map((item) => (
-              <div key={item} className="flex items-start gap-2.5 text-sm">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item}</span>
-              </div>
-            ))}
-            <p className="border-t border-inverse-foreground/20 pt-4 text-xs leading-5 text-inverse-foreground/90">
-              Choose a Viewer account to find properties, or a Lister account to sell or rent property. Your existing account permissions protect access to each workspace.
-            </p>
-          </div>
-        </aside>
-
-        {/* Form Column */}
-        <section className="flex flex-col justify-center bg-surface p-6 sm:p-10 lg:p-12 xl:p-14">
-          <div className="mb-6 flex items-center justify-between gap-3 border-b border-border pb-5">
-            <BrandLogo
-              variant="admin-login"
-              subtitle={launchMode && mode === "login" ? "Super Admin Console" : "Account Access"}
-            />
-          </div>
-
-          <AuthFlowForm
-            mode={mode}
-            title={launchMode && mode === "login" ? "Super Admin Sign In" : pageCopy.title}
-            summary={
-              launchMode && mode === "login"
-                ? `Sign in to access the ${BRAND_NAME} Super Admin Console, Property Inventory, Enquiry Manager, and Website CMS.`
-                : pageCopy.summary
-            }
-            redirectTo={redirectTo}
-            initialAccountType={initialAccountType}
-            initialIntent={params.intent === "viewer" ? "VIEWER" : params.intent === "lister" ? "LISTER" : undefined}
-            publicLaunchMode={launchMode}
-          />
-        </section>
-      </div>
-    </div>
+    <AuthPageLayout
+      variant="split"
+      brandPanel={
+        <AuthBrandPanel
+          eyebrow={
+            launchMode && mode === "login"
+              ? "Authorized Platform Governance"
+              : "Property25 Marketplace"
+          }
+          headline={
+            mode === "register"
+              ? "Discover. Connect. Move forward."
+              : "Your next property opportunity starts here."
+          }
+          description={`Structured Indian real estate discovery, verified property disclosures, direct enquiry routing, and role-scoped account controls powered by ${BRAND_NAME}.`}
+          callout={onboardingCopy}
+        />
+      }
+    >
+      <AuthFlowForm
+        mode={mode}
+        title={
+          launchMode && mode === "login" ? "Super Admin Sign In" : pageCopy.title
+        }
+        summary={
+          launchMode && mode === "login"
+            ? `Sign in to access the ${BRAND_NAME} Super Admin Console, Property Inventory, Enquiry Manager, and Website CMS.`
+            : pageCopy.summary
+        }
+        redirectTo={redirectTo}
+        initialAccountType={initialAccountType}
+        initialIntent={
+          params.intent === "viewer"
+            ? "VIEWER"
+            : params.intent === "lister"
+              ? "LISTER"
+              : undefined
+        }
+        publicLaunchMode={launchMode}
+        contextualPrompt={contextualPrompt}
+      />
+    </AuthPageLayout>
   );
 }

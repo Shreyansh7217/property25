@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { FaqExplorerView } from "@/components/website/faq-explorer-view";
-import { buildFaqPageJsonLd } from "@/modules/seo/structured-data";
+import {
+  buildFaqPageJsonLd,
+  serializeSafeJsonLd,
+} from "@/modules/seo/structured-data";
 import { getPublicFaqs } from "@/modules/website/service";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +30,7 @@ export default async function FaqPage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+            __html: serializeSafeJsonLd(faqJsonLd),
           }}
         />
       ) : null}

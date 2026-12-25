@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AdminFeatureProvider } from "@/components/admin/admin-feature-context";
+import { resolveActorPermissions } from "@/lib/auth/rbac";
 import { getCurrentActor } from "@/lib/auth/session";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { listResolvedFeatures } from "@/modules/features/service";
@@ -52,10 +53,20 @@ export default async function AdminLayout({
     }
   }
 
+  const actorRoles =
+    actor.roles.length > 0 ? actor.roles : (["SUPER_ADMIN"] as const);
+  const actorPermissions = Array.from(resolveActorPermissions(actor));
+
   return (
     <AdminFeatureProvider
       initialActiveFeatureKeys={activeFeatureKeys}
-      adminProfile={{ fullName, email, roleLabel }}
+      adminProfile={{
+        fullName,
+        email,
+        roleLabel,
+        roles: actorRoles,
+        permissions: actorPermissions,
+      }}
     >
       {children}
     </AdminFeatureProvider>

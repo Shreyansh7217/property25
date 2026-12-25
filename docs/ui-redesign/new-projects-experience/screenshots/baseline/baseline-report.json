@@ -1,0 +1,55 @@
+[
+  {
+    "url": "/projects",
+    "file": "projects-desktop-1440.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "New Residential Projects",
+    "overflow": false
+  },
+  {
+    "url": "/developers",
+    "file": "developers-desktop-1440.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Verified Real Estate Developers & Builders",
+    "overflow": false
+  },
+  {
+    "url": "/projects/nonexistent-project-baseline",
+    "file": "project-not-found-desktop-1440.png",
+    "fullPage": false,
+    "status": 200,
+    "h1": "Project not found",
+    "overflow": false
+  },
+  {
+    "url": "/developers/nonexistent-developer-baseline",
+    "file": "developer-not-found-desktop-1440.png",
+    "fullPage": false,
+    "status": 200,
+    "h1": "Developer profile not found",
+    "overflow": false
+  },
+  {
+    "url": "/projects",
+    "file": "projects-mobile-390.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "New Residential Projects",
+    "overflow": false
+  },
+  {
+    "url": "/developers",
+    "file": "developers-mobile-390.png",
+    "fullPage": true,
+    "status": 200,
+    "h1": "Verified Real Estate Developers & Builders",
+    "overflow": false
+  },
+  {
+    "url": "/projects (drawer)",
+    "file": "projects-mobile-filters-390.png",
+    "drawerVisible": true
+  }
+]

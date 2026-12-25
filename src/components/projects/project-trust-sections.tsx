@@ -31,8 +31,9 @@ export interface ProjectSectionLink {
 }
 
 /**
- * Sticky Horizontal Section Navigation Bar (UI-12 Phase 13)
- * Dynamically renders only sections backed by real project data.
+ * Sticky Horizontal Section Navigation Bar (Property25 Phase 21)
+ * Dynamically renders only sections backed by real project data and highlights
+ * the active section in Burgundy Prime (#6B0F29) via IntersectionObserver.
  */
 export function ProjectSectionNav({
   sections,
@@ -71,7 +72,7 @@ export function ProjectSectionNav({
       aria-label="Project page sections"
       className="sticky top-[var(--public-header-offset,68px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
     >
-      <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto py-2.5">
+      <div className="no-scrollbar mx-auto flex max-w-[1360px] items-center gap-1 overflow-x-auto py-2.5">
         {sections.map((section) => {
           const isActive = activeId === section.id;
           return (
@@ -79,10 +80,10 @@ export function ProjectSectionNav({
               key={section.id}
               href={`#${section.id}`}
               onClick={() => setActiveId(section.id)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isActive
-                  ? "bg-primary text-white"
-                  : "text-slate-600 hover:bg-section hover:text-primary"
+                  ? "bg-primary text-white shadow-sm"
+                  : "text-foreground/80 hover:bg-warm/65 hover:text-foreground"
               }`}
             >
               {section.label}
@@ -126,7 +127,7 @@ const POSSESSION_LABELS: Record<PossessionStatusValue, string> = {
 };
 
 /**
- * Compact Architectural Project Overview Grid (UI-12 Phase 14)
+ * Compact Architectural Project Overview Grid (Property25 Phase 21)
  * Strictly renders only documented fields — never inserts placeholder guesses.
  */
 export function ProjectOverviewGrid({
@@ -152,7 +153,7 @@ export function ProjectOverviewGrid({
     {
       label: "Possession Stage",
       value: POSSESSION_LABELS[possessionStatus],
-      icon: <Clock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Clock className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     },
   ];
 
@@ -160,28 +161,28 @@ export function ProjectOverviewGrid({
     items.push({
       label: "Published Configurations",
       value: bhkConfigs.map((b) => `${b} BHK`).join(", "),
-      icon: <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Sparkles className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
   if (totalTowers) {
     items.push({
       label: "Towers / Blocks",
       value: `${totalTowers} ${totalTowers === 1 ? "Tower" : "Towers"}`,
-      icon: <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Building2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
   if (totalUnits) {
     items.push({
       label: "Total Residences",
       value: `${totalUnits.toLocaleString("en-IN")} Units`,
-      icon: <Layers className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Layers className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
   if (totalAreaAcres) {
     items.push({
       label: "Project Land Area",
       value: `${totalAreaAcres} Acres`,
-      icon: <Maximize2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Maximize2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
   const launchLabel = formatMonthYear(launchDate);
@@ -189,7 +190,7 @@ export function ProjectOverviewGrid({
     items.push({
       label: "Launch Date",
       value: launchLabel,
-      icon: <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Calendar className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
   const possessionLabel = formatMonthYear(possessionDate);
@@ -200,7 +201,7 @@ export function ProjectOverviewGrid({
           ? "Completion Date"
           : "Estimated Possession",
       value: possessionLabel,
-      icon: <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <Calendar className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
   const updatedLabel = formatDateIndia(updatedAt);
@@ -208,7 +209,7 @@ export function ProjectOverviewGrid({
     items.push({
       label: "Record Updated",
       value: updatedLabel,
-      icon: <CheckCircle2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />,
+      icon: <CheckCircle2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />,
     });
   }
 
@@ -217,13 +218,13 @@ export function ProjectOverviewGrid({
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-xl border border-border/80 bg-section/60 p-3.5"
+          className="rounded-xl border border-border/80 bg-warm/45 p-3.5"
         >
           <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             {item.icon}
             <span className="truncate">{item.label}</span>
           </dt>
-          <dd className="mt-1.5 font-display text-sm font-bold text-primary">
+          <dd className="mt-1.5 font-display text-sm font-bold text-foreground tabular-nums">
             {item.value}
           </dd>
         </div>
@@ -233,7 +234,7 @@ export function ProjectOverviewGrid({
 }
 
 /**
- * Project Amenities Section (UI-12 Phase 18)
+ * Project Amenities Section (Property25 Phase 21)
  * Renders ONLY genuine recorded amenities; returns null if none are stored.
  */
 export function ProjectAmenitiesSection({
@@ -263,7 +264,7 @@ export function ProjectAmenitiesSection({
                 Amenities recorded across published residences in {projectName}.
               </p>
             </div>
-            <Badge variant="outline" className="text-xs font-medium">
+            <Badge variant="outline" className="text-xs font-semibold tabular-nums">
               {amenities.length} Recorded
             </Badge>
           </div>
@@ -274,10 +275,10 @@ export function ProjectAmenitiesSection({
             {visible.map((amenity) => (
               <li
                 key={amenity.code}
-                className="flex items-center gap-2.5 rounded-xl border border-border/70 bg-section/50 px-3.5 py-2.5 text-xs font-medium text-primary"
+                className="flex items-center gap-2.5 rounded-[10px] border border-border/80 bg-warm/40 px-3.5 py-2.5 text-xs font-medium text-foreground"
               >
                 <CheckCircle2
-                  className="h-3.5 w-3.5 shrink-0 text-accent"
+                  className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
                   aria-hidden="true"
                 />
                 <span className="truncate">{amenity.name}</span>
@@ -291,7 +292,7 @@ export function ProjectAmenitiesSection({
               variant="outline"
               size="sm"
               onClick={() => setExpanded((prev) => !prev)}
-              className="text-xs"
+              className="rounded-[8px] border-border text-xs font-semibold text-foreground"
             >
               {expanded
                 ? "Show Fewer Amenities"
@@ -305,7 +306,7 @@ export function ProjectAmenitiesSection({
 }
 
 /**
- * Construction Status & Timeline Section (UI-12 Phase 21)
+ * Construction Status & Timeline Section (Property25 Phase 21)
  * Strictly factual — NEVER fabricates completion percentages or unverified milestones.
  */
 export function ProjectConstructionSection({
@@ -356,36 +357,36 @@ export function ProjectConstructionSection({
         </CardHeader>
 
         <CardContent className="space-y-4 p-5 sm:p-6">
-          <p className="text-sm leading-relaxed text-slate-700">{stageSummary}</p>
+          <p className="text-sm leading-relaxed text-foreground/85">{stageSummary}</p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border/70 bg-section/60 p-3.5">
+            <div className="rounded-xl border border-border/80 bg-warm/45 p-3.5">
               <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Documented Stage
               </span>
-              <span className="mt-1 block font-display text-sm font-bold text-primary">
+              <span className="mt-1 block font-display text-sm font-bold text-foreground">
                 {POSSESSION_LABELS[possessionStatus]}
               </span>
             </div>
 
             {launchLabel ? (
-              <div className="rounded-xl border border-border/70 bg-section/60 p-3.5">
+              <div className="rounded-xl border border-border/80 bg-warm/45 p-3.5">
                 <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Launch Milestone
                 </span>
-                <span className="mt-1 block font-display text-sm font-bold text-primary">
+                <span className="mt-1 block font-display text-sm font-bold text-foreground">
                   {launchLabel}
                 </span>
               </div>
             ) : null}
 
-            <div className="rounded-xl border border-border/70 bg-section/60 p-3.5">
+            <div className="rounded-xl border border-border/80 bg-warm/45 p-3.5">
               <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 {possessionStatus === "READY_TO_MOVE"
                   ? "Handover Status"
                   : "Estimated Possession"}
               </span>
-              <span className="mt-1 block font-display text-sm font-bold text-primary">
+              <span className="mt-1 block font-display text-sm font-bold text-foreground">
                 {possessionLabel ??
                   (possessionStatus === "READY_TO_MOVE"
                     ? "Ready for Possession"
@@ -394,13 +395,12 @@ export function ProjectConstructionSection({
             </div>
           </div>
 
-          <p className="flex items-start gap-2 rounded-xl border border-border/70 bg-section/40 px-3.5 py-2.5 text-xs text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+          <p className="flex items-start gap-2 rounded-xl border border-border/80 bg-section/60 px-3.5 py-2.5 text-xs text-muted-foreground">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
             <span>
               Status reflects published project metadata for {projectName}.
               {updatedLabel ? ` Record last updated ${updatedLabel}.` : ""}{" "}
-              Percentage construction progress is intentionally omitted unless
-              backed by verified quarterly RERA filings.
+              Percentage construction progress is intentionally omitted unless backed by verified quarterly RERA filings.
             </span>
           </p>
         </CardContent>
@@ -445,10 +445,30 @@ const STATE_RERA_PORTALS: Record<
     authority: "Gujarat Real Estate Regulatory Authority (GujRERA)",
     portalUrl: "https://gujrera.gujarat.gov.in/",
   },
+  rajasthan: {
+    authority: "Rajasthan Real Estate Regulatory Authority (RERA Rajasthan)",
+    portalUrl: "https://rera.rajasthan.gov.in/",
+  },
+  "west bengal": {
+    authority: "West Bengal Real Estate Regulatory Authority (WBRERA)",
+    portalUrl: "https://rera.wb.gov.in/",
+  },
+  kerala: {
+    authority: "Kerala Real Estate Regulatory Authority (K-RERA)",
+    portalUrl: "https://rera.kerala.gov.in/",
+  },
+  punjab: {
+    authority: "Punjab Real Estate Regulatory Authority (RERA Punjab)",
+    portalUrl: "https://rera.punjab.gov.in/",
+  },
+  "madhya pradesh": {
+    authority: "Madhya Pradesh RERA (MP RERA)",
+    portalUrl: "https://rera.mp.gov.in/",
+  },
 };
 
 /**
- * Calm, Authoritative RERA & Regulatory Disclosure Panel (UI-12 Phase 19)
+ * Authoritative RERA & Regulatory Disclosure Panel (Property25 Phase 21)
  * - Clearly distinguishes developer-provided RERA IDs from official portal verification.
  * - Never fabricates "RERA Verified" claims or unverified deep links.
  */
@@ -486,13 +506,16 @@ export function ProjectReraSection({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" />
+              <ShieldCheck className="h-5 w-5 text-slate-blue-700" aria-hidden="true" />
               <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                 RERA &amp; Regulatory Information
               </CardTitle>
             </div>
             {reraRegistrationNo ? (
-              <Badge variant="outline" className="border-emerald-200 bg-emerald-50/70 text-[11px] font-semibold text-emerald-800">
+              <Badge
+                variant="outline"
+                className="border-emerald-200 bg-emerald-50/75 text-[11px] font-semibold text-emerald-800"
+              >
                 RERA Registration Recorded
               </Badge>
             ) : (
@@ -506,12 +529,12 @@ export function ProjectReraSection({
         <CardContent className="space-y-4 p-5 sm:p-6">
           {reraRegistrationNo ? (
             <>
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-section/70 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-warm/60 p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Project RERA Registration Number (Provided by Developer)
                   </span>
-                  <p className="mt-1 break-all font-mono text-sm font-bold text-primary sm:text-base">
+                  <p className="mt-1 break-all font-mono text-sm font-bold text-foreground sm:text-base">
                     {reraRegistrationNo}
                   </p>
                 </div>
@@ -520,7 +543,7 @@ export function ProjectReraSection({
                   size="sm"
                   variant="outline"
                   onClick={handleCopy}
-                  className="w-fit shrink-0 gap-1.5 bg-surface text-xs"
+                  className="w-fit shrink-0 gap-1.5 rounded-[8px] border-border bg-surface text-xs font-semibold text-foreground"
                 >
                   {copied ? (
                     <>
@@ -529,7 +552,7 @@ export function ProjectReraSection({
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Copy className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                       <span>Copy RERA ID</span>
                     </>
                   )}
@@ -538,48 +561,46 @@ export function ProjectReraSection({
 
               <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                 {statePortal ? (
-                  <div className="rounded-xl border border-border/70 bg-section/50 p-3.5">
+                  <div className="rounded-xl border border-border/80 bg-warm/35 p-3.5">
                     <dt className="font-semibold uppercase tracking-wide text-muted-foreground">
                       State Regulatory Authority
                     </dt>
-                    <dd className="mt-1 font-medium text-primary">
+                    <dd className="mt-1 font-medium text-foreground">
                       {statePortal.authority}
                     </dd>
                   </div>
                 ) : stateName ? (
-                  <div className="rounded-xl border border-border/70 bg-section/50 p-3.5">
+                  <div className="rounded-xl border border-border/80 bg-warm/35 p-3.5">
                     <dt className="font-semibold uppercase tracking-wide text-muted-foreground">
                       State Jurisdiction
                     </dt>
-                    <dd className="mt-1 font-medium text-primary">{stateName} RERA</dd>
+                    <dd className="mt-1 font-medium text-foreground">{stateName} RERA</dd>
                   </div>
                 ) : null}
 
                 {developerReraNo ? (
-                  <div className="rounded-xl border border-border/70 bg-section/50 p-3.5">
+                  <div className="rounded-xl border border-border/80 bg-warm/35 p-3.5">
                     <dt className="font-semibold uppercase tracking-wide text-muted-foreground">
                       Developer RERA Reference
                     </dt>
-                    <dd className="mt-1 break-all font-mono font-medium text-primary">
+                    <dd className="mt-1 break-all font-mono font-medium text-slate-blue-700">
                       {developerReraNo}
                     </dd>
                   </div>
                 ) : null}
               </dl>
 
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-border/70 bg-section/40 p-3.5 text-xs text-muted-foreground sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-section/60 p-3.5 text-xs text-muted-foreground sm:flex-row sm:items-center">
                 <p className="leading-relaxed">
                   Registration number is published from developer records for{" "}
-                  {projectName}. Buyers should independently verify current RERA
-                  validity, sanctioned plans, and quarterly progress on the official
-                  state RERA portal.
+                  {projectName}. Buyers should independently verify current RERA validity, sanctioned plans, and quarterly progress on the official state RERA portal.
                 </p>
                 {statePortal ? (
                   <Button
                     asChild
                     size="sm"
                     variant="outline"
-                    className="w-fit shrink-0 gap-1.5 bg-surface text-xs"
+                    className="w-fit shrink-0 gap-1.5 rounded-[8px] border-border bg-surface text-xs font-semibold text-foreground"
                   >
                     <a
                       href={statePortal.portalUrl}
@@ -587,22 +608,20 @@ export function ProjectReraSection({
                       rel="noopener noreferrer"
                     >
                       <span>Official State RERA Portal</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ExternalLink className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                     </a>
                   </Button>
                 ) : null}
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-border/80 bg-section/60 p-4 text-xs leading-relaxed text-muted-foreground">
-              <p className="font-semibold text-primary">
+            <div className="rounded-xl border border-border/80 bg-warm/45 p-4 text-xs leading-relaxed text-muted-foreground">
+              <p className="font-semibold text-foreground">
                 RERA registration details have not yet been published on this page.
               </p>
               <p className="mt-1">
                 Before entering into any booking or financial commitment for{" "}
-                {projectName}, verify applicability and statutory registration
-                numbers directly with the developer and the applicable State RERA
-                authority.
+                {projectName}, verify applicability and statutory registration numbers directly with the developer and the applicable State RERA authority.
               </p>
             </div>
           )}
@@ -613,7 +632,7 @@ export function ProjectReraSection({
 }
 
 /**
- * Project Documents & Brochures Section (UI-12 Phase 24)
+ * Project Documents & Brochures Section (Property25 Phase 21)
  * Strictly displays only genuine approved public documents; returns null if none exist.
  */
 export function ProjectDocumentsSection({
@@ -638,21 +657,21 @@ export function ProjectDocumentsSection({
               href={doc.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-section/60 p-4 transition hover:border-accent/40 hover:bg-surface"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-warm/45 p-4 transition-colors hover:border-border-strong hover:bg-surface"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-slate-blue-700">
                   <FileText className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-primary group-hover:text-accent">
+                  <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                     {doc.title}
                   </p>
                   <p className="text-[11px] text-muted-foreground">{doc.typeLabel}</p>
                 </div>
               </div>
               <ExternalLink
-                className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-accent"
+                className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
                 aria-hidden="true"
               />
             </a>

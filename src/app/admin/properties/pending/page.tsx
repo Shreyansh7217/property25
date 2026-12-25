@@ -1,5 +1,5 @@
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
-import { AdminPropertiesConsole } from "@/components/admin/admin-properties-console";
+import { AdminPendingApprovalsConsole } from "@/components/admin/admin-pending-approvals-console";
 import { AdminShell } from "@/components/admin/admin-shell";
 import {
   assertPermission,
@@ -21,11 +21,11 @@ export default async function AdminPendingPropertiesPage() {
 
   return (
     <AdminShell
-      title="Pending Property Approvals"
-      eyebrow="Property Taxonomy & Inventory"
-      description="Inspect submitted residential, commercial, PG, and plot listings awaiting moderation approval, change requests, or rejection."
+      title="Property Approval & Moderation Queue"
+      eyebrow="Moderation Operations"
+      description="Inspect submitted residential, commercial, plot, and PG listings, review completeness and media compliance, and record audited approval, change-request, or rejection decisions."
     >
-      <AdminPropertiesConsole initialStatus="PENDING_MODERATION" />
+      <AdminPendingApprovalsConsole />
     </AdminShell>
   );
 }

@@ -1,0 +1,3459 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-13",
+  "phase": "Property25 Redesign Phase 02 / 50",
+  "targetStack": {
+    "framework": "next@15.5.29",
+    "react": "react@19.0.0",
+    "typescript": "typescript@5.7.3 (strict + noUncheckedIndexedAccess)",
+    "styling": "tailwindcss@3.4.17",
+    "motion": "motion@12.4.7",
+    "icons": "lucide-react@0.475.0",
+    "maps": "leaflet@1.9.4 + supercluster@9.1.0"
+  },
+  "approvedPalette": {
+    "burgundyPrime": "#6B0F29",
+    "slateBlue": "#2F4A64",
+    "softGray": "#D5D9DD",
+    "ivoryCreme": "#F8F4EA",
+    "deepSlate": "#1E2936"
+  },
+  "approvedNetNewPackages": [
+    {
+      "name": "embla-carousel-react",
+      "license": "MIT",
+      "priority": "required",
+      "phase": "Phase 05"
+    },
+    {
+      "name": "input-otp",
+      "license": "MIT",
+      "priority": "required",
+      "phase": "Phase 05"
+    },
+    {
+      "name": "@radix-ui/react-navigation-menu",
+      "license": "MIT",
+      "priority": "recommended",
+      "phase": "Phase 05"
+    },
+    {
+      "name": "@radix-ui/react-accordion",
+      "license": "MIT",
+      "priority": "recommended",
+      "phase": "Phase 05"
+    }
+  ],
+  "summary": {
+    "totalCandidatesInspected": 110,
+    "sourceBundlesAudited": 95,
+    "adopted": 29,
+    "adapted": 6,
+    "reimplementedOnRadix": 11,
+    "deferredDashboards": 17,
+    "rejected": 47
+  },
+  "components": [
+    {
+      "id": "shadcn-ui:navigation-menu",
+      "library": "shadcn/ui",
+      "componentName": "navigation-menu",
+      "family": "navigation",
+      "componentUrl": "https://ui.shadcn.com/docs/components/navigation-menu",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/navigation-menu.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-navigation-menu"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 129,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MarketplaceMegaMenu",
+      "implementationPhase": "Phase 05-06",
+      "rationale": "Desktop mega menu; normalize TW4 css-var shorthand & add 'use client'"
+    },
+    {
+      "id": "shadcn-ui:command",
+      "library": "shadcn/ui",
+      "componentName": "command",
+      "family": "search",
+      "componentUrl": "https://ui.shadcn.com/docs/components/command",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/command.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "cmdk"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 154,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adapt",
+      "targetProperty25Component": "CommandLocationFallback",
+      "implementationPhase": "Phase 07-08",
+      "rationale": "Keyboard listbox option; wrap with multi-chip location state"
+    },
+    {
+      "id": "shadcn-ui:combobox",
+      "library": "shadcn/ui",
+      "componentName": "combobox",
+      "family": "search",
+      "componentUrl": "https://ui.shadcn.com/docs/components/combobox",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/popover.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-popover"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 34,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adapt",
+      "targetProperty25Component": "IntelligentLocationOmnibox",
+      "implementationPhase": "Phase 07-08",
+      "rationale": "Merge with existing src/components/ui/combobox.tsx"
+    },
+    {
+      "id": "shadcn-ui:popover",
+      "library": "shadcn/ui",
+      "componentName": "popover",
+      "family": "search",
+      "componentUrl": "https://ui.shadcn.com/docs/components/popover",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/popover.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-popover"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 34,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "CityAndFilterPopover",
+      "implementationPhase": "Phase 05-08",
+      "rationale": "Already installed; normalize TW4 css-var"
+    },
+    {
+      "id": "shadcn-ui:tabs",
+      "library": "shadcn/ui",
+      "componentName": "tabs",
+      "family": "hero-search",
+      "componentUrl": "https://ui.shadcn.com/docs/components/tabs",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/tabs.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-tabs"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 56,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "IntentAndDetailTabs",
+      "implementationPhase": "Phase 05-07",
+      "rationale": "Already installed; pair with Motion Primitives AnimatedBackground"
+    },
+    {
+      "id": "shadcn-ui:sheet",
+      "library": "shadcn/ui",
+      "componentName": "sheet",
+      "family": "navigation-filters",
+      "componentUrl": "https://ui.shadcn.com/docs/components/sheet",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/sheet.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-dialog"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 141,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MobileNavAndFilterSheet",
+      "implementationPhase": "Phase 05-06",
+      "rationale": "Already installed; replaces need for vaul Drawer"
+    },
+    {
+      "id": "shadcn-ui:drawer",
+      "library": "shadcn/ui",
+      "componentName": "drawer",
+      "family": "mobile-overlay",
+      "componentUrl": "https://ui.shadcn.com/docs/components/drawer",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/drawer.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "vaul",
+        "@radix-ui/react-dialog"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 119,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Avoid adding vaul dependency; Radix Sheet satisfies mobile filter/nav drawers"
+    },
+    {
+      "id": "shadcn-ui:dialog",
+      "library": "shadcn/ui",
+      "componentName": "dialog",
+      "family": "modals-gallery",
+      "componentUrl": "https://ui.shadcn.com/docs/components/dialog",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/dialog.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-dialog"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 123,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "LightboxAndOfferDialog",
+      "implementationPhase": "Phase 05-19",
+      "rationale": "Already installed; powers lightbox, contact modal & \u20b925 offer dialog"
+    },
+    {
+      "id": "shadcn-ui:accordion",
+      "library": "shadcn/ui",
+      "componentName": "accordion",
+      "family": "supporting",
+      "componentUrl": "https://ui.shadcn.com/docs/components/accordion",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/accordion.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-accordion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 58,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "FaqAndSpecAccordion",
+      "implementationPhase": "Phase 05-12",
+      "rationale": "Install @radix-ui/react-accordion for full WAI-ARIA keyboard disclosures"
+    },
+    {
+      "id": "shadcn-ui:select",
+      "library": "shadcn/ui",
+      "componentName": "select",
+      "family": "filters-forms",
+      "componentUrl": "https://ui.shadcn.com/docs/components/select",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/select.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-select"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 160,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "SortAndFormSelect",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Already installed; normalize TW4 css-var"
+    },
+    {
+      "id": "shadcn-ui:input-otp",
+      "library": "shadcn/ui",
+      "componentName": "input-otp",
+      "family": "forms-auth",
+      "componentUrl": "https://ui.shadcn.com/docs/components/input-otp",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/input-otp.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "input-otp"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 72,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "PhoneOtpInput",
+      "implementationPhase": "Phase 05-19",
+      "rationale": "Install lightweight input-otp (~4 KB gz) for SMS OTP verification"
+    },
+    {
+      "id": "shadcn-ui:slider",
+      "library": "shadcn/ui",
+      "componentName": "slider",
+      "family": "filters",
+      "componentUrl": "https://ui.shadcn.com/docs/components/slider",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/slider.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-slider"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 29,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "DualBudgetRangeSlider",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Already installed; pair with synced Min/Max INR inputs"
+    },
+    {
+      "id": "shadcn-ui:calendar",
+      "library": "shadcn/ui",
+      "componentName": "calendar",
+      "family": "dashboards",
+      "componentUrl": "https://ui.shadcn.com/docs/components/calendar",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/calendar.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "react-day-picker@latest",
+        "date-fns"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 214,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "shadow-xs",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "DashboardDateRangePicker",
+      "implementationPhase": "Phase 21+",
+      "rationale": "Defer react-day-picker/date-fns until Broker/Admin dashboard date ranges"
+    },
+    {
+      "id": "shadcn-ui:carousel",
+      "library": "shadcn/ui",
+      "componentName": "carousel",
+      "family": "galleries-cards",
+      "componentUrl": "https://ui.shadcn.com/docs/components/carousel",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/carousel.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "embla-carousel-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 263,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "PropertyCarousel",
+      "implementationPhase": "Phase 05-10",
+      "rationale": "Install embla-carousel-react (~7 KB gz) for list cards & PDP gallery"
+    },
+    {
+      "id": "shadcn-ui:pagination",
+      "library": "shadcn/ui",
+      "componentName": "pagination",
+      "family": "filters",
+      "componentUrl": "https://ui.shadcn.com/docs/components/pagination",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/pagination.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 118,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MarketplacePagination",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Zero TW4 breaks; refine existing src/components/ui/pagination.tsx"
+    },
+    {
+      "id": "shadcn-ui:sidebar",
+      "library": "shadcn/ui",
+      "componentName": "sidebar",
+      "family": "dashboards",
+      "componentUrl": "https://ui.shadcn.com/docs/components/sidebar",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/sidebar.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 774,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "DashboardSidebar",
+      "implementationPhase": "Phase 21+",
+      "rationale": "Deferred for Broker, Owner & Super Admin dashboard shells"
+    },
+    {
+      "id": "shadcn-ui:sonner",
+      "library": "shadcn/ui",
+      "componentName": "sonner",
+      "family": "feedback",
+      "componentUrl": "https://ui.shadcn.com/docs/components/sonner",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/sonner.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "sonner",
+        "next-themes"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 32,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Keep installed @radix-ui/react-toast + src/components/ui/toast.tsx"
+    },
+    {
+      "id": "shadcn-ui:scroll-area",
+      "library": "shadcn/ui",
+      "componentName": "scroll-area",
+      "family": "navigation",
+      "componentUrl": "https://ui.shadcn.com/docs/components/scroll-area",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/scroll-area.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-scroll-area"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 49,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MenuScrollArea",
+      "implementationPhase": "Phase 06",
+      "rationale": "Clean lightweight scrollable container for long city/locality menus"
+    },
+    {
+      "id": "shadcn-ui:breadcrumb",
+      "library": "shadcn/ui",
+      "componentName": "breadcrumb",
+      "family": "navigation",
+      "componentUrl": "https://ui.shadcn.com/docs/components/breadcrumb",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/breadcrumb.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 116,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MarketplaceBreadcrumb",
+      "implementationPhase": "Phase 05-16",
+      "rationale": "Zero TW4 breaks; refine existing src/components/ui/breadcrumb.tsx"
+    },
+    {
+      "id": "shadcn-ui:chart",
+      "library": "shadcn/ui",
+      "componentName": "chart",
+      "family": "dashboards",
+      "componentUrl": "https://ui.shadcn.com/docs/components/chart",
+      "registrySourceUrl": "https://ui.shadcn.com/r/styles/new-york/chart.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "recharts@2.15.4",
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 370,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "DashboardAnalyticsChart",
+      "implementationPhase": "Phase 22+",
+      "rationale": "Deferred Recharts wrapper for Broker/Owner analytics with real DB series"
+    },
+    {
+      "id": "aceternity-ui:resizable-navbar",
+      "library": "Aceternity UI",
+      "componentName": "resizable-navbar",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/resizable-navbar",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/resizable-navbar.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 289,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:navbar-menu",
+      "library": "Aceternity UI",
+      "componentName": "navbar-menu",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/navbar-menu",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/navbar-menu.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 122,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:tabs",
+      "library": "Aceternity UI",
+      "componentName": "tabs",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/tabs",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/tabs.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "@radix-ui/react-tabs"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 125,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": true
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:apple-cards-carousel",
+      "library": "Aceternity UI",
+      "componentName": "apple-cards-carousel",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/apple-cards-carousel",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/apple-cards-carousel.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "@tabler/icons-react",
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 323,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:carousel",
+      "library": "Aceternity UI",
+      "componentName": "carousel",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/carousel",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/carousel.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 215,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:bento-grid",
+      "library": "Aceternity UI",
+      "componentName": "bento-grid",
+      "family": "categories",
+      "componentUrl": "https://ui.aceternity.com/components/bento-grid",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/bento-grid.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "@tabler/icons-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 55,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adapt",
+      "targetProperty25Component": "CategoryPhotoGrid",
+      "implementationPhase": "Phase 11",
+      "rationale": "Adapt 55L CSS Grid balance concept only; strip @tabler/icons-react"
+    },
+    {
+      "id": "aceternity-ui:layout-grid",
+      "library": "Aceternity UI",
+      "componentName": "layout-grid",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/layout-grid",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/layout-grid.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 113,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:expandable-card",
+      "library": "Aceternity UI",
+      "componentName": "expandable-card",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/expandable-card",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/expandable-card-demo-standard.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 345,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:direction-aware-hover",
+      "library": "Aceternity UI",
+      "componentName": "direction-aware-hover",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/direction-aware-hover",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/direction-aware-hover.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 170,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:images-slider",
+      "library": "Aceternity UI",
+      "componentName": "images-slider",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/images-slider",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/images-slider.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 152,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:sticky-scroll-reveal",
+      "library": "Aceternity UI",
+      "componentName": "sticky-scroll-reveal",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/sticky-scroll-reveal",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/sticky-scroll-reveal.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 113,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:card-hover-effect",
+      "library": "Aceternity UI",
+      "componentName": "card-hover-effect",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/card-hover-effect",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/card-hover-effect.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 112,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:background-lines",
+      "library": "Aceternity UI",
+      "componentName": "background-lines",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/background-lines",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/background-lines.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 148,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:placeholders-and-vanish-input",
+      "library": "Aceternity UI",
+      "componentName": "placeholders-and-vanish-input",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/placeholders-and-vanish-input",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/placeholders-and-vanish-input.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 277,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:floating-dock",
+      "library": "Aceternity UI",
+      "componentName": "floating-dock",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/floating-dock",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/floating-dock.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "@tabler/icons-react",
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 201,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:focus-cards",
+      "library": "Aceternity UI",
+      "componentName": "focus-cards",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/focus-cards",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/focus-cards.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 69,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "aceternity-ui:animated-modal",
+      "library": "Aceternity UI",
+      "componentName": "animated-modal",
+      "family": "marketing-effects",
+      "componentUrl": "https://ui.aceternity.com/components/animated-modal",
+      "registrySourceUrl": "https://ui.aceternity.com/registry/animated-modal.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "Free MIT-style (Pro blocks commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 244,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls @tabler/icons-react, lacks ARIA/reduced-motion, or hurts marketplace scan speed/accessibility"
+    },
+    {
+      "id": "magic-ui:bento-grid",
+      "library": "Magic UI",
+      "componentName": "bento-grid",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/bento-grid",
+      "registrySourceUrl": "https://magicui.design/r/bento-grid.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "@radix-ui/react-icons"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 110,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:number-ticker",
+      "library": "Magic UI",
+      "componentName": "number-ticker",
+      "family": "supporting",
+      "componentUrl": "https://magicui.design/docs/components/number-ticker",
+      "registrySourceUrl": "https://magicui.design/r/number-ticker.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 75,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adapt",
+      "targetProperty25Component": "VerifiedStatTicker",
+      "implementationPhase": "Phase 11",
+      "rationale": "Restricted to verified live DB counts only; add useReducedMotion()"
+    },
+    {
+      "id": "magic-ui:dotted-map",
+      "library": "Magic UI",
+      "componentName": "dotted-map",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/dotted-map",
+      "registrySourceUrl": "https://magicui.design/r/dotted-map.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "svg-dotted-map"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 188,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:blur-fade",
+      "library": "Magic UI",
+      "componentName": "blur-fade",
+      "family": "motion",
+      "componentUrl": "https://magicui.design/docs/components/blur-fade",
+      "registrySourceUrl": "https://magicui.design/r/blur-fade.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 95,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adapt",
+      "targetProperty25Component": "EditorialFadeReveal",
+      "implementationPhase": "Phase 11",
+      "rationale": "Restricted to below-fold editorial blocks (no blur on LCP); add useReducedMotion()"
+    },
+    {
+      "id": "magic-ui:animated-list",
+      "library": "Magic UI",
+      "componentName": "animated-list",
+      "family": "dashboards",
+      "componentUrl": "https://magicui.design/docs/components/animated-list",
+      "registrySourceUrl": "https://magicui.design/r/animated-list.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 80,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "ActivityFeedList",
+      "implementationPhase": "Phase 21+",
+      "rationale": "Deferred for Broker/Admin activity feeds"
+    },
+    {
+      "id": "magic-ui:marquee",
+      "library": "Magic UI",
+      "componentName": "marquee",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/marquee",
+      "registrySourceUrl": "https://magicui.design/r/marquee.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 78,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:animated-shiny-text",
+      "library": "Magic UI",
+      "componentName": "animated-shiny-text",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/animated-shiny-text",
+      "registrySourceUrl": "https://magicui.design/r/animated-shiny-text.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 43,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "bg-linear-to-*",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:border-beam",
+      "library": "Magic UI",
+      "componentName": "border-beam",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/border-beam",
+      "registrySourceUrl": "https://magicui.design/r/border-beam.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 108,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "bg-linear-to-*",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:interactive-hover-button",
+      "library": "Magic UI",
+      "componentName": "interactive-hover-button",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/interactive-hover-button",
+      "registrySourceUrl": "https://magicui.design/r/interactive-hover-button.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 31,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:globe",
+      "library": "Magic UI",
+      "componentName": "globe",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/globe",
+      "registrySourceUrl": "https://magicui.design/r/globe.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "cobe@^0.6.4",
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 129,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": true
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:text-animate",
+      "library": "Magic UI",
+      "componentName": "text-animate",
+      "family": "decorative-effects",
+      "componentUrl": "https://magicui.design/docs/components/text-animate",
+      "registrySourceUrl": "https://magicui.design/r/text-animate.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 446,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Continuous animation, WebGL bloat, or SaaS decorative effect unsuitable for commercial real estate trust"
+    },
+    {
+      "id": "magic-ui:animated-circular-progress-bar",
+      "library": "Magic UI",
+      "componentName": "animated-circular-progress-bar",
+      "family": "dashboards",
+      "componentUrl": "https://magicui.design/docs/components/animated-circular-progress-bar",
+      "registrySourceUrl": "https://magicui.design/r/animated-circular-progress-bar.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 109,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "PostingCompletionRing",
+      "implementationPhase": "Phase 29+",
+      "rationale": "Deferred for Owner/Broker posting wizard progress; rewrite TW4 css-var"
+    },
+    {
+      "id": "motion-primitives:animated-background",
+      "library": "Motion Primitives",
+      "componentName": "animated-background",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/animated-background",
+      "registrySourceUrl": "https://motion-primitives.com/c/animated-background.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 91,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "SearchIntentRail",
+      "implementationPhase": "Phase 05-07",
+      "rationale": "Zero TW4 issues; native motion/react; add mandatory useReducedMotion()"
+    },
+    {
+      "id": "motion-primitives:accordion",
+      "library": "Motion Primitives",
+      "componentName": "accordion",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/accordion",
+      "registrySourceUrl": "https://motion-primitives.com/c/accordion.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 198,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MotionFaqAccordion",
+      "implementationPhase": "Phase 05-12",
+      "rationale": "Zero TW4 issues; combine with Radix Accordion + useReducedMotion()"
+    },
+    {
+      "id": "motion-primitives:disclosure",
+      "library": "Motion Primitives",
+      "componentName": "disclosure",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/disclosure",
+      "registrySourceUrl": "https://motion-primitives.com/c/disclosure.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 192,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "ProgressiveSpecDisclosure",
+      "implementationPhase": "Phase 05-16",
+      "rationale": "Zero TW4 issues; add useReducedMotion()"
+    },
+    {
+      "id": "motion-primitives:transition-panel",
+      "library": "Motion Primitives",
+      "componentName": "transition-panel",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/transition-panel",
+      "registrySourceUrl": "https://motion-primitives.com/c/transition-panel.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 49,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "EnquiryVisitTransitionPanel",
+      "implementationPhase": "Phase 05-19",
+      "rationale": "49L clean module; add useReducedMotion()"
+    },
+    {
+      "id": "motion-primitives:morphing-dialog",
+      "library": "Motion Primitives",
+      "componentName": "morphing-dialog",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/morphing-dialog",
+      "registrySourceUrl": "https://motion-primitives.com/c/morphing-dialog.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 451,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Phase 21+",
+      "rationale": "451L; prefer crisp Radix Dialog for public marketplace speed"
+    },
+    {
+      "id": "motion-primitives:morphing-popover",
+      "library": "Motion Primitives",
+      "componentName": "morphing-popover",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/morphing-popover",
+      "registrySourceUrl": "https://motion-primitives.com/c/morphing-popover.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 253,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Phase 21+",
+      "rationale": "Prefer Radix Popover for search filters"
+    },
+    {
+      "id": "motion-primitives:carousel",
+      "library": "Motion Primitives",
+      "componentName": "carousel",
+      "family": "galleries",
+      "componentUrl": "https://motion-primitives.com/docs/carousel",
+      "registrySourceUrl": "https://motion-primitives.com/c/carousel.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 352,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adapt",
+      "targetProperty25Component": null,
+      "implementationPhase": "Fallback",
+      "rationale": "Zero-dep motion fallback only if Embla is omitted"
+    },
+    {
+      "id": "motion-primitives:in-view",
+      "library": "Motion Primitives",
+      "componentName": "in-view",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/in-view",
+      "registrySourceUrl": "https://motion-primitives.com/c/in-view.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 59,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "SectionInViewReveal",
+      "implementationPhase": "Phase 05-11",
+      "rationale": "59L below-fold editorial reveal only; add useReducedMotion()"
+    },
+    {
+      "id": "motion-primitives:animated-number",
+      "library": "Motion Primitives",
+      "componentName": "animated-number",
+      "family": "calculators",
+      "componentUrl": "https://motion-primitives.com/docs/animated-number",
+      "registrySourceUrl": "https://motion-primitives.com/c/animated-number.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 36,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "CalculatorAnimatedNumber",
+      "implementationPhase": "Phase 05-12",
+      "rationale": "36L tabular-nums output for EMI & Stamp Duty calculators; add useReducedMotion()"
+    },
+    {
+      "id": "motion-primitives:sliding-number",
+      "library": "Motion Primitives",
+      "componentName": "sliding-number",
+      "family": "motion",
+      "componentUrl": "https://motion-primitives.com/docs/sliding-number",
+      "registrySourceUrl": "https://motion-primitives.com/c/sliding-number.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "motion",
+        "react-use-measure"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 123,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Unnecessary react-use-measure dependency; AnimatedNumber is smaller & cleaner"
+    },
+    {
+      "id": "react-bits:blur-text",
+      "library": "React Bits",
+      "componentName": "blur-text",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/text-animations/blur-text",
+      "registrySourceUrl": "https://reactbits.dev/r/BlurText-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "motion@^12.23.12"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 439,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:split-text",
+      "library": "React Bits",
+      "componentName": "split-text",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/text-animations/split-text",
+      "registrySourceUrl": "https://reactbits.dev/r/SplitText-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "gsap@^3.13.0",
+        "@gsap/react@^2.1.2"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 461,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:decrypted-text",
+      "library": "React Bits",
+      "componentName": "decrypted-text",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/text-animations/decrypted-text",
+      "registrySourceUrl": "https://reactbits.dev/r/DecryptedText-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "motion@^12.23.12"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 642,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:spotlight-card",
+      "library": "React Bits",
+      "componentName": "spotlight-card",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/spotlight-card",
+      "registrySourceUrl": "https://reactbits.dev/r/SpotlightCard-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 341,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:tilted-card",
+      "library": "React Bits",
+      "componentName": "tilted-card",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/tilted-card",
+      "registrySourceUrl": "https://reactbits.dev/r/TiltedCard-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 694,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:circular-gallery",
+      "library": "React Bits",
+      "componentName": "circular-gallery",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/circular-gallery",
+      "registrySourceUrl": "https://reactbits.dev/r/CircularGallery-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 1244,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:dock",
+      "library": "React Bits",
+      "componentName": "dock",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/dock",
+      "registrySourceUrl": "https://reactbits.dev/r/Dock-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "react-dom@^19.0.0"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 1236,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:masonry",
+      "library": "React Bits",
+      "componentName": "masonry",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/masonry",
+      "registrySourceUrl": "https://reactbits.dev/r/Masonry-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "react-dom@^19.0.0",
+        "@hugeicons/react@^1.1.10",
+        "@hugeicons/core-free-icons@^4.3.3"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 1171,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:animated-content",
+      "library": "React Bits",
+      "componentName": "animated-content",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/animations/animated-content",
+      "registrySourceUrl": "https://reactbits.dev/r/AnimatedContent-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "gsap@^3.13.0"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 250,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:fade-content",
+      "library": "React Bits",
+      "componentName": "fade-content",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/animations/fade-content",
+      "registrySourceUrl": "https://reactbits.dev/r/FadeContent-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "gsap@^3.13.0"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 416,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:flowing-menu",
+      "library": "React Bits",
+      "componentName": "flowing-menu",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/flowing-menu",
+      "registrySourceUrl": "https://reactbits.dev/r/FlowingMenu-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [
+        "@hugeicons/react@^1.1.10",
+        "@hugeicons/core-free-icons@^4.3.3"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 737,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": true
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "react-bits:scroll-stack",
+      "library": "React Bits",
+      "componentName": "scroll-stack",
+      "family": "motion-effects",
+      "componentUrl": "https://reactbits.dev/components/scroll-stack",
+      "registrySourceUrl": "https://reactbits.dev/r/ScrollStack-TS-TW.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (Commons Clause on select assets)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 393,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Pulls competing GSAP/Hugeicons or heavy 3D/WebGL code unsuitable for commercial property marketplace"
+    },
+    {
+      "id": "origin-ui---coss-ui:input-group",
+      "library": "Origin UI / coss ui",
+      "componentName": "input-group",
+      "family": "forms",
+      "componentUrl": "https://coss.com/ui/docs/components/input-group",
+      "registrySourceUrl": "https://coss.com/ui/r/input-group.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 108,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "shadow-xs",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "P25InputGroup",
+      "implementationPhase": "Phase 05-19",
+      "rationale": "Reimplement 108L +91/\u20b9 addon ergonomics on Tailwind 3.4 (strip TW4 shadow-xs/css-var)"
+    },
+    {
+      "id": "origin-ui---coss-ui:combobox",
+      "library": "Origin UI / coss ui",
+      "componentName": "combobox",
+      "family": "search",
+      "componentUrl": "https://coss.com/ui/docs/components/combobox",
+      "registrySourceUrl": "https://coss.com/ui/r/combobox.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 442,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "shadow-xs",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "IntelligentLocationOmnibox",
+      "implementationPhase": "Phase 07-08",
+      "rationale": "Reimplement multi-chip combobox ergonomics on Radix Popover (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:autocomplete",
+      "library": "Origin UI / coss ui",
+      "componentName": "autocomplete",
+      "family": "search",
+      "componentUrl": "https://coss.com/ui/docs/components/autocomplete",
+      "registrySourceUrl": "https://coss.com/ui/r/autocomplete.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 304,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "IntelligentLocationOmnibox",
+      "implementationPhase": "Phase 07-08",
+      "rationale": "Reimplement grouped suggestion UX on Radix (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:select",
+      "library": "Origin UI / coss ui",
+      "componentName": "select",
+      "family": "filters",
+      "componentUrl": "https://coss.com/ui/docs/components/select",
+      "registrySourceUrl": "https://coss.com/ui/r/select.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 258,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "bg-linear-to-*",
+          "shadow-xs",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "SortAndFormSelect",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Apply clean visual styling to installed Radix Select (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:slider",
+      "library": "Origin UI / coss ui",
+      "componentName": "slider",
+      "family": "filters",
+      "componentUrl": "https://coss.com/ui/docs/components/slider",
+      "registrySourceUrl": "https://coss.com/ui/r/slider.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 80,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "shadow-xs"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "DualBudgetRangeSlider",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Apply dual-thumb + value label UX on installed Radix Slider (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:tabs",
+      "library": "Origin UI / coss ui",
+      "componentName": "tabs",
+      "family": "hero-search",
+      "componentUrl": "https://coss.com/ui/docs/components/tabs",
+      "registrySourceUrl": "https://coss.com/ui/r/tabs.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 120,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "IntentAndDetailTabs",
+      "implementationPhase": "Phase 05-07",
+      "rationale": "Apply visual spacing to installed Radix Tabs (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:dialog",
+      "library": "Origin UI / coss ui",
+      "componentName": "dialog",
+      "family": "modals",
+      "componentUrl": "https://coss.com/ui/docs/components/dialog",
+      "registrySourceUrl": "https://coss.com/ui/r/dialog.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 218,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": true,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "LightboxAndOfferDialog",
+      "implementationPhase": "Phase 05-19",
+      "rationale": "Apply clean spacing to installed Radix Dialog (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:sheet",
+      "library": "Origin UI / coss ui",
+      "componentName": "sheet",
+      "family": "mobile-overlay",
+      "componentUrl": "https://coss.com/ui/docs/components/sheet",
+      "registrySourceUrl": "https://coss.com/ui/r/sheet.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 229,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "MobileNavAndFilterSheet",
+      "implementationPhase": "Phase 05-06",
+      "rationale": "Apply drawer spacing to installed Radix Sheet (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:pagination",
+      "library": "Origin UI / coss ui",
+      "componentName": "pagination",
+      "family": "filters",
+      "componentUrl": "https://coss.com/ui/docs/components/pagination",
+      "registrySourceUrl": "https://coss.com/ui/r/pagination.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 131,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MarketplacePagination",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Zero Base UI deps and zero TW4 breaks; clean reference alongside shadcn Pagination"
+    },
+    {
+      "id": "origin-ui---coss-ui:table",
+      "library": "Origin UI / coss ui",
+      "componentName": "table",
+      "family": "dashboards",
+      "componentUrl": "https://coss.com/ui/docs/components/table",
+      "registrySourceUrl": "https://coss.com/ui/r/table.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 152,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "shadow-xs",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "AdminAndBrokerTable",
+      "implementationPhase": "Phase 21+",
+      "rationale": "Apply visual density to TanStack Table in dashboard phases (reject @base-ui/react)"
+    },
+    {
+      "id": "origin-ui---coss-ui:checkbox-group",
+      "library": "Origin UI / coss ui",
+      "componentName": "checkbox-group",
+      "family": "filters",
+      "componentUrl": "https://coss.com/ui/docs/components/checkbox-group",
+      "registrySourceUrl": "https://coss.com/ui/r/checkbox-group.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 20,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "AmenityCheckboxGroup",
+      "implementationPhase": "Phase 13",
+      "rationale": "Reimplement grouped filter styling on installed Radix Checkbox"
+    },
+    {
+      "id": "origin-ui---coss-ui:number-field",
+      "library": "Origin UI / coss ui",
+      "componentName": "number-field",
+      "family": "filters",
+      "componentUrl": "https://coss.com/ui/docs/components/number-field",
+      "registrySourceUrl": "https://coss.com/ui/r/number-field.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 158,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "shadow-xs",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "requires-base-ui-removal",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "BudgetNumericInputs",
+      "implementationPhase": "Phase 13",
+      "rationale": "Reimplement synced Min/Max INR Lakh input ergonomics without @base-ui/react"
+    },
+    {
+      "id": "animate-ui:radix-tabs",
+      "library": "Animate UI",
+      "componentName": "radix-tabs",
+      "family": "motion",
+      "componentUrl": "https://animate-ui.com/docs/components/radix/tabs",
+      "registrySourceUrl": "https://animate-ui.com/r/components-radix-tabs.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 91,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Missing 'use client' and contains TW4 classes; animate Radix primitives directly with motion/react"
+    },
+    {
+      "id": "animate-ui:radix-accordion",
+      "library": "Animate UI",
+      "componentName": "radix-accordion",
+      "family": "motion",
+      "componentUrl": "https://animate-ui.com/docs/components/radix/accordion",
+      "registrySourceUrl": "https://animate-ui.com/r/components-radix-accordion.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 86,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Missing 'use client' and contains TW4 classes; animate Radix primitives directly with motion/react"
+    },
+    {
+      "id": "animate-ui:radix-dialog",
+      "library": "Animate UI",
+      "componentName": "radix-dialog",
+      "family": "motion",
+      "componentUrl": "https://animate-ui.com/docs/components/radix/dialog",
+      "registrySourceUrl": "https://animate-ui.com/r/components-radix-dialog.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 153,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "outline-hidden",
+          "rounded-xs"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Missing 'use client' and contains TW4 classes; animate Radix primitives directly with motion/react"
+    },
+    {
+      "id": "animate-ui:radix-sheet",
+      "library": "Animate UI",
+      "componentName": "radix-sheet",
+      "family": "motion",
+      "componentUrl": "https://animate-ui.com/docs/components/radix/sheet",
+      "registrySourceUrl": "https://animate-ui.com/r/components-radix-sheet.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 156,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "outline-hidden",
+          "rounded-xs"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Missing 'use client' and contains TW4 classes; animate Radix primitives directly with motion/react"
+    },
+    {
+      "id": "animate-ui:radix-popover",
+      "library": "Animate UI",
+      "componentName": "radix-popover",
+      "family": "motion",
+      "componentUrl": "https://animate-ui.com/docs/components/radix/popover",
+      "registrySourceUrl": "https://animate-ui.com/r/components-radix-popover.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 67,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "outline-hidden",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Missing 'use client' and contains TW4 classes; animate Radix primitives directly with motion/react"
+    },
+    {
+      "id": "animate-ui:radix-dropdown-menu",
+      "library": "Animate UI",
+      "componentName": "radix-dropdown-menu",
+      "family": "motion",
+      "componentUrl": "https://animate-ui.com/docs/components/radix/dropdown-menu",
+      "registrySourceUrl": "https://animate-ui.com/r/components-radix-dropdown-menu.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 320,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "outline-hidden",
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "add-use-client"
+      },
+      "decision": "defer",
+      "targetProperty25Component": null,
+      "implementationPhase": "Deferred",
+      "rationale": "Missing 'use client' and contains TW4 classes; animate Radix primitives directly with motion/react"
+    },
+    {
+      "id": "cult-ui:expandable-card",
+      "library": "Cult UI",
+      "componentName": "expandable-card",
+      "family": "cards-overlays",
+      "componentUrl": "https://www.cult-ui.com/docs/components/expandable",
+      "registrySourceUrl": "https://www.cult-ui.com/r/expandable.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion",
+        "react-use-measure"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 556,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Heavy react-use-measure/vaul dependencies and missing reduced-motion; Radix Dialog/Sheet suffices"
+    },
+    {
+      "id": "cult-ui:direction-aware-tabs",
+      "library": "Cult UI",
+      "componentName": "direction-aware-tabs",
+      "family": "cards-overlays",
+      "componentUrl": "https://www.cult-ui.com/docs/components/direction-aware-tabs",
+      "registrySourceUrl": "https://www.cult-ui.com/r/direction-aware-tabs.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion",
+        "react-use-measure"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 138,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Heavy react-use-measure/vaul dependencies and missing reduced-motion; Radix Dialog/Sheet suffices"
+    },
+    {
+      "id": "cult-ui:popover-form",
+      "library": "Cult UI",
+      "componentName": "popover-form",
+      "family": "cards-overlays",
+      "componentUrl": "https://www.cult-ui.com/docs/components/popover-form",
+      "registrySourceUrl": "https://www.cult-ui.com/r/popover-form.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 333,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": true,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Heavy react-use-measure/vaul dependencies and missing reduced-motion; Radix Dialog/Sheet suffices"
+    },
+    {
+      "id": "cult-ui:family-drawer",
+      "library": "Cult UI",
+      "componentName": "family-drawer",
+      "family": "cards-overlays",
+      "componentUrl": "https://www.cult-ui.com/docs/components/family-drawer",
+      "registrySourceUrl": "https://www.cult-ui.com/r/family-drawer.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion",
+        "react-use-measure",
+        "vaul",
+        "@radix-ui/react-slot"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 582,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Heavy react-use-measure/vaul dependencies and missing reduced-motion; Radix Dialog/Sheet suffices"
+    },
+    {
+      "id": "cult-ui:shift-card",
+      "library": "Cult UI",
+      "componentName": "shift-card",
+      "family": "cards-overlays",
+      "componentUrl": "https://www.cult-ui.com/docs/components/shift-card",
+      "registrySourceUrl": "https://www.cult-ui.com/r/shift-card.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [
+        "motion"
+      ],
+      "staticAnalysis": {
+        "sourceLines": 136,
+        "hasUseClient": true,
+        "tailwindV4Incompatibilities": [],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Heavy react-use-measure/vaul dependencies and missing reduced-motion; Radix Dialog/Sheet suffices"
+    },
+    {
+      "id": "cult-ui:texture-card",
+      "library": "Cult UI",
+      "componentName": "texture-card",
+      "family": "cards-overlays",
+      "componentUrl": "https://www.cult-ui.com/docs/components/texture-card",
+      "registrySourceUrl": "https://www.cult-ui.com/r/texture-card.json",
+      "httpStatus": 200,
+      "sourceInspected": true,
+      "license": "MIT (free tier; Pro commercial)",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": 149,
+        "hasUseClient": false,
+        "tailwindV4Incompatibilities": [
+          "css-var-shorthand"
+        ],
+        "hasAriaMarkers": false,
+        "hasReducedMotionSupport": false,
+        "unguardedIndexRisk": false
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "requires-v4-token-rewrite",
+        "nextAppRouter": "verified"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Heavy react-use-measure/vaul dependencies and missing reduced-motion; Radix Dialog/Sheet suffices"
+    },
+    {
+      "id": "radix-ui:navigation-menu",
+      "library": "Radix UI",
+      "componentName": "navigation-menu",
+      "family": "navigation",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/navigation-menu",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "MarketplaceMegaMenu",
+      "implementationPhase": "Phase 05-06",
+      "rationale": "Install @radix-ui/react-navigation-menu for accessible desktop mega menu"
+    },
+    {
+      "id": "radix-ui:dialog",
+      "library": "Radix UI",
+      "componentName": "dialog",
+      "family": "modals-gallery",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/dialog",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "LightboxAndOfferDialog",
+      "implementationPhase": "Phase 05-19",
+      "rationale": "Already installed (@radix-ui/react-dialog@1.1.6)"
+    },
+    {
+      "id": "radix-ui:popover",
+      "library": "Radix UI",
+      "componentName": "popover",
+      "family": "search-filters",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/popover",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "CityAndFilterPopover",
+      "implementationPhase": "Phase 05-08",
+      "rationale": "Already installed (@radix-ui/react-popover@1.3.1)"
+    },
+    {
+      "id": "radix-ui:tabs",
+      "library": "Radix UI",
+      "componentName": "tabs",
+      "family": "hero-search",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/tabs",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "IntentAndDetailTabs",
+      "implementationPhase": "Phase 05-07",
+      "rationale": "Already installed (@radix-ui/react-tabs@1.1.3)"
+    },
+    {
+      "id": "radix-ui:accordion",
+      "library": "Radix UI",
+      "componentName": "accordion",
+      "family": "supporting",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/accordion",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "FaqAndSpecAccordion",
+      "implementationPhase": "Phase 05-12",
+      "rationale": "Install @radix-ui/react-accordion for WAI-ARIA disclosures"
+    },
+    {
+      "id": "radix-ui:slider",
+      "library": "Radix UI",
+      "componentName": "slider",
+      "family": "filters",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/slider",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "DualBudgetRangeSlider",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Already installed (@radix-ui/react-slider@1.6.1)"
+    },
+    {
+      "id": "radix-ui:select",
+      "library": "Radix UI",
+      "componentName": "select",
+      "family": "filters-forms",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/select",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "SortAndFormSelect",
+      "implementationPhase": "Phase 05-13",
+      "rationale": "Already installed (@radix-ui/react-select@2.1.6)"
+    },
+    {
+      "id": "radix-ui:dropdown-menu",
+      "library": "Radix UI",
+      "componentName": "dropdown-menu",
+      "family": "navigation",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/dropdown-menu",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "AccountMenuDropdown",
+      "implementationPhase": "Phase 05-06",
+      "rationale": "Already installed (@radix-ui/react-dropdown-menu@2.1.6)"
+    },
+    {
+      "id": "radix-ui:tooltip",
+      "library": "Radix UI",
+      "componentName": "tooltip",
+      "family": "details",
+      "componentUrl": "https://www.radix-ui.com/primitives/docs/components/tooltip",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "MIT",
+      "dependencies": [],
+      "staticAnalysis": {
+        "sourceLines": null,
+        "hasUseClient": null,
+        "tailwindV4Incompatibilities": null,
+        "hasAriaMarkers": null,
+        "hasReducedMotionSupport": null,
+        "unguardedIndexRisk": null
+      },
+      "compatibility": {
+        "react19": "compatible",
+        "tailwind34": "clean",
+        "nextAppRouter": "verified"
+      },
+      "decision": "adopt",
+      "targetProperty25Component": "SpecHelperTooltip",
+      "implementationPhase": "Phase 05-16",
+      "rationale": "Already installed (@radix-ui/react-tooltip@1.1.8)"
+    },
+    {
+      "id": "21st-dev:navbar-1",
+      "library": "21st.dev",
+      "componentName": "navbar-1",
+      "family": "navigation",
+      "componentUrl": "https://21st.dev/@preetsuthar17/components/navbar-1",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "Mixed per author (Community / Pro tier observed; source not downloaded behind auth)",
+      "dependencies": null,
+      "staticAnalysis": null,
+      "compatibility": {
+        "react19": "unverified-raw-source",
+        "tailwind34": "unverified-raw-source",
+        "nextAppRouter": "unverified-raw-source"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Minimal 4-link SaaS navbar unsuitable for multi-vertical Indian property marketplace taxonomy"
+    },
+    {
+      "id": "21st-dev:hero-01",
+      "library": "21st.dev",
+      "componentName": "hero-01",
+      "family": "hero",
+      "componentUrl": "https://21st.dev/@shadcnspace/components/hero-01",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "Mixed per author (Community / Pro tier observed; source not downloaded behind auth)",
+      "dependencies": null,
+      "staticAnalysis": null,
+      "compatibility": {
+        "react19": "unverified-raw-source",
+        "tailwind34": "unverified-raw-source",
+        "nextAppRouter": "unverified-raw-source"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Agency copy-first hero pushes search below the fold"
+    },
+    {
+      "id": "21st-dev:responsive-hero-banner",
+      "library": "21st.dev",
+      "componentName": "responsive-hero-banner",
+      "family": "hero",
+      "componentUrl": "https://21st.dev/@sensewood8/components/responsive-hero-banner",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "Mixed per author (Community / Pro tier observed; source not downloaded behind auth)",
+      "dependencies": null,
+      "staticAnalysis": null,
+      "compatibility": {
+        "react19": "unverified-raw-source",
+        "tailwind34": "unverified-raw-source",
+        "nextAppRouter": "unverified-raw-source"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Dark cosmic SaaS aesthetic violates Property25 daylight commercial brand positioning"
+    },
+    {
+      "id": "21st-dev:search-bar",
+      "library": "21st.dev",
+      "componentName": "search-bar",
+      "family": "search",
+      "componentUrl": "https://21st.dev/@santoshvarmaaddala/components/search-bar/search-bar",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "Mixed per author (Community / Pro tier observed; source not downloaded behind auth)",
+      "dependencies": null,
+      "staticAnalysis": null,
+      "compatibility": {
+        "react19": "unverified-raw-source",
+        "tailwind34": "unverified-raw-source",
+        "nextAppRouter": "unverified-raw-source"
+      },
+      "decision": "reimplement",
+      "targetProperty25Component": "IntelligentLocationOmnibox",
+      "implementationPhase": "Phase 07-08",
+      "rationale": "Grouped dropdown reference only; reimplement in Property25 daylight palette on Radix"
+    },
+    {
+      "id": "21st-dev:vitra-glass-pricing",
+      "library": "21st.dev",
+      "componentName": "vitra-glass-pricing",
+      "family": "forms-offer",
+      "componentUrl": "https://21st.dev/@codeandchill/components/vitra-glass-pricing",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "Mixed per author (Community / Pro tier observed; source not downloaded behind auth)",
+      "dependencies": null,
+      "staticAnalysis": null,
+      "compatibility": {
+        "react19": "unverified-raw-source",
+        "tailwind34": "unverified-raw-source",
+        "nextAppRouter": "unverified-raw-source"
+      },
+      "decision": "reject",
+      "targetProperty25Component": null,
+      "implementationPhase": "Rejected",
+      "rationale": "Glassmorphic $9.99 SaaS pricing anti-pattern unsuitable for honest \u20b925/\u20b999 listing fees"
+    },
+    {
+      "id": "21st-dev:stats-card-with-area-chart",
+      "library": "21st.dev",
+      "componentName": "stats-card-with-area-chart",
+      "family": "dashboards",
+      "componentUrl": "https://21st.dev/@ephraimduncan/components/stats-cards-with-links/stats-card-with-area-chart",
+      "registrySourceUrl": null,
+      "httpStatus": 200,
+      "sourceInspected": false,
+      "license": "Mixed per author (Community / Pro tier observed; source not downloaded behind auth)",
+      "dependencies": null,
+      "staticAnalysis": null,
+      "compatibility": {
+        "react19": "unverified-raw-source",
+        "tailwind34": "unverified-raw-source",
+        "nextAppRouter": "unverified-raw-source"
+      },
+      "decision": "defer",
+      "targetProperty25Component": "DashboardKpiCard",
+      "implementationPhase": "Phase 21+",
+      "rationale": "Clean light KPI layout suitable for Broker/Owner/Admin dashboards backed by real telemetry"
+    }
+  ]
+}

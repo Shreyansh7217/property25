@@ -5,6 +5,20 @@ export interface BreadcrumbJsonLdItem {
   href: string;
 }
 
+/**
+ * Safely serializes JSON-LD objects for embedding inside `<script type="application/ld+json">`.
+ * Escapes `<`, `>`, `&`, and Unicode line/paragraph separators per OWASP XSS Prevention Cheat Sheet
+ * so database-backed titles, descriptions, or locality strings can never break out of the script tag.
+ */
+export function serializeSafeJsonLd(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 export function normalizeAbsoluteUrl(pathOrUrl: string, baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, "");
   if (/^https?:\/\//i.test(pathOrUrl)) {

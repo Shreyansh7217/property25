@@ -249,7 +249,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const page of cmsPages) {
-    if (INTERNAL_CMS_CONFIG_SLUGS.has(page.slug)) continue;
+    if (
+      INTERNAL_CMS_CONFIG_SLUGS.has(page.slug) ||
+      page.slug.startsWith("admin") ||
+      page.slug.startsWith("dashboard") ||
+      page.slug.startsWith("account/") ||
+      page.slug === "account"
+    ) {
+      continue;
+    }
     const fullUrl = `${baseUrl}/${page.slug}`;
     entriesByUrl.set(fullUrl, {
       url: fullUrl,

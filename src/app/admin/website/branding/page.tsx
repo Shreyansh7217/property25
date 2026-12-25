@@ -1,6 +1,7 @@
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { BrandingStudio } from "@/components/admin/branding-studio";
+import { AdminCmsSubnav } from "@/components/admin/platform-ops-primitives";
 import { AuthorizationError, assertPermission, getCurrentActor } from "@/lib/auth/session";
 import { getCmsSettingsDraft } from "@/modules/cms/service";
 import { getBrandingConfiguration } from "@/modules/media/service";
@@ -30,14 +31,17 @@ export default async function AdminWebsiteBrandingPage() {
       eyebrow="Website Identity"
       description="Manage property25 display name, logos, favicons, Open Graph images, and fallback property imagery with draft/publish workflow."
     >
-      <BrandingStudio
-        initialPublished={config.published}
-        initialDraft={config.draft}
-        initialVersion={config.version}
-        initialPublishedVersion={config.publishedVersion}
-        initialSiteSettings={cmsSettings?.draftPayload ?? null}
-        initialSiteSettingsVersion={cmsSettings?.version ?? 1}
-      />
+      <div className="space-y-5">
+        <AdminCmsSubnav active="branding" />
+        <BrandingStudio
+          initialPublished={config.published}
+          initialDraft={config.draft}
+          initialVersion={config.version}
+          initialPublishedVersion={config.publishedVersion}
+          initialSiteSettings={cmsSettings?.draftPayload ?? null}
+          initialSiteSettingsVersion={cmsSettings?.version ?? 1}
+        />
+      </div>
     </AdminShell>
   );
 }

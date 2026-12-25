@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { Container } from "@/components/layout/primitives";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
@@ -21,9 +22,9 @@ export interface FAQAccordionProps {
 }
 
 /**
- * Reusable Accessible FAQAccordion Component (UI-01)
+ * Reusable Accessible FAQAccordion Component (Phase 09)
  * - Keyboard accessible button triggers with aria-expanded & aria-controls.
- * - Clean single-open expansion without layout shifts.
+ * - Deep Slate questions, Slate Blue category labels, and Burgundy active indicator.
  */
 export function FAQAccordion({
   items,
@@ -39,7 +40,7 @@ export function FAQAccordion({
   return (
     <div
       className={cn(
-        "divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface shadow-subtle",
+        "divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle",
         className
       )}
     >
@@ -57,22 +58,22 @@ export function FAQAccordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenId(isOpen ? null : item.id)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-section/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6 sm:py-5"
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-fast hover:bg-warm/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-6 sm:py-5"
               >
                 <span className="space-y-0.5">
                   {item.categoryName ? (
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                       {item.categoryName}
                     </span>
                   ) : null}
-                  <span className="block font-display text-sm font-semibold text-primary sm:text-base">
+                  <span className="block font-display text-sm font-bold text-foreground sm:text-base">
                     {item.question}
                   </span>
                 </span>
                 <span
                   className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-section text-muted-foreground transition-all duration-200",
-                    isOpen && "rotate-180 border-accent/30 bg-accent-subtle text-accent"
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface-muted/70 text-slate-blue-700 transition-all duration-fast",
+                    isOpen && "rotate-180 border-primary/30 bg-primary-subtle text-primary"
                   )}
                   aria-hidden="true"
                 >
@@ -86,7 +87,7 @@ export function FAQAccordion({
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
-                className="border-t border-border/60 bg-section/40 px-5 py-4 text-sm leading-relaxed text-muted-foreground sm:px-6 sm:py-5"
+                className="border-t border-border/70 bg-warm/45 px-5 py-4 text-sm leading-relaxed text-ink-slate sm:px-6 sm:py-5"
               >
                 <p className="max-w-3xl whitespace-pre-line">{item.answer}</p>
               </div>
@@ -106,19 +107,19 @@ export interface HomepageFaqSectionProps {
 }
 
 /**
- * SECTION 14: Homepage Frequently Asked Questions — Editorial Split Layout (UI-10 Phase 22)
+ * Homepage Frequently Asked Questions — Editorial Split Layout (Phase 09)
  */
 export function HomepageFaqSection({
   items,
   eyebrow = "Help & Clarity",
   title = "Frequently Asked Questions",
-  description = "Clear answers about discovering properties, comparing specifications, and submitting listing requests on property25.",
+  description = "Clear answers about discovering properties, comparing specifications, and submitting listing requests on Property25.",
 }: HomepageFaqSectionProps) {
   if (items.length === 0) return null;
 
   return (
     <section id="homepage-faq" className="lsf-section-warm">
-      <div className="container">
+      <Container width="standard">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-5 lg:col-span-4">
             <SectionHeading
@@ -134,7 +135,7 @@ export function HomepageFaqSection({
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="ghost" size="sm" className="text-slate-blue-700 hover:text-primary">
                 <Link href="/help">Help Center</Link>
               </Button>
             </div>
@@ -144,7 +145,7 @@ export function HomepageFaqSection({
             <FAQAccordion items={items} />
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

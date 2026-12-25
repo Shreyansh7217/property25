@@ -1,6 +1,7 @@
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
 import { AdminPostingSettingsConsole } from "@/components/admin/admin-posting-settings-console";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminGovernanceSubnav } from "@/components/admin/security-governance-primitives";
 import {
   assertPermission,
   AuthorizationError,
@@ -28,7 +29,10 @@ export default async function AdminPostingSettingsPage() {
       eyebrow="Property Taxonomy & Inventory"
       description="Configure upload limits, moderation enforcement, re-review rules on published edits, permitted purposes, and eligible posting roles."
     >
-      <AdminPostingSettingsConsole initialSettings={settings} />
+      <div className="space-y-5">
+        <AdminGovernanceSubnav active="posting" />
+        <AdminPostingSettingsConsole initialSettings={settings} />
+      </div>
     </AdminShell>
   );
 }

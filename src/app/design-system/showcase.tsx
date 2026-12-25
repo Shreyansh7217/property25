@@ -441,7 +441,10 @@ export function DesignSystemShowcase() {
       <header className="border-b border-border bg-surface">
         <Container width="wide" className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2">
           <BrandLogo variant="header" />
-          <Button asChild variant="ghost" trailingIcon={<ArrowUpRight />}><Link href="/">Public site</Link></Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="compact"><Link href="/design-system/showroom">Component Showroom</Link></Button>
+            <Button asChild variant="ghost" trailingIcon={<ArrowUpRight />}><Link href="/">Public site</Link></Button>
+          </div>
         </Container>
       </header>
       <div className="border-b border-border bg-section">

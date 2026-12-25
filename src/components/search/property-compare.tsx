@@ -73,10 +73,10 @@ export function ComparePropertyAction({
         onToggle(property);
       }}
       className={cn(
-        "inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold shadow-subtle backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         isCompared
-          ? "border-accent bg-accent text-white"
-          : "border-white/60 bg-surface/95 text-primary hover:border-accent/40 hover:bg-surface hover:text-accent",
+          ? "border-primary bg-primary text-primary-foreground shadow-subtle"
+          : "border-border bg-surface text-foreground hover:border-slate-blue-400 hover:bg-secondary-subtle hover:text-foreground",
         className
       )}
     >
@@ -218,14 +218,14 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
           <DialogHeader>
             <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
               <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
-                <Scale className="h-5 w-5 text-accent" aria-hidden="true" />
+                <Scale className="h-5 w-5 text-primary" aria-hidden="true" />
                 <span>Side-by-Side Property Comparison</span>
                 <Badge variant="secondary" className="text-[11px]">
                   {items.length} Selected
                 </Badge>
               </DialogTitle>
               {items.length >= 2 ? (
-                <Button asChild size="sm" variant="accent" className="h-8 gap-1 text-xs font-semibold">
+                <Button asChild size="sm" variant="primary" className="h-9 gap-1 text-xs font-semibold">
                   <Link
                     href={`/compare?ids=${items
                       .map((p) => encodeURIComponent(p.slug || p.id))
@@ -276,7 +276,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                               type="button"
                               onClick={() => onRemove(prop.id)}
                               aria-label={`Remove ${prop.title}`}
-                              className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-primary shadow-subtle hover:bg-surface hover:text-destructive"
+                              className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-surface/95 text-foreground shadow-subtle hover:bg-surface hover:text-destructive"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -284,7 +284,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                           <Link
                             href={`/property/${prop.slug}`}
                             onClick={() => setOpen(false)}
-                            className="line-clamp-2 font-display text-sm font-bold text-primary hover:text-accent hover:underline"
+                            className="line-clamp-2 font-display text-sm font-bold text-foreground hover:text-primary hover:underline"
                           >
                             {prop.title}
                           </Link>
@@ -295,8 +295,8 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr className="bg-warm/65">
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Price
                   </td>
                   {items.map((prop) => {
@@ -311,84 +311,84 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                     );
                   })}
                 </tr>
-                <tr className="bg-section/50">
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr>
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Price / sq.ft.
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 font-medium text-primary tabular-nums">
+                    <td key={prop.id} className="px-3 py-2.5 font-medium text-foreground tabular-nums">
                       {formatPricePerSqft(prop.pricePerSqft) ?? "—"}
                     </td>
                   ))}
                 </tr>
-                <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr className="bg-surface-muted/45">
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Property Type
                   </td>
                   {items.map((prop) => {
                     const { purposeLabel, typeLabel } =
                       resolveCardClassificationLabel(prop);
                     return (
-                      <td key={prop.id} className="px-3 py-2.5 font-medium text-primary">
+                      <td key={prop.id} className="px-3 py-2.5 font-medium text-foreground">
                         {purposeLabel} · {typeLabel}
                       </td>
                     );
                   })}
                 </tr>
-                <tr className="bg-section/50">
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr>
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Location
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 text-primary">
+                    <td key={prop.id} className="px-3 py-2.5 text-foreground">
                       {prop.location.locality}, {prop.location.city}
                     </td>
                   ))}
                 </tr>
-                <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr className="bg-surface-muted/45">
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Area &amp; Basis
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 font-medium text-primary tabular-nums">
+                    <td key={prop.id} className="px-3 py-2.5 font-medium text-foreground tabular-nums">
                       {formatPrimaryAreaWithBasis(prop)}
                     </td>
                   ))}
                 </tr>
-                <tr className="bg-section/50">
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr>
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Configuration
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 text-primary">
+                    <td key={prop.id} className="px-3 py-2.5 text-foreground">
                       {prop.bedrooms != null
                         ? `${prop.bedrooms} BHK${prop.bathrooms ? ` · ${prop.bathrooms} Bath` : ""}`
                         : resolveCardSpecifications(prop)[0]?.value ?? "—"}
                     </td>
                   ))}
                 </tr>
-                <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr className="bg-surface-muted/45">
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Furnishing
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 text-primary">
+                    <td key={prop.id} className="px-3 py-2.5 text-foreground">
                       {formatEnumDisplay(prop.furnishingStatus)}
                     </td>
                   ))}
                 </tr>
-                <tr className="bg-section/50">
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr>
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Possession / Status
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 text-primary">
+                    <td key={prop.id} className="px-3 py-2.5 text-foreground">
                       {formatEnumDisplay(prop.possessionStatus)}
                     </td>
                   ))}
                 </tr>
-                <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr className="bg-surface-muted/45">
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Parking
                   </td>
                   {items.map((prop) => {
@@ -396,18 +396,18 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                       (prop.coveredParkingCount ?? 0) +
                       (prop.openParkingCount ?? 0);
                     return (
-                      <td key={prop.id} className="px-3 py-2.5 text-primary">
+                      <td key={prop.id} className="px-3 py-2.5 text-foreground">
                         {total > 0 ? `${total} Parking` : "—"}
                       </td>
                     );
                   })}
                 </tr>
-                <tr className="bg-section/50">
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr>
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Amenities
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 text-ink-slate">
+                    <td key={prop.id} className="px-3 py-2.5 text-muted-foreground">
                       {prop.amenities && prop.amenities.length > 0
                         ? prop.amenities
                             .slice(0, 5)
@@ -417,12 +417,12 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                     </td>
                   ))}
                 </tr>
-                <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-muted-foreground">
+                <tr className="bg-surface-muted/45">
+                  <td className="py-2.5 pl-2 pr-3 font-semibold text-slate-blue-700">
                     Advertiser
                   </td>
                   {items.map((prop) => (
-                    <td key={prop.id} className="px-3 py-2.5 text-primary">
+                    <td key={prop.id} className="px-3 py-2.5 text-foreground">
                       {prop.listerName} ({formatEnumDisplay(prop.listerType)})
                     </td>
                   ))}
@@ -431,7 +431,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                   <td className="py-3 pr-3" />
                   {items.map((prop) => (
                     <td key={prop.id} className="px-3 py-3">
-                      <Button asChild size="sm" variant="accent" className="h-8 w-full gap-1 text-xs">
+                      <Button asChild size="sm" variant="primary" className="h-9 w-full gap-1 text-xs font-semibold">
                         <Link
                           href={`/property/${prop.slug}`}
                           onClick={() => setOpen(false)}

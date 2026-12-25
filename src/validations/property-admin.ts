@@ -32,6 +32,9 @@ export const adminPropertyListQuerySchema = z.object({
   verifiedOnly: z
     .enum(["ALL", "true", "false"])
     .default("ALL"),
+  featuredOnly: z
+    .enum(["ALL", "true", "false"])
+    .default("ALL"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(15),
 });

@@ -1,10 +1,14 @@
-import { getCurrentActor } from "@/lib/auth/session";
-import { requireListingBroker } from "@/modules/listing-payments/service";
-export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { ListingPaymentDetail } from "@/components/broker/listing-payment-detail";
-import { getListingPayment } from "@/modules/listing-payments/service";
-export default async function Page({
+import { getCurrentActor } from "@/lib/auth/session";
+import {
+  getListingPayment,
+  requireListingBroker,
+} from "@/modules/listing-payments/service";
+
+export const dynamic = "force-dynamic";
+
+export default async function BrokerPaymentFailedPage({
   searchParams,
 }: {
   searchParams: Promise<{ order?: string }>;
@@ -15,8 +19,9 @@ export default async function Page({
   if (!order) redirect("/dashboard/broker/payments");
   return (
     <ListingPaymentDetail
+      viewContext="failed"
       initialOrder={JSON.parse(
-        JSON.stringify(await getListingPayment(actor, order)),
+        JSON.stringify(await getListingPayment(actor, order))
       )}
     />
   );

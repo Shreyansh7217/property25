@@ -88,6 +88,22 @@ export interface PropertyProjectContext {
   totalTowers?: number | null;
   totalUnits?: number | null;
   isVerified: boolean;
+  /** Optional additive fields sourced from the actual Project record when populated. */
+  description?: string | null;
+  coverImageUrl?: string | null;
+  totalAreaAcres?: number | null;
+  launchDate?: string | null;
+  possessionDate?: string | null;
+  priceRangeMin?: number | null;
+  priceRangeMax?: number | null;
+  bhkConfigs?: number[];
+  developerName?: string | null;
+  developerSlug?: string | null;
+  developerLogoUrl?: string | null;
+  developerEstablishedYear?: number | null;
+  developerHeadquartersCity?: string | null;
+  developerDescription?: string | null;
+  developerIsVerified?: boolean;
 }
 
 export interface PublicAdvertiserSummary {
@@ -95,6 +111,8 @@ export interface PublicAdvertiserSummary {
   roleLabel: string;
   displayName: string;
   organizationName?: string | null;
+  organizationSlug?: string | null;
+  organizationDescription?: string | null;
   isBusinessVerified: boolean;
   isOrganizationVerified: boolean;
   verificationBadgeText?: string | null;
@@ -103,6 +121,37 @@ export interface PublicAdvertiserSummary {
   establishedYear?: number | null;
   activeListingsCount: number;
   logoUrl?: string | null;
+}
+
+/**
+ * Lightweight truthful locality context derived strictly from active published
+ * listings and canonical Locality records (zero fabricated stats or trends).
+ */
+export interface PropertyLocalityContextSummary {
+  localityName: string;
+  cityName: string;
+  citySlug: string;
+  localitySlug: string | null;
+  stateName: string;
+  district: string | null;
+  pincode: string | null;
+  editorialIntro: string | null;
+  activePropertyCount: number;
+  forSaleCount: number;
+  forRentCount: number;
+  projectsCount: number;
+  saleMedianPricePerSqft: number | null;
+  saleMinPricePerSqft: number | null;
+  saleMaxPricePerSqft: number | null;
+  saleAreaBasisLabel: string | null;
+  saleSampleCount: number;
+  saleConfidenceStatus: "SUFFICIENT_SAMPLE" | "LIMITED_SAMPLE" | "INSUFFICIENT_DATA";
+  rentMedianMonthly: number | null;
+  rentMinMonthly: number | null;
+  rentMaxMonthly: number | null;
+  rentSampleCount: number;
+  lastUpdatedAt: string | null;
+  dataSourceLabel: string;
 }
 
 export interface PropertyBreadcrumbItem {

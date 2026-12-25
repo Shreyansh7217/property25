@@ -17,19 +17,14 @@ export function isPublicWaitlistMode(): boolean {
     if (["true", "1", "yes"].includes(normalized)) return true;
   }
 
-  return process.env.NODE_ENV !== "test" && !process.env.VITEST;
+  return false;
 }
 
 /**
- * Returns true when property25 is running in Two-Surface Public Launch Mode
- * (Public Website + Super Admin Panel only, with Buyer/Owner/Broker/Builder
- * dashboards and public user accounts postponed).
- *
- * Public waitlist mode defaults on in development, staging and production. Set
- * `PUBLIC_WAITLIST_MODE="false"` to let the normal launch-mode setting apply.
- * In automated Vitest unit tests (`NODE_ENV === "test"`),
- * defaults to `false` unless `TEST_PUBLIC_LAUNCH_MODE="true"` is set so existing multi-role
- * unit test suites remain runnable alongside public-launch test suites.
+ * Returns true only when property25 is explicitly opted into Two-Surface Public Launch Mode
+ * via `PUBLIC_LAUNCH_MODE="true"` (or `TEST_PUBLIC_LAUNCH_MODE="true"` in Vitest).
+ * Defaults to `false` across development, staging, production, and tests so the full
+ * marketplace, accounts, posting, enquiries, and dashboards remain open and functional.
  */
 export function isPublicLaunchMode(): boolean {
   if (isPublicWaitlistMode()) return true;
@@ -56,7 +51,7 @@ export function isPublicLaunchMode(): boolean {
     }
   }
 
-  return true;
+  return false;
 }
 
 export function isAdminConsoleRoleList(roles: readonly PlatformRoleType[]): boolean {

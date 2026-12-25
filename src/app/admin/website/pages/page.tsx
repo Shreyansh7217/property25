@@ -1,6 +1,7 @@
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { PageBuilderStudio } from "@/components/admin/page-builder-studio";
+import { AdminCmsSubnav } from "@/components/admin/platform-ops-primitives";
 import { AuthorizationError, assertPermission, getCurrentActor } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,10 @@ export default async function AdminWebsitePagesIndexPage() {
       eyebrow="Enterprise CMS"
       description="Create, configure, preview, and publish structured corporate, marketing, and legal pages."
     >
-      <PageBuilderStudio />
+      <div className="space-y-5">
+        <AdminCmsSubnav active="pages" />
+        <PageBuilderStudio />
+      </div>
     </AdminShell>
   );
 }

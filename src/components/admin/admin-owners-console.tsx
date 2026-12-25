@@ -2,66 +2,138 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2, ChevronLeft, ChevronRight, Search, ShieldAlert, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import {
+  Building2,
+  CheckCircle2,
+  Clock,
+  Eye,
+  Home,
+  ShieldAlert,
+  UserCheck,
+  UserX,
+} from "lucide-react";
+import {
+  AdminConfirmDialog,
+  AdminDataTable,
+  AdminEmptyPanel,
+  AdminErrorPanel,
+  AdminFamilyStatusBadge,
+  AdminFilterToolbar,
+  AdminMetricCard,
+  AdminPanel,
+  type AdminDataTableColumn,
+  type AdminFilterChip,
+} from "@/components/admin/admin-enterprise-primitives";
+import {
+  AdminPeopleSubnav,
+  AdminUserQuickDrawer,
+  maskPhoneSummary,
+  UserIdentityCell,
+  type QuickDrawerUserPayload,
+} from "@/components/admin/people-management-primitives";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils/cn";
 import type { AdminOwnerRowDto } from "@/modules/owner/admin-service";
 
-export function AdminOwnersConsole() {
-  const [owners, setOwners] = React.useState<AdminOwnerRowDto[]>([]);
+export function AdminOwnersConsole({
+  initialData,
+  preloadedDrawerUsers,
+}: {
+  initialData?: {
+    items: AdminOwnerRowDto[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  preloadedDrawerUsers?: Record<string, QuickDrawerUserPayload>;
+} = {}) {
+  const [owners, setOwners] = React.useState<AdminOwnerRowDto[]>(initialData?.items ?? []);
   const [query, setQuery] = React.useState("");
+  const [debouncedQuery, setDebouncedQuery] = React.useState("");
   const [status, setStatus] = React.useState("ALL");
-  const [page, setPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-  const [totalCount, setTotalCount] = React.useState(0);
-  const [loading, setLoading] = React.useState(false);
-  const [busyOwnerId, setBusyOwnerId] = React.useState<string | null>(null);
-  const [feedback, setFeedback] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [page, setPage] = React.useState(initialData?.page ?? 1);
+  const [totalPages, setTotalPages] = React.useState(initialData?.totalPages ?? 1);
+  const [totalCount, setTotalCount] = React.useState(initialData?.totalCount ?? 0);
+  const [loading, setLoading] = React.useState(!initialData);
+  const [error, setError] = React.useState("");
+  const [feedback, setFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const [drawerUserId, setDrawerUserId] = React.useState<string | null>(null);
+  const [pendingAction, setPendingAction] = React.useState<{
+    owner: AdminOwnerRowDto;
+    action: "SUSPEND" | "REACTIVATE";
+  } | null>(null);
+  const [actionBusy, setActionBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const skipFirstRef = React.useRef(Boolean(initialData));
+  const abortRef = React.useRef<AbortController | null>(null);
 
   const load = React.useCallback(
     async (nextPage = 1) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
       setLoading(true);
-      setFeedback(null);
+      setError("");
+
       const params = new URLSearchParams({
         page: String(nextPage),
         pageSize: "25",
         status,
       });
-      if (query.trim()) params.set("q", query.trim());
+      if (debouncedQuery) params.set("q", debouncedQuery);
 
       try {
         const res = await fetch(`/api/admin/users/owners?${params.toString()}`, {
           cache: "no-store",
+          signal: controller.signal,
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.message ?? "Owner directory could not be loaded.");
         setOwners(body.items ?? []);
-        setTotalPages(body.totalPages ?? 1);
+        setTotalPages(Math.max(1, body.totalPages ?? 1));
         setTotalCount(body.totalCount ?? 0);
         setPage(body.page ?? nextPage);
-      } catch (err) {
-        setFeedback({
-          type: "error",
-          text: err instanceof Error ? err.message : "Could not load property owners.",
-        });
+      } catch (err: unknown) {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error ? err.message : "Could not load property owners.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     },
-    [query, status]
+    [debouncedQuery, status]
   );
 
   React.useEffect(() => {
+    if (skipFirstRef.current) {
+      skipFirstRef.current = false;
+      return;
+    }
     void load(1);
   }, [load]);
 
-  async function toggleStatus(owner: AdminOwnerRowDto, action: "SUSPEND" | "REACTIVATE") {
-    const defaultReason =
+  React.useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  async function executeStatusAction() {
+    if (!pendingAction || actionBusy) return;
+    const { owner, action } = pendingAction;
+    const reason =
       action === "SUSPEND"
         ? "Account suspended by Owner Operations moderation review"
-        : "Owner account reactivated after review";
-    setBusyOwnerId(owner.id);
+        : "Owner account reactivated after administrative review";
+
+    setActionBusy(true);
     setFeedback(null);
     try {
       const res = await fetch(
@@ -71,7 +143,7 @@ export function AdminOwnersConsole() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             action,
-            reason: defaultReason,
+            reason,
             pauseActiveListings: action === "SUSPEND",
           }),
         }
@@ -88,196 +160,314 @@ export function AdminOwnersConsole() {
         type: "success",
         text:
           action === "SUSPEND"
-            ? `Suspended ${owner.fullName}${body.pausedListingsCount ? ` and paused ${body.pausedListingsCount} active listing(s)` : ""}.`
+            ? `Suspended ${owner.fullName}${
+                body.pausedListingsCount
+                  ? ` and paused ${body.pausedListingsCount} active listing(s)`
+                  : ""
+              }.`
             : `Reactivated ${owner.fullName}.`,
       });
+      setPendingAction(null);
       await load(page);
     } finally {
-      setBusyOwnerId(null);
+      setActionBusy(false);
     }
   }
 
-  return (
-    <div className="space-y-5">
-      <Card className="border-border bg-surface shadow-subtle">
-        <CardContent className="p-5">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void load(1);
-            }}
-            className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_auto]"
+  const activeOwnersCount = owners.filter((o) => o.status === "ACTIVE").length;
+  const suspendedOwnersCount = owners.filter((o) => o.status === "SUSPENDED").length;
+  const liveListingsSum = owners.reduce((acc, o) => acc + (o.listingCounts?.published ?? 0), 0);
+  const pendingListingsSum = owners.reduce((acc, o) => acc + (o.listingCounts?.pending ?? 0), 0);
+
+  const activeChips: AdminFilterChip[] = [];
+  if (status !== "ALL") {
+    activeChips.push({
+      id: "status",
+      label: `Status: ${status.replaceAll("_", " ")}`,
+      onRemove: () => setStatus("ALL"),
+    });
+  }
+  if (debouncedQuery) {
+    activeChips.push({
+      id: "q",
+      label: `Search: "${debouncedQuery}"`,
+      onRemove: () => {
+        setQuery("");
+        setDebouncedQuery("");
+      },
+    });
+  }
+
+  const columns: AdminDataTableColumn<AdminOwnerRowDto>[] = [
+    {
+      id: "owner",
+      header: "Owner Identity",
+      render: (row) => (
+        <UserIdentityCell
+          fullName={row.fullName}
+          secondaryText={`${row.email} · ${maskPhoneSummary(row.phone)}`}
+          idText={row.publicIdentifier ? `/owner/${row.publicIdentifier}` : row.id}
+          tone="slate"
+        />
+      ),
+    },
+    {
+      id: "city",
+      header: "City & Ownership",
+      render: (row) => (
+        <div className="text-xs">
+          <p className="font-semibold text-p25-neutral-900">
+            {row.preferredCity ?? "City not set"}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-blue-700">
+            {row.ownershipType ?? "Individual Owner"}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "inventory",
+      header: "Associated Properties",
+      align: "right",
+      render: (row) => (
+        <div className="text-xs tabular-nums">
+          <p className="font-bold text-p25-neutral-900">
+            {row.listingCounts?.published ?? 0}{" "}
+            <span className="font-normal text-slate-blue-700">live</span>
+          </p>
+          <p className="text-[11px] text-slate-blue-700">
+            {row.listingCounts?.pending ?? 0} pending · {row.listingCounts?.total ?? 0} total
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "status",
+      header: "Account Status",
+      render: (row) => <AdminFamilyStatusBadge status={row.status} family="user" />,
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      align: "right",
+      render: (row) => (
+        <div className="inline-flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setDrawerUserId(row.id)}
+            className="h-8 gap-1 px-2.5 text-xs"
           >
-            <label className="relative">
-              <span className="sr-only">Search property owners</span>
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search owner name, email, phone, or public handle..."
-                className="h-10 w-full rounded-lg border border-input bg-surface pl-9 pr-3 text-sm text-foreground outline-none focus:border-accent"
-              />
-            </label>
-            <select
-              aria-label="Filter by account status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-surface px-3 text-sm text-foreground outline-none focus:border-accent"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="PENDING_VERIFICATION">Pending Verification</option>
-              <option value="SUSPENDED">Suspended</option>
-              <option value="DEACTIVATED">Deactivated</option>
-            </select>
-            <Button type="submit" disabled={loading}>
-              Filter Owners ({totalCount})
-            </Button>
-          </form>
-
-          {feedback ? (
-            <div
-              role="status"
-              className={
-                feedback.type === "success"
-                  ? "mt-4 flex items-center gap-2 rounded-xl border border-success/40 bg-success/10 p-3 text-sm text-success"
-                  : "mt-4 flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+            <Eye className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+            <span>Inspect</span>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-xs">
+            <Link href={`/admin/users/${encodeURIComponent(row.id)}`}>Profile</Link>
+          </Button>
+          {row.status === "ACTIVE" || row.status === "SUSPENDED" ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setPendingAction({
+                  owner: row,
+                  action: row.status === "ACTIVE" ? "SUSPEND" : "REACTIVATE",
+                })
               }
-            >
-              {feedback.type === "success" ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-              ) : (
-                <ShieldAlert className="h-4 w-4 shrink-0" />
+              className={cn(
+                "h-8 gap-1 px-2.5 text-xs",
+                row.status === "ACTIVE"
+                  ? "border-rose-200 text-rose-700 hover:bg-rose-50"
+                  : "border-emerald-200 text-emerald-800 hover:bg-emerald-50"
               )}
-              <span>{feedback.text}</span>
-            </div>
+            >
+              {row.status === "ACTIVE" ? (
+                <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{row.status === "ACTIVE" ? "Suspend" : "Reactivate"}</span>
+            </Button>
           ) : null}
+        </div>
+      ),
+    },
+  ];
 
-          <div className="mt-5 overflow-x-auto rounded-xl border border-border">
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
-              <thead className="bg-surface-muted/60 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <tr className="border-b border-border">
-                  <th className="px-4 py-3">Owner Identity</th>
-                  <th className="px-4 py-3">City / Type</th>
-                  <th className="px-4 py-3">Account Status</th>
-                  <th className="px-4 py-3">Inventory Counts</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {owners.map((owner) => {
-                  const isBusy = busyOwnerId === owner.id;
-                  return (
-                    <tr key={owner.id} className="transition-colors hover:bg-surface-muted/40">
-                      <td className="px-4 py-3.5">
-                        <p className="font-semibold text-foreground">
-                          {owner.fullName}
-                          {owner.displayName && owner.displayName !== owner.fullName ? (
-                            <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                              ({owner.displayName})
-                            </span>
-                          ) : null}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{owner.email}</p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground/80">
-                          {owner.phone ?? "No phone"}
-                          {owner.publicIdentifier ? ` · /owner/${owner.publicIdentifier}` : ""}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3.5 text-xs">
-                        <p className="font-medium text-foreground">{owner.preferredCity ?? "—"}</p>
-                        <p className="mt-0.5 text-muted-foreground">{owner.ownershipType ?? "Individual Owner"}</p>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <Badge variant={owner.status === "ACTIVE" ? "success" : "warning"}>
-                          {owner.status.replaceAll("_", " ")}
-                        </Badge>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                          {owner.emailVerifiedAt ? "Email verified" : "Email pending"}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3.5 text-xs">
-                        <div className="flex flex-wrap gap-1.5">
-                          <Badge variant="outline">Total: {owner.listingCounts.total}</Badge>
-                          <Badge variant="success">Live: {owner.listingCounts.published}</Badge>
-                          <Badge variant="secondary">Pending: {owner.listingCounts.pending}</Badge>
-                          <Badge variant="outline">Drafts: {owner.listingCounts.drafts}</Badge>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-2">
-                          <Link
-                            href={`/admin/users/${encodeURIComponent(owner.id)}`}
-                            className="text-xs font-semibold text-accent hover:underline"
-                          >
-                            Account
-                          </Link>
-                          {owner.status === "ACTIVE" ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={isBusy}
-                              onClick={() => void toggleStatus(owner, "SUSPEND")}
-                              className="h-7 px-2.5 text-xs text-destructive"
-                            >
-                              Suspend
-                            </Button>
-                          ) : owner.status === "SUSPENDED" ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={isBusy}
-                              onClick={() => void toggleStatus(owner, "REACTIVATE")}
-                              className="h-7 gap-1 px-2.5 text-xs text-success"
-                            >
-                              <ShieldCheck className="h-3.5 w-3.5" />
-                              Reactivate
-                            </Button>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+  return (
+    <div data-testid="admin-owners-console" className="space-y-5">
+      <AdminPeopleSubnav active="owners" />
+
+      <section
+        aria-label="Property owner overview metrics"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+      >
+        <AdminMetricCard
+          label="Total Owners"
+          value={totalCount.toLocaleString("en-IN")}
+          supportingText="Matching owner records"
+          icon={<Home className="h-4 w-4" aria-hidden="true" />}
+          tone="brand"
+        />
+        <AdminMetricCard
+          label="Active Owners"
+          value={activeOwnersCount.toLocaleString("en-IN")}
+          supportingText="Active on current page"
+          icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
+          tone="success"
+        />
+        <AdminMetricCard
+          label="Suspended"
+          value={suspendedOwnersCount.toLocaleString("en-IN")}
+          supportingText="Suspended owner accounts"
+          icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
+          tone={suspendedOwnersCount > 0 ? "danger" : "slate"}
+        />
+        <AdminMetricCard
+          label="Live Listings"
+          value={liveListingsSum.toLocaleString("en-IN")}
+          supportingText="Active public inventory"
+          icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
+          tone="slate"
+        />
+        <AdminMetricCard
+          label="Pending Review"
+          value={pendingListingsSum.toLocaleString("en-IN")}
+          supportingText="Awaiting moderation"
+          icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+          tone={pendingListingsSum > 0 ? "warning" : "slate"}
+          href="/admin/properties/pending"
+        />
+      </section>
+
+      {feedback ? (
+        <div
+          role={feedback.type === "error" ? "alert" : "status"}
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-semibold",
+            feedback.type === "success"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-rose-200 bg-rose-50 text-rose-900"
+          )}
+        >
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{feedback.text}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="text-[11px] hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+
+      <AdminFilterToolbar
+        searchValue={query}
+        onSearchChange={setQuery}
+        searchPlaceholder="Search owner name, email, phone, or public handle..."
+        activeChips={activeChips}
+        onClearAll={() => {
+          setQuery("");
+          setDebouncedQuery("");
+          setStatus("ALL");
+        }}
+        resultCountLabel={`${totalCount.toLocaleString("en-IN")} owners`}
+        filters={
+          <select
+            aria-label="Filter owner account status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="h-10 rounded-lg border border-p25-neutral-200 bg-surface px-3 text-xs font-semibold text-p25-neutral-900 focus:border-burgundy-700 focus:outline-none"
+          >
+            <option value="ALL">All account statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="PENDING_VERIFICATION">Pending Verification</option>
+            <option value="SUSPENDED">Suspended</option>
+            <option value="DEACTIVATED">Deactivated</option>
+          </select>
+        }
+        actions={
+          <Button asChild variant="outline" size="sm" className="h-10 text-xs">
+            <Link href="/admin/properties">Property Moderation</Link>
+          </Button>
+        }
+      />
+
+      <AdminPanel
+        title="Property Owners & Landlords"
+        description="Inspect individual homeowner accounts, public listing handles, inventory counts, and suspension controls."
+        icon={<Home className="h-4 w-4" aria-hidden="true" />}
+        noPadding
+      >
+        {error ? (
+          <div className="p-5">
+            <AdminErrorPanel message={error} onRetry={() => void load(page)} />
           </div>
+        ) : (
+          <AdminDataTable
+            columns={columns}
+            rows={owners}
+            getRowKey={(r) => r.id}
+            caption="Registered property owner accounts"
+            loading={loading}
+            minWidthClassName="min-w-[780px]"
+            pagination={{
+              page,
+              totalPages,
+              totalCount,
+              onPageChange: (nextPage) => void load(nextPage),
+            }}
+            emptyState={
+              <div className="p-6">
+                <AdminEmptyPanel
+                  icon={<Home className="h-5 w-5" aria-hidden="true" />}
+                  title="No property owners matched"
+                  description="No property owner accounts match your current search or account status filter."
+                />
+              </div>
+            }
+          />
+        )}
+      </AdminPanel>
 
-          {!loading && owners.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              No property owner accounts match these filters.
-            </p>
-          ) : null}
+      <AdminConfirmDialog
+        open={Boolean(pendingAction)}
+        onOpenChange={(open) => {
+          if (!open) setPendingAction(null);
+        }}
+        title={
+          pendingAction?.action === "SUSPEND"
+            ? `Suspend owner ${pendingAction.owner.fullName}?`
+            : `Reactivate owner ${pendingAction?.owner.fullName}?`
+        }
+        description={
+          pendingAction?.action === "SUSPEND"
+            ? "Suspending this owner revokes active sessions and pauses their active public listings so inquiries stop while under review."
+            : "Reactivating restores sign-in access for this property owner account."
+        }
+        confirmLabel={
+          actionBusy
+            ? "Updating..."
+            : pendingAction?.action === "SUSPEND"
+              ? "Suspend & Pause Listings"
+              : "Reactivate Owner"
+        }
+        destructive={pendingAction?.action === "SUSPEND"}
+        busy={actionBusy}
+        onConfirm={() => void executeStatusAction()}
+      />
 
-          <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              Page {page} of {Math.max(1, totalPages)}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={page <= 1 || loading}
-                onClick={() => void load(page - 1)}
-              >
-                <ChevronLeft className="h-4 w-4" /> Previous
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={page >= totalPages || loading}
-                onClick={() => void load(page + 1)}
-              >
-                Next <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <AdminUserQuickDrawer
+        userId={drawerUserId}
+        open={Boolean(drawerUserId)}
+        onClose={() => setDrawerUserId(null)}
+        preloadedUser={drawerUserId ? preloadedDrawerUsers?.[drawerUserId] ?? null : null}
+      />
     </div>
   );
 }

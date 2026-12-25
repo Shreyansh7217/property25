@@ -6,8 +6,26 @@ export function Field({ className, ...props }: React.ComponentPropsWithoutRef<"d
   return <div className={cn("min-w-0 space-y-1.5", className)} {...props} />;
 }
 
-export function Label({ className, ...props }: React.ComponentPropsWithoutRef<"label">) {
-  return <label className={cn("block text-sm font-medium text-foreground", className)} {...props} />;
+export function RequiredIndicator({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn("ml-0.5 font-semibold text-destructive", className)}>
+      *
+    </span>
+  );
+}
+
+export function Label({
+  className,
+  required,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<"label"> & { required?: boolean }) {
+  return (
+    <label className={cn("block text-sm font-medium text-foreground", className)} {...props}>
+      {children}
+      {required ? <RequiredIndicator /> : null}
+    </label>
+  );
 }
 
 export function FieldDescription({ className, ...props }: React.ComponentPropsWithoutRef<"p">) {
@@ -15,7 +33,60 @@ export function FieldDescription({ className, ...props }: React.ComponentPropsWi
 }
 
 export function FieldError({ className, ...props }: React.ComponentPropsWithoutRef<"p">) {
-  return <p role="alert" className={cn("text-sm leading-snug text-destructive", className)} {...props} />;
+  return <p role="alert" className={cn("text-sm font-medium leading-snug text-destructive", className)} {...props} />;
+}
+
+export interface FormFieldProps extends React.ComponentPropsWithoutRef<"div"> {
+  id?: string;
+  label?: React.ReactNode;
+  description?: React.ReactNode;
+  error?: React.ReactNode;
+  required?: boolean;
+  children: React.ReactNode;
+}
+
+/**
+ * Composable FormField container providing consistent spacing, accessible label
+ * linkage, required indicator, helper description, and alert-role error messaging.
+ */
+export function FormField({
+  id,
+  label,
+  description,
+  error,
+  required = false,
+  className,
+  children,
+  ...props
+}: FormFieldProps) {
+  const descriptionId = id && description ? `${id}-description` : undefined;
+  const errorId = id && error ? `${id}-error` : undefined;
+
+  return (
+    <Field className={className} {...props}>
+      {label ? (
+        <Label htmlFor={id} required={required}>
+          {label}
+        </Label>
+      ) : null}
+      {children}
+      {description && !error ? (
+        <FieldDescription id={descriptionId}>{description}</FieldDescription>
+      ) : null}
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+    </Field>
+  );
+}
+
+export const FormLabel = Label;
+export const FormDescription = FieldDescription;
+export const FormError = FieldError;
+
+export function FormControl({
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<"div">) {
+  return <div className={cn("min-w-0", className)} {...props} />;
 }
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentPropsWithoutRef<"textarea">>(

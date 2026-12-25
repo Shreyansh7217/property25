@@ -6,16 +6,19 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   Calculator,
   ChevronLeft,
   ChevronRight,
   Clock,
   Compass,
+  FileCheck2,
   Info,
   LifeBuoy,
   LockKeyhole,
   Newspaper,
   Search,
+  ShieldCheck,
   ThumbsDown,
   ThumbsUp,
   X,
@@ -61,6 +64,15 @@ function formatEditorialDate(isoDate: string): string {
   }
 }
 
+function getHelpCategoryIcon(slug: string) {
+  if (slug.includes("account") || slug.includes("security")) return ShieldCheck;
+  if (slug.includes("search") || slug.includes("shortlist")) return Search;
+  if (slug.includes("post") || slug.includes("moderation")) return FileCheck2;
+  if (slug.includes("broker") || slug.includes("crm")) return Briefcase;
+  if (slug.includes("enquir") || slug.includes("support") || slug.includes("visit")) return LifeBuoy;
+  return Compass;
+}
+
 function getArticleHref(article: PublicEditorialArticleSummary): string {
   if (article.contentType === "GUIDE") return `/guides/${article.slug}`;
   if (article.contentType === "HELP") return `/help/${article.slug}`;
@@ -84,15 +96,15 @@ function PaginationBar({
       className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-3.5 shadow-subtle"
     >
       <p className="text-xs font-medium text-muted-foreground">
-        Page <strong className="text-primary">{currentPage}</strong> of{" "}
-        <strong className="text-primary">{totalPages}</strong>
+        Page <strong className="text-foreground">{currentPage}</strong> of{" "}
+        <strong className="text-foreground">{totalPages}</strong>
       </p>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
-          className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Previous</span>
@@ -110,7 +122,7 @@ function PaginationBar({
               className={`h-8 min-w-8 rounded-xl px-2.5 text-xs font-semibold transition-colors ${
                 isActive
                   ? "bg-primary text-white"
-                  : "border border-border bg-surface text-muted-foreground hover:bg-surface-muted hover:text-primary"
+                  : "border border-border bg-surface text-muted-foreground hover:bg-surface-muted hover:text-foreground"
               }`}
             >
               {page}
@@ -122,7 +134,7 @@ function PaginationBar({
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage >= totalPages}
-          className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
         >
           <span>Next</span>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -226,7 +238,7 @@ export function BlogLandingView({
       <EditorialPageHero
         breadcrumbs={breadcrumbs}
         badge="Real Estate Journal"
-        badgeIcon={<Newspaper className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+        badgeIcon={<Newspaper className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
         title={heading}
         description={subheading}
         actions={
@@ -247,7 +259,7 @@ export function BlogLandingView({
                 setCurrentPage(1);
               }}
               placeholder="Search articles, topics, or RERA..."
-              className="h-11 w-full rounded-xl border border-border bg-section pl-10 pr-9 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/20"
+              className="h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
             />
             {searchQuery ? (
               <button
@@ -257,7 +269,7 @@ export function BlogLandingView({
                   setCurrentPage(1);
                 }}
                 aria-label="Clear article search"
-                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-primary"
+                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -266,7 +278,7 @@ export function BlogLandingView({
         }
       />
 
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -276,10 +288,10 @@ export function BlogLandingView({
                 setSelectedCategory("ALL");
                 setCurrentPage(1);
               }}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 selectedCategory === "ALL"
                   ? "bg-primary text-white shadow-subtle"
-                  : "border border-border bg-surface text-muted-foreground hover:border-accent/40 hover:text-primary"
+                  : "border border-border bg-surface text-foreground hover:border-primary/40 hover:text-primary"
               }`}
             >
               All Topics ({articles.length})
@@ -292,10 +304,10 @@ export function BlogLandingView({
                   setSelectedCategory(cat.slug);
                   setCurrentPage(1);
                 }}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                   selectedCategory === cat.slug
                     ? "bg-primary text-white shadow-subtle"
-                    : "border border-border bg-surface text-muted-foreground hover:border-accent/40 hover:text-primary"
+                    : "border border-border bg-surface text-foreground hover:border-primary/40 hover:text-primary"
                 }`}
               >
                 {cat.name} ({cat.articleCount})
@@ -325,8 +337,8 @@ export function BlogLandingView({
                     <Newspaper className="h-10 w-10" aria-hidden="true" />
                   </div>
                 )}
-                <span className="absolute left-4 top-4 rounded-full bg-surface/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary shadow-subtle">
-                  Featured Insight
+                <span className="absolute left-4 top-4 rounded-md bg-surface/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground shadow-subtle">
+                  {featuredArticle.isFeatured ? "Featured Insight" : "Latest Insight"}
                 </span>
               </div>
               <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 lg:p-10">
@@ -334,7 +346,7 @@ export function BlogLandingView({
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
                     <Link
                       href={`/blog/category/${featuredArticle.category.slug}`}
-                      className="rounded-full bg-accent-subtle px-3 py-1 font-semibold text-accent hover:bg-accent/15"
+                      className="rounded-md bg-primary-subtle px-2.5 py-1 font-semibold text-primary hover:bg-primary/15"
                     >
                       {featuredArticle.category.name}
                     </Link>
@@ -347,29 +359,29 @@ export function BlogLandingView({
                       {formatEditorialDate(featuredArticle.publishedAt)}
                     </span>
                   </div>
-                  <h2 className="mt-4 font-display text-2xl font-bold leading-snug tracking-tight text-foreground sm:text-3xl">
+                  <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-3xl">
                     <Link
                       href={getArticleHref(featuredArticle)}
-                      className="transition-colors hover:text-accent"
+                      className="transition-colors hover:text-primary"
                     >
                       {featuredArticle.title}
                     </Link>
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  <p className="mt-3 text-sm leading-relaxed text-ink-slate sm:text-base">
                     {featuredArticle.excerpt}
                   </p>
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
                   <div className="text-xs text-muted-foreground">
-                    <span className="font-semibold text-primary">
+                    <span className="font-semibold text-foreground">
                       {featuredArticle.authorName ?? "property25 Editorial"}
                     </span>
                     {featuredArticle.authorRole ? ` • ${featuredArticle.authorRole}` : ""}
                   </div>
                   <Link
                     href={getArticleHref(featuredArticle)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white shadow-subtle transition-colors hover:bg-primary-hover"
                   >
                     <span>Read Full Article</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -387,7 +399,7 @@ export function BlogLandingView({
               {paginatedGridArticles.map((article) => (
                 <article
                   key={article.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card"
                 >
                   <div>
                     <div className="relative aspect-[16/10] bg-surface-muted">
@@ -405,7 +417,7 @@ export function BlogLandingView({
                       )}
                       <Link
                         href={`/blog/category/${article.category.slug}`}
-                        className="absolute left-3 top-3 rounded-full bg-surface/95 px-3 py-1 text-[11px] font-semibold text-primary shadow-subtle"
+                        className="absolute left-3 top-3 rounded-md bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-subtle"
                       >
                         {article.category.name}
                       </Link>
@@ -419,7 +431,7 @@ export function BlogLandingView({
                       <h3 className="mt-2 font-display text-lg font-bold leading-snug text-foreground">
                         <Link
                           href={getArticleHref(article)}
-                          className="transition-colors hover:text-accent"
+                          className="transition-colors hover:text-primary"
                         >
                           {article.title}
                         </Link>
@@ -429,13 +441,13 @@ export function BlogLandingView({
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-border/80 bg-section/40 px-5 py-3.5 text-xs sm:px-6">
+                  <div className="flex items-center justify-between border-t border-border/80 bg-warm/40 px-5 py-3.5 text-xs sm:px-6">
                     <span className="truncate font-medium text-muted-foreground">
                       {article.authorName ?? "Editorial Desk"}
                     </span>
                     <Link
                       href={getArticleHref(article)}
-                      className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
                     >
                       <span>Read Article</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -555,7 +567,7 @@ export function GuidesLandingView({
                 setCurrentPage(1);
               }}
               placeholder="Search playbooks & checklists..."
-              className="h-11 w-full rounded-xl border border-border bg-section pl-10 pr-9 text-sm text-primary placeholder:text-muted-foreground transition-colors focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring/20"
+              className="h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
             />
             {searchQuery ? (
               <button
@@ -565,7 +577,7 @@ export function GuidesLandingView({
                   setCurrentPage(1);
                 }}
                 aria-label="Clear guides search"
-                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-primary"
+                className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -574,7 +586,7 @@ export function GuidesLandingView({
         }
       />
 
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
         {/* Category Filters */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -584,10 +596,10 @@ export function GuidesLandingView({
                 setSelectedCategory("ALL");
                 setCurrentPage(1);
               }}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 selectedCategory === "ALL"
                   ? "bg-primary text-white shadow-subtle"
-                  : "border border-border bg-surface text-muted-foreground hover:border-accent/40 hover:text-primary"
+                  : "border border-border bg-surface text-foreground hover:border-primary/40 hover:text-primary"
               }`}
             >
               All Guides ({guides.length})
@@ -600,10 +612,10 @@ export function GuidesLandingView({
                   setSelectedCategory(cat.slug);
                   setCurrentPage(1);
                 }}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                   selectedCategory === cat.slug
                     ? "bg-primary text-white shadow-subtle"
-                    : "border border-border bg-surface text-muted-foreground hover:border-accent/40 hover:text-primary"
+                    : "border border-border bg-surface text-foreground hover:border-primary/40 hover:text-primary"
                 }`}
               >
                 {cat.name} ({cat.articleCount})
@@ -629,7 +641,7 @@ export function GuidesLandingView({
               {paginatedGuides.map((guide) => (
                 <article
                   key={guide.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card"
                 >
                   <div>
                     <div className="relative aspect-[16/10] bg-surface-muted">
@@ -650,14 +662,14 @@ export function GuidesLandingView({
                       </span>
                     </div>
                     <div className="p-6">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-blue-700">
+                        <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         <span>{guide.readingTimeMinutes} min step-by-step playbook</span>
                       </span>
                       <h2 className="mt-2 font-display text-xl font-bold leading-snug text-foreground">
                         <Link
                           href={`/guides/${guide.slug}`}
-                          className="transition-colors hover:text-accent"
+                          className="transition-colors hover:text-primary"
                         >
                           {guide.title}
                         </Link>
@@ -673,7 +685,7 @@ export function GuidesLandingView({
                     </span>
                     <Link
                       href={`/guides/${guide.slug}`}
-                      className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                     >
                       <span>Open Playbook</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -743,7 +755,7 @@ export function HelpCenterLandingView({
       <EditorialPageHero
         breadcrumbs={[{ label: "Help Center" }]}
         badge="Help & Knowledge Center"
-        badgeIcon={<LifeBuoy className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+        badgeIcon={<LifeBuoy className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
         title="How can we help you navigate property25 today?"
         description="Search step-by-step documentation on property discovery, listing requests, moderation standards, or submit a support inquiry."
         align="center"
@@ -763,14 +775,14 @@ export function HelpCenterLandingView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search help articles (e.g., list property, enquiry, moderation)..."
-            className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-10 text-sm text-primary shadow-subtle placeholder:text-muted-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/20"
+            className="h-12 w-full rounded-xl border border-border bg-surface pl-11 pr-10 text-sm text-foreground shadow-subtle placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear Help Center search"
-              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-primary"
+              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -778,12 +790,12 @@ export function HelpCenterLandingView({
         </div>
       </EditorialPageHero>
 
-      <div className="mx-auto max-w-[1440px] space-y-10 px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-10 px-4 pt-8 sm:px-6 lg:px-8">
         {/* Help Categories Grid */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-xl font-bold text-foreground">
+              <h2 className="font-display text-xl font-extrabold text-foreground">
                 Browse Help Categories
               </h2>
               <p className="text-xs text-muted-foreground">
@@ -794,7 +806,7 @@ export function HelpCenterLandingView({
               <button
                 type="button"
                 onClick={() => setSelectedCategory("ALL")}
-                className="text-xs font-semibold text-accent hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
                 Show All Categories
               </button>
@@ -803,27 +815,37 @@ export function HelpCenterLandingView({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat.slug;
+              const CatIcon = getHelpCategoryIcon(cat.slug);
               return (
                 <button
                   key={cat.slug}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedCategory(isSelected ? "ALL" : cat.slug)}
                   className={`flex flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
                     isSelected
-                      ? "border-accent bg-accent-subtle/40 shadow-subtle"
-                      : "border-border bg-surface hover:border-accent/40 hover:shadow-subtle"
+                      ? "border-primary bg-primary-subtle/50 ring-1 ring-primary shadow-subtle"
+                      : "border-border bg-surface hover:border-primary/40 hover:shadow-subtle"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-section px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-                        {cat.articleCount} {cat.articleCount === 1 ? "article" : "articles"}
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                          isSelected
+                            ? "bg-primary text-white"
+                            : "bg-warm text-slate-blue-700"
+                        }`}
+                      >
+                        <CatIcon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      {isSelected ? (
-                        <span className="text-xs font-bold text-accent">Active Filter</span>
-                      ) : null}
+                      <span className="rounded-md bg-warm px-2.5 py-1 text-[11px] font-semibold text-slate-blue-700">
+                        {isSelected
+                          ? "Active Filter"
+                          : `${cat.articleCount} ${cat.articleCount === 1 ? "article" : "articles"}`}
+                      </span>
                     </div>
-                    <h3 className="mt-3 font-display text-base font-bold text-foreground">
+                    <h3 className="mt-3.5 font-display text-base font-bold text-foreground">
                       {cat.name}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -838,7 +860,7 @@ export function HelpCenterLandingView({
 
         {/* Help Articles List */}
         <section className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-foreground">
+          <h2 className="font-display text-xl font-extrabold text-foreground">
             {selectedCategory === "ALL" ? "Help Articles & Workflows" : "Filtered Help Articles"} (
             {filteredArticles.length})
           </h2>
@@ -857,20 +879,20 @@ export function HelpCenterLandingView({
                 <Link
                   key={art.id}
                   href={`/help/${art.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition-all hover:border-accent/40 hover:shadow-card"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition-all hover:border-primary/40 hover:shadow-card"
                 >
                   <div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="font-semibold text-accent">{art.category.name}</span>
+                      <span className="font-semibold text-primary">{art.category.name}</span>
                       <span>•</span>
                       <span>{art.readingTimeMinutes} min read</span>
                     </div>
-                    <h3 className="mt-2 font-display text-base font-bold text-foreground group-hover:text-accent">
+                    <h3 className="mt-2 font-display text-base font-bold text-foreground group-hover:text-primary">
                       {art.title}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{art.excerpt}</p>
                   </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                     <span>Read Help Guide</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
@@ -885,10 +907,10 @@ export function HelpCenterLandingView({
           <section className="space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
                   Quick Answers
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-bold text-foreground">
+                <h2 className="mt-1 font-display text-2xl font-extrabold text-foreground">
                   Frequently Asked Questions
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -897,7 +919,7 @@ export function HelpCenterLandingView({
               </div>
               <Link
                 href="/faq"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:border-accent/40 hover:text-accent"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
               >
                 <span>Explore Full FAQ Directory</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1012,7 +1034,7 @@ export function EditorialArticleDetailView({
             <span className="text-border">•</span>
             <span>
               By{" "}
-              <strong className="font-semibold text-primary">
+              <strong className="font-semibold text-foreground">
                 {article.authorName ?? "property25 Editorial Desk"}
               </strong>
               {article.authorRole ? ` (${article.authorRole})` : ""}
@@ -1020,7 +1042,7 @@ export function EditorialArticleDetailView({
             <span className="text-border">•</span>
             <span>Last reviewed {formatEditorialDate(article.updatedAt)}</span>
             {article.isDemoContent ? (
-              <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="rounded-md bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                 Editorial Reference
               </span>
             ) : null}
@@ -1028,7 +1050,7 @@ export function EditorialArticleDetailView({
         }
       />
 
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
         {/* Cover Image */}
         {article.coverImageUrl ? (
           <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
@@ -1051,11 +1073,11 @@ export function EditorialArticleDetailView({
         <div className="grid items-start gap-8 lg:grid-cols-12">
           <article className="space-y-8 rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:col-span-8 lg:p-10">
             {article.summary ? (
-              <div className="rounded-2xl border border-border bg-section p-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+              <div className="rounded-2xl border border-border border-l-4 border-l-primary bg-warm/65 p-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                   Key Takeaways
                 </p>
-                <p className="mt-1.5 text-sm font-medium leading-relaxed text-primary">
+                <p className="mt-1.5 text-sm font-medium leading-relaxed text-foreground">
                   {article.summary}
                 </p>
               </div>
@@ -1065,10 +1087,10 @@ export function EditorialArticleDetailView({
 
             {/* Educational Disclaimer for Guides */}
             {article.contentType === "GUIDE" ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-border bg-section p-4 text-xs leading-relaxed text-muted-foreground">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <div className="flex items-start gap-3 rounded-2xl border border-border bg-warm/50 p-4 text-xs leading-relaxed text-ink-slate">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <p>
-                  <strong className="text-primary">General Information Notice:</strong> Property regulations, RERA registrations, stamp duty rates, and tax provisions vary by Indian state and municipality. Consult a qualified legal or tax professional before executing property agreements.
+                  <strong className="text-foreground">General Information Notice:</strong> Property regulations, RERA registrations, stamp duty rates, and tax provisions vary by Indian state and municipality. Consult a qualified legal or tax professional before executing property agreements.
                 </p>
               </div>
             ) : null}
@@ -1081,7 +1103,7 @@ export function EditorialArticleDetailView({
                   <Link
                     key={tag.id}
                     href={`/blog/tag/${tag.slug}`}
-                    className="rounded-full border border-border bg-section px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-accent/40 hover:text-primary"
+                    className="rounded-lg border border-border bg-warm/55 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     #{tag.name}
                   </Link>
@@ -1090,7 +1112,7 @@ export function EditorialArticleDetailView({
             ) : null}
 
             {/* Database-Backed Helpful Feedback Widget */}
-            <div className="rounded-2xl border border-border bg-section p-5">
+            <div className="rounded-2xl border border-border bg-warm/45 p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h3 className="font-display text-sm font-bold text-foreground">
@@ -1113,7 +1135,7 @@ export function EditorialArticleDetailView({
                     <button
                       type="button"
                       onClick={() => handleHelpfulVote(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-primary transition-colors hover:border-emerald-500 hover:text-emerald-700"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-emerald-500 hover:text-emerald-700"
                     >
                       <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Yes, Helpful ({feedbackState.helpfulCount})</span>
@@ -1142,7 +1164,7 @@ export function EditorialArticleDetailView({
 
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
               <div className="flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-accent" aria-hidden="true" />
+                <Calculator className="h-4 w-4 text-primary" aria-hidden="true" />
                 <h2 className="font-display text-base font-bold text-foreground">
                   Property Planning Tools
                 </h2>
@@ -1166,7 +1188,7 @@ export function EditorialArticleDetailView({
                   <Link
                     key={tool.href}
                     href={tool.href}
-                    className="flex items-center justify-between rounded-xl border border-border bg-section/60 px-3.5 py-2.5 text-primary transition-colors hover:border-accent/40 hover:bg-surface hover:text-accent"
+                    className="flex items-center justify-between rounded-xl border border-border bg-warm/45 px-3.5 py-2.5 text-foreground transition-colors hover:border-primary/40 hover:bg-surface hover:text-primary"
                   >
                     <span>{tool.label}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -1175,29 +1197,29 @@ export function EditorialArticleDetailView({
               </div>
             </div>
 
-            <div className="rounded-2xl border p25-inverse border-inverse bg-inverse p-6 text-inverse-foreground shadow-card">
-              <div className="flex items-center gap-2 text-inverse-foreground">
+            <div className="p25-inverse rounded-2xl border border-inverse bg-inverse p-6 text-inverse-foreground shadow-card">
+              <div className="flex items-center gap-2 text-warm">
                 <Compass className="h-4 w-4" aria-hidden="true" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em]">
                   property25
                 </span>
               </div>
-              <h3 className="mt-2 font-display text-lg font-bold text-white">
+              <h3 className="mt-2 font-display text-lg font-extrabold text-white">
                 Explore Active Listings Across India
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-xs leading-relaxed text-inverse-foreground/85">
                 Compare residential homes, commercial properties, and plots or submit a property listing request.
               </p>
               <div className="mt-4 flex flex-col gap-2.5">
                 <Link
                   href="/search?intent=buy"
-                  className="rounded-xl bg-accent px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+                  className="rounded-xl bg-primary px-4 py-2.5 text-center text-xs font-semibold text-white shadow-subtle transition-colors hover:bg-primary-hover"
                 >
                   Search Properties
                 </Link>
                 <Link
                   href="/post-property"
-                  className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                  className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/20"
                 >
                   List Your Property
                 </Link>
@@ -1209,7 +1231,7 @@ export function EditorialArticleDetailView({
         {/* Related Reading */}
         {article.relatedArticles.length > 0 ? (
           <section className="space-y-4 pt-2">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
               Related Reading
             </h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1217,20 +1239,20 @@ export function EditorialArticleDetailView({
                 <Link
                   key={rel.id}
                   href={getArticleHref(rel)}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition-all hover:border-accent/40 hover:shadow-card"
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition-all hover:border-primary/40 hover:shadow-card"
                 >
                   <div>
-                    <span className="text-xs font-semibold text-accent">
+                    <span className="text-xs font-semibold text-primary">
                       {rel.category.name} • {rel.readingTimeMinutes} min read
                     </span>
-                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-foreground group-hover:text-accent">
+                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-foreground group-hover:text-primary">
                       {rel.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                       {rel.excerpt}
                     </p>
                   </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary">
                     <span>Read More</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>

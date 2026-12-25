@@ -13,12 +13,14 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { AdminMetricCard } from "@/components/admin/admin-enterprise-primitives";
 import {
   AdminDataTableToolbar,
   AdminEmptyState,
   AdminTableSkeleton,
 } from "@/components/admin/admin-primitives";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminPropertySubnav } from "@/components/admin/property-management-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -148,16 +150,31 @@ interface GenericLocationRow {
   _count?: Record<string, number>;
 }
 
-export function LocationsConsole() {
-  const [level, setLevel] = React.useState<LocationLevelValue>("CITY");
+export type AdminLocationsRowDto = GenericLocationRow;
+export type AdminLocationsImportAuditDto = ImportCoverageSummary;
+
+export function LocationsConsole({
+  initialRows,
+  initialTotal,
+  initialImportAudit,
+  initialLevel = "CITY",
+  skipShell = false,
+}: {
+  initialRows?: GenericLocationRow[];
+  initialTotal?: number;
+  initialImportAudit?: ImportCoverageSummary | null;
+  initialLevel?: LocationLevelValue;
+  skipShell?: boolean;
+} = {}) {
+  const [level, setLevel] = React.useState<LocationLevelValue>(initialLevel);
   const [parentFilter, setParentFilter] = React.useState<{
     id: string;
     label: string;
     level: LocationLevelValue;
   } | null>(null);
 
-  const [rows, setRows] = React.useState<GenericLocationRow[]>([]);
-  const [total, setTotal] = React.useState(0);
+  const [rows, setRows] = React.useState<GenericLocationRow[]>(initialRows ?? []);
+  const [total, setTotal] = React.useState(initialTotal ?? initialRows?.length ?? 0);
   const [page, setPage] = React.useState(1);
   const pageSize = 25;
 
@@ -165,7 +182,9 @@ export function LocationsConsole() {
   const [statusFilter, setStatusFilter] = React.useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
   const [stateTypeFilter, setStateTypeFilter] = React.useState<"ALL" | "STATE" | "UNION_TERRITORY">("ALL");
   const [stateIdFilter, setStateIdFilter] = React.useState<string>("ALL");
-  const [importAudit, setImportAudit] = React.useState<ImportCoverageSummary | null>(null);
+  const [importAudit, setImportAudit] = React.useState<ImportCoverageSummary | null>(
+    initialImportAudit ?? null
+  );
   const [showImportHistory, setShowImportHistory] = React.useState(false);
 
   // Parent option pools for drawers
@@ -175,7 +194,9 @@ export function LocationsConsole() {
   const [localities, setLocalities] = React.useState<GenericLocationRow[]>([]);
   const [regions, setRegions] = React.useState<GenericLocationRow[]>([]);
 
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(!initialRows);
+  const skipFirstRowsFetchRef = React.useRef(Boolean(initialRows));
+  const skipPoolsFetchRef = React.useRef(Boolean(initialRows));
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
   const [notice, setNotice] = React.useState("");
@@ -305,10 +326,18 @@ export function LocationsConsole() {
   }, []);
 
   React.useEffect(() => {
+    if (skipFirstRowsFetchRef.current) {
+      skipFirstRowsFetchRef.current = false;
+      return;
+    }
     void loadRows(1);
   }, [loadRows]);
 
   React.useEffect(() => {
+    if (skipPoolsFetchRef.current) {
+      skipPoolsFetchRef.current = false;
+      return;
+    }
     void loadReferencePools();
   }, [loadReferencePools]);
 
@@ -556,21 +585,11 @@ export function LocationsConsole() {
 
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
-  return (
-    <AdminShell
-      title="India Location Management"
-      eyebrow="Hierarchical Geography & Aliases"
-      description="Maintain canonical Country → State/UT → City → Locality → Sub-locality hierarchy, Search Regions (Delhi NCR), and normalized search aliases."
-      actions={
-        <Button type="button" variant="accent" size="sm" onClick={openCreateDrawer}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>
-            Add {LEVEL_TABS.find((t) => t.value === level)?.label.replace(/ies$/, "y").replace(/s$/, "") ?? "Location"}
-          </span>
-        </Button>
-      }
-    >
-      <div className="space-y-5">
+  const locationWorkspaceBody = (
+    <>
+      <div data-testid="admin-locations-console" className="space-y-5">
+        <AdminPropertySubnav active="locations" />
+
         {error ? (
           <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {error}
@@ -583,80 +602,120 @@ export function LocationsConsole() {
           </div>
         ) : null}
 
-        {/* Pan-India Authoritative Dataset Coverage & Import Audit Bar */}
+        {/* Pan-India Authoritative Dataset Coverage KPIs & Import Audit Bar */}
         {importAudit ? (
-          <Card className="border-border bg-surface shadow-subtle">
-            <CardContent className="space-y-4 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-subtle text-accent">
-                    <Database className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-primary">
-                      Pan-India Official LGD Coverage ({importAudit.coverage.sourceVersion})
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {importAudit.coverage.states} States · {importAudit.coverage.unionTerritories} Union Territories ·{" "}
-                      {importAudit.coverage.districts.toLocaleString("en-IN")} Districts ·{" "}
-                      {importAudit.coverage.citiesAndTowns.toLocaleString("en-IN")} Cities &amp; Towns ·{" "}
-                      {importAudit.coverage.aliases.toLocaleString("en-IN")} Search Aliases
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 text-xs"
-                  onClick={() => setShowImportHistory((prev) => !prev)}
-                >
-                  <History className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {showImportHistory ? "Hide Import History" : `Import History (${importAudit.runs.length})`}
-                  </span>
-                </Button>
-              </div>
+          <div className="space-y-3.5">
+            <section
+              aria-label="Pan-India location hierarchy coverage"
+              className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5"
+            >
+              <AdminMetricCard
+                label="States & UTs"
+                value={`${importAudit.coverage.states} + ${importAudit.coverage.unionTerritories}`}
+                supportingText={`Official LGD ${importAudit.coverage.sourceVersion}`}
+                icon={<Compass className="h-4 w-4" aria-hidden="true" />}
+                tone="brand"
+              />
+              <AdminMetricCard
+                label="Districts"
+                value={importAudit.coverage.districts.toLocaleString("en-IN")}
+                supportingText="Administrative districts"
+                icon={<Database className="h-4 w-4" aria-hidden="true" />}
+                tone="slate"
+              />
+              <AdminMetricCard
+                label="Cities & Towns"
+                value={importAudit.coverage.citiesAndTowns.toLocaleString("en-IN")}
+                supportingText="Canonical city directory"
+                icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
+                tone="success"
+              />
+              <AdminMetricCard
+                label="Localities"
+                value={importAudit.coverage.localities.toLocaleString("en-IN")}
+                supportingText="Mapped neighborhoods"
+                icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
+                tone="slate"
+              />
+              <AdminMetricCard
+                label="Search Aliases"
+                value={importAudit.coverage.aliases.toLocaleString("en-IN")}
+                supportingText="Normalized spelling variants"
+                icon={<History className="h-4 w-4" aria-hidden="true" />}
+                tone="warning"
+              />
+            </section>
 
-              {showImportHistory && importAudit.runs.length > 0 ? (
-                <div className="overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full min-w-[640px] text-left text-xs">
-                    <thead className="border-b border-border bg-section/60 text-[10px] uppercase tracking-wider text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-2 font-semibold">Run / Version</th>
-                        <th className="px-3 py-2 font-semibold">Coverage Verified</th>
-                        <th className="px-3 py-2 font-semibold">Operations</th>
-                        <th className="px-3 py-2 font-semibold">Completed</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {importAudit.runs.map((run) => (
-                        <tr key={run.id}>
-                          <td className="px-3 py-2 font-mono text-[11px] text-foreground">
-                            {run.sourceVersion} ({run.mode})
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {run.statesCount}S + {run.unionTerritoriesCount}UT · {run.districtsCount} Dist ·{" "}
-                            {run.citiesCount.toLocaleString("en-IN")} Cities
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            +{run.insertedCount} ins · {run.preservedCount} preserved · {run.mergedDuplicatesCount} merged
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {run.completedAt ? new Date(run.completedAt).toLocaleString("en-IN") : "—"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+            <Card className="border-p25-neutral-200 bg-surface shadow-subtle">
+              <CardContent className="space-y-4 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-burgundy-200 bg-ivory-100 text-burgundy-700">
+                      <Database className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-p25-neutral-900">
+                        Canonical Hierarchy: Country → State / UT → District → City → Locality → Sub-locality
+                      </p>
+                      <p className="text-[11px] text-slate-blue-700">
+                        Dataset source: {importAudit.coverage.sourceName} ({importAudit.coverage.sourceVersion}) · Dependency checks prevent orphaning active properties.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 text-xs"
+                    onClick={() => setShowImportHistory((prev) => !prev)}
+                  >
+                    <History className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {showImportHistory ? "Hide Import History" : `Import History (${importAudit.runs.length})`}
+                    </span>
+                  </Button>
                 </div>
-              ) : null}
-            </CardContent>
-          </Card>
+
+                {showImportHistory && importAudit.runs.length > 0 ? (
+                  <div className="overflow-x-auto rounded-lg border border-p25-neutral-200">
+                    <table className="w-full min-w-[640px] text-left text-xs">
+                      <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10px] uppercase tracking-wider text-slate-blue-700">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">Run / Version</th>
+                          <th className="px-3 py-2 font-semibold">Coverage Verified</th>
+                          <th className="px-3 py-2 font-semibold">Operations</th>
+                          <th className="px-3 py-2 font-semibold">Completed</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-p25-neutral-200">
+                        {importAudit.runs.map((run) => (
+                          <tr key={run.id}>
+                            <td className="px-3 py-2 font-mono text-[11px] text-p25-neutral-900">
+                              {run.sourceVersion} ({run.mode})
+                            </td>
+                            <td className="px-3 py-2 text-slate-blue-700">
+                              {run.statesCount}S + {run.unionTerritoriesCount}UT · {run.districtsCount} Dist ·{" "}
+                              {run.citiesCount.toLocaleString("en-IN")} Cities
+                            </td>
+                            <td className="px-3 py-2 text-slate-blue-700">
+                              +{run.insertedCount} ins · {run.preservedCount} preserved · {run.mergedDuplicatesCount} merged
+                            </td>
+                            <td className="px-3 py-2 text-slate-blue-700">
+                              {run.completedAt ? new Date(run.completedAt).toLocaleString("en-IN") : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          </div>
         ) : null}
 
         {/* Level Navigation Bar */}
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1.5 shadow-subtle">
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-p25-neutral-200 bg-surface p-1.5 shadow-subtle">
           {LEVEL_TABS.map((tab) => {
             const active = tab.value === level;
             return (
@@ -669,10 +728,10 @@ export function LocationsConsole() {
                   setPage(1);
                 }}
                 className={cn(
-                  "rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm",
+                  "rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
                   active
-                    ? "bg-primary text-primary-foreground shadow-subtle"
-                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                    ? "bg-burgundy-700 text-white shadow-subtle"
+                    : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
                 )}
               >
                 {tab.label}
@@ -1549,6 +1608,33 @@ export function LocationsConsole() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </>
+  );
+
+  if (skipShell) {
+    return locationWorkspaceBody;
+  }
+
+  return (
+    <AdminShell
+      title="Location Control Center"
+      eyebrow="Hierarchical Geography & Aliases"
+      description="Maintain canonical Country → State/UT → District → City → Locality → Sub-locality hierarchy, Search Regions, and normalized search aliases."
+      actions={
+        <Button
+          type="button"
+          size="sm"
+          onClick={openCreateDrawer}
+          className="gap-1.5 bg-burgundy-700 text-white hover:bg-burgundy-800"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>
+            Add {LEVEL_TABS.find((t) => t.value === level)?.label.replace(/ies$/, "y").replace(/s$/, "") ?? "Location"}
+          </span>
+        </Button>
+      }
+    >
+      {locationWorkspaceBody}
     </AdminShell>
   );
 }

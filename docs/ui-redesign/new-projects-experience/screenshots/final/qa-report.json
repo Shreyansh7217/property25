@@ -1,0 +1,246 @@
+{
+  "timestamp": "2026-12-15T12:13:57.942Z",
+  "pass": 3,
+  "captures": [
+    {
+      "url": "/projects",
+      "file": "projects-desktop-1440.png",
+      "fullPage": true,
+      "status": 200,
+      "h1": "New Residential Projects",
+      "overflow": false,
+      "jsonLdCount": 1
+    },
+    {
+      "url": "/projects?city=Bengaluru&bhk=3&reraOnly=true",
+      "file": "projects-filtered-desktop-1440.png",
+      "fullPage": true,
+      "status": 200,
+      "h1": "New Residential Projects in Bengaluru",
+      "overflow": false,
+      "jsonLdCount": 1
+    },
+    {
+      "url": "/developers",
+      "file": "developers-desktop-1440.png",
+      "fullPage": true,
+      "status": 200,
+      "h1": "Verified Real Estate Developers & Builders",
+      "overflow": false,
+      "jsonLdCount": 1
+    },
+    {
+      "url": "/developers?q=Horizon&reraOnly=true",
+      "file": "developers-filtered-desktop-1440.png",
+      "fullPage": true,
+      "status": 200,
+      "h1": "Verified Real Estate Developers & Builders",
+      "overflow": false,
+      "jsonLdCount": 1
+    },
+    {
+      "url": "/projects/nonexistent-project-qa",
+      "file": "project-not-found-desktop-1440.png",
+      "fullPage": false,
+      "status": 200,
+      "h1": "Project not found",
+      "overflow": false,
+      "jsonLdCount": 0
+    },
+    {
+      "url": "/developers/nonexistent-developer-qa",
+      "file": "developer-not-found-desktop-1440.png",
+      "fullPage": false,
+      "status": 200,
+      "h1": "Developer profile not found",
+      "overflow": false,
+      "jsonLdCount": 0
+    },
+    {
+      "url": "/projects",
+      "file": "projects-mobile-390.png",
+      "fullPage": true,
+      "status": 200,
+      "h1": "New Residential Projects",
+      "overflow": false
+    },
+    {
+      "url": "/developers",
+      "file": "developers-mobile-390.png",
+      "fullPage": true,
+      "status": 200,
+      "h1": "Verified Real Estate Developers & Builders",
+      "overflow": false
+    },
+    {
+      "url": "/projects (Radix filter sheet)",
+      "file": "projects-mobile-filters-390.png",
+      "closedAfterEsc": true
+    }
+  ],
+  "responsiveSweep": [
+    {
+      "route": "/projects",
+      "width": 1920,
+      "height": 900,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 1366,
+      "height": 900,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 1280,
+      "height": 900,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 1024,
+      "height": 900,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 900,
+      "height": 900,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 768,
+      "height": 900,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/projects",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 1920,
+      "height": 900,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 1366,
+      "height": 900,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 1280,
+      "height": 900,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 1024,
+      "height": 900,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 900,
+      "height": 900,
+      "scrollWidth": 900,
+      "innerWidth": 900,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 768,
+      "height": 900,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/developers",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    }
+  ],
+  "overflowFailures": 0,
+  "consoleErrors": [],
+  "pageErrors": []
+}

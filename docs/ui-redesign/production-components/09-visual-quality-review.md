@@ -1,0 +1,17 @@
+# 09 — 6-Pass Visual Quality Review & Defect Correction Log
+
+**Live Route Inspected:** `http://localhost:3098/design-system/showroom`  
+**Screenshots Directory:** [`docs/ui-redesign/production-components/screenshots/`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/docs/ui-redesign/production-components/screenshots/) (19 verified captures: 14 desktop `1440×900` + 5 mobile `390×844`)
+
+---
+
+## Visual Critique Passes & Real Defects Corrected
+
+| Pass | Focus Area | Concrete Defect Observed in Live Renders / Audits | Correction Implemented | Re-Verified Result |
+|---|---|---|---|---|
+| **Pass 1** | Brand Normalization & Cross-Dashboard Contrast | `tests/ui08-production-readiness.test.tsx` flagged `text-secondary` in 15 new/updated component files because legacy `:root` (private dashboards) maps `--secondary` to a near-white surface tint | Standardized Slate Blue accent ink across all 15 files to `text-slate-blue-700` (`#2F4A64`, `9.19:1` on White across both public & dashboard scopes) | `ui08-production-readiness.test.tsx` PASS (0 violations) |
+| **Pass 2** | Media Integrity & Security Respect | Showroom illustrative cards pointing at `/images/properties/*.jpg` triggered `401 Unauthorized` from `src/middleware.ts` guest photo protection (8 console errors) | Kept middleware access control 100% untouched; pointed showroom illustrative fixtures to Property25's genuine public unrestricted photography (`/images/categories/{residential-apartments,commercial-offices,independent-villas,land-plots}.jpg`) | `consoleErrors: []` (0 errors); sharp architectural photography rendered across all cards, carousel, and lightbox |
+| **Pass 3** | Dropdown & Overlay Clipping | `ShowroomPanel` used `overflow-hidden`, visually clipping the open `MarketplaceLocationAutocomplete` listbox dropdown (`showroom-search-autocomplete-1440.png`) | Switched `ShowroomPanel` to `overflow-visible` with `rounded-t-xl` header styling | Open autocomplete dropdown renders completely unclipped |
+| **Pass 4** | Component Proportions & Duplicate Controls | Nesting `BudgetRange` inside `FilterGroup` produced two stacked `"Clear"` buttons in both desktop sidebar (`showroom-filters-1440.png`) and mobile sheet (`showroom-mobile-drawer-390.png`); horizontal list spec `"West Sea View"` truncated to `"West Sea Vi..."` | Added `showClearButton?: boolean` to `BudgetRange` (set `false` inside `FilterGroup`); standardized orientation label to `"West Facing"` | Clean single group `Clear` button on desktop & mobile; zero spec truncation |
+| **Pass 5** | Interaction Feedback States | Primary loading button (`aria-busy="true"`) inherited `.p25-button:disabled` gray fill, making an active submitting CTA look dead-disabled (`showroom-buttons-1440.png`) | Scoped `.p25-button:disabled:not([aria-busy="true"])` in `src/styles/globals.css` and gave `[aria-busy="true"]` branded `opacity-85 cursor-wait` | Loading CTA retains Burgundy Prime identity while disabled stays WCAG AA gray (`6.10:1`) |
+| **Pass 6** | Mobile Responsiveness & Element Framing | Verified `320×640` through `1920×1080` across all 9 viewports + live Mobile Filter Sheet drawer, Enquiry form, Cards, and Dialog/Dropdown/Fullscreen Gallery overlays | Fixed Playwright element capture scroll framing against sticky showroom nav so all 19 archived PNGs are clean and unoccluded | 9/9 viewports `overflowX: false`; 5/5 live overlay interactions verified |

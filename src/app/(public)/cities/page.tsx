@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { serializeSafeJsonLd } from "@/modules/seo/structured-data";
 import { ArrowRight, BookOpen, Compass, Layers } from "lucide-react";
 import {
   DiscoveryErrorState,
@@ -10,10 +11,10 @@ import {
   CitySearch,
   FeaturedCityGrid,
 } from "@/components/discovery/city-discovery-ui";
+import { StateDirectory } from "@/components/discovery/state-directory";
 import {
   BrowseByBudget,
   BrowseByConfiguration,
-  BrowseByIntent,
 } from "@/components/discovery/category-and-browse-ui";
 import { DiscoveryPropertyGrid } from "@/components/discovery/location-explorer";
 import { Button } from "@/components/ui/button";
@@ -29,12 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
     /\/+$/,
     ""
   );
-  const title = `Explore Properties Across Indian Cities | ${globalSeo.siteName}`;
+  const title = `Explore Properties by City in India | ${globalSeo.siteName}`;
   const description =
-    "Discover residential apartments, villas, commercial offices, plots, and new projects across verified Indian cities and localities on property25.";
+    "Search supported Indian cities, states, union territories, and localities to browse residential apartments, villas, commercial spaces, and plots on Property25.";
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `${baseUrl}/cities` },
     openGraph: {
@@ -49,13 +50,61 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ExploreCitiesPage() {
-  const data = await getExploreCitiesData();
+  const [data, globalSeo] = await Promise.all([
+    getExploreCitiesData(),
+    getPublishedSeoGlobalConfig(),
+  ]);
   const allSearchableLocations = [...data.searchRegions, ...data.allCities];
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? globalSeo.canonicalDomain).replace(
+    /\/+$/,
+    ""
+  );
+
+  // Active property count lookup for State Directory items
+  const activePropertyCountBySlug: Record<string, number> = {};
+  for (const city of data.allCities) {
+    if (city.activePropertyCount > 0) {
+      activePropertyCountBySlug[city.slug.toLowerCase()] = city.activePropertyCount;
+    }
+  }
+
+  // Honest structured data strictly reflecting supported directory pages
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+          { "@type": "ListItem", position: 2, name: "Explore Cities", item: `${baseUrl}/cities` },
+        ],
+      },
+      ...(data.featuredCities.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              name: "Featured Cities on Property25",
+              itemListElement: data.featuredCities.map((city, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                name: city.name,
+                url: `${baseUrl}${city.href}`,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
     <div className="min-h-screen bg-section pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(jsonLd) }}
+      />
+
       <DiscoveryPageHeader
-        eyebrow="Location Discovery"
+        eyebrow="Location Directory"
         title={data.cmsHeading}
         description={data.cmsSubheading}
         breadcrumbs={[
@@ -64,19 +113,19 @@ export default async function ExploreCitiesPage() {
         ]}
         metaPill={
           data.totalCitiesCount > 0
-            ? `${data.totalStatesAndUtsCount} States & UTs · ${data.totalDistrictsCount.toLocaleString("en-IN")} Districts · ${data.totalCitiesCount.toLocaleString("en-IN")} Cities & Towns${data.totalActiveListings > 0 ? ` · ${data.totalActiveListings} Active Listings` : ""}`
+            ? `${data.totalStatesAndUtsCount} States & UTs · ${data.totalDistrictsCount.toLocaleString("en-IN")} Districts · ${data.totalCitiesCount.toLocaleString("en-IN")} Cities & Towns${data.totalActiveListings > 0 ? ` · ${data.totalActiveListings} Active ${data.totalActiveListings === 1 ? "Listing" : "Listings"}` : ""}`
             : null
         }
         actions={
           <>
-            <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Button asChild variant="outline" size="sm" className="gap-1.5 bg-surface">
               <Link href="/categories">
-                <Layers className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <Layers className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                 <span>Browse Categories</span>
               </Link>
             </Button>
-            <Button asChild variant="accent" size="sm" className="gap-1.5">
-              <Link href="/properties">
+            <Button asChild variant="primary" size="sm" className="gap-1.5">
+              <Link href="/search">
                 <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open Advanced Search</span>
               </Link>
@@ -87,7 +136,7 @@ export default async function ExploreCitiesPage() {
         <CitySearch cities={allSearchableLocations} />
       </DiscoveryPageHeader>
 
-      <div className="mx-auto max-w-[1440px] space-y-12 px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1360px] space-y-12 px-4 pt-8 sm:px-6 lg:space-y-14 lg:px-8">
         {data.dbStatus === "unreachable" ? (
           <DiscoveryErrorState
             title="City directory is temporarily unavailable"
@@ -95,27 +144,37 @@ export default async function ExploreCitiesPage() {
           />
         ) : (
           <>
-            {/* Curated Popular Cities */}
+            {/* 1. Featured Cities (4-column balanced cards with authentic city photography) */}
             {data.featuredCities.length > 0 ? (
               <section aria-labelledby="popular-cities-heading" className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                      Key Urban Markets
+                    </p>
                     <h2
                       id="popular-cities-heading"
-                      className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+                      className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[26px]"
                     >
-                      Popular Cities &amp; Key Urban Markets
+                      Explore Cities
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Select a city to explore micro-localities, category breakdowns, and live properties.
+                      Select a city to browse local inventory, localities, and category filters.
                     </p>
                   </div>
+                  <a
+                    href="#state-directory"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <span>Browse all {data.totalStatesAndUtsCount} States &amp; UTs</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                 </div>
                 <FeaturedCityGrid cities={data.featuredCities} />
               </section>
             ) : null}
 
-            {/* Metropolitan Search Regions */}
+            {/* 2. Metropolitan Search Regions (when present in DB) */}
             {data.searchRegions.length > 0 ? (
               <section aria-labelledby="metro-regions-heading" className="space-y-4">
                 <div>
@@ -129,7 +188,7 @@ export default async function ExploreCitiesPage() {
                     Browse interconnected multi-city corridors in a single view.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {data.searchRegions.map((region) => (
                     <CityCard key={region.id} city={region} />
                   ))}
@@ -137,55 +196,38 @@ export default async function ExploreCitiesPage() {
               </section>
             ) : null}
 
-            {/* Key National Cities Directory */}
-            {data.allCities.length > 0 ? (
-              <section aria-labelledby="all-cities-heading" className="space-y-5">
-                <div>
-                  <h2
-                    id="all-cities-heading"
-                    className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
-                  >
-                    Major Indian Markets ({data.allCities.length} Featured of{" "}
-                    {data.totalCitiesCount.toLocaleString("en-IN")} Cities &amp; Towns)
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Use the Pan-India search bar above to discover any of India&apos;s{" "}
-                    {data.totalCitiesCount.toLocaleString("en-IN")} cities and towns across all{" "}
-                    {data.totalStatesAndUtsCount} States and Union Territories.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {data.allCities.map((city) => (
-                    <CityCard key={city.id} city={city} />
-                  ))}
-                </div>
-              </section>
+            {/* 3. Scalable State-Wise Location Directory (28 States & 8 UTs · 5,055 Cities & Towns) */}
+            {data.statesDirectory.length > 0 ? (
+              <StateDirectory
+                states={data.statesDirectory}
+                initialStateId={data.initialStateId}
+                initialCities={data.initialStateCities}
+                initialTotalCities={data.initialStateTotalCities}
+                totalCitiesCount={data.totalCitiesCount}
+                activePropertyCountBySlug={activePropertyCountBySlug}
+              />
             ) : null}
 
-            {/* Browse by Intent, Configuration, Budget */}
-            <BrowseByIntent />
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <BrowseByConfiguration />
-              <BrowseByBudget />
-            </div>
-
-            {/* Recently Published City-Based Listings */}
+            {/* 4. Recently Published Listings Across Supported Cities */}
             {data.recentListings.length > 0 ? (
               <section aria-labelledby="recent-city-listings-heading" className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                      Live Marketplace Inventory
+                    </p>
                     <h2
                       id="recent-city-listings-heading"
-                      className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+                      className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground sm:text-[26px]"
                     >
-                      Recently Published Properties Across India
+                      Active Properties Across Supported Cities
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Verified active listings across supported cities ready for inspection and direct enquiry.
+                      Published listings across supported markets ready for inspection and enquiry.
                     </p>
                   </div>
                   <Button asChild variant="outline" size="sm" className="gap-1.5 bg-surface">
-                    <Link href="/properties">
+                    <Link href="/search">
                       <span>View All Listings</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
@@ -195,7 +237,13 @@ export default async function ExploreCitiesPage() {
               </section>
             ) : null}
 
-            {/* Helpful Location Guides */}
+            {/* 5. Browse by Configuration & Budget */}
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <BrowseByConfiguration />
+              <BrowseByBudget columns={2} />
+            </div>
+
+            {/* 6. Helpful Location Guides */}
             {data.guides.length > 0 ? (
               <section aria-labelledby="location-guides-heading" className="space-y-4">
                 <div className="flex flex-wrap items-end justify-between gap-2">
@@ -204,16 +252,16 @@ export default async function ExploreCitiesPage() {
                       id="location-guides-heading"
                       className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground"
                     >
-                      <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
+                      <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
                       <span>Location &amp; Buyer Guides</span>
                     </h2>
                     <p className="mt-0.5 text-sm text-muted-foreground">
-                      Practical checklists for evaluating micro-markets, RERA compliance, and legal documentation.
+                      Practical checklists for evaluating localities, RERA records, and legal paperwork.
                     </p>
                   </div>
                   <Link
                     href="/guides"
-                    className="text-xs font-semibold text-accent hover:underline"
+                    className="text-xs font-semibold text-primary hover:underline"
                   >
                     All Guides →
                   </Link>
@@ -223,13 +271,13 @@ export default async function ExploreCitiesPage() {
                     <Card key={guide.id} className="border-border bg-surface shadow-subtle">
                       <CardContent className="flex h-full flex-col justify-between p-5">
                         <div className="space-y-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
                             {guide.category?.name ?? "Guide"}
                           </span>
                           <h3 className="font-display text-base font-bold text-foreground">
                             <Link
                               href={`/guides/${encodeURIComponent(guide.slug)}`}
-                              className="hover:text-accent"
+                              className="hover:text-primary"
                             >
                               {guide.title}
                             </Link>
@@ -242,7 +290,7 @@ export default async function ExploreCitiesPage() {
                         </div>
                         <Link
                           href={`/guides/${encodeURIComponent(guide.slug)}`}
-                          className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                          className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                         >
                           <span>Read Guide</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

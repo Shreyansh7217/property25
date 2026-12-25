@@ -11,6 +11,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { DashboardPageHeader } from "@/components/broker/broker-dashboard-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -186,17 +187,19 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          {team.agencyName} · Multi-Agent Access
-        </p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-foreground">
-          Team Members &amp; Invitations
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage real estate agents, managers, viewers, and cryptographic pending invitations.
-        </p>
-      </div>
+      <DashboardPageHeader
+        eyebrow={`${team.agencyName} · Multi-Agent Access`}
+        title="Team Members & Invitations"
+        description="Manage real estate agents, managers, viewers, and cryptographic pending invitations."
+        badges={
+          <Badge
+            variant="outline"
+            className="border-border bg-warm/70 text-[11px] font-semibold tabular-nums text-foreground"
+          >
+            {team.members.length} {team.members.length === 1 ? "member" : "members"}
+          </Badge>
+        }
+      />
 
       {feedback ? (
         <div
@@ -217,10 +220,10 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
       ) : null}
 
       {canManage ? (
-        <Card className="border-border bg-surface shadow-subtle">
+        <Card className="rounded-2xl border-border bg-surface shadow-subtle">
           <CardHeader className="border-b border-border pb-4">
             <CardTitle className="flex items-center gap-2 font-display text-lg">
-              <MailPlus className="h-4 w-4 text-accent" />
+              <MailPlus className="h-4 w-4 text-primary" />
               <span>Invite Agent or Staff Member</span>
             </CardTitle>
           </CardHeader>

@@ -1,20 +1,50 @@
 import { AdminAccessNotice } from "@/components/admin/admin-access-notice";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminUsersConsole } from "@/components/admin/admin-users-console";
-import { getCurrentActor, assertPermission, AuthorizationError } from "@/lib/auth/session";
+import { hasPermission } from "@/lib/auth/rbac";
+import {
+  assertPermission,
+  AuthorizationError,
+  getCurrentActor,
+} from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminUsersPage() {
-  try { assertPermission(await getCurrentActor(), "admin:view_users"); }
-  catch (error) { if (error instanceof AuthorizationError) return <AdminAccessNotice area="User account management" />; throw error; }
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{
+    role?: string;
+    status?: string;
+    verificationStatus?: string;
+    query?: string;
+  }>;
+}) {
+  const actor = await getCurrentActor();
+  try {
+    assertPermission(actor, "admin:view_users");
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      return <AdminAccessNotice area="User account management" />;
+    }
+    throw error;
+  }
+
+  const sp = searchParams ? await searchParams : {};
+
   return (
     <AdminShell
-      title="Users & Roles"
-      eyebrow="Account Management"
-      description="Search verified account records and review their current roles and status."
+      title="People & User Management"
+      eyebrow="People Management"
+      description="Inspect registered buyers, tenants, owners, brokers, builders, and staff accounts with server-enforced RBAC and audit traceability."
     >
-      <AdminUsersConsole />
+      <AdminUsersConsole
+        initialRole={sp.role ?? ""}
+        initialStatus={sp.status ?? ""}
+        initialVerificationStatus={sp.verificationStatus ?? ""}
+        initialQuery={sp.query ?? ""}
+        canManageStatus={hasPermission(actor, "admin:suspend_users")}
+      />
     </AdminShell>
   );
 }

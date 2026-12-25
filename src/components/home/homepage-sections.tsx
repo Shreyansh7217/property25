@@ -10,6 +10,7 @@ import {
   Search,
   Send,
 } from "lucide-react";
+import { Container } from "@/components/layout/primitives";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/property/project-card";
@@ -54,17 +55,21 @@ export function FilterableProjectsGrid({
         <div
           role="group"
           aria-label="Filter projects by city"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/80 bg-warm/65 p-3"
         >
+          <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-blue-700">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>City:</span>
+          </span>
           <button
             type="button"
             aria-pressed={selectedCity === "ALL"}
             onClick={() => setSelectedCity("ALL")}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               selectedCity === "ALL"
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-surface text-foreground hover:border-slate-300 hover:bg-section"
+                ? "border-primary bg-primary text-primary-foreground shadow-subtle"
+                : "border-border/80 bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted"
             )}
           >
             All Cities ({projects.length})
@@ -78,10 +83,10 @@ export function FilterableProjectsGrid({
                 aria-pressed={active}
                 onClick={() => setSelectedCity(city)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-surface text-foreground hover:border-slate-300 hover:bg-section"
+                    ? "border-primary bg-primary text-primary-foreground shadow-subtle"
+                    : "border-border/80 bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted"
                 )}
               >
                 {city}
@@ -111,25 +116,98 @@ export function FilterableProjectsGrid({
   );
 }
 
+export interface LocalityDiscoveryCardProps {
+  locality: LocationSummary;
+}
+
 /**
- * SECTION 05: Immersive Locality & Neighborhood Explorer (UI-10 Phase 13)
- * Compact architectural directory strip visually distinct from the Cities photo bento.
- * Never fabricates average prices, safety scores, or metro distances.
+ * Compact Editorial LocalityDiscoveryCard (Phase 09)
+ * - Visually distinct from skyline city cards; never fabricates price trends, scores, or ratings.
+ */
+export function LocalityDiscoveryCard({ locality }: LocalityDiscoveryCardProps) {
+  const hasCount =
+    typeof locality.activePropertyCount === "number" &&
+    locality.activePropertyCount > 0;
+
+  return (
+    <Link
+      href={`/search?intent=buy&city=${encodeURIComponent(locality.city)}&locality=${encodeURIComponent(locality.locality)}`}
+      className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-subtle transition-all duration-fast ease-architectural hover:-translate-y-0.5 hover:border-border-strong hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      <div className="min-w-0 space-y-1">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+            <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">{locality.city}</span>
+          </span>
+          {locality.pincode ? (
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {locality.pincode}
+            </span>
+          ) : null}
+        </div>
+        <h3 className="truncate font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-primary">
+          {locality.locality}
+        </h3>
+        <p className="truncate text-xs font-medium text-muted-foreground tabular-nums">
+          {hasCount
+            ? `${locality.activePropertyCount} ${locality.activePropertyCount === 1 ? "active listing" : "active listings"}`
+            : [locality.subLocality, locality.state].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-warm/75 text-slate-blue-700 transition-colors duration-fast group-hover:border-primary/30 group-hover:bg-primary-subtle group-hover:text-primary">
+        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * SECTION 05: Locality & Neighborhood Explorer (Phase 09)
+ * Synchronizes gracefully with an active selectedCity when matching localities exist,
+ * falling back to active nationwide localities without fabricating metrics.
  */
 export function NeighborhoodDiscoverySection({
   localities,
+  selectedCity,
 }: {
   localities: readonly LocationSummary[];
+  selectedCity?: string;
 }) {
   if (localities.length === 0) return null;
 
+  const normalizedSelected =
+    selectedCity && selectedCity !== "ALL_INDIA"
+      ? selectedCity.trim().toLowerCase()
+      : null;
+
+  const cityMatched = normalizedSelected
+    ? localities.filter(
+        (loc) => loc.city.trim().toLowerCase() === normalizedSelected
+      )
+    : [];
+
+  const displayLocalities =
+    cityMatched.length > 0 ? cityMatched : localities;
+  const scopedCityName =
+    cityMatched.length > 0 ? cityMatched[0]?.city : null;
+
   return (
     <section id="explore-neighborhoods" className="lsf-section-white">
-      <div className="container space-y-8">
+      <Container width="standard" className="space-y-7">
         <SectionHeading
-          eyebrow="Micro-Markets & Corridors"
-          title="Explore Neighborhoods"
-          description="Browse active residential corridors and commercial belts across supported Indian cities."
+          eyebrow={
+            scopedCityName
+              ? `Active Localities in ${scopedCityName}`
+              : "Micro-Markets & Corridors"
+          }
+          title={
+            scopedCityName
+              ? `Explore Neighborhoods in ${scopedCityName}`
+              : "Explore Active Localities"
+          }
+          description="Browse active residential corridors and commercial belts with live listings across supported Indian cities."
           actions={
             <Button asChild variant="outline" size="sm">
               <Link href="/cities">
@@ -140,46 +218,26 @@ export function NeighborhoodDiscoverySection({
           }
         />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {localities.map((loc) => (
-            <Link
-              key={loc.id}
-              href={`/search?intent=buy&city=${encodeURIComponent(loc.city)}&locality=${encodeURIComponent(loc.locality)}`}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-section/50 p-4 transition-all duration-fast ease-architectural hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
-                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{loc.city}</span>
-                  </span>
-                  {loc.pincode ? (
-                    <span className="font-mono text-[10px] text-muted-foreground">
-                      {loc.pincode}
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className="truncate font-display text-[15px] font-bold text-foreground transition-colors duration-fast group-hover:text-accent">
-                  {loc.locality}
-                </h3>
-                <p className="truncate text-xs text-muted-foreground tabular-nums">
-                  {typeof loc.activePropertyCount === "number" &&
-                  loc.activePropertyCount > 0
-                    ? `${loc.activePropertyCount} ${loc.activePropertyCount === 1 ? "active listing" : "active listings"}`
-                    : [loc.subLocality, loc.state].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground transition-colors duration-fast group-hover:border-accent/30 group-hover:bg-accent-subtle group-hover:text-accent">
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </Link>
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-3.5 sm:grid-cols-2",
+            displayLocalities.length === 5
+              ? "lg:grid-cols-3 xl:grid-cols-5"
+              : displayLocalities.length === 3
+                ? "lg:grid-cols-3"
+                : "lg:grid-cols-4"
+          )}
+        >
+          {displayLocalities.map((loc) => (
+            <LocalityDiscoveryCard key={loc.id} locality={loc} />
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
+
+export const LocalityDiscoverySection = NeighborhoodDiscoverySection;
 
 const HOW_IT_WORKS_STEPS = [
   {

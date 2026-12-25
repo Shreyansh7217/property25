@@ -129,14 +129,14 @@ export function BrandWordmark({
         : "text-[14px] min-[375px]:text-[15.5px] sm:text-[18px] leading-none";
 
   const primaryTextClass =
-    tone === "white" ? "text-[#FAF6F0]" : "text-[#110D10]";
+    tone === "white" ? "text-[#F8F4EA]" : "text-foreground";
 
   const accentTextClass =
     tone === "white"
-      ? "text-[#E6CC80]"
+      ? "text-[#F8F4EA]"
       : tone === "monochrome"
-        ? "text-[#110D10]"
-        : "text-[#6B1D2F]";
+        ? "text-foreground"
+        : "text-primary";
 
   const subtitleClass =
     tone === "white" ? "text-slate-300" : "text-muted-foreground";

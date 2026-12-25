@@ -12,7 +12,9 @@ import {
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminPropertySubnav } from "@/components/admin/property-management-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -513,6 +515,9 @@ export function FieldConfigurationsConsole({
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Field Definition</span>
           </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/properties/categories">Categories &amp; Types</Link>
+          </Button>
           <Button
             type="button"
             variant="accent"
@@ -527,6 +532,7 @@ export function FieldConfigurationsConsole({
       }
     >
       <div className="space-y-4">
+        <AdminPropertySubnav active="catalog" />
         {error ? (
           <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {error}

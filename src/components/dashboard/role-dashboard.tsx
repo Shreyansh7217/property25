@@ -20,9 +20,12 @@ import {
 } from "lucide-react";
 import { getCurrentActor } from "@/lib/auth/session";
 import { getOwnAccount } from "@/modules/auth/account-service";
+import { listBuyerEnquiriesAndVisits } from "@/modules/crm/enquiry-service";
+import { listUserSavedProperties } from "@/modules/properties/saved-property-service";
 import { prisma } from "@/lib/db/client";
 import type { PlatformRoleType } from "@/types";
 import { getAuthPageCopy } from "@/modules/auth/cms-copy";
+import { CustomerAccountOverview } from "@/components/customer-account/customer-account-overview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,21 +80,101 @@ const DEFAULT_ROLE_LABELS: Record<
   },
 };
 
-export async function RoleDashboard({ role }: { role: DashboardRole }) {
+export async function RoleDashboard({ role: inputRole }: { role: DashboardRole }) {
   const actor = await getCurrentActor();
   if (!actor.isAuthenticated || !actor.userId) {
-    redirect(`/login?redirectTo=${encodeURIComponent(`/dashboard/${role.toLowerCase()}`)}`);
+    redirect(`/login?redirectTo=${encodeURIComponent(`/dashboard/${inputRole.toLowerCase()}`)}`);
   }
 
   const account = await getOwnAccount(actor);
   const onboardingOnly =
-    (role === "BROKER" || role === "BUILDER") &&
-    account.profile?.accountType === role &&
+    (inputRole === "BROKER" || inputRole === "BUILDER") &&
+    account.profile?.accountType === inputRole &&
     actor.roles.includes("BUYER");
 
-  if (!actor.roles.includes(role as PlatformRoleType) && !onboardingOnly) {
+  if (!actor.roles.includes(inputRole as PlatformRoleType) && !onboardingOnly) {
     redirect("/dashboard");
   }
+
+  // Buyer & Tenant customer overview uses the dedicated Phase 28 Property25 Customer Account experience
+  if (inputRole === "BUYER" || inputRole === "TENANT") {
+    const seekerRole: "BUYER" | "TENANT" = inputRole;
+    const [
+      savedList,
+      savedSearches,
+      enquiriesBundle,
+      unreadNotifications,
+    ] = await Promise.all([
+      listUserSavedProperties(actor),
+      prisma.savedSearch.findMany({
+        where: { userId: actor.userId, isActive: true },
+        orderBy: { updatedAt: "desc" },
+        take: 12,
+        select: {
+          id: true,
+          name: true,
+          purposeCode: true,
+          serializedQuery: true,
+          alertFrequency: true,
+        },
+      }),
+      listBuyerEnquiriesAndVisits(actor),
+      prisma.notification.count({
+        where: { userId: actor.userId, readAt: null, archivedAt: null },
+      }),
+    ]);
+
+    const filteredSaved =
+      seekerRole === "TENANT"
+        ? savedList.items.filter(
+            (item) =>
+              item.transactionType === "RENT" ||
+              item.transactionType === "PG" ||
+              item.listingPurposeCode === "RENT" ||
+              item.listingPurposeCode === "LEASE"
+          )
+        : savedList.items;
+
+    return (
+      <CustomerAccountOverview
+        role={seekerRole}
+        account={{
+          fullName: account.fullName,
+          email: account.email,
+          phone: account.phone,
+          avatarUrl: account.avatarUrl,
+          status: account.status,
+          emailVerified: Boolean(account.emailVerifiedAt),
+          phoneVerified: Boolean(account.phoneVerifiedAt),
+          preferredCity: account.profile?.preferredCity ?? null,
+          createdAt: account.createdAt,
+          lastLoginAt: account.lastLoginAt,
+        }}
+        counts={{
+          savedProperties: filteredSaved.length,
+          savedSearches: savedSearches.length,
+          sentEnquiries: enquiriesBundle.items.length,
+          unreadNotifications,
+        }}
+        savedPropertiesPreview={filteredSaved.slice(0, 4)}
+        savedSearches={savedSearches}
+        recentEnquiries={enquiriesBundle.items.slice(0, 4).map((enq) => ({
+          id: enq.id,
+          propertyTitle: enq.property?.title ?? "Property Enquiry",
+          propertySlug: enq.property?.slug ?? null,
+          isLive: Boolean(enq.property?.isLive),
+          locality: enq.property?.locality ?? null,
+          city: enq.property?.city ?? null,
+          price: enq.property?.price ?? null,
+          buyerStatusLabel: enq.buyerStatusLabel,
+          buyerStatusTone: enq.buyerStatusTone,
+          createdAt: enq.createdAt,
+          siteVisitCount: enq.siteVisits.length,
+        }))}
+      />
+    );
+  }
+  const role = inputRole as DashboardRole;
 
   const [
     savedProperties,

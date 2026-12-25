@@ -118,7 +118,7 @@ export function HomeLoanDiscoveryWorkspace({
           </Link>
           <Link
             href="/home-loans/apply"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-xs font-semibold text-accent-foreground hover:bg-brand-primary-hover"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-burgundy-700 px-4 text-xs font-semibold text-white hover:bg-burgundy-800"
           >
             Request Loan Assistance
           </Link>
@@ -286,7 +286,7 @@ export function HomeLoanDiscoveryWorkspace({
                   </a>
                   <Link
                     href={`/home-loans/apply?partnerId=${encodeURIComponent(item.partnerId)}&productId=${encodeURIComponent(item.productId)}`}
-                    className="inline-flex h-8 items-center rounded-lg bg-accent px-3 font-semibold text-accent-foreground hover:bg-brand-primary-hover"
+                    className="inline-flex h-8 items-center rounded-lg bg-burgundy-700 px-3 font-semibold text-white hover:bg-burgundy-800"
                   >
                     Request Assistance
                   </Link>

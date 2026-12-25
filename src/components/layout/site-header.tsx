@@ -17,16 +17,23 @@ export function SiteHeader(props: ResponsiveNavigationProps) {
   }, []);
 
   return (
-    <header className={cn(
-      "sticky top-0 z-[var(--z-header)] w-full border-b border-border bg-surface pl-[var(--safe-left)] pr-[var(--safe-right)] pt-safe transition-shadow duration-base ease-architectural",
-      isScrolled && "shadow-subtle",
-    )}>
-      <Container width="wide">
-        <React.Suspense fallback={
-          <div className="flex h-[var(--public-header-height,64px)] items-center">
-            <BrandIdentity siteName={props.siteName} customLogoUrl={props.logoUrl} />
-          </div>
-        }>
+    <header
+      data-scrolled={isScrolled ? "true" : "false"}
+      className={cn(
+        "sticky top-0 z-[var(--z-header)] w-full border-b bg-surface pl-[var(--safe-left)] pr-[var(--safe-right)] pt-safe transition-[border-color,box-shadow] duration-base ease-architectural",
+        isScrolled
+          ? "border-border-strong/70 shadow-card"
+          : "border-border shadow-subtle",
+      )}
+    >
+      <Container width="standard">
+        <React.Suspense
+          fallback={
+            <div className="flex h-[var(--public-header-height,64px)] items-center">
+              <BrandIdentity siteName={props.siteName} customLogoUrl={props.logoUrl} />
+            </div>
+          }
+        >
           <ResponsiveNavigation {...props} />
         </React.Suspense>
       </Container>

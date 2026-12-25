@@ -23,12 +23,33 @@ export default async function OwnerSettingsPage() {
 
   try {
     const data = await getOwnerProfileAndSettings(actor);
+    const latestVerification = Array.isArray(data.verification)
+      ? (data.verification[0] ?? null)
+      : (data.verification ?? null);
     return (
       <OwnerSettingsConsole
         initialSettings={{
           ...data.notificationPreferences,
           publicContactPreference: data.publicContactPreference,
           showPublicProfile: data.showPublicProfile,
+        }}
+        accountContext={{
+          fullName: data.fullName,
+          email: data.email,
+          emailVerifiedAt: data.emailVerifiedAt,
+          phone: data.phone,
+          phoneVerifiedAt: data.phoneVerifiedAt,
+          status: data.status,
+          publicIdentifier: data.publicIdentifier,
+          verification: latestVerification
+            ? {
+                type: latestVerification.type,
+                status: latestVerification.status,
+                submittedAt: latestVerification.submittedAt?.toISOString() ?? null,
+                reviewedAt: latestVerification.reviewedAt?.toISOString() ?? null,
+                decisionReason: latestVerification.decisionReason ?? null,
+              }
+            : null,
         }}
       />
     );

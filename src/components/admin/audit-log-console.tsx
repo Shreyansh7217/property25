@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Eye, History, RotateCcw, Search } from "lucide-react";
+import { Eye, History, Lock, RotateCcw, Search } from "lucide-react";
 import {
   AdminDataTablePagination,
   AdminEmptyState,
@@ -9,6 +9,10 @@ import {
   AdminSlideDrawer,
   AdminTableSkeleton,
 } from "@/components/admin/admin-primitives";
+import {
+  AdminGovernanceSubnav,
+  redactSensitiveAuditFields,
+} from "@/components/admin/security-governance-primitives";
 import { Button } from "@/components/ui/button";
 
 type AuditRow = {
@@ -109,7 +113,40 @@ export function AuditLogConsole() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-border bg-surface p-4 shadow-subtle">
+      <AdminGovernanceSubnav active="audit-logs" />
+
+      {/* Quick Scope Filter Chips */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {[
+          { label: "All Events", entity: "" },
+          { label: "Users & Roles", entity: "User" },
+          { label: "Properties", entity: "Property" },
+          { label: "CMS Pages", entity: "CmsPage" },
+          { label: "Feature Flags", entity: "FeatureFlag" },
+          { label: "Verification", entity: "BusinessVerification" },
+        ].map((chip) => {
+          const isCurrent = entityType.trim().toLowerCase() === chip.entity.toLowerCase();
+          return (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={() => {
+                setEntityType(chip.entity);
+                void load(1, { entityType: chip.entity });
+              }}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                isCurrent
+                  ? "border-burgundy-700 bg-burgundy-700 text-white"
+                  : "border-p25-neutral-200 bg-surface text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <section className="rounded-xl border border-p25-neutral-200 bg-surface p-4 shadow-subtle">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -163,7 +200,11 @@ export function AuditLogConsole() {
             />
           </label>
           <div className="flex items-end gap-2">
-            <Button type="submit" size="sm" variant="default" className="h-9 gap-1.5">
+            <Button
+              type="submit"
+              size="sm"
+              className="h-9 gap-1.5 bg-burgundy-700 text-white hover:bg-burgundy-800"
+            >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Filter</span>
             </Button>
@@ -237,7 +278,7 @@ export function AuditLogConsole() {
                       ) : null}
                     </td>
                     <td className="px-4 py-3">
-                      <code className="rounded bg-accent-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-accent">
+                      <code className="rounded bg-burgundy-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-burgundy-800">
                         {row.action}
                       </code>
                     </td>
@@ -311,8 +352,20 @@ export function AuditLogConsole() {
                 <span className="text-muted-foreground">{selectedRow.ipAddress ?? "Not recorded"}</span>
               </div>
             </div>
-            <AuditJson label="Previous State" value={selectedRow.previousState} />
-            <AuditJson label="Next State" value={selectedRow.nextState} />
+            <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-[11px] font-semibold text-amber-950">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>
+                Immutable audit record (read-only). Sensitive keys (tokens, secrets, passwords, hashes) are automatically redacted.
+              </span>
+            </div>
+            <AuditJson
+              label="Previous State"
+              value={redactSensitiveAuditFields(selectedRow.previousState)}
+            />
+            <AuditJson
+              label="Next State"
+              value={redactSensitiveAuditFields(selectedRow.nextState)}
+            />
           </div>
         ) : null}
       </AdminSlideDrawer>

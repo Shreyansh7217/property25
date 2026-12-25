@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — High-Fidelity Creative Direction &amp; Design Studio (Phase 03)</title>
+  <link rel="stylesheet" href="./studio-base.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Geist:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { background: var(--surface-subtle); }
+    .hub-hero {
+      background: linear-gradient(135deg, var(--deep-slate) 0%, #24374A 100%);
+      color: #FFFFFF;
+      padding: 44px 0 40px;
+      border-bottom: 3px solid var(--burgundy);
+    }
+    .hub-eyebrow {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ivory); margin-bottom: 8px;
+    }
+    .hub-h1 {
+      font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 40px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.12;
+    }
+    .hub-sub { margin-top: 10px; max-width: 760px; font-size: 15px; color: rgba(255,255,255,0.84); }
+    .palette-strip {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px;
+    }
+    .swatch {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); font-size: 12px; font-weight: 700;
+    }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.35); }
+    .hub-section { padding: 36px 0; }
+    .hub-sec-head { margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hub-sec-head h2 { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+    .hub-sec-head p { font-size: 14px; color: var(--muted-ink); max-width: 720px; }
+
+    .concept-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .concept-card {
+      background: var(--surface); border: 1px solid var(--soft-gray); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-xs);
+    }
+    .concept-card-top { padding: 18px 20px; border-bottom: 1px solid var(--soft-gray); background: var(--ivory); }
+    .concept-tag {
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px; background: var(--slate-blue-tint); color: var(--slate-blue); margin-bottom: 8px;
+    }
+    .concept-tag.winner { background: var(--burgundy); color: #FFFFFF; }
+    .concept-card-top h3 { font-family: var(--font-display); font-size: 19px; font-weight: 800; }
+    .concept-card-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; font-size: 13.5px; }
+    .concept-meta { list-style: none; display: flex; flex-direction: column; gap: 6px; color: var(--muted-ink); }
+    .concept-meta strong { color: var(--deep-slate); }
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+      background: var(--surface-subtle); border: 1px solid var(--soft-gray); font-size: 13px; font-weight: 800;
+    }
+    .winner-banner {
+      background: var(--surface); border: 2px solid var(--burgundy); border-radius: 18px;
+      padding: 26px; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 24px; align-items: center;
+      box-shadow: var(--shadow-md);
+    }
+    .typo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .typo-card {
+      background: var(--surface); border: 1px solid var(--soft-gray); border-radius: 14px; padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .typo-card.selected { border: 2px solid var(--burgundy); background: #FFFDFB; }
+    .typo-sample-h { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.18; }
+    .typo-sample-p { font-size: 20px; font-weight: 800; color: var(--deep-slate); font-variant-numeric: tabular-nums; }
+    .typo-meta { font-size: 12px; color: var(--muted-ink); border-top: 1px solid #ECEFF2; padding-top: 10px; }
+
+    @media (max-width: 1024px) {
+      .concept-grid, .typo-grid, .winner-banner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hub-hero">
+    <div class="container-wide">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+        <div class="p25-brand">
+          <img src="../../../../public/branding/property25-mark.png" alt="property25 mark" />
+          <span class="p25-wordmark inverse">property<span>25</span></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="../component-lab/index.html" class="studio-pill">← Phase 02 Component Lab</a>
+          <a href="./recommended/index.html" class="studio-pill rec">Open Final Recommended Prototype →</a>
+        </div>
+      </div>
+      <p class="hub-eyebrow">Phase 03 / 50 · High-Fidelity Creative Direction &amp; Visual Design Studio</p>
+      <h1 class="hub-h1">Property25 Marketplace Design Studio</h1>
+      <p class="hub-sub">Three genuinely distinct high-fidelity visual architectures evaluated on identical illustrative Property25 content and the exact locked 5-color brand palette — culminating in the complete, production-contract Recommended Prototype.</p>
+      <div class="palette-strip">
+        <span class="swatch"><span class="swatch-dot" style="background:#6B0F29"></span>Burgundy Prime #6B0F29 (40%)</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#2F4A64"></span>Slate Blue #2F4A64 (25%)</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#D5D9DD"></span>Soft Gray #D5D9DD (15%)</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#F8F4EA"></span>Ivory Creme #F8F4EA (15%)</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#1E2936"></span>Deep Slate #1E2936 (5% + Ink)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <!-- Final Recommended Direction Callout -->
+    <section class="hub-section">
+      <div class="winner-banner">
+        <div>
+          <span class="concept-tag winner">FINAL RECOMMENDED VISUAL CONTRACT · 94 / 100</span>
+          <h2 style="font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-0.025em;margin-bottom:8px;">Property25 Signature Commercial Hybrid (75% Concept B + 15% Concept A + 10% Concept C)</h2>
+          <p style="font-size:14.5px;color:var(--muted-ink);margin-bottom:14px;">Combines the commercially mature structure of Concept B (single-row 68px sticky header, daylight architectural hero, horizontal SRP cards + split-map, 1+2 Bento PDP) with Concept A's Indian real estate practicality (structured 2×3 spec clarity, Lakh/Cr budget sliders, immediate EMI/Stamp Duty links) and Concept C's calm signature polish (Ivory Creme editorial cadence, monochrome Lucide quick-category strip, restrained Motion Primitives).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="./recommended/index.html" class="btn btn-primary">Open Complete 15-Screen Recommended Prototype →</a>
+            <a href="./recommended/index.html#screen-srp" class="btn btn-outline-slate">Jump to Search Results &amp; Split-Map</a>
+            <a href="./recommended/index.html#screen-pdp" class="btn btn-outline">Jump to Property Details</a>
+            <a href="./recommended/index.html#screen-auth" class="btn btn-outline">Auth &amp; Customer Account</a>
+          </div>
+        </div>
+        <div style="background:var(--ivory);border:1px solid var(--soft-gray);border-radius:14px;padding:18px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-family:var(--font-display);font-size:14px;">Locked Production Specs</strong>
+          <div>• <strong>Typography:</strong> Local <code>Manrope</code> (Display) + <code>Inter</code> (UI &amp; tabular INR)</div>
+          <div>• <strong>Containers:</strong> <code>1280px</code> standard · <code>1400px</code> SRP/Map</div>
+          <div>• <strong>Header:</strong> <code>68px</code> desktop / <code>60px</code> mobile (unclipped 320px–1920px)</div>
+          <div>• <strong>Hero:</strong> <code>430px</code> daylight architectural + 2-layer omnibox</div>
+          <div>• <strong>Components:</strong> Radix + shadcn/ui + Embla + Motion Primitives</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three High-Fidelity Concepts Side by Side -->
+    <section class="hub-section" style="padding-top:8px;">
+      <div class="hub-sec-head">
+        <div>
+          <h2>Three Distinct High-Fidelity Concepts (Identical Content)</h2>
+          <p>Each concept implements Desktop &amp; Mobile Homepage, Search Results Page, and Property Detail Page using genuinely different layout architectures, header structures, card hierarchies, and filter placements.</p>
+        </div>
+      </div>
+      <div class="concept-grid">
+        <!-- Concept A -->
+        <article class="concept-card">
+          <div class="concept-card-top">
+            <span class="concept-tag">CONCEPT A · 84 / 100</span>
+            <h3>Modern Indian Marketplace</h3>
+            <p style="font-size:12.5px;color:var(--muted-ink);margin-top:4px;">Refs: Magicbricks · 99acres · Housing.com · NoBroker</p>
+          </div>
+          <div class="concept-card-body">
+            <ul class="concept-meta">
+              <li><strong>Header:</strong> 2-tier Burgundy utility top bar + White vertical nav row (100px height).</li>
+              <li><strong>Hero:</strong> Ivory-tinted search-first utility surface (no hero photo), underlined intent tabs, single inline search bar.</li>
+              <li><strong>SRP Architecture:</strong> Layout A — Left 280px sticky filter sidebar + 2-col dense 2×2 spec cards.</li>
+              <li><strong>PDP Architecture:</strong> Immediate dense 8-attribute spec table + instant callback form.</li>
+            </ul>
+            <div style="margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="score-pill tnum">Score: 84 / 100</span>
+              <a href="./concept-a.html" class="btn btn-sm btn-outline-slate">Open Concept A →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept B -->
+        <article class="concept-card" style="border-color:var(--burgundy);">
+          <div class="concept-card-top" style="background:var(--burgundy-tint);">
+            <span class="concept-tag winner">CONCEPT B · 92 / 100 (STRONGEST BASE)</span>
+            <h3>International Commercial Marketplace</h3>
+            <p style="font-size:12.5px;color:var(--muted-ink);margin-top:4px;">Refs: Property Finder · Bayut · Zillow · Square Yards · Realtor.com</p>
+          </div>
+          <div class="concept-card-body">
+            <ul class="concept-meta">
+              <li><strong>Header:</strong> Crisp 68px single-row White sticky header + mega menu + single City Picker.</li>
+              <li><strong>Hero:</strong> 440px daylight architectural hero + detached floating intent rail + 2-layer progressive search card.</li>
+              <li><strong>SRP Architecture:</strong> Layout B — Compact 60px top filter ribbon + horizontal carousel cards + live split-map.</li>
+              <li><strong>PDP Architecture:</strong> 1+2 Bento gallery + Grouped Commercial Summary + inline EMI/Stamp Duty links.</li>
+            </ul>
+            <div style="margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="score-pill tnum" style="border-color:var(--burgundy);color:var(--burgundy);">Score: 92 / 100</span>
+              <a href="./concept-b.html" class="btn btn-sm btn-primary">Open Concept B →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Concept C -->
+        <article class="concept-card">
+          <div class="concept-card-top">
+            <span class="concept-tag">CONCEPT C · 83 / 100</span>
+            <h3>Signature Property25 Experience</h3>
+            <p style="font-size:12.5px;color:var(--muted-ink);margin-top:4px;">Refs: Airbnb · The Modern House · Motion Primitives · 21st.dev</p>
+          </div>
+          <div class="concept-card-body">
+            <ul class="concept-meta">
+              <li><strong>Header:</strong> Compact 64px Ivory-warm bar with centered segmented navigation capsule.</li>
+              <li><strong>Hero:</strong> 60/40 architectural split hero + framed visual + immediate monochrome Lucide asset-category icon strip.</li>
+              <li><strong>SRP Architecture:</strong> Top filter pill strip + spacious 3:2 image-first 3-col visual grid + slide-over filter sheet.</li>
+              <li><strong>PDP Architecture:</strong> Wide architectural photo mosaic + Ivory editorial overview + collapsible spec accordions.</li>
+            </ul>
+            <div style="margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="score-pill tnum">Score: 83 / 100</span>
+              <a href="./concept-c.html" class="btn btn-sm btn-outline-slate">Open Concept C →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6-Font Typography Exploration Bench -->
+    <section class="hub-section" id="typography-bench">
+      <div class="hub-sec-head">
+        <div>
+          <h2>Typography Exploration Bench (6 Candidate Systems on Indian INR Marketplace Data)</h2>
+          <p>Evaluating heading authority, tabular INR price clarity (<code>₹45 L</code>, <code>₹85 L</code>, <code>₹1.25 Cr</code>, <code>₹2.48 Cr</code>, <code>₹25,000/mo</code>), native rupee glyph rendering, licensing, and local bundling performance.</p>
+        </div>
+      </div>
+      <div class="typo-grid">
+        <div class="typo-card selected">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;color:var(--burgundy);">Manrope + Inter (SELECTED)</strong>
+            <span class="concept-tag winner" style="margin:0;">LOCKED · OFL LOCAL</span>
+          </div>
+          <div class="typo-sample-h" style="font-family:'ManropeLocal',sans-serif;">Find your next property with clarity.</div>
+          <div class="typo-sample-p" style="font-family:'ManropeLocal',sans-serif;">₹45 L · ₹85 L · ₹1.25 Cr · ₹2.48 Cr</div>
+          <div style="font-family:'InterLocal',sans-serif;font-size:13.5px;color:var(--muted-ink);">3 BHK Lake-View Residence, Whitefield · 1,185 sq.ft. Carpet · ₹25,000/mo · Zero external CDN needed.</div>
+          <div class="typo-meta"><strong>Why it wins:</strong> Already bundled locally (<code>Manrope-Variable.ttf</code> 161KB + <code>Inter-Variable.ttf</code> 856KB, OFL). Geometric warmth on headings/prices paired with crisp Inter micro-legibility on dense 12–14px specs &amp; native ₹ glyph.</div>
+        </div>
+
+        <div class="typo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">Inter Only (Single-Family)</strong>
+            <span class="concept-tag" style="margin:0;">RUNNER-UP · LOCAL</span>
+          </div>
+          <div class="typo-sample-h" style="font-family:'InterLocal',sans-serif;">Find your next property with clarity.</div>
+          <div class="typo-sample-p" style="font-family:'InterLocal',sans-serif;">₹45 L · ₹85 L · ₹1.25 Cr · ₹2.48 Cr</div>
+          <div style="font-family:'InterLocal',sans-serif;font-size:13.5px;color:var(--muted-ink);">3 BHK Lake-View Residence, Whitefield · 1,185 sq.ft. Carpet · ₹25,000/mo · Ultra-fast load.</div>
+          <div class="typo-meta"><strong>Assessment:</strong> Highest data legibility, but lacks brand distinction on homepage headlines and hero displays (feels slightly SaaS-utilitarian).</div>
+        </div>
+
+        <div class="typo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">Plus Jakarta Sans + Inter</strong>
+            <span class="concept-tag" style="margin:0;">OFL · EXTERNAL</span>
+          </div>
+          <div class="typo-sample-h" style="font-family:'Plus Jakarta Sans',sans-serif;">Find your next property with clarity.</div>
+          <div class="typo-sample-p" style="font-family:'Plus Jakarta Sans',sans-serif;">₹45 L · ₹85 L · ₹1.25 Cr · ₹2.48 Cr</div>
+          <div style="font-family:'InterLocal',sans-serif;font-size:13.5px;color:var(--muted-ink);">3 BHK Lake-View Residence, Whitefield · 1,185 sq.ft. Carpet · ₹25,000/mo · Modern geometric tone.</div>
+          <div class="typo-meta"><strong>Assessment:</strong> Strong alternative to Manrope with similar geometric elegance, but adds a net-new font bundle with negligible visual gain over locally bundled Manrope.</div>
+        </div>
+
+        <div class="typo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">DM Sans</strong>
+            <span class="concept-tag" style="margin:0;">OFL</span>
+          </div>
+          <div class="typo-sample-h" style="font-family:'DM Sans',sans-serif;">Find your next property with clarity.</div>
+          <div class="typo-sample-p" style="font-family:'DM Sans',sans-serif;">₹45 L · ₹85 L · ₹1.25 Cr · ₹2.48 Cr</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--muted-ink);">3 BHK Lake-View Residence, Whitefield · 1,185 sq.ft. Carpet · ₹25,000/mo</div>
+          <div class="typo-meta"><strong>Assessment:</strong> Clean geometric shapes, slightly softer personality and weaker dense table readability at 12px than Inter.</div>
+        </div>
+
+        <div class="typo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">Geist</strong>
+            <span class="concept-tag" style="margin:0;">OFL</span>
+          </div>
+          <div class="typo-sample-h" style="font-family:'Geist',sans-serif;">Find your next property with clarity.</div>
+          <div class="typo-sample-p" style="font-family:'Geist',sans-serif;">₹45 L · ₹85 L · ₹1.25 Cr · ₹2.48 Cr</div>
+          <div style="font-family:'Geist',sans-serif;font-size:13.5px;color:var(--muted-ink);">3 BHK Lake-View Residence, Whitefield · 1,185 sq.ft. Carpet · ₹25,000/mo</div>
+          <div class="typo-meta"><strong>Assessment:</strong> Distinctively developer/Vercel aesthetic — pushes Property25 toward SaaS dev-tool branding rather than mainstream Indian residential real estate.</div>
+        </div>
+
+        <div class="typo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;">Urbanist</strong>
+            <span class="concept-tag" style="margin:0;">OFL · REJECTED</span>
+          </div>
+          <div class="typo-sample-h" style="font-family:'Urbanist',sans-serif;">Find your next property with clarity.</div>
+          <div class="typo-sample-p" style="font-family:'Urbanist',sans-serif;">₹45 L · ₹85 L · ₹1.25 Cr · ₹2.48 Cr</div>
+          <div style="font-family:'Urbanist',sans-serif;font-size:13.5px;color:var(--muted-ink);">3 BHK Lake-View Residence, Whitefield · 1,185 sq.ft. Carpet · ₹25,000/mo</div>
+          <div class="typo-meta"><strong>Assessment:</strong> Tall narrow letterforms reduce small-size mobile scan speed on dense property cards &amp; filter chips. Rejected for marketplace UI.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

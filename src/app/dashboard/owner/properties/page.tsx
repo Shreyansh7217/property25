@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { SellerPropertiesManager } from "@/components/dashboard/seller-properties-manager";
+import { OwnerPropertiesWorkspace } from "@/components/owner/owner-properties-workspace";
 import { getCurrentActor } from "@/lib/auth/session";
 import { getOwnAccount } from "@/modules/auth/account-service";
 import { isFeatureEnabledServer } from "@/modules/features/service";
@@ -9,7 +9,7 @@ import { listManagedProperties } from "@/modules/properties/posting-service";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My Properties | Owner Dashboard | property25",
+  title: "My Properties | Owner Dashboard | Property25",
   robots: { index: false, follow: false },
 };
 
@@ -34,10 +34,11 @@ export default async function OwnerPropertiesPage() {
   const initialData = await listManagedProperties(actor);
 
   return (
-    <SellerPropertiesManager
-      role="OWNER"
+    <OwnerPropertiesWorkspace
       initialData={initialData}
-      isVerificationPending={!actor.roles.includes("OWNER") && !actor.roles.includes("SUPER_ADMIN")}
+      isVerificationPending={
+        !actor.roles.includes("OWNER") && !actor.roles.includes("SUPER_ADMIN")
+      }
     />
   );
 }

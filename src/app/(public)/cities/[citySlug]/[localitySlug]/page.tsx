@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { serializeSafeJsonLd } from "@/modules/seo/structured-data";
 import { notFound } from "next/navigation";
 import { ArrowRight, Scale } from "lucide-react";
 import { DiscoveryPageHeader } from "@/components/discovery/discovery-primitives";
@@ -132,7 +133,7 @@ export default async function LocalityLandingPage({ params }: PageProps) {
     <div className="min-h-screen bg-section pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(jsonLd) }}
       />
 
       <DiscoveryPageHeader
@@ -159,11 +160,11 @@ export default async function LocalityLandingPage({ params }: PageProps) {
           <>
             <Button asChild variant="outline" size="sm" className="gap-1.5 bg-surface">
               <Link href={compareHref}>
-                <Scale className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <Scale className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                 <span>Compare Locality</span>
               </Link>
             </Button>
-            <Button asChild variant="accent" size="sm" className="gap-1.5">
+            <Button asChild variant="primary" size="sm" className="gap-1.5">
               <Link href={searchLocalityHref}>
                 <span>Explore Properties</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -180,7 +181,7 @@ export default async function LocalityLandingPage({ params }: PageProps) {
         />
       </DiscoveryPageHeader>
 
-      <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1360px] px-4 pt-6 sm:px-6 lg:px-8">
         <LocalityIntelligenceClient data={data} />
       </div>
     </div>

@@ -132,4 +132,61 @@ describe("Property25 public navigation", () => {
       screen.getByRole("heading", { name: "Legal" })
     ).toBeInTheDocument();
   });
+
+  it("renders structured popular market shortcuts, professional entries, and authenticated role menus", () => {
+    const { rerender } = render(
+      <SiteHeader
+        defaultCity="Pune"
+        isAuthenticated={true}
+        accountName="Aarav Sharma"
+        dashboardHref="/dashboard/broker"
+        showSavedProperties={true}
+      />
+    );
+
+    // Authenticated header exposes saved properties & initials avatar with role workspace links
+    expect(screen.getByRole("button", { name: "Saved properties" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    const brokerAccount = within(screen.getByRole("dialog", { name: "Account" }));
+    expect(brokerAccount.getByText("Aarav Sharma")).toBeInTheDocument();
+    expect(brokerAccount.getByText("Verified Broker")).toBeInTheDocument();
+    expect(brokerAccount.getByRole("link", { name: "Broker dashboard" })).toHaveAttribute("href", "/dashboard/broker");
+    expect(brokerAccount.getByRole("link", { name: "Leads" })).toHaveAttribute("href", "/dashboard/broker/leads");
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    expect(screen.queryByRole("dialog", { name: "Account" })).not.toBeInTheDocument();
+
+    // Buy mega menu preserves explicit popular market links while scoping type links to active city
+    fireEvent.click(screen.getByRole("button", { name: "Buy menu" }));
+    const buyMenu = within(screen.getByRole("region", { name: "Buy options" }));
+    expect(buyMenu.getByRole("link", { name: "Homes in Bengaluru" })).toHaveAttribute("href", "/search?intent=buy&city=Bengaluru");
+    expect(buyMenu.getByRole("link", { name: "Apartments & Flats" })).toHaveAttribute("href", "/search?intent=buy&propertyType=APARTMENT&city=Pune");
+    expect(buyMenu.getByText("Pune")).toBeInTheDocument();
+
+    // Explore mega menu provides professional and tool destinations
+    fireEvent.click(screen.getByRole("button", { name: "Explore" }));
+    const exploreMenu = within(screen.getByRole("region", { name: "Explore options" }));
+    expect(exploreMenu.getByRole("link", { name: "Broker Onboarding" })).toHaveAttribute("href", "/broker/onboarding");
+    expect(exploreMenu.getByRole("link", { name: "Listing Plans & Pricing" })).toHaveAttribute("href", "/pricing");
+
+    // Owner role workspace links
+    rerender(
+      <SiteHeader
+        isAuthenticated={true}
+        accountName="Meera Nair"
+        dashboardHref="/dashboard/owner"
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    const ownerAccount = within(screen.getByRole("dialog", { name: "Account" }));
+    expect(ownerAccount.getByText("Property Owner")).toBeInTheDocument();
+    expect(ownerAccount.getByRole("link", { name: "Owner dashboard" })).toHaveAttribute("href", "/dashboard/owner");
+    expect(ownerAccount.getByRole("link", { name: "Listing enquiries" })).toHaveAttribute("href", "/dashboard/owner/enquiries");
+
+    // Active section routing covers newly mapped discovery routes
+    const nav = getMarketplaceNavigation();
+    expect(activeMarketplaceSection(nav, "/societies", new URLSearchParams())).toBe("new-projects");
+    expect(activeMarketplaceSection(nav, "/market-intelligence/trends", new URLSearchParams())).toBe("explore");
+    expect(activeMarketplaceSection(nav, "/home-loans", new URLSearchParams())).toBe("explore");
+    expect(activeMarketplaceSection(nav, "/pricing", new URLSearchParams())).toBe("explore");
+  });
 });

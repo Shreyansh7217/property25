@@ -1,321 +1,1232 @@
 "use client";
+
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import { Eye, MessageSquare, Plus, Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowDownWideNarrow,
+  Building2,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Edit3,
+  Eye,
+  FileText,
+  Filter,
+  Heart,
+  LayoutGrid,
+  Loader2,
+  MapPin,
+  MessageSquareText,
+  Plus,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Table2,
+  Tag,
+  X,
+} from "lucide-react";
+import {
+  BrokerStatusBadge,
+  BusinessMetricCard,
+  DashboardPageHeader,
+} from "@/components/broker/broker-dashboard-primitives";
+import {
+  ManagedPropertyGridCard,
+  PropertyExpiryBadge,
+  PropertyIdentityCell,
+  PropertyInventorySkeleton,
+  PropertyRowActionMenu,
+  PropertyStatusConfirmDialog,
+  formatPaymentEntitlementLabel,
+  formatPropertyDateIst,
+  formatPropertyListingStatusLabel,
+  formatPropertyPriceSummary,
+  type BrokerInventoryPayload,
+  type BrokerInventoryProperty,
+  type BrokerPropertyStatusCommand,
+} from "@/components/broker/broker-property-primitives";
+import { listingRequest } from "@/components/broker/listing-checkout";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { listingRequest } from "./listing-checkout";
-import { formatIndianPrice } from "@/lib/utils/format";
-import type { ManagedPropertyRowDto } from "@/modules/properties/posting-service";
-export type Inventory = {
-  items: (ManagedPropertyRowDto & {
-    paymentStatus: string | null;
-    paymentOrderId: string | null;
-    createdAt: string | null;
-  })[];
-  totalCount: number;
-  page: number;
-  totalPages: number;
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils/cn";
+
+export type Inventory = BrokerInventoryPayload;
+
+const COLUMN_PREFS_KEY = "p25.broker.propertyColumns";
+const VIEW_PREFS_KEY = "p25.broker.propertyView";
+
+const PRIMARY_STATUS_TABS = [
+  { value: "ALL", label: "All Properties", countKeys: [] as string[] },
+  { value: "PUBLISHED", label: "Published", countKeys: ["ACTIVE"] },
+  { value: "PENDING_APPROVAL", label: "Pending Review", countKeys: ["PENDING_MODERATION"] },
+  { value: "DRAFT", label: "Draft", countKeys: ["DRAFT"] },
+  { value: "REJECTED", label: "Rejected", countKeys: ["REJECTED", "CHANGES_REQUESTED"] },
+  { value: "PAUSED", label: "Paused", countKeys: ["PAUSED"] },
+  { value: "EXPIRED", label: "Expired", countKeys: ["EXPIRED"] },
+] as const;
+
+const ALL_STATUS_OPTIONS = [
+  { value: "ALL", label: "All Listing Statuses" },
+  { value: "PUBLISHED", label: "Published (Live)" },
+  { value: "PENDING_APPROVAL", label: "Pending Review" },
+  { value: "DRAFT", label: "Draft" },
+  { value: "PENDING_PAYMENT", label: "Pending Payment" },
+  { value: "PAYMENT_FAILED", label: "Payment Failed" },
+  { value: "PAYMENT_COMPLETED", label: "Payment Completed" },
+  { value: "CHANGES_REQUESTED", label: "Changes Requested" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "PAUSED", label: "Paused" },
+  { value: "EXPIRED", label: "Expired" },
+  { value: "SOLD", label: "Sold" },
+  { value: "RENTED", label: "Rented" },
+  { value: "ARCHIVED", label: "Archived" },
+] as const;
+
+const SORT_OPTIONS = [
+  { value: "updated_desc", label: "Recently Updated" },
+  { value: "created_desc", label: "Newest Created" },
+  { value: "price_asc", label: "Price: Low to High" },
+  { value: "price_desc", label: "Price: High to Low" },
+  { value: "views_desc", label: "Most Viewed" },
+] as const;
+
+type SortValue = (typeof SORT_OPTIONS)[number]["value"];
+
+interface OptionalPropertyColumns {
+  location: boolean;
+  performance: boolean;
+  updated: boolean;
+}
+
+const DEFAULT_COLUMNS: OptionalPropertyColumns = {
+  location: true,
+  performance: true,
+  updated: true,
 };
-const filters = [
-  "ALL",
-  "DRAFT",
-  "PENDING_PAYMENT",
-  "PAYMENT_FAILED",
-  "PAYMENT_COMPLETED",
-  "PENDING_APPROVAL",
-  "APPROVED",
-  "PUBLISHED",
-  "REJECTED",
-  "PAUSED",
-  "EXPIRED",
-  "SOLD",
-  "RENTED",
-  "ARCHIVED",
-];
-export function BrokerListingsWorkspace({ initial }: { initial: Inventory }) {
+
+export interface BrokerListingsWorkspaceProps {
+  initial: Inventory;
+  heading?: string;
+  description?: string;
+  defaultStatus?: string;
+  /** Optional custom view mode initial value for tests / dev showroom */
+  initialViewMode?: "table" | "grid";
+  /** Optional loader override for isolated tests & dev showroom */
+  onFetchInventory?: (params: URLSearchParams) => Promise<Inventory>;
+  /** Optional status command override for isolated tests & dev showroom */
+  onExecuteStatusCommand?: (
+    property: BrokerInventoryProperty,
+    command: BrokerPropertyStatusCommand
+  ) => Promise<void>;
+}
+
+export function BrokerListingsWorkspace({
+  initial,
+  heading = "My Properties",
+  description = "Manage your property inventory, approval tracking, listing visibility, and buyer enquiries.",
+  defaultStatus,
+  initialViewMode,
+  onFetchInventory,
+  onExecuteStatusCommand,
+}: BrokerListingsWorkspaceProps) {
+  const router = useRouter();
   const params = useSearchParams();
-  const initialStatus = params.get("status") ?? "ALL";
-  const [data, setData] = React.useState(initial);
+  const initialStatus = defaultStatus ?? params?.get("status") ?? "ALL";
+
+  const [data, setData] = React.useState<Inventory>(initial);
   const [status, setStatus] = React.useState(initialStatus);
   const [q, setQ] = React.useState("");
+  const [sort, setSort] = React.useState<SortValue>("updated_desc");
+  const [viewMode, setViewMode] = React.useState<"table" | "grid">(initialViewMode ?? "table");
+  const [visibleColumns, setVisibleColumns] =
+    React.useState<OptionalPropertyColumns>(DEFAULT_COLUMNS);
+
+  // Mobile viewport detection (zero-duplicate desktop table + mobile card rendering)
+  const [isMobileViewport, setIsMobileViewport] = React.useState(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = React.useState(false);
+  const [draftStatus, setDraftStatus] = React.useState(initialStatus);
+  const [draftSort, setDraftSort] = React.useState<SortValue>("updated_desc");
+
+  // Status confirmation dialog & feedback state
+  const [pendingAction, setPendingAction] = React.useState<{
+    property: BrokerInventoryProperty;
+    command: BrokerPropertyStatusCommand;
+  } | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState("");
-  async function load(filter = status, page = 1) {
-    setBusy(true);
-    setError("");
+  const [actionBusy, setActionBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [feedback, setFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const reqSeqRef = React.useRef(0);
+  const abortRef = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    if (!mq || typeof mq.matches !== "boolean") return;
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", sync);
+      return () => mq.removeEventListener("change", sync);
+    }
+    return undefined;
+  }, []);
+
+  // Hydrate non-sensitive column/view preferences
+  React.useEffect(() => {
     try {
-      setData(
+      const rawCols = window.localStorage.getItem(COLUMN_PREFS_KEY);
+      if (rawCols) {
+        const parsed = JSON.parse(rawCols) as Partial<OptionalPropertyColumns>;
+        setVisibleColumns((prev) => ({
+          location: typeof parsed.location === "boolean" ? parsed.location : prev.location,
+          performance:
+            typeof parsed.performance === "boolean" ? parsed.performance : prev.performance,
+          updated: typeof parsed.updated === "boolean" ? parsed.updated : prev.updated,
+        }));
+      }
+      if (!initialViewMode) {
+        const rawView = window.localStorage.getItem(VIEW_PREFS_KEY);
+        if (rawView === "grid" || rawView === "table") setViewMode(rawView);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [initialViewMode]);
+
+  const toggleColumn = (key: keyof OptionalPropertyColumns) => {
+    setVisibleColumns((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        window.localStorage.setItem(COLUMN_PREFS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
+
+  const switchViewMode = (mode: "table" | "grid") => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_PREFS_KEY, mode);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const loadInventory = React.useCallback(
+    async (overrides?: { status?: string; q?: string; sort?: SortValue; page?: number }) => {
+      const nextStatus = overrides?.status ?? status;
+      const nextQ = overrides?.q ?? q;
+      const nextSort = overrides?.sort ?? sort;
+      const nextPage = overrides?.page ?? 1;
+
+      const seq = ++reqSeqRef.current;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      setBusy(true);
+      setError(null);
+
+      try {
+        const query = new URLSearchParams({
+          status: nextStatus,
+          page: String(nextPage),
+          sort: nextSort,
+        });
+        if (nextQ.trim()) query.set("q", nextQ.trim());
+
+        let payload: Inventory;
+        if (onFetchInventory) {
+          payload = await onFetchInventory(query);
+        } else {
+          const res = await fetch(`/api/broker/properties?${query.toString()}`, {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(
+              res.status === 401
+                ? "Your session expired. Sign in again to view your properties."
+                : errJson?.message ?? errJson?.error ?? "Unable to load property inventory."
+            );
+          }
+          payload = (await res.json()) as Inventory;
+        }
+
+        if (seq !== reqSeqRef.current) return;
+        setData(payload);
+        setStatus(nextStatus);
+        setSort(nextSort);
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError" || seq !== reqSeqRef.current) return;
+        setError(err instanceof Error ? err.message : "Network error loading properties.");
+      } finally {
+        if (seq === reqSeqRef.current) setBusy(false);
+      }
+    },
+    [status, q, sort, onFetchInventory]
+  );
+
+  // Debounced server search (skip initial mount)
+  const searchMountedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!searchMountedRef.current) {
+      searchMountedRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void loadInventory({ q, page: 1 });
+    }, 300);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
+  const executeConfirmedStatus = async () => {
+    if (!pendingAction) return;
+    const { property, command } = pendingAction;
+    setActionBusy(true);
+    setFeedback(null);
+    try {
+      if (onExecuteStatusCommand) {
+        await onExecuteStatusCommand(property, command);
+      } else {
         await listingRequest(
-          `/api/broker/properties?status=${filter}&q=${encodeURIComponent(q)}&page=${page}`,
-          undefined,
-          "GET",
-        ),
-      );
-      setStatus(filter);
-    } catch (e) {
-      setError((e as Error).message);
+          `/api/account/properties/${property.id}/status`,
+          { action: command, expectedVersion: property.version },
+          "PATCH"
+        );
+      }
+      setPendingAction(null);
+      await loadInventory({ page: data.page });
+      setFeedback({
+        type: "success",
+        text: `Updated "${property.title}" (${command.replaceAll("_", " ").toLowerCase()}).`,
+      });
+      router.refresh();
+    } catch (err) {
+      setPendingAction(null);
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : "Property status update failed.",
+      });
     } finally {
-      setBusy(false);
+      setActionBusy(false);
     }
+  };
+
+  // Real server-side statusCounts aggregates (never fabricated from paginated slices)
+  const statusCounts = data.statusCounts;
+  const totalScopedProperties = statusCounts
+    ? Object.values(statusCounts).reduce((sum, n) => sum + Number(n || 0), 0)
+    : data.totalCount;
+  const publishedTotal = Number(statusCounts?.ACTIVE ?? 0);
+  const pendingReviewTotal = Number(statusCounts?.PENDING_MODERATION ?? 0);
+  const draftsAndActionTotal =
+    Number(statusCounts?.DRAFT ?? 0) +
+    Number(statusCounts?.REJECTED ?? 0) +
+    Number(statusCounts?.CHANGES_REQUESTED ?? 0);
+
+  const getTabCount = (tab: (typeof PRIMARY_STATUS_TABS)[number]): number | null => {
+    if (!statusCounts) return null;
+    if (tab.value === "ALL") return totalScopedProperties;
+    return tab.countKeys.reduce((sum, key) => sum + Number(statusCounts[key] ?? 0), 0);
+  };
+
+  const resetAllFilters = () => {
+    setQ("");
+    setStatus("ALL");
+    setSort("updated_desc");
+    void loadInventory({ status: "ALL", q: "", sort: "updated_desc", page: 1 });
+  };
+
+  // Active Filter Chips
+  const activeChips: Array<{ id: string; label: string; onRemove: () => void }> = [];
+  if (q.trim()) {
+    activeChips.push({
+      id: "q",
+      label: `Search: "${q.trim()}"`,
+      onRemove: () => {
+        setQ("");
+        void loadInventory({ q: "", page: 1 });
+      },
+    });
   }
-  async function action(property: ManagedPropertyRowDto, command: string) {
-    setBusy(true);
-    setError("");
-    try {
-      await listingRequest(
-        `/api/account/properties/${property.id}/status`,
-        { action: command, expectedVersion: property.version },
-        "PATCH",
-      );
-      await load(status, data.page);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+  if (status !== "ALL") {
+    const statusLabel =
+      ALL_STATUS_OPTIONS.find((opt) => opt.value === status)?.label ??
+      formatPropertyListingStatusLabel(status);
+    activeChips.push({
+      id: "status",
+      label: `Status: ${statusLabel}`,
+      onRemove: () => {
+        setStatus("ALL");
+        void loadInventory({ status: "ALL", page: 1 });
+      },
+    });
   }
+  if (sort !== "updated_desc") {
+    const sortLabel = SORT_OPTIONS.find((opt) => opt.value === sort)?.label ?? sort;
+    activeChips.push({
+      id: "sort",
+      label: `Sort: ${sortLabel}`,
+      onRemove: () => {
+        setSort("updated_desc");
+        void loadInventory({ sort: "updated_desc", page: 1 });
+      },
+    });
+  }
+
+  const hasActiveFilters = activeChips.length > 0;
+  const pageSize = data.pageSize ?? 20;
+  const rangeStart = data.totalCount === 0 ? 0 : (data.page - 1) * pageSize + 1;
+  const rangeEnd = Math.min(data.totalCount, data.page * pageSize);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-[#6B1D2F]">
-            Workspace
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-bold">
-            My Properties
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your portfolio, from first draft to published listing.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button asChild variant="outline">
-            <Link href="/dashboard/broker/listing-checkout">
-              Listing checkout
-            </Link>
-          </Button>
-          <Button asChild className="bg-[#6B1D2F] text-white">
-            <Link href="/dashboard/broker/properties/new">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Property
-            </Link>
-          </Button>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {filters.map((value) => (
-          <button
-            key={value}
-            disabled={busy}
-            onClick={() => load(value)}
-            className={`rounded-full border px-3 py-2 text-xs ${status === value ? "border-[#6B1D2F] bg-[#6B1D2F] text-white" : "bg-white"}`}
-          >
-            {value
-              .replaceAll("_", " ")
-              .toLowerCase()
-              .replace(/^./, (v) => v.toUpperCase())}
-          </button>
-        ))}
-      </div>
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void load();
-        }}
-      >
-        <Input
-          placeholder="Search your properties"
-          aria-label="Search properties"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <Button variant="outline" disabled={busy} type="submit">
-          <Search className="h-4 w-4" />
-        </Button>
-      </form>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 p-4 text-sm text-red-800"
+    <div className="space-y-4" data-testid="broker-listings-workspace">
+      {/* 1. Compact Architectural Property Workspace Header */}
+      <DashboardPageHeader
+        eyebrow="Broker Portfolio · Property Inventory"
+        title={heading}
+        badges={
+          <Badge variant="outline" className="bg-warm/70 text-[11px] font-semibold tabular-nums">
+            {data.totalCount.toLocaleString("en-IN")} propert
+            {data.totalCount === 1 ? "y" : "ies"} in view
+          </Badge>
+        }
+        description={<p>{description}</p>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="compact" className="h-10 gap-1.5 px-3 text-xs">
+              <Link href="/dashboard/broker/listing-checkout">
+                <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>₹25 Listing Checkout</span>
+              </Link>
+            </Button>
+            <Button asChild size="compact" className="h-10 gap-1.5 px-3.5 text-xs">
+              <Link href="/dashboard/broker/properties/new">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Add Property</span>
+              </Link>
+            </Button>
+          </div>
+        }
+      />
+
+      {/* 2. Compact Real-Server Inventory Summary Strip */}
+      {statusCounts ? (
+        <section aria-label="Property inventory summary">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => void loadInventory({ status: "ALL", page: 1 })}
+              className="text-left focus-visible:rounded-2xl"
+            >
+              <BusinessMetricCard
+                label="Total Inventory"
+                value={totalScopedProperties}
+                supportingText="Authorized broker scope"
+                icon={<Building2 className="h-4 w-4" />}
+                tone="slate"
+                className={cn(status === "ALL" && "border-primary/40")}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void loadInventory({ status: "PUBLISHED", page: 1 })}
+              className="text-left focus-visible:rounded-2xl"
+            >
+              <BusinessMetricCard
+                label="Published Live"
+                value={publishedTotal}
+                supportingText="Visible to marketplace buyers"
+                icon={<CheckCircle2 className="h-4 w-4" />}
+                tone="success"
+                className={cn(status === "PUBLISHED" && "border-success/50")}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void loadInventory({ status: "PENDING_APPROVAL", page: 1 })}
+              className="text-left focus-visible:rounded-2xl"
+            >
+              <BusinessMetricCard
+                label="Pending Review"
+                value={pendingReviewTotal}
+                supportingText="In moderation queue"
+                icon={<Clock className="h-4 w-4" />}
+                tone={pendingReviewTotal > 0 ? "warning" : "slate"}
+                className={cn(status === "PENDING_APPROVAL" && "border-warning/50")}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void loadInventory({ status: "DRAFT", page: 1 })}
+              className="text-left focus-visible:rounded-2xl"
+            >
+              <BusinessMetricCard
+                label="Drafts & Revisions"
+                value={draftsAndActionTotal}
+                supportingText={`${statusCounts.DRAFT ?? 0} drafts · ${(statusCounts.REJECTED ?? 0) + (statusCounts.CHANGES_REQUESTED ?? 0)} need edits`}
+                icon={<FileText className="h-4 w-4" />}
+                tone="primary"
+                className={cn(
+                  (status === "DRAFT" || status === "REJECTED") && "border-primary/50"
+                )}
+              />
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Feedback Banner */}
+      {feedback ? (
+        <div
+          role={feedback.type === "error" ? "alert" : "status"}
+          className={cn(
+            "flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium",
+            feedback.type === "error"
+              ? "border-destructive/30 bg-destructive/10 text-destructive"
+              : "border-success/30 bg-success/10 text-success"
+          )}
         >
-          {error}
-        </p>
-      )}
-      <div className="grid gap-5 md:grid-cols-2">
-        {data.items.map((property) => (
-          <article
-            key={property.id}
-            className="overflow-hidden rounded-2xl border bg-white"
+          <span>{feedback.text}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Dismiss notification"
+            className="rounded p-1 hover:bg-black/5"
           >
-            <div className="relative h-44 bg-[#F3EADA]">
-              {property.coverImageUrl && (
-                <Image
-                  width={640}
-                  height={300}
-                  src={property.coverImageUrl}
-                  alt={property.title}
-                  className="h-full w-full object-cover"
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
+      {/* 3. Shopify-Style Primary Status Tabs */}
+      <div className="overflow-x-auto rounded-2xl border border-border bg-surface px-3 pt-1 shadow-subtle">
+        <div
+          role="tablist"
+          aria-label="Filter inventory by listing status"
+          className="flex min-w-max items-center gap-1"
+        >
+          {PRIMARY_STATUS_TABS.map((tab) => {
+            const isSelected = status === tab.value;
+            const count = getTabCount(tab);
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                disabled={busy}
+                onClick={() => void loadInventory({ status: tab.value, page: 1 })}
+                className={cn(
+                  "relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-xs font-semibold transition-colors",
+                  isSelected
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span>{tab.label}</span>
+                {count !== null ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                      isSelected
+                        ? "bg-primary-subtle text-primary"
+                        : "bg-surface-muted text-muted-foreground"
+                    )}
+                  >
+                    {count}
+                  </span>
+                ) : null}
+                {isSelected ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-2 bottom-0 h-[2px] rounded-t-full bg-primary"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. Two-Tier Operational Search, Filter, Sort & View Toolbar */}
+      <section
+        aria-label="Property search and filters"
+        className="space-y-3 rounded-2xl border border-border bg-surface p-3.5 shadow-subtle sm:p-4"
+      >
+        <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
+          {/* Left: Debounced Server Search + Mobile Filter Trigger */}
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="relative min-w-0 flex-1 xl:max-w-[360px]">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-blue-700"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                role="searchbox"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    void loadInventory({ q: e.currentTarget.value, page: 1 });
+                  }
+                }}
+                placeholder="Search property title or reference code…"
+                aria-label="Search properties"
+                className="h-9 w-full rounded-lg border border-border bg-warm/40 pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-surface focus:outline-none"
+              />
+              {q ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQ("");
+                    void loadInventory({ q: "", page: 1 });
+                  }}
+                  aria-label="Clear property search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+
+            <Button
+              type="button"
+              size="compact"
+              variant="outline"
+              onClick={() => {
+                setDraftStatus(status);
+                setDraftSort(sort);
+                setMobileFilterOpen(true);
+              }}
+              className="h-9 shrink-0 gap-1.5 text-xs md:hidden"
+            >
+              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Filter &amp; Sort</span>
+            </Button>
+          </div>
+
+          {/* Right: Status Dropdown + Server Sort + Columns Menu + Table/Grid Switcher */}
+          <div className="hidden flex-wrap items-center gap-2 md:flex">
+            <select
+              aria-label="Filter by lifecycle or payment status"
+              value={status}
+              disabled={busy}
+              onChange={(e) => void loadInventory({ status: e.target.value, page: 1 })}
+              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+            >
+              {ALL_STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="inline-flex items-center gap-1.5">
+              {busy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
+              ) : (
+                <ArrowDownWideNarrow
+                  className="h-3.5 w-3.5 text-slate-blue-700"
+                  aria-hidden="true"
                 />
               )}
-              <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium">
-                {property.status === "ACTIVE"
-                  ? "Published"
-                  : property.status === "PENDING_MODERATION"
-                    ? "Pending approval"
-                    : (property.paymentStatus?.replaceAll("_", " ") ??
-                      property.status.replaceAll("_", " "))}
+              <select
+                aria-label="Sort properties"
+                value={sort}
+                disabled={busy}
+                onChange={(e) =>
+                  void loadInventory({ sort: e.target.value as SortValue, page: 1 })
+                }
+                className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {viewMode === "table" ? (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    size="compact"
+                    variant="outline"
+                    className="h-9 gap-1.5 px-2.5 text-xs"
+                  >
+                    <SlidersHorizontal
+                      className="h-3.5 w-3.5 text-slate-blue-700"
+                      aria-hidden="true"
+                    />
+                    <span>Columns</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="end"
+                  className="property25-theme property25-broker-shell w-52 p-3 text-xs"
+                >
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                    Optional Columns
+                  </p>
+                  <div className="space-y-1.5">
+                    {(
+                      [
+                        { key: "location", label: "Location" },
+                        { key: "performance", label: "Views & Enquiries" },
+                        { key: "updated", label: "Updated Date" },
+                      ] as const
+                    ).map((col) => (
+                      <label
+                        key={col.key}
+                        className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-warm"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={visibleColumns[col.key]}
+                          onChange={() => toggleColumn(col.key)}
+                          className="h-3.5 w-3.5 rounded border-border accent-primary"
+                        />
+                        <span className="font-medium text-foreground">{col.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+            ) : null}
+
+            {/* Table vs Grid Switcher */}
+            <div className="inline-flex shrink-0 rounded-lg border border-border bg-warm/60 p-0.5">
+              <button
+                type="button"
+                aria-pressed={viewMode === "table"}
+                onClick={() => switchViewMode("table")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
+                  viewMode === "table"
+                    ? "bg-surface text-primary shadow-subtle"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Table</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === "grid"}
+                onClick={() => switchViewMode("grid")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
+                  viewMode === "grid"
+                    ? "bg-surface text-primary shadow-subtle"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Grid</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Active Filter Chips */}
+        {hasActiveFilters ? (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2.5">
+            <span className="text-[11px] font-semibold text-muted-foreground">Active:</span>
+            {activeChips.map((chip) => (
+              <span
+                key={chip.id}
+                className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-primary"
+              >
+                <span>{chip.label}</span>
+                <button
+                  type="button"
+                  onClick={chip.onRemove}
+                  aria-label={`Remove filter ${chip.label}`}
+                  className="rounded-full p-0.5 hover:bg-primary/15"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
               </span>
-            </div>
-            <div className="space-y-4 p-5">
-              <div>
-                <p className="text-xs text-[#6B1D2F]">
-                  {property.categoryName} · {property.propertyTypeName} ·{" "}
-                  {property.purposeCode}
-                </p>
-                <h2 className="mt-2 text-lg font-semibold">{property.title}</h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {property.locality}, {property.city}
-                </p>
-                <p className="mt-3 text-xl font-bold">
-                  {formatIndianPrice(property.price).compactFormatted}
-                </p>
-              </div>
-              <div className="flex gap-5 border-y py-3 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <Eye className="h-3.5 w-3.5" />
-                  {property.viewsTotal} views
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  {property.enquiryCount} enquiries
-                </span>
-              </div>
-              <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span>
-                  Created{" "}
-                  {property.createdAt
-                    ? new Date(property.createdAt).toLocaleDateString("en-IN")
-                    : "—"}
-                </span>
-                <span>
-                  Updated{" "}
-                  {new Date(property.updatedAt).toLocaleDateString("en-IN")}
-                </span>
-              </div>
-              {property.expiresAt && <p className="text-xs">Visibility ends {new Date(property.expiresAt).toLocaleString("en-IN")} · <Link className="underline" href={`/dashboard/broker/listing-checkout?renew=${property.id}`}>Renew for ₹49</Link></p>}
-              {property.moderationReason && (
-                <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-                  {property.moderationReason}
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button asChild variant="outline" size="sm">
-                  <Link href={`/dashboard/broker/properties/${property.id}`}>
-                    View
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    href={`/dashboard/broker/properties/${property.id}/edit`}
-                  >
-                    Edit
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    href={`/dashboard/broker/properties/${property.id}/preview`}
-                  >
-                    Preview
-                  </Link>
-                </Button>
-                {property.paymentOrderId && (
-                  <Button asChild variant="outline" size="sm">
-                    <Link
-                      href={`/dashboard/broker/payments/${property.paymentOrderId}`}
-                    >
-                      Payment
-                    </Link>
-                  </Button>
-                )}
-                {["REJECTED", "CHANGES_REQUESTED"].includes(
-                  property.status,
-                ) && (
-                  <Button
-                    disabled={busy}
-                    size="sm"
-                    onClick={() => action(property, "RESUBMIT")}
-                  >
-                    Resubmit
-                  </Button>
-                )}
-                {property.status === "ACTIVE" && (
-                  <Button
-                    disabled={busy}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => action(property, "PAUSE")}
-                  >
-                    Pause
-                  </Button>
-                )}
-                {property.status === "PAUSED" && (
-                  <Button
-                    disabled={busy}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => action(property, "RESUME")}
-                  >
-                    Resume
-                  </Button>
-                )}
-                {property.status !== "ARCHIVED" && (
-                  <Button
-                    disabled={busy}
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => action(property, "ARCHIVE")}
-                  >
-                    Archive
-                  </Button>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      {!data.items.length && (
-        <div className="rounded-2xl border border-dashed bg-white p-12 text-center">
-          <h2 className="font-semibold">No properties in this view</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Save your first draft or choose another filter.
+            ))}
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="ml-1 text-[11px] font-semibold text-slate-blue-700 underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Clear all
+            </button>
+          </div>
+        ) : null}
+      </section>
+
+      {/* 5. Recoverable Error Banner */}
+      {error ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+        >
+          <span className="inline-flex items-center gap-2 font-medium">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </span>
+          <Button
+            type="button"
+            size="compact"
+            variant="outline"
+            onClick={() => void loadInventory({ page: data.page })}
+            className="h-8 gap-1.5 border-destructive/30 bg-surface text-destructive hover:bg-destructive/5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Retry
+          </Button>
+        </div>
+      ) : null}
+
+      {/* 6. Inventory Results: Skeleton / Empty / Table / Grid / Mobile Cards */}
+      {busy && data.items.length === 0 ? (
+        <PropertyInventorySkeleton rows={6} />
+      ) : data.items.length === 0 ? (
+        <section className="rounded-2xl border border-border bg-surface px-6 py-12 text-center shadow-subtle">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-warm text-slate-blue-700">
+            <Building2 className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h2 className="mt-4 font-display text-lg font-bold text-foreground">
+            {hasActiveFilters ? "No properties match your active filters" : "No properties in your inventory yet"}
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            {hasActiveFilters
+              ? "Adjust or reset your status filter, search query, or sort selection to view other brokerage listings."
+              : "Create your first residential, commercial, or land draft and publish in packs of 5+ listings at ₹25/listing for 30 days."}
           </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            {hasActiveFilters ? (
+              <Button type="button" size="default" onClick={resetAllFilters}>
+                Clear All Filters
+              </Button>
+            ) : (
+              <>
+                <Button asChild size="default" className="gap-1.5">
+                  <Link href="/dashboard/broker/properties/new">
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Add New Property</span>
+                  </Link>
+                </Button>
+                <Button asChild size="default" variant="outline" className="gap-1.5">
+                  <Link href="/dashboard/broker/listing-checkout">
+                    <Tag className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>₹25 Listing Checkout</span>
+                  </Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </section>
+      ) : !isMobileViewport && viewMode === "table" ? (
+        /* Enterprise Desktop Property Inventory Table */
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="h-11 border-b border-border bg-warm/50 text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  <th className="px-4 py-2.5">Property</th>
+                  {visibleColumns.location ? <th className="px-3 py-2.5">Location</th> : null}
+                  <th className="px-3 py-2.5">Price</th>
+                  <th className="px-3 py-2.5">Status &amp; Entitlement</th>
+                  {visibleColumns.performance ? (
+                    <th className="px-3 py-2.5">Performance</th>
+                  ) : null}
+                  {visibleColumns.updated ? (
+                    <th className="hidden px-3 py-2.5 xl:table-cell">Updated (IST)</th>
+                  ) : null}
+                  <th className="sticky right-0 border-l border-border/60 bg-warm px-3 py-2.5 text-right">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.items.map((property) => {
+                  const price = formatPropertyPriceSummary(
+                    property.price,
+                    property.priceFrequency,
+                    property.purposeCode
+                  );
+                  const paymentBadge = formatPaymentEntitlementLabel(property.paymentStatus);
+
+                  return (
+                    <tr
+                      key={property.id}
+                      onClick={() => router.push(`/dashboard/broker/properties/${property.id}`)}
+                      className="group cursor-pointer transition-colors duration-150 hover:bg-warm/45"
+                    >
+                      <td className="max-w-[300px] px-4 py-3 align-top">
+                        <PropertyIdentityCell property={property} />
+                        {property.moderationReason ? (
+                          <p className="mt-1.5 inline-flex items-start gap-1 rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-[10px] text-foreground">
+                            <AlertTriangle
+                              className="mt-0.5 h-3 w-3 shrink-0 text-warning"
+                              aria-hidden="true"
+                            />
+                            <span className="line-clamp-1">{property.moderationReason}</span>
+                          </p>
+                        ) : null}
+                      </td>
+
+                      {visibleColumns.location ? (
+                        <td className="max-w-[165px] px-3 py-3 align-top">
+                          <p className="truncate font-medium text-foreground">
+                            {property.locality}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                            <MapPin className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
+                            <span>{property.city}</span>
+                          </p>
+                        </td>
+                      ) : null}
+
+                      <td className="whitespace-nowrap px-3 py-3 align-top">
+                        <p
+                          aria-label={price.accessibleFull}
+                          className="font-display text-[14px] font-bold tabular-nums text-foreground"
+                        >
+                          {price.primary}
+                        </p>
+                        <p className="mt-0.5 text-[10px] font-medium text-muted-foreground">
+                          {property.purposeCode}
+                        </p>
+                      </td>
+
+                      <td className="min-w-[172px] px-3 py-3 align-top">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <BrokerStatusBadge
+                            status={property.status}
+                            customLabel={formatPropertyListingStatusLabel(property.status)}
+                          />
+                          {paymentBadge ? (
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                "whitespace-nowrap text-[10px] font-semibold",
+                                paymentBadge.tone === "success" &&
+                                  "border-success/30 bg-success/5 text-success",
+                                paymentBadge.tone === "warning" &&
+                                  "border-warning/35 bg-warning/10 text-warning",
+                                paymentBadge.tone === "destructive" &&
+                                  "border-destructive/30 bg-destructive/10 text-destructive"
+                              )}
+                            >
+                              {paymentBadge.label}
+                            </Badge>
+                          ) : null}
+                        </div>
+                        {property.expiresAt ? (
+                          <div className="mt-1.5">
+                            <PropertyExpiryBadge
+                              propertyId={property.id}
+                              expiresAt={property.expiresAt}
+                            />
+                          </div>
+                        ) : null}
+                      </td>
+
+                      {visibleColumns.performance ? (
+                        <td className="whitespace-nowrap px-3 py-3 align-top">
+                          <div className="space-y-1 text-[11px]">
+                            <p className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-foreground">
+                              <Eye className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
+                              <span>{property.viewsTotal.toLocaleString("en-IN")} views</span>
+                              <span className="font-normal text-muted-foreground">
+                                ({property.uniqueViewsTotal} uniq)
+                              </span>
+                            </p>
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                              <Link
+                                href={`/dashboard/broker/leads`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                              >
+                                <MessageSquareText className="h-3 w-3" aria-hidden="true" />
+                                <span>{property.enquiryCount} enq</span>
+                              </Link>
+                              <span className="inline-flex items-center gap-1 tabular-nums">
+                                <Heart className="h-3 w-3" aria-hidden="true" />
+                                <span>{property.favoriteCount}</span>
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                      ) : null}
+
+                      {visibleColumns.updated ? (
+                        <td className="hidden whitespace-nowrap px-3 py-3 align-top text-[11px] tabular-nums text-muted-foreground xl:table-cell">
+                          <p suppressHydrationWarning>{formatPropertyDateIst(property.updatedAt)}</p>
+                          {property.createdAt ? (
+                            <p suppressHydrationWarning className="mt-0.5 text-[10px]">
+                              Added {formatPropertyDateIst(property.createdAt)}
+                            </p>
+                          ) : null}
+                        </td>
+                      ) : null}
+
+                      <td
+                        className="sticky right-0 border-l border-border/50 bg-surface px-3 py-3 text-right align-top shadow-[-8px_0_12px_-10px_rgba(30,41,54,0.16)] transition-colors group-hover:bg-warm"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <Button
+                            asChild
+                            size="compact"
+                            variant="outline"
+                            className="h-8 gap-1 px-2.5 text-xs"
+                          >
+                            <Link href={`/dashboard/broker/properties/${property.id}/edit`}>
+                              <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Edit</span>
+                            </Link>
+                          </Button>
+                          <Button
+                            asChild
+                            size="compact"
+                            variant="ghost"
+                            className="hidden h-8 px-2 text-xs text-primary 2xl:inline-flex"
+                          >
+                            <Link href={`/dashboard/broker/properties/${property.id}`}>
+                              Manage
+                            </Link>
+                          </Button>
+                          <PropertyRowActionMenu
+                            property={property}
+                            busy={busy || actionBusy}
+                            onRequestStatusAction={(prop, command) =>
+                              setPendingAction({ property: prop, command })
+                            }
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-warm/35 px-4 py-3 text-xs">
+            <span className="tabular-nums text-muted-foreground">
+              Showing <strong className="text-foreground">{rangeStart}</strong>–
+              <strong className="text-foreground">{rangeEnd}</strong> of{" "}
+              <strong className="text-foreground">
+                {data.totalCount.toLocaleString("en-IN")}
+              </strong>{" "}
+              properties
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="tabular-nums text-muted-foreground">
+                Page {data.page} of {Math.max(1, data.totalPages)}
+              </span>
+              <Button
+                type="button"
+                size="compact"
+                variant="outline"
+                disabled={busy || data.page <= 1}
+                onClick={() => void loadInventory({ page: data.page - 1 })}
+                className="h-8 gap-1 px-2.5 text-xs"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Previous</span>
+              </Button>
+              <Button
+                type="button"
+                size="compact"
+                variant="outline"
+                disabled={busy || data.page >= data.totalPages}
+                onClick={() => void loadInventory({ page: data.page + 1 })}
+                className="h-8 gap-1 px-2.5 text-xs"
+              >
+                <span>Next</span>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Property Grid View (Desktop Grid OR Purpose-Built Mobile Cards) */
+        <div className="space-y-4">
+          <div
+            data-testid={isMobileViewport ? "mobile-property-cards" : "desktop-property-grid"}
+            className={cn(
+              "grid gap-4",
+              isMobileViewport ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
+            )}
+          >
+            {data.items.map((property) => (
+              <ManagedPropertyGridCard
+                key={property.id}
+                property={property}
+                busy={busy || actionBusy}
+                isMobile={isMobileViewport}
+                onRequestStatusAction={(prop, command) =>
+                  setPendingAction({ property: prop, command })
+                }
+              />
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-xs shadow-subtle">
+            <span className="tabular-nums text-muted-foreground">
+              Showing <strong className="text-foreground">{rangeStart}</strong>–
+              <strong className="text-foreground">{rangeEnd}</strong> of{" "}
+              <strong className="text-foreground">{data.totalCount}</strong> properties
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="compact"
+                variant="outline"
+                disabled={busy || data.page <= 1}
+                onClick={() => void loadInventory({ page: data.page - 1 })}
+                className={cn(isMobileViewport ? "h-10 px-3" : "h-8 px-2.5")}
+              >
+                Previous
+              </Button>
+              <Button
+                type="button"
+                size="compact"
+                variant="outline"
+                disabled={busy || data.page >= data.totalPages}
+                onClick={() => void loadInventory({ page: data.page + 1 })}
+                className={cn(isMobileViewport ? "h-10 px-3" : "h-8 px-2.5")}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
         </div>
       )}
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">
-          {data.totalCount} properties
-        </span>
-        <div className="flex gap-2">
-          <Button
-            disabled={busy || data.page <= 1}
-            variant="outline"
-            onClick={() => load(status, data.page - 1)}
-          >
-            Previous
-          </Button>
-          <Button
-            disabled={busy || data.page >= data.totalPages}
-            variant="outline"
-            onClick={() => load(status, data.page + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+
+      {/* Mobile Filter & Sort Sheet */}
+      <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
+        <SheetContent
+          side="right"
+          closeLabel="Close property filters"
+          className="property25-theme property25-broker-shell flex w-full flex-col gap-0 p-0 sm:max-w-[380px]"
+        >
+          <div className="border-b border-border px-5 py-4 pr-12">
+            <SheetTitle className="font-display text-base font-bold">
+              Filter &amp; Sort Inventory
+            </SheetTitle>
+            <SheetDescription className="mt-0.5 text-xs">
+              Filter by lifecycle or payment status and sort across your entire broker inventory.
+            </SheetDescription>
+          </div>
+
+          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-xs">
+            <div className="space-y-1.5">
+              <label htmlFor="mob-prop-status" className="block font-semibold text-foreground">
+                Listing &amp; Payment Status
+              </label>
+              <select
+                id="mob-prop-status"
+                value={draftStatus}
+                onChange={(e) => setDraftStatus(e.target.value)}
+                className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-xs text-foreground"
+              >
+                {ALL_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="mob-prop-sort" className="block font-semibold text-foreground">
+                Sort Order
+              </label>
+              <select
+                id="mob-prop-sort"
+                value={draftSort}
+                onChange={(e) => setDraftSort(e.target.value as SortValue)}
+                className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-xs text-foreground"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 border-t border-border bg-warm/50 p-4">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              onClick={() => {
+                setMobileFilterOpen(false);
+                resetAllFilters();
+              }}
+            >
+              Reset
+            </Button>
+            <Button
+              type="button"
+              className="h-11"
+              onClick={() => {
+                setMobileFilterOpen(false);
+                void loadInventory({ status: draftStatus, sort: draftSort, page: 1 });
+              }}
+            >
+              Apply
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Consequential Status Change Confirmation Dialog */}
+      <PropertyStatusConfirmDialog
+        pendingAction={
+          pendingAction
+            ? {
+                propertyId: pendingAction.property.id,
+                propertyTitle: pendingAction.property.title,
+                currentStatus: pendingAction.property.status,
+                command: pendingAction.command,
+              }
+            : null
+        }
+        busy={actionBusy}
+        onOpenChange={(open) => !open && setPendingAction(null)}
+        onConfirm={executeConfirmedStatus}
+      />
     </div>
   );
 }

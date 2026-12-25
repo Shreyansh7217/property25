@@ -1,0 +1,140 @@
+{
+  "pass": "pass1",
+  "journeys": {
+    "searchToPdp": {
+      "h1": "Lodha World Towers — 4 BHK Sea-View Sky Residence",
+      "navMs": 404,
+      "hasInstantProgress": true,
+      "progressCleared": true
+    },
+    "liveFirstFold": {
+      "h1Bottom": 539,
+      "h1VisibleAbove900": true,
+      "panelTop": 430,
+      "gateHeight": 261,
+      "navTop": 950,
+      "bodyHeight": 4123
+    },
+    "contactModalOpens": true,
+    "backForward": {
+      "backToSearch": true,
+      "forwardToPdp": false
+    },
+    "demoFirstFold": {
+      "galleryBottom": 603,
+      "h1Bottom": 836,
+      "h1VisibleAbove900": true,
+      "priceBottom": 0,
+      "priceVisibleAbove900": true,
+      "panelTop": 631,
+      "panelVisibleAbove900": true
+    },
+    "lightboxWorks": true,
+    "mobileInteractive": {
+      "gallerySlideUpdated": true,
+      "barVisibleBefore": true,
+      "barHiddenWhenModalOpen": true
+    }
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowX": false,
+      "h1Size": 32
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflowX": false,
+      "h1Size": 28
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowX": false,
+      "h1Size": 28
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflowX": false,
+      "h1Size": 22
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowX": false,
+      "h1Size": 22
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowX": false,
+      "h1Size": 22
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflowX": false,
+      "h1Size": 22
+    }
+  ],
+  "perf": {
+    "desktopWarmPdp": {
+      "ttfbMs": 91,
+      "domContentLoadedMs": 1439,
+      "lcpMs": null,
+      "cls": 0
+    },
+    "slow3gSearchToPdp": {
+      "slow3gMs": 1705,
+      "skeletonCaptured": true
+    }
+  },
+  "consoleErrorCount": 0,
+  "pageErrorCount": 2,
+  "consoleErrors": [],
+  "pageErrors": [
+    "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Cannot read properties of null (reading 'parentNode')"
+  ]
+}

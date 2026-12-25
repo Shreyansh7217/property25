@@ -1,0 +1,5 @@
+# 08 — Sales Pipeline Final Review
+
+Audited [`broker-kanban-board.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-kanban-board.tsx), [`broker-sales-calendar.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-sales-calendar.tsx), [`broker-follow-ups-workspace.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-follow-ups-workspace.tsx), and [`broker-activity-and-visits.tsx`](file:///Users/sumitthakur/Desktop/99%20Acres%20Replica/src/components/broker/broker-activity-and-visits.tsx):
+- **Status:** **READY** (upgraded in Prompt 31; zero regressions verified in full test suite).
+- **Verified Capabilities:** Accessible multi-stage Kanban board with keyboard/button stage transitions (no fragile mobile-only drag dependency), real follow-up task creation/completion/overdue tracking (`/api/broker/follow-ups`), interactive month/agenda Site Visits & Follow-Ups calendar (`/api/broker/leads/[id]/site-visits`), explicit distinction between requested vs. confirmed vs. completed visits, and zero fabricated deal values or win probabilities.

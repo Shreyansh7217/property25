@@ -75,7 +75,7 @@ export function FeatureLockedScreen({
             <>
               <Link
                 href="/admin/settings/features"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-brand-primary-hover"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-burgundy-700 px-5 text-sm font-semibold text-white shadow-subtle transition hover:bg-burgundy-800"
               >
                 <Settings2 className="h-4 w-4" aria-hidden="true" />
                 Open Feature Management
@@ -91,7 +91,7 @@ export function FeatureLockedScreen({
           ) : (
             <Link
               href="/"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-brand-primary-hover"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-burgundy-700 px-5 text-sm font-semibold text-white shadow-subtle transition hover:bg-burgundy-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Return to Public Marketplace

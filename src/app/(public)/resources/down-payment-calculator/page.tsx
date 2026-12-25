@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Property Down Payment & LTV Planner | property25",
+  title: "Property Down Payment & LTV Planner",
   description:
     "Plan your property down payment by percentage or exact INR amount and evaluate loan principal, LTV ratio, monthly EMI, and lifetime interest.",
   alternates: { canonical: "/resources/down-payment-calculator" },

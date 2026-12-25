@@ -2,7 +2,12 @@ import { restrictPropertyDetail } from "@/modules/property-access/service";
 import type { Prisma } from "@/lib/db/types";
 import { hasPermission } from "@/lib/auth/rbac";
 import type { AuthorizationActor } from "@/lib/auth/session";
+import {
+  createPublicCachedLoader,
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/cache/public-cache";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
+import { buildLocalityMarketIntelligence } from "@/lib/locality/intelligence-engine";
 import {
   buildDynamicAttributeSections,
   buildPropertyBreadcrumbs,
@@ -19,7 +24,11 @@ import {
 } from "@/modules/properties/service";
 import { getPropertyFieldSchema } from "@/modules/taxonomy/service";
 import type { PublicPropertySpecs, PropertySummary } from "@/types";
-import type { PropertyDetailDto, PropertyDetailMediaItem } from "@/types/property-detail";
+import type {
+  PropertyDetailDto,
+  PropertyDetailMediaItem,
+  PropertyLocalityContextSummary,
+} from "@/types/property-detail";
 import type { FacingDirectionValue, ListingStatusValue } from "@/validations/property";
 import { propertySlugParamSchema } from "@/validations/property-detail";
 import type { ListingPurposeCodeValue } from "@/validations/taxonomy";
@@ -55,12 +64,35 @@ export const DETAIL_PROPERTY_INCLUDE = {
       id: true,
       slug: true,
       name: true,
+      description: true,
+      coverImageUrl: true,
       reraRegistrationNo: true,
       possessionStatus: true,
+      totalAreaAcres: true,
       totalTowers: true,
       totalUnits: true,
+      priceRangeMin: true,
+      priceRangeMax: true,
+      launchDate: true,
+      possessionDate: true,
       isVerified: true,
       deletedAt: true,
+      units: {
+        select: {
+          bhkConfig: true,
+        },
+      },
+      organization: {
+        select: {
+          name: true,
+          slug: true,
+          status: true,
+          description: true,
+          establishedYear: true,
+          headquartersCity: true,
+          logoUrl: true,
+        },
+      },
     },
   },
   owner: {
@@ -91,6 +123,8 @@ export const DETAIL_PROPERTY_INCLUDE = {
     select: {
       id: true,
       name: true,
+      slug: true,
+      description: true,
       type: true,
       status: true,
       deletedAt: true,
@@ -442,10 +476,41 @@ export async function getPublicPropertyDetailBySlug(
             id: row.project.id,
             slug: row.project.slug,
             name: row.project.name,
+            description: row.project.description ?? null,
+            coverImageUrl: row.project.coverImageUrl ?? null,
             reraRegistrationNo: row.project.reraRegistrationNo,
             possessionStatus: row.project.possessionStatus as PossessionStatusValue,
+            totalAreaAcres: resolveNumericDecimal(row.project.totalAreaAcres),
             totalTowers: row.project.totalTowers,
             totalUnits: row.project.totalUnits,
+            priceRangeMin: resolveNumericDecimal(row.project.priceRangeMin),
+            priceRangeMax: resolveNumericDecimal(row.project.priceRangeMax),
+            launchDate: row.project.launchDate
+              ? new Date(row.project.launchDate).toISOString()
+              : null,
+            possessionDate: row.project.possessionDate
+              ? new Date(row.project.possessionDate).toISOString()
+              : null,
+            bhkConfigs: Array.isArray(row.project.units)
+              ? Array.from(
+                  new Set<number>(
+                    (row.project.units as Array<{ bhkConfig?: number | null }>)
+                      .map((u) => u.bhkConfig)
+                      .filter(
+                        (v): v is number =>
+                          typeof v === "number" && v > 0
+                      )
+                  )
+                ).sort((a, b) => a - b)
+              : [],
+            developerName: row.project.organization?.name ?? null,
+            developerSlug: row.project.organization?.slug ?? null,
+            developerLogoUrl: row.project.organization?.logoUrl ?? null,
+            developerEstablishedYear: row.project.organization?.establishedYear ?? null,
+            developerHeadquartersCity:
+              row.project.organization?.headquartersCity ?? null,
+            developerDescription: row.project.organization?.description ?? null,
+            developerIsVerified: row.project.organization?.status === "VERIFIED",
             isVerified: row.project.isVerified,
           }
         : null,
@@ -462,30 +527,25 @@ export async function getPublicPropertyDetailBySlug(
   return restrictPropertyDetail(detail, options?.actor, row.privateAddress);
 }
 
-export async function getRelatedPropertiesForDetail(
-  detail: Pick<
-    PropertyDetailDto,
-    "id" | "category" | "transactionType" | "propertyType" | "price" | "location"
-  >,
-  limit = 4
+async function fetchRelatedPropertiesForDetailUncached(
+  propertyId: string,
+  category: string | undefined,
+  transactionType: string,
+  price: number,
+  city: string,
+  cappedLimit: number
 ): Promise<PropertySummary[]> {
   if (!isDatabaseConfigured()) return [];
 
-  const cappedLimit = Math.max(1, Math.min(limit, 8));
-  const minBand = detail.price > 0 ? Math.floor(detail.price * 0.6) : 0;
-  const maxBand = detail.price > 0 ? Math.ceil(detail.price * 1.4) : 0;
+  const minBand = price > 0 ? Math.floor(price * 0.6) : 0;
+  const maxBand = price > 0 ? Math.ceil(price * 1.4) : 0;
 
   try {
-    // 1. Strict match: same city, category, transactionType, and compatible price band
-    const primaryMatches = await prisma.property.findMany({
+    const candidates = await prisma.property.findMany({
       where: buildPublicActivePropertyWhere({
-        id: { not: detail.id },
-        category: detail.category,
-        transactionType: detail.transactionType,
-        location: {
-          city: { equals: detail.location.city, mode: "insensitive" },
-        },
-        ...(maxBand > 0 ? { price: { gte: minBand, lte: maxBand } } : {}),
+        id: { not: propertyId },
+        ...(category ? { category: category as PropertyCategoryValue } : {}),
+        transactionType: transactionType as TransactionTypeValue,
       }),
       include: PUBLIC_PROPERTY_INCLUDE,
       orderBy: [
@@ -494,50 +554,183 @@ export async function getRelatedPropertiesForDetail(
         { publishedAt: "desc" },
         { createdAt: "desc" },
       ],
-      take: cappedLimit,
+      take: Math.max(cappedLimit * 4, 24),
     });
 
-    const mapped = primaryMatches.map(mapPropertyToSummary);
-    if (mapped.length >= cappedLimit) {
-      return mapped;
-    }
+    const targetCity = city.trim().toLowerCase();
+    const ranked = candidates
+      .map((row, idx) => {
+        const sameCity = row.location.city.trim().toLowerCase() === targetCity;
+        const priceNum = Number(row.price);
+        const inPriceBand =
+          maxBand > 0 && Number.isFinite(priceNum) && priceNum >= minBand && priceNum <= maxBand;
+        const tier = sameCity && inPriceBand ? 0 : sameCity ? 1 : 2;
+        return { row, tier, idx };
+      })
+      .sort((a, b) => (a.tier !== b.tier ? a.tier - b.tier : a.idx - b.idx))
+      .slice(0, cappedLimit)
+      .map((entry) => mapPropertyToSummary(entry.row));
 
-    // 2. Broad fallback within same city & category (dropping narrow price band)
-    const excludedIds = [detail.id, ...mapped.map((item) => item.id)];
-    const cityFallback = await prisma.property.findMany({
-      where: buildPublicActivePropertyWhere({
-        id: { notIn: excludedIds },
-        category: detail.category,
-        transactionType: detail.transactionType,
-        location: {
-          city: { equals: detail.location.city, mode: "insensitive" },
-        },
-      }),
-      include: PUBLIC_PROPERTY_INCLUDE,
-      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
-      take: cappedLimit - mapped.length,
-    });
-
-    const combined = [...mapped, ...cityFallback.map(mapPropertyToSummary)];
-    if (combined.length >= cappedLimit) {
-      return combined;
-    }
-
-    // 3. Final fallback across same category & transaction type nationally
-    const finalExcluded = [detail.id, ...combined.map((item) => item.id)];
-    const categoryFallback = await prisma.property.findMany({
-      where: buildPublicActivePropertyWhere({
-        id: { notIn: finalExcluded },
-        category: detail.category,
-        transactionType: detail.transactionType,
-      }),
-      include: PUBLIC_PROPERTY_INCLUDE,
-      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
-      take: cappedLimit - combined.length,
-    });
-
-    return [...combined, ...categoryFallback.map(mapPropertyToSummary)];
+    return ranked;
   } catch {
     return [];
   }
+}
+
+const getCachedRelatedPropertiesForDetail = createPublicCachedLoader(
+  fetchRelatedPropertiesForDetailUncached,
+  ["property-related-detail-v1"],
+  {
+    tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES],
+    revalidateSeconds: 60,
+  }
+);
+
+export async function getRelatedPropertiesForDetail(
+  detail: Pick<
+    PropertyDetailDto,
+    "id" | "category" | "transactionType" | "propertyType" | "price" | "location"
+  >,
+  limit = 4
+): Promise<PropertySummary[]> {
+  if (!isDatabaseConfigured()) return [];
+  const cappedLimit = Math.max(1, Math.min(limit, 8));
+  return getCachedRelatedPropertiesForDetail(
+    detail.id,
+    detail.category,
+    detail.transactionType,
+    detail.price,
+    detail.location.city,
+    cappedLimit
+  );
+}
+
+/**
+ * Lightweight, truthful locality snapshot derived strictly from active published
+ * properties & canonical Locality records for the Property Details Locality section.
+ * Never invents statistics, boundaries, or transaction prices.
+ */
+async function fetchPropertyLocalityContextSummaryUncached(
+  city: string,
+  citySlugInput: string | null,
+  locality: string,
+  localitySlugInput: string | null,
+  state: string,
+  pincodeInput: string | null
+): Promise<PropertyLocalityContextSummary | null> {
+  if (!isDatabaseConfigured() || !city || !locality) {
+    return null;
+  }
+
+  try {
+    const citySlug =
+      citySlugInput ?? city.trim().toLowerCase().replace(/\s+/g, "-");
+    const [activeRows, localityRecord, projectsCount] = await Promise.all([
+      prisma.property.findMany({
+        where: buildPublicActivePropertyWhere({
+          location: {
+            city: { equals: city, mode: "insensitive" },
+            locality: { equals: locality, mode: "insensitive" },
+          },
+        }),
+        include: PUBLIC_PROPERTY_INCLUDE,
+        orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+        take: 60,
+      }),
+      prisma.locality.findFirst({
+        where: {
+          isActive: true,
+          name: { equals: locality, mode: "insensitive" },
+        },
+        select: {
+          slug: true,
+          district: true,
+          pincode: true,
+        },
+      }),
+      prisma.project
+        .count({
+          where: {
+            status: { in: ["ACTIVE", "UPCOMING"] },
+            deletedAt: null,
+            location: {
+              city: { equals: city, mode: "insensitive" },
+              locality: { equals: locality, mode: "insensitive" },
+            },
+          },
+        })
+        .catch(() => 0),
+    ]);
+
+    const mapped = activeRows.map(mapPropertyToSummary);
+    const market = buildLocalityMarketIntelligence(mapped, {
+      cityName: city,
+      localityName: locality,
+    });
+
+    const primarySale = market.saleInsights[0] ?? null;
+    const primaryAreaRate = primarySale?.areaBasisRates[0] ?? null;
+    const primaryRent = market.rentalInsights[0] ?? null;
+
+    if (mapped.length === 0 && projectsCount === 0 && !localityRecord) {
+      return null;
+    }
+
+    return {
+      localityName: locality,
+      cityName: city,
+      citySlug,
+      localitySlug: localitySlugInput ?? localityRecord?.slug ?? null,
+      stateName: state,
+      district: localityRecord?.district ?? null,
+      pincode: pincodeInput ?? localityRecord?.pincode ?? null,
+      editorialIntro: null,
+      activePropertyCount: market.inventory.totalActive,
+      forSaleCount: market.inventory.forSaleCount,
+      forRentCount: market.inventory.forRentCount,
+      projectsCount,
+      saleMedianPricePerSqft: primaryAreaRate?.medianPricePerSqft ?? null,
+      saleMinPricePerSqft: primaryAreaRate?.minPricePerSqft ?? null,
+      saleMaxPricePerSqft: primaryAreaRate?.maxPricePerSqft ?? null,
+      saleAreaBasisLabel: primaryAreaRate?.basisLabel ?? null,
+      saleSampleCount: primaryAreaRate?.sampleCount ?? primarySale?.sampleCount ?? 0,
+      saleConfidenceStatus: primarySale?.status ?? "INSUFFICIENT_DATA",
+      rentMedianMonthly: primaryRent?.medianMonthlyRent ?? null,
+      rentMinMonthly: primaryRent?.minMonthlyRent ?? null,
+      rentMaxMonthly: primaryRent?.maxMonthlyRent ?? null,
+      rentSampleCount: primaryRent?.sampleCount ?? 0,
+      lastUpdatedAt: market.dataTransparency.lastUpdatedAt,
+      dataSourceLabel: market.dataTransparency.sourceName,
+    };
+  } catch {
+    return null;
+  }
+}
+
+const getCachedPropertyLocalityContextSummary = createPublicCachedLoader(
+  fetchPropertyLocalityContextSummaryUncached,
+  ["property-locality-context-v1"],
+  {
+    tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES, PUBLIC_CACHE_TAGS.LOCATIONS],
+    revalidateSeconds: 60,
+  }
+);
+
+export async function getPropertyLocalityContextSummary(
+  location: Pick<
+    PropertyDetailDto["location"],
+    "city" | "citySlug" | "locality" | "localitySlug" | "state" | "pincode"
+  >
+): Promise<PropertyLocalityContextSummary | null> {
+  if (!isDatabaseConfigured() || !location.city || !location.locality) {
+    return null;
+  }
+  return getCachedPropertyLocalityContextSummary(
+    location.city,
+    location.citySlug ?? null,
+    location.locality,
+    location.localitySlug ?? null,
+    location.state,
+    location.pincode ?? null
+  );
 }

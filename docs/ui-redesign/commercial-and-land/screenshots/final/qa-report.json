@@ -1,0 +1,503 @@
+{
+  "capturedAt": "2026-12-15T12:43:03.689Z",
+  "pass": "final-pass-3",
+  "baseUrl": "http://localhost:3098",
+  "desktopCaptures": [
+    {
+      "path": "/categories",
+      "file": "categories-desktop-1440.png",
+      "status": 200,
+      "navMs": 1812,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Explore Property Categories",
+      "jsonLdTypes": [
+        "BreadcrumbList",
+        "ItemList"
+      ],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 67,
+      "domContentLoadedMs": 155,
+      "loadMs": 250,
+      "fcpMs": 260
+    },
+    {
+      "path": "/categories/commercial",
+      "file": "commercial-desktop-1440.png",
+      "status": 200,
+      "navMs": 1048,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Find the right space for your business",
+      "jsonLdTypes": [
+        "BreadcrumbList",
+        "ItemList"
+      ],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 83,
+      "domContentLoadedMs": 489,
+      "loadMs": 491,
+      "fcpMs": 128
+    },
+    {
+      "path": "/categories/industrial",
+      "file": "industrial-desktop-1440.png",
+      "status": 200,
+      "navMs": 941,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Warehouses, factories & industrial spaces",
+      "jsonLdTypes": [
+        "BreadcrumbList",
+        "ItemList"
+      ],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 98,
+      "domContentLoadedMs": 196,
+      "loadMs": 202,
+      "fcpMs": 140
+    },
+    {
+      "path": "/categories/coworking",
+      "file": "coworking-desktop-1440.png",
+      "status": 200,
+      "navMs": 905,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Coworking desks, private cabins & managed offices",
+      "jsonLdTypes": [
+        "BreadcrumbList",
+        "ItemList"
+      ],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 114,
+      "domContentLoadedMs": 361,
+      "loadMs": 366,
+      "fcpMs": 160
+    },
+    {
+      "path": "/categories/land-plots",
+      "file": "land-plots-desktop-1440.png",
+      "status": 200,
+      "navMs": 844,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Find the right land for your plans",
+      "jsonLdTypes": [
+        "BreadcrumbList",
+        "ItemList"
+      ],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 81,
+      "domContentLoadedMs": 216,
+      "loadMs": 217,
+      "fcpMs": 124
+    },
+    {
+      "path": "/properties?category=commercial",
+      "file": "commercial-search-desktop-1440.png",
+      "status": 200,
+      "navMs": 899,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Buy Commercial in India",
+      "jsonLdTypes": [],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 66,
+      "domContentLoadedMs": 313,
+      "loadMs": 327,
+      "fcpMs": 112
+    },
+    {
+      "path": "/properties?category=land-plots",
+      "file": "land-search-desktop-1440.png",
+      "status": 200,
+      "navMs": 987,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Buy Land / Plots in India",
+      "jsonLdTypes": [],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 74,
+      "domContentLoadedMs": 254,
+      "loadMs": 278,
+      "fcpMs": 120
+    },
+    {
+      "path": "/properties?category=residential",
+      "file": "residential-search-regression-1440.png",
+      "status": 200,
+      "navMs": 2443,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Buy Residential in India",
+      "jsonLdTypes": [],
+      "has2BhkText": true,
+      "has3BhkText": true,
+      "ttfbMs": 123,
+      "domContentLoadedMs": 1254,
+      "loadMs": 1268,
+      "fcpMs": 172
+    },
+    {
+      "path": "/categories/nonexistent-category-qa",
+      "file": "category-not-found-desktop-1440.png",
+      "status": 200,
+      "navMs": 989,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": "Property category not found",
+      "jsonLdTypes": [],
+      "has2BhkText": false,
+      "has3BhkText": false,
+      "ttfbMs": 78,
+      "domContentLoadedMs": 345,
+      "loadMs": 346,
+      "fcpMs": 124
+    }
+  ],
+  "mobileCaptures": [
+    {
+      "path": "/categories/commercial",
+      "file": "commercial-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/categories/land-plots",
+      "file": "land-plots-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "path": "/properties?category=commercial",
+      "file": "commercial-search-mobile-390.png",
+      "status": 200,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    }
+  ],
+  "interactiveChecks": {
+    "landAreaConverter": {
+      "visible": true,
+      "containsOneAcre": true,
+      "contains4840SqYd": true,
+      "hasRegionalUnitNote": true,
+      "regionalContains27225": true
+    },
+    "commercialQuickFilterNav": {
+      "clickedLease": true,
+      "submittedUrl": "http://localhost:3098/properties?purpose=lease&category=commercial",
+      "navigatedToProperties": true
+    },
+    "contextualQuickLinks": {
+      "commercialHasOfficeLink": true,
+      "commercialHasRetailLink": true,
+      "commercialHasShowroomsLink": true,
+      "commercialZeroBhkLeak": true,
+      "commercialCustomIntro": true,
+      "landHasResidentialPlotsLink": true,
+      "landHasAgriculturalLink": true,
+      "landZeroBhkLeak": true,
+      "landCustomIntro": true
+    },
+    "mobileFilterDrawer": {
+      "opened": true,
+      "drawerOverflow": false,
+      "closedOnEscape": true
+    }
+  },
+  "responsiveSweep": [
+    {
+      "route": "/categories/commercial",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/categories/commercial",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/categories/land-plots",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 820,
+      "scrollWidth": 820,
+      "innerWidth": 820,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 360,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/properties?category=commercial",
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "performance": [
+    {
+      "route": "/categories",
+      "ttfbMs": 67,
+      "domContentLoadedMs": 155,
+      "loadMs": 250,
+      "fcpMs": 260
+    },
+    {
+      "route": "/categories/commercial",
+      "ttfbMs": 83,
+      "domContentLoadedMs": 489,
+      "loadMs": 491,
+      "fcpMs": 128
+    },
+    {
+      "route": "/categories/industrial",
+      "ttfbMs": 98,
+      "domContentLoadedMs": 196,
+      "loadMs": 202,
+      "fcpMs": 140
+    },
+    {
+      "route": "/categories/coworking",
+      "ttfbMs": 114,
+      "domContentLoadedMs": 361,
+      "loadMs": 366,
+      "fcpMs": 160
+    },
+    {
+      "route": "/categories/land-plots",
+      "ttfbMs": 81,
+      "domContentLoadedMs": 216,
+      "loadMs": 217,
+      "fcpMs": 124
+    },
+    {
+      "route": "/properties?category=commercial",
+      "ttfbMs": 66,
+      "domContentLoadedMs": 313,
+      "loadMs": 327,
+      "fcpMs": 112
+    },
+    {
+      "route": "/properties?category=land-plots",
+      "ttfbMs": 74,
+      "domContentLoadedMs": 254,
+      "loadMs": 278,
+      "fcpMs": 120
+    },
+    {
+      "route": "/properties?category=residential",
+      "ttfbMs": 123,
+      "domContentLoadedMs": 1254,
+      "loadMs": 1268,
+      "fcpMs": 172
+    }
+  ]
+}

@@ -320,7 +320,7 @@ export function MediaLibraryWorkspace({
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                     cloudinaryReady
                       ? "bg-emerald-100 text-emerald-800"
-                      : "bg-blue-50 text-accent"
+                      : "bg-burgundy-50 text-burgundy-700"
                   }`}
                 >
                   {cloudinaryReady ? "Cloudinary CDN Live" : "Local Storage Active"}
@@ -351,7 +351,7 @@ export function MediaLibraryWorkspace({
             type="button"
             disabled={uploadingFiles.length > 0}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-foreground shadow-subtle transition hover:bg-brand-primary-hover disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-burgundy-700 px-5 text-sm font-semibold text-white shadow-subtle transition hover:bg-burgundy-800 disabled:opacity-50"
           >
             <UploadCloud className="h-4 w-4" />
             <span>{uploadingFiles.length > 0 ? "Uploading..." : "Choose Files"}</span>

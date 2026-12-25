@@ -1,16 +1,23 @@
 import * as React from "react";
 import { cn } from "@/lib/utils/cn";
 
-type SwitchProps = Omit<React.ComponentPropsWithoutRef<"input">, "type" | "role">;
+export interface SwitchProps
+  extends Omit<React.ComponentPropsWithoutRef<"input">, "type" | "role"> {
+  onCheckedChange?: (checked: boolean) => void;
+}
 
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
-  ({ className, ...props }, ref) => (
+  ({ className, onChange, onCheckedChange, ...props }, ref) => (
     <span className={cn("relative inline-flex size-11 shrink-0 items-center justify-center", className)}>
       <input
         {...props}
         ref={ref}
         type="checkbox"
         role="switch"
+        onChange={(event) => {
+          onChange?.(event);
+          onCheckedChange?.(event.target.checked);
+        }}
         className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
       />
       <span

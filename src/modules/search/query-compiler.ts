@@ -1,6 +1,9 @@
 import type { Prisma } from "@/lib/db/types";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
-import { normalizeLocalityMatchKey } from "@/lib/locations/normalization";
+import {
+  getVerifiedCityAliasVariants,
+  normalizeLocalityMatchKey,
+} from "@/lib/locations/normalization";
 import { resolveLocation } from "@/modules/locations/service";
 import { normalizeLocationAliasText } from "@/validations/locations";
 import { buildPublicActivePropertyWhere } from "@/modules/properties/service";
@@ -270,13 +273,18 @@ export function compileAdvancedPropertyWhere(
       },
     });
   } else if (locationScope.canonicalCityId || locationScope.canonicalCityName) {
+    const cityVariants = locationScope.canonicalCityName
+      ? getVerifiedCityAliasVariants(locationScope.canonicalCityName)
+      : [];
     clauses.push({
       location: {
         OR: [
           ...(locationScope.canonicalCityId ? [{ cityRefId: locationScope.canonicalCityId }] : []),
-          ...(locationScope.canonicalCityName
-            ? [{ city: { equals: locationScope.canonicalCityName, mode: "insensitive" as const } }]
-            : []),
+          ...(cityVariants.length > 1
+            ? [{ city: { in: cityVariants, mode: "insensitive" as const } }]
+            : locationScope.canonicalCityName
+              ? [{ city: { equals: locationScope.canonicalCityName, mode: "insensitive" as const } }]
+              : []),
         ],
       },
     });

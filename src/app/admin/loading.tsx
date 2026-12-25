@@ -1,12 +1,12 @@
-import { DashboardSkeleton } from "@/components/ui/skeleton-patterns";
+import { AdminExecutiveSkeleton } from "@/components/admin/admin-enterprise-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminLoading() {
   return (
-    <div className="min-h-screen bg-section lg:flex">
-      <aside className="hidden w-[264px] shrink-0 border-r border-border bg-surface p-4 lg:block">
+    <div className="min-h-screen bg-ivory-50/40 lg:flex">
+      <aside className="hidden w-[264px] shrink-0 border-r border-p25-neutral-200 bg-surface p-4 lg:block">
         <div className="space-y-4">
-          <div className="flex items-center gap-2.5 border-b border-border pb-4">
+          <div className="flex items-center gap-2.5 border-b border-p25-neutral-200 pb-4">
             <Skeleton className="h-9 w-9 rounded-lg" />
             <div className="space-y-1.5">
               <Skeleton className="h-4 w-28" />
@@ -20,14 +20,10 @@ export default function AdminLoading() {
           </div>
         </div>
       </aside>
-      <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1440px]">
-          <DashboardSkeleton
-            metricCount={6}
-            showChart={false}
-            tableRows={6}
-            label="Loading admin console..."
-          />
+      <div className="min-w-0 flex-1">
+        <div className="h-16 border-b border-p25-neutral-200 bg-surface px-4 sm:px-6 lg:px-8" />
+        <div className="mx-auto max-w-[1640px] px-4 py-6 sm:px-6 lg:px-8">
+          <AdminExecutiveSkeleton />
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ import {
   CalculationErrorState,
   CalculatorActionBar,
   CalculatorResetButton,
+  CalculatorResultHero,
   CalculatorShell,
   HowThisWorksSection,
   NumericFieldWithSlider,
@@ -16,6 +17,7 @@ import {
 import {
   FinancialDonutChart,
   HorizontalComparisonBars,
+  P25_CHART_COLORS,
 } from "@/components/calculators/financial-charts";
 import {
   calculateDetailedAffordability,
@@ -29,7 +31,7 @@ import {
 } from "@/lib/calculators/financial-formatters";
 
 // ---------------------------------------------------------------------------
-// PHASES 12 & 13 — PROPERTY AFFORDABILITY PLANNER
+// PROPERTY AFFORDABILITY PLANNER
 // ---------------------------------------------------------------------------
 
 const DEF_AFF_INCOME = "200000";
@@ -39,6 +41,20 @@ const DEF_AFF_DP = "2500000";
 const DEF_AFF_RATE = "8.5";
 const DEF_AFF_TENURE = "20";
 const DEF_AFF_RATIO = "45";
+
+const INCOME_PRESETS = [
+  { label: "₹1 L", value: "100000" },
+  { label: "₹2 L", value: "200000" },
+  { label: "₹3 L", value: "300000" },
+  { label: "₹5 L", value: "500000" },
+] as const;
+
+const DP_PRESETS = [
+  { label: "₹10 L", value: "1000000" },
+  { label: "₹25 L", value: "2500000" },
+  { label: "₹50 L", value: "5000000" },
+  { label: "₹1 Cr", value: "10000000" },
+] as const;
 
 export function AffordabilityCalculatorClient() {
   const [incomeRaw, setIncomeRaw] = React.useState(DEF_AFF_INCOME);
@@ -205,10 +221,11 @@ export function AffordabilityCalculatorClient() {
     <CalculatorShell
       activeHref="/resources/affordability-calculator"
       badge="Budget Planning"
-      badgeIcon={<Home className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+      badgeIcon={<Home className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />}
       breadcrumbLabel="Affordability Planner"
       title="Property Affordability & Budget Planner"
       description="Estimate an indicative property price range from your monthly household income, existing EMIs, down payment, and self-selected comfortable repayment ratio."
+      workspaceLayout="balanced"
       inputsSlot={
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -217,21 +234,21 @@ export function AffordabilityCalculatorClient() {
                 Income &amp; Comfort Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
-                Calculated locally in your browser—never uploaded
+                Calculated locally in your browser — never uploaded
               </p>
             </div>
             <CalculatorResetButton onReset={handleReset} />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                 Income Basis
               </span>
               <div
                 role="group"
                 aria-label="Income basis"
-                className="inline-flex rounded-lg border border-border bg-section p-0.5"
+                className="inline-flex rounded-[10px] border border-border bg-section p-0.5"
               >
                 {(
                   [
@@ -244,10 +261,10 @@ export function AffordabilityCalculatorClient() {
                     type="button"
                     aria-pressed={incomeBasis === opt.value}
                     onClick={() => setIncomeBasis(opt.value)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                       incomeBasis === opt.value
-                        ? "bg-primary text-white"
-                        : "text-muted-foreground hover:text-primary"
+                        ? "bg-primary text-white shadow-subtle"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {opt.label}
@@ -270,6 +287,7 @@ export function AffordabilityCalculatorClient() {
               sliderMaxLabel="₹15 Lakh"
               compactDisplayMode="INR_COMPACT"
               error={pIncome.error}
+              presets={INCOME_PRESETS}
             />
           </div>
 
@@ -304,6 +322,7 @@ export function AffordabilityCalculatorClient() {
             sliderMaxLabel="₹5 Cr"
             compactDisplayMode="INR_COMPACT"
             error={pDownPayment.error}
+            presets={DP_PRESETS}
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -352,12 +371,12 @@ export function AffordabilityCalculatorClient() {
             sliderMaxLabel="65% (Stretched)"
             compactDisplayMode="PERCENT"
             error={pRatio.error}
-            helperText="Editable personal benchmark—not a universal bank approval threshold."
+            helperText="Editable planning assumption — not a universal lender approval threshold."
           />
 
           {/* Optional Advanced Comfort Overrides */}
-          <details className="rounded-xl border border-border bg-section/50 p-3.5">
-            <summary className="cursor-pointer text-xs font-semibold text-primary">
+          <details className="rounded-xl border border-border bg-warm/35 p-3.5">
+            <summary className="cursor-pointer text-xs font-semibold text-foreground">
               Optional: Other Fixed Expenses or Custom Monthly EMI Cap
             </summary>
             <div className="mt-4 space-y-4">
@@ -402,50 +421,51 @@ export function AffordabilityCalculatorClient() {
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
-                Indicative Property Budget (Educational Estimate)
-              </p>
-              <p
-                data-testid="affordability-max-budget"
-                className="mt-1.5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl"
-              >
-                {formatIndianCompactInr(result.indicativePropertyBudgetInr)}
-              </p>
-              <p className="mt-1 text-xs text-slate-300">
-                Exact figure: {formatInrExact(result.indicativePropertyBudgetInr)} (excludes stamp duty, registration &amp; brokerage)
-              </p>
-            </div>
+            <CalculatorResultHero
+              eyebrow="Indicative Property Budget (Planning Estimate)"
+              value={formatIndianCompactInr(result.indicativePropertyBudgetInr)}
+              valueTestId="affordability-max-budget"
+              badge="Planning Estimate"
+              subtitle={
+                <>
+                  Exact figure:{" "}
+                  <strong className="font-semibold text-foreground tabular-nums">
+                    {formatInrExact(result.indicativePropertyBudgetInr)}
+                  </strong>{" "}
+                  (excludes stamp duty, registration &amp; brokerage)
+                </>
+              }
+            />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Illustrative Monthly EMI
+                  Estimated Monthly EMI
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-primary">
+                <p className="mt-1 font-display text-base font-bold text-foreground tabular-nums">
                   {formatInrExact(result.illustrativeAffordableEmiInr)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">Per month</p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Illustrative Loan Capacity
+                  Estimated Loan Amount
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-accent">
+                <p className="mt-1 font-display text-base font-bold text-primary tabular-nums">
                   {formatIndianCompactInr(result.illustrativeLoanCapacityInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
                   {formatInrExact(result.illustrativeLoanCapacityInr)}
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-warm/45 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Down Payment Share
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-primary">
+                <p className="mt-1 font-display text-base font-bold text-slate-blue-700 tabular-nums">
                   {result.downPaymentSharePct}%
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
                   {formatIndianCompactInr(result.availableDownPaymentInr)} upfront
                 </p>
               </div>
@@ -453,65 +473,73 @@ export function AffordabilityCalculatorClient() {
 
             <FinancialDonutChart
               title="Indicative Property Budget Composition"
-              centerLabel="Budget"
+              centerLabel="Est. Budget"
               centerValue={formatIndianCompactInr(result.indicativePropertyBudgetInr)}
               segments={[
                 {
                   label: "Illustrative Home Loan",
                   value: result.illustrativeLoanCapacityInr,
-                  color: "#2563EB",
+                  color: P25_CHART_COLORS.primary,
                   sublabel: `${pTenure.value} yrs @ ${pRate.value}% p.a.`,
                 },
                 {
                   label: "Available Down Payment",
                   value: result.availableDownPaymentInr,
-                  color: "#110D10",
+                  color: P25_CHART_COLORS.secondary,
                   sublabel: "Own upfront equity",
                 },
               ]}
             />
 
             {/* Transparent Debt Ratio Definition Box */}
-            <div className="rounded-xl border border-border bg-section/70 p-4 text-xs">
-              <p className="font-semibold text-primary">
-                Transparent Obligation Ratio: {result.ratioDefinition.appliedHousingPlusDebtRatioPct}%
+            <div className="rounded-xl border border-border bg-warm/35 p-4 text-xs">
+              <p className="font-semibold text-foreground">
+                Transparent Obligation Ratio:{" "}
+                <span className="text-primary tabular-nums">
+                  {result.ratioDefinition.appliedHousingPlusDebtRatioPct}%
+                </span>
               </p>
               <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
                   <dt className="text-[11px] text-muted-foreground">Numerator</dt>
-                  <dd className="font-medium text-primary">
+                  <dd className="font-medium text-foreground tabular-nums">
                     {result.ratioDefinition.numeratorLabel} (
                     {formatInrExact(result.ratioDefinition.totalDebtObligationsInr)})
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[11px] text-muted-foreground">Denominator</dt>
-                  <dd className="font-medium text-primary">
-                    {result.ratioDefinition.denominatorLabel} ({formatInrExact(pIncome.value ?? 0)})
+                  <dd className="font-medium text-foreground tabular-nums">
+                    {result.ratioDefinition.denominatorLabel} (
+                    {formatInrExact(pIncome.value ?? 0)})
                   </dd>
                 </div>
               </dl>
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                Estimated remaining monthly income buffer after EMIs &amp; entered fixed expenses:{" "}
-                <strong className="text-primary">
+              <p className="mt-2 text-[11.5px] text-muted-foreground">
+                Estimated remaining monthly income buffer after EMIs &amp; entered fixed
+                expenses:{" "}
+                <strong className="font-semibold text-foreground tabular-nums">
                   {formatInrExact(result.ratioDefinition.remainingMonthlyBufferInr)}
                 </strong>
               </p>
             </div>
 
+            {/* Canonical Property Discovery Action mapped directly to /properties?purpose=buy&maxPrice=... */}
             <div className="flex flex-wrap items-center gap-3 print:hidden">
               <Link
-                href={`/search?intent=buy&maxPrice=${Math.round(result.indicativePropertyBudgetInr)}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white shadow-subtle transition hover:bg-accent/90"
+                href={`/properties?purpose=buy&maxPrice=${Math.round(result.indicativePropertyBudgetInr)}`}
+                data-testid="affordability-search-cta"
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-primary px-4 text-xs font-semibold text-white shadow-subtle transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>
-                  Explore Properties up to {formatIndianCompactInr(result.indicativePropertyBudgetInr)}
+                  Explore Properties up to{" "}
+                  {formatIndianCompactInr(result.indicativePropertyBudgetInr)}
                 </span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href={`/resources/buying-cost-calculator?price=${Math.round(result.indicativePropertyBudgetInr)}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-primary transition hover:border-accent hover:text-accent"
+                className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
               >
                 <span>Estimate Total Buying Cost</span>
               </Link>
@@ -538,7 +566,7 @@ export function AffordabilityCalculatorClient() {
         items={[
           {
             title: "Reverse EMI Loan Capacity",
-            body: "Once your comfortable monthly housing EMI is derived (after subtracting existing EMIs), the calculator applies the exact inverse reducing-balance EMI formula to find the matching loan principal.",
+            body: "Once your comfortable monthly housing EMI is derived (after subtracting existing EMIs), the calculator applies the exact inverse reducing-balance EMI formula P = EMI × (1 − (1 + r)^−n) / r to find the matching loan principal.",
           },
           {
             title: "User-Controlled Debt Ratio",
@@ -556,7 +584,7 @@ export function AffordabilityCalculatorClient() {
 }
 
 // ---------------------------------------------------------------------------
-// PHASE 14 — INTERACTIVE DOWN PAYMENT PLANNER
+// INTERACTIVE DOWN PAYMENT & LTV PLANNER
 // ---------------------------------------------------------------------------
 
 const DEF_DP_PRICE = "10000000";
@@ -661,7 +689,9 @@ export function DownPaymentCalculatorClient({
       if (nextMode === "AMOUNT") {
         setDpRaw(String(Math.round((pPrice.value * pDp.value) / 100)));
       } else {
-        setDpRaw(String(Math.min(100, Math.round((pDp.value / pPrice.value) * 1000) / 10)));
+        setDpRaw(
+          String(Math.min(100, Math.round((pDp.value / pPrice.value) * 1000) / 10))
+        );
       }
     }
   };
@@ -682,12 +712,13 @@ export function DownPaymentCalculatorClient({
     <CalculatorShell
       activeHref="/resources/down-payment-calculator"
       badge="Upfront Equity Planning"
-      badgeIcon={<Wallet className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
+      badgeIcon={<Wallet className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />}
       breadcrumbLabel="Down Payment Planner"
       title="Property Down Payment & LTV Planner"
       description="See how your upfront down payment percentage or amount changes your loan principal, Loan-to-Value (LTV) ratio, monthly EMI, and lifetime interest."
       prefill={initialPrefill}
       onClearPrefill={handleReset}
+      workspaceLayout="balanced"
       inputsSlot={
         <div className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -718,22 +749,22 @@ export function DownPaymentCalculatorClient({
             error={pPrice.error}
           />
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                 Down Payment Input Mode
               </span>
-              <div className="inline-flex rounded-lg border border-border bg-section p-0.5">
+              <div className="inline-flex rounded-[10px] border border-border bg-section p-0.5">
                 {(["PERCENT", "AMOUNT"] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     aria-pressed={dpMode === mode}
                     onClick={() => handleModeSwitch(mode)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                       dpMode === mode
-                        ? "bg-primary text-white"
-                        : "text-muted-foreground hover:text-primary"
+                        ? "bg-primary text-white shadow-subtle"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {mode === "PERCENT" ? "% of Price" : "Exact ₹"}
@@ -799,29 +830,29 @@ export function DownPaymentCalculatorClient({
       resultsSlot={
         result ? (
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-inverse p-5 text-inverse-foreground shadow-subtle sm:grid-cols-2 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-warm/65 p-5 sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Upfront Down Payment ({result.downPaymentPct}%)
                 </p>
                 <p
                   data-testid="dp-amount-value"
-                  className="mt-1.5 font-display text-3xl font-bold text-white"
+                  className="mt-1.5 font-display text-3xl font-extrabold text-primary tabular-nums"
                 >
                   {formatInrExact(result.downPaymentInr)}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {formatIndianCompactInr(result.downPaymentInr)} own contribution
                 </p>
               </div>
-              <div className="border-t border-white/15 pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-inverse-foreground/90">
+              <div className="border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Estimated Monthly EMI
                 </p>
-                <p className="mt-1.5 font-display text-3xl font-bold text-white">
+                <p className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums">
                   {formatInrExact(result.monthlyEmiInr)}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">
+                <p className="mt-1 text-xs text-muted-foreground">
                   On {formatIndianCompactInr(result.illustrativeLoanPrincipalInr)} loan (
                   {result.loanToValuePct}% LTV)
                 </p>
@@ -829,33 +860,33 @@ export function DownPaymentCalculatorClient({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Loan Principal
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-primary">
+                <p className="mt-1 font-display text-base font-bold text-foreground tabular-nums">
                   {formatInrExact(result.illustrativeLoanPrincipalInr)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {result.loanToValuePct}% of property price
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Loan Interest
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-amber-700">
+                <p className="mt-1 font-display text-base font-bold text-slate-blue-700 tabular-nums">
                   {formatInrExact(result.totalInterestInr)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
                   Over {pTenure.value} years
                 </p>
               </div>
-              <div className="rounded-xl border border-border bg-section p-4">
+              <div className="rounded-xl border border-border bg-warm/45 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Loan Repayment
                 </p>
-                <p className="mt-1 font-display text-base font-bold text-primary">
+                <p className="mt-1 font-display text-base font-extrabold text-foreground tabular-nums">
                   {formatInrExact(result.totalLoanRepaymentInr)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
@@ -872,21 +903,21 @@ export function DownPaymentCalculatorClient({
                   label: `Down Payment (${result.downPaymentPct}%)`,
                   value: result.downPaymentInr,
                   displayValue: formatInrExact(result.downPaymentInr),
-                  colorClass: "bg-primary",
+                  colorHex: P25_CHART_COLORS.primary,
                 },
                 {
                   id: "loan",
                   label: `Illustrative Loan Principal (${result.loanToValuePct}% LTV)`,
                   value: result.illustrativeLoanPrincipalInr,
                   displayValue: formatInrExact(result.illustrativeLoanPrincipalInr),
-                  colorClass: "bg-accent",
+                  colorHex: P25_CHART_COLORS.secondary,
                 },
                 {
                   id: "interest",
                   label: "Estimated Interest Over Tenure",
                   value: result.totalInterestInr,
                   displayValue: formatInrExact(result.totalInterestInr),
-                  colorClass: "bg-amber-500",
+                  colorHex: P25_CHART_COLORS.deepSlate,
                 },
               ]}
             />

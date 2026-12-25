@@ -1,0 +1,522 @@
+{
+  "captures": [
+    {
+      "mode": "performance",
+      "width": 1440,
+      "height": 900,
+      "file": "01-owner-performance-desktop-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "performance",
+      "width": 1024,
+      "height": 768,
+      "file": "02-owner-performance-tablet-1024.png",
+      "fullPage": true,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "performance",
+      "width": 768,
+      "height": 1024,
+      "file": "03-owner-performance-tablet-768.png",
+      "fullPage": true,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "performance",
+      "width": 390,
+      "height": 844,
+      "file": "04-owner-performance-mobile-390.png",
+      "fullPage": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "performance",
+      "width": 320,
+      "height": 720,
+      "file": "05-owner-performance-mobile-320.png",
+      "fullPage": true,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "property-analytics",
+      "width": 1440,
+      "height": 900,
+      "file": "06-owner-property-analytics-desktop-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "property-analytics",
+      "width": 390,
+      "height": 844,
+      "file": "07-owner-property-analytics-mobile-390.png",
+      "fullPage": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "payments",
+      "width": 1440,
+      "height": 900,
+      "file": "08-owner-payments-desktop-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "payments",
+      "width": 1024,
+      "height": 768,
+      "file": "09-owner-payments-tablet-1024.png",
+      "fullPage": true,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "payments",
+      "width": 390,
+      "height": 844,
+      "file": "10-owner-payments-mobile-390.png",
+      "fullPage": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "checkout",
+      "width": 1440,
+      "height": 900,
+      "file": "11-owner-checkout-new-desktop-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "renewal",
+      "width": 1440,
+      "height": 900,
+      "file": "12-owner-checkout-renewal-desktop-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "renewal",
+      "width": 390,
+      "height": 844,
+      "file": "13-owner-checkout-renewal-mobile-390.png",
+      "fullPage": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "payment-success",
+      "width": 1440,
+      "height": 900,
+      "file": "14-owner-payment-success-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "payment-pending",
+      "width": 1440,
+      "height": 900,
+      "file": "15-owner-payment-pending-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "payment-failed",
+      "width": 1440,
+      "height": 900,
+      "file": "16-owner-payment-failed-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "tools",
+      "width": 1440,
+      "height": 900,
+      "file": "17-owner-tools-desktop-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "tools",
+      "width": 390,
+      "height": 844,
+      "file": "18-owner-tools-mobile-390.png",
+      "fullPage": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "empty-analytics",
+      "width": 1440,
+      "height": 900,
+      "file": "19-owner-analytics-empty-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "error-analytics",
+      "width": 1440,
+      "height": 900,
+      "file": "20-owner-analytics-error-1440.png",
+      "fullPage": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 1
+    },
+    {
+      "mode": "skeleton-analytics",
+      "width": 1440,
+      "height": 900,
+      "file": "21-owner-analytics-skeleton-1440.png",
+      "fullPage": false,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": 0,
+      "brokenImgCount": 0,
+      "brokenImgs": [],
+      "h1Count": 0
+    }
+  ],
+  "viewportMatrix": [
+    {
+      "mode": "performance",
+      "viewport": "1920",
+      "width": 1920,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "1440",
+      "width": 1440,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "1366",
+      "width": 1366,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "1280",
+      "width": 1280,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "1024",
+      "width": 1024,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "820",
+      "width": 820,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "768",
+      "width": 768,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "performance",
+      "viewport": "430",
+      "width": 430,
+      "overflow": 0,
+      "brokenImgs": 3
+    },
+    {
+      "mode": "performance",
+      "viewport": "390",
+      "width": 390,
+      "overflow": 0,
+      "brokenImgs": 3
+    },
+    {
+      "mode": "performance",
+      "viewport": "360",
+      "width": 360,
+      "overflow": 0,
+      "brokenImgs": 3
+    },
+    {
+      "mode": "performance",
+      "viewport": "320",
+      "width": 320,
+      "overflow": 0,
+      "brokenImgs": 3
+    },
+    {
+      "mode": "payments",
+      "viewport": "1920",
+      "width": 1920,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "1440",
+      "width": 1440,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "1366",
+      "width": 1366,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "1280",
+      "width": 1280,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "1024",
+      "width": 1024,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "820",
+      "width": 820,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "768",
+      "width": 768,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "430",
+      "width": 430,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "390",
+      "width": 390,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "360",
+      "width": 360,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "payments",
+      "viewport": "320",
+      "width": 320,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "1920",
+      "width": 1920,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "1440",
+      "width": 1440,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "1366",
+      "width": 1366,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "1280",
+      "width": 1280,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "1024",
+      "width": 1024,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "820",
+      "width": 820,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "768",
+      "width": 768,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "430",
+      "width": 430,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "390",
+      "width": 390,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "360",
+      "width": 360,
+      "overflow": 0,
+      "brokenImgs": 0
+    },
+    {
+      "mode": "tools",
+      "viewport": "320",
+      "width": 320,
+      "overflow": 0,
+      "brokenImgs": 0
+    }
+  ],
+  "interactiveChecks": {
+    "chartTableToggle": {
+      "ok": true,
+      "overflow": 0
+    },
+    "paymentDrawer": {
+      "ok": true,
+      "overflow": 0
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

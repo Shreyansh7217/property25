@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, MapPin } from "lucide-react";
 import { hrefForCity, type MarketplaceSection } from "@/lib/constants/public-navigation";
 import { cn } from "@/lib/utils/cn";
 
@@ -18,62 +18,154 @@ export function MarketplaceMenu({
   compact?: boolean;
 }) {
   const columns = section.groups.length + Number(Boolean(section.feature));
+  const cityLabel = !city || city === "ALL_INDIA" ? "All India" : city;
 
   return (
-    <div
-      className={cn(
-        "grid min-w-0 gap-5",
-        compact ? "pb-4 pl-3 pr-1" : "gap-x-8 p-6 2xl:gap-x-10 2xl:p-8",
-        !compact && (columns >= 4 ? "grid-cols-4" : columns === 3 ? "grid-cols-3" : "grid-cols-2"),
-      )}
-    >
-      {section.groups.map((group) => (
-        <div key={group.title} className="min-w-0">
-          <h2 className={cn("mb-2 font-semibold text-primary", compact ? "text-xs" : "text-sm")}>
-            {group.title}
-          </h2>
-          <ul className="space-y-0.5">
-            {group.links.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
+    <div className="min-w-0">
+      <div
+        className={cn(
+          "grid min-w-0",
+          compact
+            ? "gap-5 pb-3 pl-2 pr-1"
+            : "gap-x-7 gap-y-6 p-6 2xl:gap-x-9 2xl:p-7",
+          !compact &&
+            (columns >= 4
+              ? "grid-cols-4"
+              : columns === 3
+                ? "grid-cols-3"
+                : "grid-cols-2"),
+        )}
+      >
+        {section.groups.map((group) => (
+          <div key={group.title} className="min-w-0">
+            <h2
+              className={cn(
+                "font-semibold uppercase tracking-[0.11em] text-slate-blue-700",
+                compact
+                  ? "mb-2 px-2 text-[11px]"
+                  : "mb-3 border-b border-border/70 pb-2 text-[11px]",
+              )}
+            >
+              {group.title}
+            </h2>
+            <ul className="space-y-0.5">
+              {group.links.map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link
+                    href={hrefForCity(href, city)}
+                    onClick={onNavigate}
+                    prefetch={false}
+                    className={cn(
+                      "group/link flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium leading-snug text-foreground transition-colors duration-fast hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      compact ? "min-h-11" : "min-h-9",
+                    )}
+                  >
+                    {Icon ? (
+                      <Icon
+                        size={15}
+                        className="shrink-0 text-slate-blue-700 transition-colors duration-fast group-hover/link:text-primary"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <span className="min-w-0 break-words">{label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+
+        {section.feature ? (
+          <div
+            className={cn(
+              "flex min-w-0 flex-col justify-between rounded-xl border border-border bg-warm",
+              compact ? "px-3.5 py-3" : "p-5",
+            )}
+          >
+            <div>
+              {section.feature.eyebrow && !compact ? (
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-slate-blue-700">
+                  {section.feature.eyebrow}
+                </p>
+              ) : null}
+              <div className="flex items-start gap-2.5">
+                {section.feature.icon
+                  ? React.createElement(section.feature.icon, {
+                      size: 18,
+                      className: "mt-0.5 shrink-0 text-primary",
+                      "aria-hidden": true,
+                    })
+                  : null}
                 <Link
-                  href={hrefForCity(href, city)}
+                  href={hrefForCity(section.feature.href, city)}
                   onClick={onNavigate}
                   prefetch={false}
-                  className={cn(
-                    "group/link flex min-w-0 items-center gap-2 rounded-md px-2 py-2 text-sm leading-snug text-foreground hover:bg-secondary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    compact ? "min-h-11" : "min-h-10",
-                  )}
+                  className="group/feature inline-flex min-h-8 items-center gap-1.5 rounded-sm font-display text-[15px] font-bold leading-snug text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {Icon && <Icon size={16} className="shrink-0 text-supporting" aria-hidden="true" />}
-                  <span className="min-w-0 break-words">{label}</span>
+                  <span>{section.feature.label}</span>
+                  {compact ? (
+                    <ArrowRight
+                      size={15}
+                      className="shrink-0 text-primary transition-transform duration-fast group-hover/feature:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {section.feature && (
-        <div className={cn("min-w-0 rounded-lg border border-border bg-warm", compact ? "px-3 py-2" : "self-start p-5")}>
-          {section.feature.icon && React.createElement(section.feature.icon, {
-            size: 20, className: "mb-3 text-supporting", "aria-hidden": true,
-          })}
+              </div>
+              {!compact ? (
+                <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
+                  {section.feature.description}
+                </p>
+              ) : null}
+            </div>
+            {!compact ? (
+              <Link
+                href={hrefForCity(section.feature.href, city)}
+                onClick={onNavigate}
+                prefetch={false}
+                className="group/cta mt-4 inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span>{section.feature.ctaLabel ?? "Open tool"}</span>
+                <ArrowRight
+                  size={14}
+                  className="shrink-0 transition-transform duration-fast group-hover/cta:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      {!compact && section.href ? (
+        <div className="flex items-center justify-between gap-4 border-t border-border bg-surface-muted/70 px-6 py-3 text-xs 2xl:px-7">
+          <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+            <MapPin size={13} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
+            <span>
+              Market scope: <strong className="font-semibold text-foreground">{cityLabel}</strong>
+            </span>
+          </span>
           <Link
-            href={hrefForCity(section.feature.href, city)}
+            href={hrefForCity(section.href, city)}
             onClick={onNavigate}
             prefetch={false}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="group/all inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {section.feature.label}
-            <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+            <span>Browse all {section.label} listings</span>
+            <ArrowRight
+              size={13}
+              className="shrink-0 transition-transform duration-fast group-hover/all:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
-          {!compact && <p className="text-sm leading-relaxed text-muted-foreground">{section.feature.description}</p>}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
 
-const OPEN_DELAY = 160;
+const OPEN_DELAY = 130;
+const SWITCH_DELAY = 40;
 const CLOSE_DELAY = 180;
 
 interface OpenMenu {
@@ -141,8 +233,12 @@ export function DesktopNavigation({
   }, [menu, idPrefix, close]);
 
   return (
-    <nav ref={navRef} aria-label="Primary Marketplace Navigation" className="hidden h-full min-w-0 flex-1 xl:block">
-      <ul className="flex h-full items-stretch justify-center gap-2 2xl:gap-5">
+    <nav
+      ref={navRef}
+      aria-label="Primary Marketplace Navigation"
+      className="hidden h-full min-w-0 flex-1 xl:block"
+    >
+      <ul className="flex h-full items-stretch justify-center gap-1 2xl:gap-2.5">
         {sections.map((section) => {
           const open = menu?.id === section.id;
           const selected = section.id === activeId;
@@ -151,72 +247,120 @@ export function DesktopNavigation({
           return (
             <li
               key={section.id}
-              className="flex h-full min-w-0 items-center"
+              className="flex h-full min-w-0 items-stretch"
               onPointerEnter={(event) => {
                 if (!hasOptions || event.pointerType !== "mouse") return;
                 clearTimer();
                 if (open || menu?.mode === "click") return;
-                timer.current = setTimeout(() => setMenu({ id: section.id, mode: "hover" }), OPEN_DELAY);
+                const delay = menu ? SWITCH_DELAY : OPEN_DELAY;
+                timer.current = setTimeout(
+                  () => setMenu({ id: section.id, mode: "hover" }),
+                  delay,
+                );
               }}
               onPointerLeave={(event) => {
                 if (event.pointerType !== "mouse") return;
                 clearTimer();
-                if (open && menu.mode === "hover" && !event.currentTarget.contains(document.activeElement)) {
+                if (
+                  open &&
+                  menu.mode === "hover" &&
+                  !event.currentTarget.contains(document.activeElement)
+                ) {
                   timer.current = setTimeout(close, CLOSE_DELAY);
                 }
               }}
               onBlur={(event) => {
-                if (open && !event.currentTarget.contains(event.relatedTarget)) close();
+                if (open && !event.currentTarget.contains(event.relatedTarget)) {
+                  close();
+                }
               }}
             >
-              <div className={cn(
-                "flex min-w-0 items-center rounded-md border-b-2 border-transparent",
-                selected && "border-primary",
-                open && "bg-primary-subtle",
-              )}>
-                {section.href && (
-                  <Link
-                    href={hrefForCity(section.href, city)}
-                    aria-current={selected ? "page" : undefined}
-                    title={section.label}
-                    prefetch={false}
-                    onClick={close}
-                    className={cn(
-                      "flex h-11 min-w-0 items-center rounded-md px-2 text-sm font-semibold text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      selected && "text-primary",
-                    )}
-                  >
-                    <span className="truncate">{section.label}</span>
-                  </Link>
+              <div
+                className={cn(
+                  "relative flex h-full min-w-0 items-center",
+                  "after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2.5px] after:rounded-t-full after:transition-opacity after:duration-fast",
+                  selected || open
+                    ? "after:bg-primary after:opacity-100"
+                    : "after:bg-primary after:opacity-0",
                 )}
-                {hasOptions && <button
-                  id={`${panelId}-button`}
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={open ? panelId : undefined}
-                  aria-label={section.href ? `${section.label} menu` : undefined}
-                  title={section.href ? undefined : section.label}
-                  onClick={() => {
-                    clearTimer();
-                    setMenu((current) => current?.id === section.id && current.mode === "click" ? null : { id: section.id, mode: "click" });
-                  }}
+              >
+                <div
                   className={cn(
-                    "flex h-11 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-semibold text-supporting hover:bg-primary-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                    !section.href && "max-w-32 justify-between px-2 text-foreground",
-                    (open || selected) && "text-primary",
+                    "inline-flex min-w-0 items-center rounded-lg transition-colors duration-fast",
+                    open
+                      ? "bg-primary-subtle/80 text-primary"
+                      : "hover:bg-warm/90",
                   )}
                 >
-                  {!section.href && <span className="truncate">{section.label}</span>}
-                  <ChevronDown size={14} className={cn("shrink-0 transition-transform duration-base", open && "rotate-180")} aria-hidden="true" />
-                </button>}
+                  {section.href ? (
+                    <Link
+                      href={hrefForCity(section.href, city)}
+                      aria-current={selected ? "page" : undefined}
+                      title={section.label}
+                      prefetch={false}
+                      onClick={close}
+                      className={cn(
+                        "flex h-10 min-w-0 items-center rounded-l-lg pl-3 pr-1 text-[14px] font-semibold tracking-[-0.005em] text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        (selected || open) && "text-primary",
+                        !hasOptions && "rounded-r-lg pr-3",
+                      )}
+                    >
+                      <span className="truncate whitespace-nowrap">{section.label}</span>
+                    </Link>
+                  ) : null}
+
+                  {hasOptions ? (
+                    <button
+                      id={`${panelId}-button`}
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={open ? panelId : undefined}
+                      aria-label={section.href ? `${section.label} menu` : undefined}
+                      title={section.href ? undefined : section.label}
+                      onClick={() => {
+                        clearTimer();
+                        setMenu((current) =>
+                          current?.id === section.id && current.mode === "click"
+                            ? null
+                            : { id: section.id, mode: "click" },
+                        );
+                      }}
+                      className={cn(
+                        "flex h-10 shrink-0 items-center justify-center gap-1.5 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        section.href
+                          ? "w-7 rounded-r-lg pr-1.5 text-slate-blue-700 hover:text-primary"
+                          : "rounded-lg px-3 text-foreground hover:text-primary",
+                        (open || selected) && "text-primary",
+                      )}
+                    >
+                      {!section.href ? (
+                        <span className="truncate whitespace-nowrap">{section.label}</span>
+                      ) : null}
+                      <ChevronDown
+                        size={14}
+                        className={cn(
+                          "shrink-0 transition-transform duration-base ease-architectural",
+                          open && "rotate-180 text-primary",
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ) : null}
+                </div>
               </div>
-              {open && hasOptions && (
-                <div id={panelId} aria-label={`${section.label} options`} role="region" className="absolute inset-x-10 top-full mx-auto max-w-5xl pt-2">
-                  <div className="max-h-[min(36rem,calc(100dvh-var(--public-header-offset)-1rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface shadow-dropdown duration-base ease-architectural animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
+
+              {open && hasOptions ? (
+                <div
+                  id={panelId}
+                  aria-label={`${section.label} options`}
+                  role="region"
+                  className="absolute inset-x-6 top-full z-[var(--z-header)] mx-auto max-w-[1160px] pt-1.5"
+                >
+                  <div className="max-h-[min(36rem,calc(100dvh-var(--public-header-offset)-1rem))] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface shadow-floating duration-fast ease-architectural animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
                     <MarketplaceMenu section={section} city={city} onNavigate={close} />
                   </div>
                 </div>
-              )}
+              ) : null}
             </li>
           );
         })}

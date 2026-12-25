@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property25 — Phase 07 Hero Concept Exploration (Concepts A, B, C, D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --burgundy: #6B0F29;
+      --burgundy-hover: #560C21;
+      --burgundy-tint: #F7ECEF;
+      --slate-blue: #2F4A64;
+      --slate-blue-tint: #EEF2F6;
+      --soft-gray: #D5D9DD;
+      --ivory: #F8F4EA;
+      --ivory-border: #E5DEC9;
+      --deep-slate: #1E2936;
+      --muted: #52606D;
+      --white: #FFFFFF;
+      --font-display: "Manrope", system-ui, sans-serif;
+      --font-sans: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: #FFFFFF; color: var(--deep-slate); line-height: 1.45; }
+
+    /* Shared Production Phase 06 Header Strip */
+    .p25-header {
+      height: 76px;
+      border-bottom: 1px solid var(--soft-gray);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 18px;
+    }
+    .p25-header-inner {
+      width: 100%;
+      max-width: 1376px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-display); font-size: 18px; font-weight: 800; letter-spacing: -0.025em; color: var(--deep-slate); }
+    .brand img { width: 32px; height: 32px; object-fit: contain; }
+    .brand span { color: var(--burgundy); }
+    .v-div { width: 1px; height: 22px; background: var(--soft-gray); }
+    .h-pill { height: 40px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--soft-gray); background: rgba(248,244,234,0.8); display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
+    .h-nav { display: flex; gap: 22px; margin: 0 auto; font-size: 14px; font-weight: 600; color: var(--deep-slate); }
+    .h-actions { display: flex; gap: 10px; align-items: center; }
+    .h-acct { height: 40px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--soft-gray); background: #fff; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .h-cta { height: 40px; padding: 0 16px; border-radius: 10px; background: var(--burgundy); color: #fff; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+    .concept-frame {
+      min-height: 760px;
+      border-bottom: 4px solid var(--soft-gray);
+      position: relative;
+    }
+    .concept-tag {
+      background: var(--deep-slate);
+      color: #fff;
+      padding: 10px 32px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.03em;
+    }
+    .concept-tag .verdict { background: var(--burgundy); padding: 3px 10px; border-radius: 999px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .concept-tag .verdict-alt { background: var(--slate-blue); padding: 3px 10px; border-radius: 999px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* Shared Search Omnibox Styles */
+    .omnibox {
+      background: #FFFFFF;
+      border: 1px solid var(--soft-gray);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(30, 41, 54, 0.12);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 12px 24px 0;
+      border-bottom: 1px solid var(--soft-gray);
+    }
+    .tab {
+      padding: 6px 14px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2.5px solid transparent;
+    }
+    .tab.active {
+      color: var(--burgundy);
+      border-bottom-color: var(--burgundy);
+    }
+    .search-row {
+      padding: 18px 24px 14px;
+      display: grid;
+      grid-template-columns: 175px 1fr 188px;
+      gap: 10px;
+      align-items: center;
+    }
+    .field {
+      height: 50px;
+      border-radius: 10px;
+      border: 1px solid #B8C2CC;
+      background: #fff;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .field-city { background: var(--ivory); border-color: var(--ivory-border); font-weight: 600; color: var(--deep-slate); justify-content: space-between; }
+    .field-input { color: var(--muted); }
+    .btn-search {
+      height: 50px;
+      border-radius: 10px;
+      background: var(--burgundy);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .refine-tray {
+      margin: 0 24px 18px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--ivory);
+      border: 1px solid var(--ivory-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12.5px;
+    }
+    .chip-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .eyebrow-mini { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate-blue); margin-right: 4px; }
+    .chip { background: #fff; border: 1px solid var(--soft-gray); border-radius: 8px; padding: 5px 10px; font-weight: 600; color: var(--deep-slate); font-size: 12px; }
+    .chip.on { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .select-mini { background: #fff; border: 1px solid var(--soft-gray); border-radius: 8px; padding: 5px 10px; font-weight: 500; color: var(--deep-slate); font-size: 12px; }
+
+    /* CONCEPT A — Search-First Commercial Marketplace */
+    .ca-banner {
+      position: relative;
+      height: 360px;
+      background: url("../../../../public/images/marketplace-hero.jpg") center 42% / cover no-repeat;
+    }
+    .ca-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(30,41,54,0.82) 0%, rgba(30,41,54,0.52) 52%, rgba(30,41,54,0.18) 100%);
+    }
+    .ca-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 58px 32px 0;
+      color: #fff;
+    }
+    .ca-copy h1 { font-family: var(--font-display); font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; max-width: 600px; }
+    .ca-copy p { margin-top: 12px; font-size: 16px; max-width: 520px; color: rgba(248,244,234,0.92); }
+    .ca-search-wrap {
+      max-width: 1280px;
+      margin: -92px auto 0;
+      padding: 0 32px 44px;
+      position: relative;
+      z-index: 3;
+    }
+
+    /* CONCEPT B — Premium Architectural Panorama */
+    .cb-wrap {
+      position: relative;
+      height: 600px;
+      background: url("../../../../public/images/hero/luxury-living-interior.jpg") center 38% / cover no-repeat;
+      display: flex;
+      align-items: flex-end;
+    }
+    .cb-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(30,41,54,0.08) 0%, rgba(30,41,54,0.28) 46%, rgba(30,41,54,0.84) 100%);
+    }
+    .cb-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px 36px;
+    }
+    .cb-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; color: #fff; gap: 32px; }
+    .cb-head h1 { font-family: var(--font-display); font-size: 48px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; max-width: 560px; }
+    .cb-head p { max-width: 400px; font-size: 15px; color: rgba(248,244,234,0.92); }
+
+    /* CONCEPT C — Editorial Marketplace Split */
+    .cc-stage {
+      background: var(--ivory);
+      border-bottom: 1px solid var(--ivory-border);
+      padding: 40px 32px 44px;
+    }
+    .cc-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .cc-eyebrow { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--slate-blue); margin-bottom: 12px; display: inline-flex; align-items: center; gap: 8px; }
+    .cc-eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--burgundy); }
+    .cc-grid h1 { font-family: var(--font-display); font-size: 48px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; color: var(--deep-slate); }
+    .cc-grid p { margin-top: 14px; font-size: 15.5px; color: var(--muted); max-width: 500px; }
+    .cc-collage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; height: 290px; }
+    .cc-collage img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; border: 1px solid var(--ivory-border); }
+    .cc-search-below { max-width: 1280px; margin: 28px auto 0; }
+
+    /* CONCEPT D — Property25 Signature Composition (SELECTED) */
+    .cd-stage {
+      background: linear-gradient(180deg, #F8F4EA 0%, #F8F4EA 74%, #FFFFFF 74%, #FFFFFF 100%);
+      padding: 36px 32px 36px;
+    }
+    .cd-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .cd-top {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .cd-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--slate-blue);
+      margin-bottom: 14px;
+    }
+    .cd-eyebrow::before { content: ""; width: 24px; height: 2.5px; background: var(--burgundy); border-radius: 2px; }
+    .cd-top h1 {
+      font-family: var(--font-display);
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: -0.032em;
+      line-height: 1.07;
+      color: var(--deep-slate);
+    }
+    .cd-top h1 em {
+      font-style: normal;
+      color: var(--burgundy);
+    }
+    .cd-sub {
+      margin-top: 14px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 520px;
+    }
+    .cd-coverage {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--ivory-border);
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-blue);
+    }
+    .cd-photo-frame {
+      position: relative;
+      height: 310px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--ivory-border);
+      box-shadow: 0 12px 30px rgba(30, 41, 54, 0.10);
+    }
+    .cd-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+    .cd-inset {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      width: 156px;
+      height: 92px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(30,41,54,0.22);
+    }
+    .cd-inset img { width: 100%; height: 100%; object-fit: cover; }
+    .cd-omnibox-wrap {
+      margin-top: -34px;
+      position: relative;
+      z-index: 5;
+    }
+    .cd-shortcuts {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cd-shortcut-list { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cd-shortcut-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--soft-gray);
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--deep-slate);
+    }
+    .cd-map-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-blue);
+    }
+  </style>
+</head>
+<body>
+  <!-- CONCEPT A -->
+  <section id="concept-a" class="concept-frame">
+    <div class="concept-tag">
+      <span>CONCEPT A — Search-First Commercial Marketplace (Straddling Omnibox over Directional Left-Weighted Banner)</span>
+      <span class="verdict-alt">Strong Commercial Utility</span>
+    </div>
+    <header class="p25-header"><div class="p25-header-inner">
+      <div class="brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" />property<span>25</span></div>
+      <div class="v-div"></div><div class="h-pill">📍 All India ▾</div>
+      <div class="h-nav"><span>Buy ▾</span><span>Rent ▾</span><span>Commercial ▾</span><span>New Projects ▾</span><span>Explore ▾</span></div>
+      <div class="h-actions"><div class="h-acct">👤 Account ▾</div><div class="h-cta">＋ Post Property</div></div>
+    </div></header>
+    <div class="ca-banner">
+      <div class="ca-copy">
+        <h1>Find the right property for your next move.</h1>
+        <p>Search residential homes, commercial spaces, plots, and new developments across India.</p>
+      </div>
+    </div>
+    <div class="ca-search-wrap">
+      <div class="omnibox">
+        <div class="tabs"><span class="tab active">Buy</span><span class="tab">Rent</span><span class="tab">New Projects</span><span class="tab">Commercial</span><span class="tab">PG / Co-living</span><span class="tab">Plots / Land</span></div>
+        <div class="search-row">
+          <div class="field field-city"><span>📍 All India</span><span>▾</span></div>
+          <div class="field field-input">🔍 Search locality, city, project, or landmark (e.g., Whitefield, Powai)…</div>
+          <div class="btn-search">🔍 Search Properties</div>
+        </div>
+        <div class="refine-tray">
+          <div class="chip-group"><span class="eyebrow-mini">Budget</span><span class="select-mini">No minimum ▾</span><span class="select-mini">No maximum ▾</span></div>
+          <div class="chip-group"><span class="eyebrow-mini">BHK</span><span class="chip">1 BHK</span><span class="chip">2 BHK</span><span class="chip on">3 BHK</span><span class="chip">4 BHK</span><span class="chip">5+ BHK</span></div>
+          <div class="chip-group"><span class="chip">Apartment</span><span class="chip">Villa</span><span class="chip">Plot</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT B -->
+  <section id="concept-b" class="concept-frame">
+    <div class="concept-tag">
+      <span>CONCEPT B — Premium Architectural Panorama (Un-Darkened Skyline Living Focal Point + Anchored Search Dock)</span>
+      <span class="verdict-alt">High Immersion · Lower Brand Distinction</span>
+    </div>
+    <header class="p25-header"><div class="p25-header-inner">
+      <div class="brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" />property<span>25</span></div>
+      <div class="v-div"></div><div class="h-pill">📍 All India ▾</div>
+      <div class="h-nav"><span>Buy ▾</span><span>Rent ▾</span><span>Commercial ▾</span><span>New Projects ▾</span><span>Explore ▾</span></div>
+      <div class="h-actions"><div class="h-acct">👤 Account ▾</div><div class="h-cta">＋ Post Property</div></div>
+    </div></header>
+    <div class="cb-wrap">
+      <div class="cb-inner">
+        <div class="cb-head">
+          <h1>Your next property starts here.</h1>
+          <p>Explore residential homes, commercial corridors, plotted communities, and new projects across Indian cities.</p>
+        </div>
+        <div class="omnibox">
+          <div class="tabs"><span class="tab active">Buy</span><span class="tab">Rent</span><span class="tab">New Projects</span><span class="tab">Commercial</span><span class="tab">PG / Co-living</span><span class="tab">Plots / Land</span></div>
+          <div class="search-row">
+            <div class="field field-city"><span>📍 All India</span><span>▾</span></div>
+            <div class="field field-input">🔍 Search locality, city, project, or landmark…</div>
+            <div class="btn-search">🔍 Search Properties</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT C -->
+  <section id="concept-c" class="concept-frame">
+    <div class="concept-tag">
+      <span>CONCEPT C — Editorial Marketplace Split Composition (Ivory Stage + Dual Architectural Frames + Full-Width Search Below)</span>
+      <span class="verdict-alt">Strong Editorial Feel · Taller Above Fold</span>
+    </div>
+    <header class="p25-header"><div class="p25-header-inner">
+      <div class="brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" />property<span>25</span></div>
+      <div class="v-div"></div><div class="h-pill">📍 All India ▾</div>
+      <div class="h-nav"><span>Buy ▾</span><span>Rent ▾</span><span>Commercial ▾</span><span>New Projects ▾</span><span>Explore ▾</span></div>
+      <div class="h-actions"><div class="h-acct">👤 Account ▾</div><div class="h-cta">＋ Post Property</div></div>
+    </div></header>
+    <div class="cc-stage">
+      <div class="cc-grid">
+        <div>
+          <div class="cc-eyebrow">Indian Real Estate Marketplace</div>
+          <h1>Find a place to call your own.</h1>
+          <p>Structured discovery across residential apartments, independent villas, commercial offices, and plotted land across India.</p>
+        </div>
+        <div class="cc-collage">
+          <img src="../../../../public/images/marketplace-hero.jpg" alt="Indian residential courtyard" />
+          <img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Sunlit living room terrace" />
+        </div>
+      </div>
+      <div class="cc-search-below">
+        <div class="omnibox">
+          <div class="tabs"><span class="tab active">Buy</span><span class="tab">Rent</span><span class="tab">New Projects</span><span class="tab">Commercial</span><span class="tab">PG / Co-living</span><span class="tab">Plots / Land</span></div>
+          <div class="search-row">
+            <div class="field field-city"><span>📍 All India</span><span>▾</span></div>
+            <div class="field field-input">🔍 Search locality, city, project, or landmark…</div>
+            <div class="btn-search">🔍 Search Properties</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCEPT D — SELECTED -->
+  <section id="concept-d" class="concept-frame">
+    <div class="concept-tag">
+      <span>CONCEPT D — Property25 Signature Composition (Ivory Editorial Stage · Daylight Indian Architecture · Overlapping Search Omnibox · Quick Shortcuts)</span>
+      <span class="verdict">Selected Production Direction</span>
+    </div>
+    <header class="p25-header"><div class="p25-header-inner">
+      <div class="brand"><img src="../../../../public/branding/property25-mark.png" alt="property25" />property<span>25</span></div>
+      <div class="v-div"></div><div class="h-pill">📍 All India ▾</div>
+      <div class="h-nav"><span>Buy ▾</span><span>Rent ▾</span><span>Commercial ▾</span><span>New Projects ▾</span><span>Explore ▾</span></div>
+      <div class="h-actions"><div class="h-acct">👤 Account ▾</div><div class="h-cta">＋ Post Property</div></div>
+    </div></header>
+    <div class="cd-stage">
+      <div class="cd-inner">
+        <div class="cd-top">
+          <div>
+            <div class="cd-eyebrow">India's Property Marketplace</div>
+            <h1>Find the right property for your <em>next move.</em></h1>
+            <p class="cd-sub">Explore homes, rentals, commercial spaces, plots, and new developments across India — organized with clear specifications and direct search.</p>
+            <div class="cd-coverage">📍 Search 5,055 Cities &amp; Towns Across 36 States &amp; UTs ↗</div>
+          </div>
+          <div class="cd-photo-frame">
+            <img src="../../../../public/images/marketplace-hero.jpg" alt="Contemporary sunlit Indian residential courtyard" />
+            <div class="cd-inset">
+              <img src="../../../../public/images/hero/luxury-living-interior.jpg" alt="Sunlit Indian skyline terrace residence" />
+            </div>
+          </div>
+        </div>
+
+        <div class="cd-omnibox-wrap">
+          <div class="omnibox">
+            <div class="tabs"><span class="tab active">Buy</span><span class="tab">Rent</span><span class="tab">New Projects</span><span class="tab">Commercial</span><span class="tab">PG / Co-living</span><span class="tab">Plots / Land</span></div>
+            <div class="search-row">
+              <div class="field field-city"><span>📍 All India</span><span>▾</span></div>
+              <div class="field field-input">🔍 Search city, locality, society, or project (e.g., Whitefield, Powai, Sector 62)…</div>
+              <div class="btn-search">🔍 Search Properties</div>
+            </div>
+            <div class="refine-tray">
+              <div class="chip-group"><span class="eyebrow-mini">Budget</span><span class="select-mini">No minimum ▾</span><span class="select-mini">No maximum ▾</span></div>
+              <div class="chip-group"><span class="eyebrow-mini">BHK</span><span class="chip">1 BHK</span><span class="chip">2 BHK</span><span class="chip on">3 BHK</span><span class="chip">4 BHK</span><span class="chip">5+ BHK</span></div>
+              <div class="chip-group"><span class="eyebrow-mini">Type</span><span class="chip">Apartment</span><span class="chip">Villa</span><span class="chip">Plot</span><span class="chip" style="border-style:dashed;color:#2F4A64;">⚙ Advanced Filters</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cd-shortcuts">
+          <div class="cd-shortcut-list">
+            <span class="eyebrow-mini">Browse:</span>
+            <span class="cd-shortcut-pill">Apartments &amp; Flats</span>
+            <span class="cd-shortcut-pill">Independent Villas</span>
+            <span class="cd-shortcut-pill">Residential Plots</span>
+            <span class="cd-shortcut-pill">Commercial Offices</span>
+            <span class="cd-shortcut-pill">Ready-to-Move</span>
+            <span class="cd-shortcut-pill">New Projects</span>
+          </div>
+          <span class="cd-map-link">Jump to Featured Residences →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

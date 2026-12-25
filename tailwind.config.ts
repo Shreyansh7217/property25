@@ -1,13 +1,20 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 import tailwindcssAnimate from "tailwindcss-animate";
-import { BRAND_PALETTE, hexToHslChannels } from "./src/lib/constants/design-tokens";
+import {
+  BRAND_PALETTE,
+  ELEVATION_SCALE,
+  LAYER_Z_INDEX,
+  PRIMITIVE_COLORS,
+  hexToHslChannels,
+} from "./src/design-system/tokens";
 
 const config: Config = {
   darkMode: ["class"],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/design-system/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/modules/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
@@ -104,6 +111,10 @@ const config: Config = {
           DEFAULT: "hsl(var(--info))",
           foreground: "hsl(var(--info-foreground))",
         },
+        burgundy: PRIMITIVE_COLORS.burgundyScale,
+        "slate-blue": PRIMITIVE_COLORS.slateBlueScale,
+        ivory: PRIMITIVE_COLORS.ivoryScale,
+        "p25-neutral": PRIMITIVE_COLORS.neutralScale,
       },
       borderRadius: {
         "3xl": "var(--radius-3xl, 1.5rem)",
@@ -122,7 +133,22 @@ const config: Config = {
         dropdown: "var(--shadow-dropdown, 0 18px 40px -10px rgba(16, 31, 52, 0.14), 0 6px 14px -6px rgba(16, 31, 52, 0.07))",
         floating: "var(--shadow-floating, 0 20px 48px -12px rgba(16, 31, 52, 0.22), 0 4px 14px -4px rgba(16, 31, 52, 0.08))",
         modal: "var(--shadow-modal, 0 24px 56px -12px rgba(16, 31, 52, 0.24), 0 8px 18px -6px rgba(16, 31, 52, 0.1))",
-        "focus-brand": "var(--shadow-focus-brand, 0 0 0 3px rgba(107, 29, 47, 0.22))",
+        "focus-brand": "var(--shadow-focus-brand, 0 0 0 3px rgba(107, 15, 41, 0.22))",
+        "elevation-0": ELEVATION_SCALE[0],
+        "elevation-1": ELEVATION_SCALE[1],
+        "elevation-2": ELEVATION_SCALE[2],
+        "elevation-3": ELEVATION_SCALE[3],
+      },
+      zIndex: {
+        raised: String(LAYER_Z_INDEX.raised),
+        sticky: String(LAYER_Z_INDEX.sticky),
+        header: String(LAYER_Z_INDEX.header),
+        dropdown: String(LAYER_Z_INDEX.dropdown),
+        popover: String(LAYER_Z_INDEX.popover),
+        backdrop: String(LAYER_Z_INDEX.backdrop),
+        dialog: String(LAYER_Z_INDEX.dialog),
+        drawer: String(LAYER_Z_INDEX.drawer),
+        toast: String(LAYER_Z_INDEX.toast),
       },
       transitionTimingFunction: {
         architectural: "var(--motion-ease)",
@@ -133,9 +159,9 @@ const config: Config = {
         slow: "var(--motion-slow)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
-        display: ["var(--font-display)", "var(--font-sans)", "Georgia", "serif"],
-        heading: ["var(--font-display)", "var(--font-sans)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        heading: ["var(--font-display)", "var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
       },
     },
   },

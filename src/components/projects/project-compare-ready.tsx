@@ -9,7 +9,7 @@ import { formatIndianPrice } from "@/lib/utils/format";
 import type { ProjectSummary } from "@/types";
 
 /**
- * Future-Ready Project Comparison Table Primitive (UI-12 Phase 34)
+ * Future-Ready Project Comparison Table Primitive (Property25 Phase 21)
  * Strictly compares real recorded project fields (Developer, Location, Price Range,
  * Possession Status, Towers, Total Units, RERA). Zero invented scores or ratings.
  */
@@ -40,18 +40,18 @@ export function ProjectComparisonTable({
       <CardContent className="overflow-x-auto p-5">
         <table className="w-full min-w-[540px] text-left text-xs">
           <thead>
-            <tr className="border-b border-border text-primary">
-              <th className="w-40 pb-3 pr-4 font-semibold uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border bg-warm/50 text-foreground">
+              <th className="w-40 px-3 py-3 font-semibold uppercase tracking-wide text-muted-foreground">
                 Specification
               </th>
               {projects.map((p) => (
-                <th key={p.id} className="pb-3 pr-4">
+                <th key={p.id} className="px-3 py-3">
                   <Link
                     href={`/projects/${encodeURIComponent(p.slug)}`}
-                    className="inline-flex items-center gap-1 font-display text-sm font-bold text-primary hover:text-accent"
+                    className="inline-flex items-center gap-1 font-display text-sm font-bold text-foreground transition-colors hover:text-primary"
                   >
                     <span>{p.name}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   </Link>
                 </th>
               ))}
@@ -59,41 +59,41 @@ export function ProjectComparisonTable({
           </thead>
           <tbody className="divide-y divide-border/70">
             <tr>
-              <th className="py-3 pr-4 font-semibold text-muted-foreground">Developer</th>
+              <th className="px-3 py-3 font-semibold text-muted-foreground">Developer</th>
               {projects.map((p) => (
-                <td key={p.id} className="py-3 pr-4 font-medium text-primary">
+                <td key={p.id} className="px-3 py-3 font-medium text-foreground">
                   {p.builderName}
                 </td>
               ))}
             </tr>
             <tr>
-              <th className="py-3 pr-4 font-semibold text-muted-foreground">Location</th>
+              <th className="px-3 py-3 font-semibold text-muted-foreground">Location</th>
               {projects.map((p) => (
-                <td key={p.id} className="py-3 pr-4 text-slate-700">
+                <td key={p.id} className="px-3 py-3 text-foreground/85">
                   {p.location.locality}, {p.location.city}
                 </td>
               ))}
             </tr>
             <tr>
-              <th className="py-3 pr-4 font-semibold text-muted-foreground">Price Range</th>
+              <th className="px-3 py-3 font-semibold text-muted-foreground">Price Range</th>
               {projects.map((p) => (
-                <td key={p.id} className="py-3 pr-4 font-display font-bold text-primary">
+                <td key={p.id} className="px-3 py-3 font-display font-bold text-foreground tabular-nums">
                   {formatRange(p)}
                 </td>
               ))}
             </tr>
             <tr>
-              <th className="py-3 pr-4 font-semibold text-muted-foreground">Possession</th>
+              <th className="px-3 py-3 font-semibold text-muted-foreground">Possession</th>
               {projects.map((p) => (
-                <td key={p.id} className="py-3 pr-4 text-slate-700">
+                <td key={p.id} className="px-3 py-3 text-foreground/85">
                   {p.possessionStatus.replaceAll("_", " ")}
                 </td>
               ))}
             </tr>
             <tr>
-              <th className="py-3 pr-4 font-semibold text-muted-foreground">Towers / Units</th>
+              <th className="px-3 py-3 font-semibold text-muted-foreground">Towers / Units</th>
               {projects.map((p) => (
-                <td key={p.id} className="py-3 pr-4 text-slate-700">
+                <td key={p.id} className="px-3 py-3 text-foreground/85 tabular-nums">
                   {p.totalTowers || p.totalUnits
                     ? [
                         p.totalTowers ? `${p.totalTowers} Towers` : null,
@@ -106,9 +106,9 @@ export function ProjectComparisonTable({
               ))}
             </tr>
             <tr>
-              <th className="py-3 pr-4 font-semibold text-muted-foreground">RERA Number</th>
+              <th className="px-3 py-3 font-semibold text-muted-foreground">RERA Number</th>
               {projects.map((p) => (
-                <td key={p.id} className="py-3 pr-4 font-mono text-[11px] text-primary">
+                <td key={p.id} className="px-3 py-3 font-mono text-[11px] text-slate-blue-700">
                   {p.reraRegistrationNo ?? "Not published"}
                 </td>
               ))}
@@ -121,8 +121,7 @@ export function ProjectComparisonTable({
 }
 
 /**
- * Reusable Housing Society Profile Primitive (UI-12 Phase 31)
- * Kept cleanly separated from active Project/Property pages until dedicated Society records exist in DB.
+ * Reusable Housing Society Profile Primitive (Property25 Phase 21)
  */
 export interface SocietyProfilePreviewItem {
   id: string;
@@ -154,24 +153,24 @@ export function SocietyProfileSummary({
               {society.name}
             </h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
               <span>
                 {society.locality}, {society.city}
               </span>
             </p>
           </div>
           {society.reraRegistrationNo ? (
-            <Badge variant="outline" className="gap-1 font-mono text-[10px]">
-              <ShieldCheck className="h-3 w-3 text-accent" aria-hidden="true" />
+            <Badge variant="outline" className="gap-1 font-mono text-[10px] text-slate-blue-700">
+              <ShieldCheck className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
               <span>{society.reraRegistrationNo}</span>
             </Badge>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4 border-t border-border/70 pt-3 text-xs text-muted-foreground tabular-nums">
           {society.developerName ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-primary">
-              <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+              <Building2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
               <span>{society.developerName}</span>
             </span>
           ) : null}
@@ -180,12 +179,12 @@ export function SocietyProfileSummary({
             <span>{society.totalUnits.toLocaleString("en-IN")} Units</span>
           ) : null}
           {typeof society.resaleCount === "number" && society.resaleCount > 0 ? (
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-foreground">
               {society.resaleCount} Resale
             </span>
           ) : null}
           {typeof society.rentalCount === "number" && society.rentalCount > 0 ? (
-            <span className="font-semibold text-primary">
+            <span className="font-semibold text-foreground">
               {society.rentalCount} Rentals
             </span>
           ) : null}

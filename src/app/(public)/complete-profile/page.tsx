@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { canReadRestrictedProperty } from "@/modules/accounts/phone";
 import { isPropertyViewerContext } from "@/lib/auth/viewer-context";
 import { redirect } from "next/navigation";
@@ -6,6 +7,10 @@ import { prisma } from "@/lib/db/client";
 import { safeRedirectPath } from "@/validations/auth";
 import { PhoneCompletion } from "@/components/auth/phone-completion";
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Complete Profile & Mobile Verification",
+  robots: { index: false, follow: false },
+};
 export default async function Page({
   searchParams,
 }: {
