@@ -22,7 +22,7 @@ export interface MobileSearchOverlayProps {
   onOpenChange: (open: boolean) => void;
   triggerLabel: string;
   purposes: readonly PublicListingPurposeDto[];
-  activePurpose: "buy" | "rent" | "lease";
+  activePurpose: "buy" | "rent" | "lease" | undefined;
   allowedPurposeCodes: readonly string[];
   onSwitchPurpose: (purpose: "buy" | "rent" | "lease") => void;
   activeCityLabel?: string;
@@ -118,7 +118,7 @@ export function MobileSearchOverlay({
             <SheetTitle className="truncate font-display text-[15px] font-bold text-foreground">
               Search Location &amp; Properties
             </SheetTitle>
-            <SheetDescription className="truncate text-[11.5px] text-muted-foreground">
+            <SheetDescription className="truncate text-xs text-muted-foreground">
               {activeCityLabel && activeCityLabel !== "ALL_INDIA"
                 ? `Searching in ${activeCityLabel} · Filters stay synced`
                 : "Pan-India cities, localities, sectors & projects"}
@@ -245,7 +245,7 @@ export function MobileSearchOverlay({
             <div className="space-y-1.5 pt-1">
               <label
                 htmlFor="mobile-overlay-keyword-input"
-                className="block text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700"
+                className="block text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700"
               >
                 Optional Keyword / Project / RERA ID
               </label>

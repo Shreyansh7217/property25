@@ -2,10 +2,12 @@ import * as React from "react";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { notFound } from "next/navigation";
 import { SectionSkeleton } from "@/components/loading/property-skeletons";
 import { PropertyDetailView } from "@/components/property/detail/property-detail-view";
 import { PropertyRelatedSection } from "@/components/property/detail/property-related-and-faq";
+import { RecentlyViewedRecorder } from "@/components/property/recently-viewed-recorder";
 import { getCachedCurrentActor } from "@/lib/auth/session";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import {
@@ -159,13 +161,16 @@ export default async function PropertyDetailPage({
       hdrs.get("x-real-ip") ??
       null;
     const userAgent = hdrs.get("user-agent") ?? null;
-    void recordQualifiedPublicPropertyVisit({
-      propertyId: property.id,
-      isPreviewMode: property.isPreviewMode,
-      actor,
-      viewerKey: viewerIp,
-      userAgent,
-    }).catch(() => undefined);
+    // Counted after the page is sent, so the visit neither delays the page nor is lost with it.
+    after(() =>
+      recordQualifiedPublicPropertyVisit({
+        propertyId: property.id,
+        isPreviewMode: property.isPreviewMode,
+        actor,
+        viewerKey: viewerIp,
+        userAgent,
+      }).catch(() => undefined)
+    );
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -220,6 +225,7 @@ export default async function PropertyDetailPage({
           }}
         />
       ) : null}
+      {property.isDemoPreview ? null : <RecentlyViewedRecorder slug={property.slug} />}
       <PropertyDetailView
         property={property}
         relatedProperties={[]}

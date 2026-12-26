@@ -121,7 +121,7 @@ export function LocalityCompareWorkspace({
         <CardHeader className="border-b border-border/70 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <Badge variant="outline" className="mb-2 gap-1 border-accent/25 bg-accent/5 text-[11px] font-semibold text-accent">
+              <Badge variant="outline" className="mb-2 gap-1 border-accent/25 bg-accent/5 text-xs font-semibold text-accent">
                 <Scale className="h-3 w-3" aria-hidden="true" />
                 <span>Locality Intelligence Comparison</span>
               </Badge>
@@ -169,7 +169,7 @@ export function LocalityCompareWorkspace({
             <div className="md:col-span-5">
               <label
                 htmlFor="locality-compare-a"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
               >
                 Locality A
               </label>
@@ -216,7 +216,7 @@ export function LocalityCompareWorkspace({
             <div className="md:col-span-5">
               <label
                 htmlFor="locality-compare-b"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
               >
                 Locality B
               </label>
@@ -291,7 +291,7 @@ export function LocalityCompareWorkspace({
                 <tr className="border-b border-border bg-section/60">
                   <th
                     scope="col"
-                    className="w-56 border-r border-border p-4 text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
+                    className="w-56 border-r border-border p-4 text-xs font-bold uppercase tracking-wider text-muted-foreground"
                   >
                     Metric
                   </th>
@@ -303,7 +303,7 @@ export function LocalityCompareWorkspace({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-accent">
+                          <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-accent">
                             <MapPin className="h-3 w-3" aria-hidden="true" />
                             <span>
                               {loc.cityName}, {loc.stateName}
@@ -359,7 +359,7 @@ export function LocalityCompareWorkspace({
                             {row.valueA}
                           </p>
                           {row.subA ? (
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {row.subA}
                             </p>
                           ) : null}
@@ -375,7 +375,7 @@ export function LocalityCompareWorkspace({
                             {row.valueB}
                           </p>
                           {row.subB ? (
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {row.subB}
                             </p>
                           ) : null}
@@ -396,7 +396,7 @@ export function LocalityCompareWorkspace({
                   key={loc.canonicalKey}
                   className="rounded-xl border border-border bg-surface p-3 shadow-subtle"
                 >
-                  <p className="truncate text-[10px] font-bold uppercase tracking-wide text-accent">
+                  <p className="truncate text-xs font-bold uppercase tracking-wide text-accent">
                     {loc.cityName}
                   </p>
                   <Link
@@ -407,7 +407,7 @@ export function LocalityCompareWorkspace({
                   </Link>
                   <Link
                     href={loc.href}
-                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-accent"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent"
                   >
                     <span>Explore</span>
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -426,7 +426,7 @@ export function LocalityCompareWorkspace({
                 <CardContent className="divide-y divide-border/70 p-0">
                   {sec.rows.map((row) => (
                     <div key={row.id} className="space-y-1.5 px-3.5 py-3">
-                      <p className="text-[11px] font-bold text-muted-foreground">
+                      <p className="text-xs font-bold text-muted-foreground">
                         {row.label}
                       </p>
                       <div className="grid grid-cols-2 gap-3 text-xs">
@@ -441,7 +441,7 @@ export function LocalityCompareWorkspace({
                             {row.valueA}
                           </p>
                           {row.subA ? (
-                            <p className="mt-0.5 text-[10px] text-muted-foreground">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {row.subA}
                             </p>
                           ) : null}
@@ -457,7 +457,7 @@ export function LocalityCompareWorkspace({
                             {row.valueB}
                           </p>
                           {row.subB ? (
-                            <p className="mt-0.5 text-[10px] text-muted-foreground">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {row.subB}
                             </p>
                           ) : null}

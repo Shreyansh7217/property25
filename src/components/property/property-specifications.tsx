@@ -318,7 +318,7 @@ export function PropertySpecifications({
             const Icon = item.icon;
             return (
               <div key={item.key} className="min-w-0">
-                <dt className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.07em] text-slate-blue-700">
+                <dt className="flex items-center gap-1 text-xs font-semibold text-slate-blue-700">
                   <Icon
                     className="h-3 w-3 shrink-0 opacity-85"
                     aria-hidden={true}
@@ -334,7 +334,7 @@ export function PropertySpecifications({
         </div>
 
         {trailingSpecs.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border/65 pt-1.5 text-[11px] font-medium text-slate-blue-700">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border/65 pt-1.5 text-xs font-medium text-slate-blue-700">
             {trailingSpecs.map((item) => {
               const Icon = item.icon;
               return (
@@ -400,7 +400,7 @@ export function PropertySpecifications({
         </div>
 
         {secondaryDisplay.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/65 pt-1.5 text-[11px] font-medium text-slate-blue-700">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/65 pt-1.5 text-xs font-medium text-slate-blue-700">
             {secondaryDisplay.map((item) => {
               const Icon = item.icon;
               return (

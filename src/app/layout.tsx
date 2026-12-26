@@ -6,14 +6,14 @@ import { BRAND_ASSETS, BRAND_NAME } from "@/lib/constants/brand";
 import "@/styles/globals.css";
 
 const inter = localFont({
-  src: "./fonts/Inter-Variable.ttf",
+  src: "./fonts/Inter-Variable.woff2",
   weight: "400 700",
   variable: "--font-sans",
   display: "swap",
 });
 
 const manrope = localFont({
-  src: "./fonts/Manrope-Variable.ttf",
+  src: "./fonts/Manrope-Variable.woff2",
   weight: "500 800",
   variable: "--font-display",
   display: "swap",

@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     data.category.code,
     data.category.name,
     data.editorialIntro ??
-      `Explore ${data.category.name.toLowerCase()} properties with verified pricing and specifications on ${globalSeo.siteName}.`
+      `Explore ${data.category.name.toLowerCase()} properties with asking prices and specifications on ${globalSeo.siteName}.`
   );
   const title =
     data.seoTitle ??
@@ -219,7 +219,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
           <section aria-labelledby="cat-subtypes-heading" className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Category Discovery
                 </p>
                 <h2
@@ -288,7 +288,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
                               aria-hidden="true"
                             />
                           </div>
-                          <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+                          <p className="mt-1 line-clamp-2 text-xs leading-snug text-muted-foreground">
                             {tagline}
                           </p>
                         </div>
@@ -312,7 +312,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
             )}
 
             {isVisualSubtypeGrid ? (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Category visuals illustrate typical asset classes and do not represent photographs of specific individual listings.
               </p>
             ) : null}
@@ -353,7 +353,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-warm text-slate-blue-700">
                   <Building2 className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   {category.name}
                 </p>
                 <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -407,7 +407,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
           >
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Adjacent Asset Classes
                 </p>
                 <h2
@@ -484,7 +484,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
           >
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Geographic Discovery
                 </p>
                 <h2
@@ -512,7 +512,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
                   <MapPin className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                   <span>{c.name}</span>
                   {c.activeCount > 0 ? (
-                    <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground tabular-nums">
+                    <span className="rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
                       {c.activeCount}
                     </span>
                   ) : null}
@@ -562,7 +562,7 @@ export default async function CategoryLandingPage({ params }: PageProps) {
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   {presentation.regulatoryAdvisory.eyebrow}
                 </p>
                 <h2

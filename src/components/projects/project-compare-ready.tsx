@@ -108,7 +108,7 @@ export function ProjectComparisonTable({
             <tr>
               <th className="px-3 py-3 font-semibold text-muted-foreground">RERA Number</th>
               {projects.map((p) => (
-                <td key={p.id} className="px-3 py-3 font-mono text-[11px] text-slate-blue-700">
+                <td key={p.id} className="px-3 py-3 font-mono text-xs text-slate-blue-700">
                   {p.reraRegistrationNo ?? "Not published"}
                 </td>
               ))}
@@ -146,7 +146,7 @@ export function SocietyProfileSummary({
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <Badge variant="outline" className="mb-2 text-[10px] font-semibold">
+            <Badge variant="outline" className="mb-2 text-xs font-semibold">
               Housing Society
             </Badge>
             <h2 className="font-display text-lg font-bold text-foreground">
@@ -160,7 +160,7 @@ export function SocietyProfileSummary({
             </p>
           </div>
           {society.reraRegistrationNo ? (
-            <Badge variant="outline" className="gap-1 font-mono text-[10px] text-slate-blue-700">
+            <Badge variant="outline" className="gap-1 font-mono text-xs text-slate-blue-700">
               <ShieldCheck className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
               <span>{society.reraRegistrationNo}</span>
             </Badge>

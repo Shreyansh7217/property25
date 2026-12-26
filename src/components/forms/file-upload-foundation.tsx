@@ -214,7 +214,7 @@ export function FileUploadFoundation({
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-foreground">{item.file.name}</p>
-                <p className="text-[11px] tabular-nums text-muted-foreground">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {formatBytes(item.file.size)}
                 </p>
                 {item.progress !== undefined && item.progress < 100 ? (

@@ -225,7 +225,7 @@ export function SavedSearchAction({
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-warm/65 p-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-blue-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-blue-700">
                   Current Search
                 </p>
                 <p className="truncate text-xs font-semibold text-foreground">
@@ -262,7 +262,7 @@ export function SavedSearchAction({
             {bookmarks.length > 0 ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                     Bookmarked in Browser ({bookmarks.length})
                   </p>
                   <button
@@ -270,7 +270,7 @@ export function SavedSearchAction({
                     onClick={handleClearBookmarks}
                     disabled={publicReadOnly}
                     aria-label="Clear saved searches in this browser"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Trash2 className="h-3 w-3" />
                     <span>Clear</span>
@@ -291,7 +291,7 @@ export function SavedSearchAction({
                         className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                       >
                         <span className="truncate">{entry.label}</span>
-                        <span className="shrink-0 text-[11px] font-semibold text-primary">
+                        <span className="shrink-0 text-xs font-semibold text-primary">
                           Open
                         </span>
                       </button>
@@ -313,7 +313,7 @@ export function SavedSearchAction({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                   Recent Searches
                 </p>
                 {recents.length > 0 ? (
@@ -321,7 +321,7 @@ export function SavedSearchAction({
                     type="button"
                     onClick={handleClearRecents}
                     disabled={publicReadOnly}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-destructive"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3 w-3" />
                     <span>Clear History</span>
@@ -349,7 +349,7 @@ export function SavedSearchAction({
                         className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                       >
                         <span className="truncate">{entry.label}</span>
-                        <span className="shrink-0 text-[11px] font-semibold text-slate-blue-700">
+                        <span className="shrink-0 text-xs font-semibold text-slate-blue-700">
                           Restore
                         </span>
                       </button>

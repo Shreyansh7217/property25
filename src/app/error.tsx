@@ -24,10 +24,11 @@ export default function GlobalErrorBoundary({
             variant="header"
             siteName={BRAND_NAME}
             subtitle={BRAND_TAGLINE}
+            className="max-[419px]:[&_.brand-tagline]:hidden"
           />
           <Link
             href="/contact"
-            className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            className="shrink-0 whitespace-nowrap rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
           >
             Contact Support
           </Link>

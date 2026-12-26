@@ -128,7 +128,7 @@ export function SegmentedControl<T extends string = string>({
             {option.count !== undefined ? (
               <span
                 className={cn(
-                  "rounded px-1.5 py-0.5 text-[11px] tabular-nums",
+                  "rounded px-1.5 py-0.5 text-xs tabular-nums",
                   isSelected
                     ? "bg-primary-foreground/15 text-primary-foreground"
                     : "bg-surface text-muted-foreground"

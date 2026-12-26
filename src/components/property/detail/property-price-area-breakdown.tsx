@@ -21,6 +21,7 @@ import {
 import { formatAreaSqft, formatIndianPrice, formatPricePerSqft } from "@/lib/utils/format";
 import type { PropertyDetailDto } from "@/types/property-detail";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
+import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
 export interface PropertyPriceAreaBreakdownProps {
   property: PropertyDetailDto;
@@ -69,7 +70,7 @@ export function PropertyPriceAreaBreakdown({
     plotAreaSqft: property.plotAreaSqft,
   });
 
-  const primaryAreaBasis = areaRows[0]?.basisLabel ?? null;
+  const rateBasisLabel = resolveRateBasisLabel(property) ?? "Area basis not stated";
   const primaryBrochure = property.categorizedMedia.brochures[0];
 
   // Build verified prefill query parameters (strictly public listing fields — zero private data)
@@ -151,7 +152,7 @@ export function PropertyPriceAreaBreakdown({
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* Financial Charges & Terms */}
         <div className="space-y-3 rounded-xl border border-border/85 bg-surface p-5">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
             <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isLease && assetProfile.isCommercial
@@ -172,7 +173,7 @@ export function PropertyPriceAreaBreakdown({
               <span className="text-xs font-semibold text-slate-blue-700">/ month</span>
             ) : null}
             {property.isPriceNegotiable && property.price > 0 ? (
-              <Badge variant="warm" className="text-[11px] text-slate-blue-700">
+              <Badge variant="warm" className="text-xs text-slate-blue-700">
                 Negotiable
               </Badge>
             ) : null}
@@ -199,11 +200,9 @@ export function PropertyPriceAreaBreakdown({
               <div className="flex items-center justify-between gap-2 py-2.5">
                 <dt className="text-slate-blue-700">
                   {isRental ? "Monthly Rate per Sq.Ft." : "Rate per Sq.Ft."}
-                  {primaryAreaBasis ? (
-                    <span className="ml-1 text-[11px] font-normal text-muted-foreground">
-                      ({primaryAreaBasis})
-                    </span>
-                  ) : null}
+                  <span className="ml-1 text-xs font-normal text-muted-foreground">
+                    ({rateBasisLabel})
+                  </span>
                 </dt>
                 <dd className="font-semibold text-foreground">
                   {isRental ? `${perSqftLabel} / mo` : perSqftLabel}
@@ -252,7 +251,7 @@ export function PropertyPriceAreaBreakdown({
           data-testid="property-area-display"
           className="space-y-3 rounded-xl border border-border/85 bg-surface p-5"
         >
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Area Measurements &amp; Exact Conversions</span>
           </div>
@@ -269,7 +268,7 @@ export function PropertyPriceAreaBreakdown({
                       {formatAreaSqft(row.sqft)}
                     </dd>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>
                       {row.sqYd.toLocaleString("en-IN")} sq.yd. · {row.sqMeter} sq.m.
                       {row.acres ? ` · ${row.acres} acres` : ""}

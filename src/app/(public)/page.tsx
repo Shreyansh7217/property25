@@ -7,29 +7,31 @@ import { HeroSection } from "@/components/home/hero-section";
 import { CuratedPropertiesExplorer } from "@/components/home/curated-properties-explorer";
 import { FeaturedPropertySpotlight } from "@/components/home/featured-property-spotlight";
 import { BrokerPromotionalSection } from "@/components/home/broker-promo-section";
-import { NeighborhoodDiscoverySection } from "@/components/home/homepage-sections";
+import { BudgetSection } from "@/components/home/sections/budget-section";
+import { ExploreByCategorySection } from "@/components/home/sections/category-section";
+import { PopularLocalitiesSection } from "@/components/home/sections/city-section";
+import { GuidesAndInsightsSection } from "@/components/home/sections/guides-section";
+import { NeighborhoodDiscoverySection } from "@/components/home/sections/locality-section";
+import { NewResidentialProjectsSection } from "@/components/home/sections/project-section";
+import { RecentListingsSection } from "@/components/home/sections/recent-listings-section";
+import { ReturnVisitSection } from "@/components/home/sections/return-visit-section";
+import { PropertyServicesSection } from "@/components/home/sections/tools-section";
+import { WhyChoosePlatformSection } from "@/components/home/sections/why-section";
 import { HomepageFaqSection } from "@/components/home/faq-accordion";
-import {
-  ExploreByCategorySection,
-  NewResidentialProjectsSection,
-  PopularLocalitiesSection,
-  PropertyServicesSection,
-} from "@/components/property/discovery-sections";
 import { SellerCTA } from "@/components/property/seller-cta";
 import { CmsSections } from "@/components/cms/cms-sections";
-import {
-  buildPublicActivePropertyWhere,
-  getFeaturedProperties,
-  getNewlyListedProperties,
-} from "@/modules/properties/service";
-import { getPopularLocalities, searchCities } from "@/modules/locations/service";
+import { getFeaturedProperties, getNewlyListedProperties } from "@/modules/properties/service";
+import { getHomepageInventorySummary } from "@/modules/home/service";
+import { getDevelopersDirectoryData } from "@/modules/discovery/service";
+import { getPopularLocalities } from "@/modules/locations/service";
+import { getCachedDirectoryCities } from "@/modules/locations/cached-directory";
 import { getFeaturedResidentialProjects } from "@/modules/projects/service";
 import { getActiveCategories } from "@/modules/taxonomy/service";
 import {
   getCachedPublishedCmsPage,
   resolveHomepageShowcases,
 } from "@/modules/cms/service";
-import { getPublicFaqs } from "@/modules/website/service";
+import { getPublicFaqs, listPublicEditorialArticles } from "@/modules/website/service";
 import {
   getPublishedSeoGlobalConfig,
   isStagingNoindexEnvironment,
@@ -44,40 +46,10 @@ import { getEarlyAccessCampaignConfig } from "@/lib/config/early-access";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { INDIAN_METRO_MARKETS } from "@/lib/constants/marketplace";
+import { planHomepageInventory } from "@/lib/home/homepage-inventory";
 import { BRAND_NAME } from "@/lib/constants/brand";
-import type { PropertySummary } from "@/types";
 
 export const dynamic = "force-dynamic";
-
-const getActiveCityListingCounts = createPublicCachedLoader(
-  async (): Promise<Record<string, number>> => {
-    if (!isDatabaseConfigured()) return {};
-    try {
-      const rows = await prisma.property.findMany({
-        where: buildPublicActivePropertyWhere(),
-        select: {
-          location: {
-            select: {
-              city: true,
-            },
-          },
-        },
-      });
-      const counts: Record<string, number> = {};
-      for (const row of rows) {
-        const city = row.location?.city?.trim().toLowerCase();
-        if (city) {
-          counts[city] = (counts[city] ?? 0) + 1;
-        }
-      }
-      return counts;
-    } catch {
-      return {};
-    }
-  },
-  ["homepage-active-city-listing-counts"],
-  { revalidateSeconds: 60, tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES] }
-);
 
 const getPanIndiaLocationCoverage = createPublicCachedLoader(
   async (): Promise<{ totalCities: number; totalStates: number }> => {
@@ -170,26 +142,30 @@ export default async function HomePage({
     popularCities,
     globalSeo,
     faqFeed,
-    cityListingCounts,
+    inventory,
     locationCoverage,
     earlyAccessCampaign,
+    developers,
+    articles,
   ] = await Promise.all([
     getCachedCurrentActor().then(async (actor) => ({
       actor,
       savedIds: await getUserSavedPropertyIds(actor),
     })),
-    getFeaturedProperties(7),
-    getNewlyListedProperties(6),
+    getFeaturedProperties(9),
+    getNewlyListedProperties(16),
     getPopularLocalities(undefined, 8),
     getFeaturedResidentialProjects(6),
     getCachedPublishedCmsPage("home"),
-    getActiveCategories(),
-    searchCities("", { popularOnly: true, includeRegions: true, limit: 12 }),
+    getActiveCategories({ includeTypes: true }),
+    getCachedDirectoryCities({ popularOnly: true, limit: 30 }),
     getPublishedSeoGlobalConfig(),
     getPublicFaqs({ featuredOnly: true }),
-    getActiveCityListingCounts(),
+    getHomepageInventorySummary(),
     getPanIndiaLocationCoverage(),
     getEarlyAccessCampaignConfig(),
+    getDevelopersDirectoryData({}),
+    listPublicEditorialArticles({ pageSize: 24 }),
   ]);
 
   const showcases = await resolveHomepageShowcases(publishedHome);
@@ -214,24 +190,23 @@ export default async function HomePage({
   );
   const heroCopy = heroSection?.type === "HERO" ? heroSection.payload : null;
 
-  // Merge featured + newest uniquely so the homepage showcases the richest genuine published
-  // inventory without repeating identical listings across two separate grids.
-  const combinedUniqueProperties: PropertySummary[] = [];
-  const seenIds = new Set<string>();
-  for (const prop of [...featuredProperties.items, ...newlyListedProperties.items]) {
-    if (!seenIds.has(prop.id)) {
-      seenIds.add(prop.id);
-      combinedUniqueProperties.push(prop);
-    }
-  }
+  const plan = planHomepageInventory(featuredProperties.items, newlyListedProperties.items);
+  const activeTypeSlugs = activeCategories.items.flatMap(
+    (category) => category.propertyTypes?.map((type) => type.slug) ?? []
+  );
+  // Help articles answer account questions, so they stay in the Help Center.
+  const guides = articles.items.filter((article) => article.contentType !== "HELP").slice(0, 5);
+  const builders = developers.developers.map((item) => ({
+    id: item.id,
+    name: item.name,
+    logoUrl: item.logoUrl ?? null,
+    publishedProjectCount: item.publishedProjectCount,
+    cities: item.cities,
+    profileHref: item.profileHref ?? `/developers/${encodeURIComponent(item.slug)}`,
+  }));
+  const isSignedIn = Boolean(actorAndSaved.actor?.userId);
 
-  // Genuine Editorial Property Spotlight: pick #1 featured property with imagery (never fabricated).
-  const spotlightProperty =
-    featuredProperties.items.find((p) => p.media.length > 0) ??
-    featuredProperties.items[0] ??
-    null;
-
-  const homeFaqItems = faqFeed.items.slice(0, 6).map((item) => ({
+  const homeFaqItems = faqFeed.items.map((item) => ({
     id: item.id,
     question: item.question,
     answer: item.answer,
@@ -240,7 +215,7 @@ export default async function HomePage({
 
   const locationCoverageNote =
     locationCoverage.totalCities > 0 && locationCoverage.totalStates > 0
-      ? `Search ${locationCoverage.totalCities.toLocaleString("en-IN")} Cities & Towns Across ${locationCoverage.totalStates} States & UTs`
+      ? `Location directory: ${locationCoverage.totalCities.toLocaleString("en-IN")} cities and towns in ${locationCoverage.totalStates} states and UTs`
       : null;
 
   return (
@@ -250,7 +225,6 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: serializeSafeJsonLd(homeJsonLd) }}
       />
 
-      {/* 01. CINEMATIC ARCHITECTURAL HERO + FLOATING SEARCH / MOBILE SEARCH SHEET (CMS HERO Synced) */}
       <HeroSection
         heroCopy={heroCopy}
         initialDbStatus={featuredProperties.dbStatus}
@@ -259,79 +233,58 @@ export default async function HomePage({
         locationCoverageNote={locationCoverageNote}
       />
 
-      {/* Dynamic Additional Published CMS Blocks (if configured by Super Admin) */}
+      {/* Extra blocks published from the CMS */}
       {publishedHome ? <CmsSections sections={publishedHome.sections} /> : null}
 
-        {/* 02. INSTANT FILTERABLE FEATURED PROPERTIES (Live RERA Inventory Right Up Front) */}
-      <CuratedPropertiesExplorer
-        properties={combinedUniqueProperties}
-        dbStatus={featuredProperties.dbStatus}
-        statusMessage={featuredProperties.statusMessage}
-        initialSavedIds={actorAndSaved.savedIds}
-        isAuthenticated={Boolean(actorAndSaved.actor?.userId)}
-      />
-
-      {/* 03. CURATED PROPERTY CATEGORY MOSAIC (Separates Featured Grid & Editorial Spotlight with Ivory Surface) */}
-      <ExploreByCategorySection
-        showcase={showcases.categoryShowcase}
-        activeCategories={activeCategories.items}
-        dbStatus={activeCategories.dbStatus}
-        selectedCity={defaultCity}
-        surface="warm"
-      />
-
-      {/* 04. EDITORIAL PROPERTY SPOTLIGHT (Genuine Published Featured Property Only) */}
-      {spotlightProperty ? (
-        <FeaturedPropertySpotlight
-          property={spotlightProperty}
-          eyebrow="Featured Residence Spotlight"
-          surface="white"
-        />
-      ) : null}
-
-      {/* 05. SIGNATURE EXPLORE INDIA — CITIES DISCOVERY MOSAIC (Real Skyline Photography & Alias-Normalized Counts) */}
-      <PopularLocalitiesSection
-        dataset={popularLocalities}
-        showcase={showcases.locationShowcase}
-        popularCities={popularCities.items}
-        cityListingCounts={cityListingCounts}
-        panIndiaTotalCities={locationCoverage.totalCities}
-        heading="Explore Properties Across India"
-      />
-
-      {/* 05B. ACTIVE LOCALITY & NEIGHBORHOOD DISCOVERY (Rendered Only When Active Localities Exist) */}
-      {popularLocalities.items.length > 0 ? (
-        <NeighborhoodDiscoverySection
-          localities={popularLocalities.items}
+      <div className="p25-rise flex flex-col">
+        <ExploreByCategorySection
+          showcase={showcases.categoryShowcase}
+          activeTypeSlugs={activeTypeSlugs}
+          typeCounts={inventory.byType}
           selectedCity={defaultCity}
         />
-      ) : null}
-
-      {/* 06. NEW PROJECTS SHOWCASE (Rendered Only When Active Published Projects Exist) */}
-      {featuredProjects.items.length > 0 ? (
-        <NewResidentialProjectsSection dataset={featuredProjects} />
-      ) : null}
-
-      {/* 07. USEFUL PROPERTY CALCULATORS (2x2 Editorial Tools Strip) */}
-      <PropertyServicesSection
-        eyebrow="Useful Property Tools"
-        title="Plan Every Decision With Real Calculators"
-        description="Use our live EMI, affordability, Indian land area conversion, and rental yield calculators before finalizing your shortlist."
-      />
-
-      {/* 08. OWNER CONVERSION SECTION */}
-      <SellerCTA publicLaunchMode={launchMode} />
-
-      {/* 09. BROKER ACQUISITION & ₹25 EARLY ACCESS PROMOTIONAL SECTION */}
-      <BrokerPromotionalSection
-        offerEnabled={earlyAccessCampaign.enabled}
-        offerPrice={earlyAccessCampaign.offerPrice}
-        offerCtaText={earlyAccessCampaign.ctaText}
-        publicLaunchMode={launchMode}
-      />
-
-      {/* 10. FREQUENTLY ASKED QUESTIONS (Shown when FAQs exist) */}
-      {homeFaqItems.length > 0 ? <HomepageFaqSection items={homeFaqItems} /> : null}
+        <CuratedPropertiesExplorer
+          title={plan.railIsFeatured ? "Featured Properties" : "On the market now"}
+          properties={plan.rail}
+          dbStatus={featuredProperties.dbStatus}
+          statusMessage={featuredProperties.statusMessage}
+          initialSavedIds={actorAndSaved.savedIds}
+          isAuthenticated={isSignedIn}
+          defaultCity={defaultCity}
+        />
+        <RecentListingsSection properties={plan.recent} />
+        <ReturnVisitSection
+          savedHref={actorAndSaved.savedIds.length > 0 ? "/dashboard/buyer/saved-properties" : null}
+        />
+        {featuredProjects.items.length > 0 ? (
+          <NewResidentialProjectsSection dataset={featuredProjects} developers={builders} />
+        ) : null}
+        <BudgetSection selectedCity={defaultCity} />
+        <PopularLocalitiesSection
+          dataset={popularLocalities}
+          showcase={showcases.locationShowcase}
+          popularCities={popularCities.items}
+          cityListingCounts={inventory.byCity}
+          panIndiaTotalCities={locationCoverage.totalCities}
+        />
+        <NeighborhoodDiscoverySection
+          localities={popularLocalities.items}
+          inventory={inventory.localities}
+          selectedCity={defaultCity}
+        />
+        <FeaturedPropertySpotlight property={plan.spotlight} />
+        <PropertyServicesSection />
+        <WhyChoosePlatformSection />
+        <SellerCTA publicLaunchMode={launchMode} />
+        <BrokerPromotionalSection
+          offerEnabled={earlyAccessCampaign.enabled}
+          offerPrice={earlyAccessCampaign.offerPrice}
+          offerCtaText={earlyAccessCampaign.ctaText}
+          publicLaunchMode={launchMode}
+        />
+        <GuidesAndInsightsSection articles={guides} />
+        <HomepageFaqSection items={homeFaqItems} />
+      </div>
     </div>
   );
 }

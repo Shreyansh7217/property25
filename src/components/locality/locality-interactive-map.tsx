@@ -272,7 +272,7 @@ export function LocalityInteractiveMap({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="w-fit gap-1 text-[11px] font-medium">
+              <Badge variant="outline" className="w-fit gap-1 text-xs font-medium">
                 <Shield className="h-3 w-3 text-accent" aria-hidden="true" />
                 <span>Approximate Locality Precision</span>
               </Badge>
@@ -282,7 +282,7 @@ export function LocalityInteractiveMap({
                   size="sm"
                   variant="outline"
                   onClick={() => setExpanded((e) => !e)}
-                  className="h-7 gap-1 px-2.5 text-[11px]"
+                  className="h-7 gap-1 px-2.5 text-xs"
                 >
                   {expanded ? (
                     <>
@@ -328,7 +328,7 @@ export function LocalityInteractiveMap({
                   {layer.count > 0 ? (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[10px]",
+                        "rounded-full px-1.5 py-0.5 text-xs",
                         active
                           ? "bg-white/20 text-white"
                           : "bg-surface text-muted-foreground"
@@ -370,7 +370,7 @@ export function LocalityInteractiveMap({
                     }
                   }}
                 />
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-section/70 px-3 py-1.5 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-section/70 px-3 py-1.5 text-xs text-muted-foreground">
                   <span>
                     <span className="font-mono font-semibold text-primary">
                       WGS84: {(latitude as number).toFixed(5)}, {(longitude as number).toFixed(5)}
@@ -405,7 +405,7 @@ export function LocalityInteractiveMap({
             {selectedProp ? (
               <div className="space-y-2.5 rounded-xl border border-border bg-section/60 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="bg-surface text-[10px] font-semibold">
+                  <Badge variant="outline" className="bg-surface text-xs font-semibold">
                     {selectedProp.transactionType} · {selectedProp.propertyType.replaceAll("_", " ")}
                   </Badge>
                   <span className="font-display text-sm font-bold text-primary">
@@ -435,7 +435,7 @@ export function LocalityInteractiveMap({
                 <p className="mt-1 leading-relaxed">
                   {projects.length > 0
                     ? `${projects.length} published project(s) recorded in this locality.`
-                    : "Explore verified property search across this canonical corridor."}
+                    : "Explore property search across this canonical corridor."}
                 </p>
               </div>
             )}
@@ -443,7 +443,7 @@ export function LocalityInteractiveMap({
             {/* Keyboard-accessible listing switcher when multiple geocoded properties exist */}
             {geocodedProperties.length > 1 ? (
               <div className="space-y-1.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Mapped Listings in {localityName}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -453,7 +453,7 @@ export function LocalityInteractiveMap({
                       type="button"
                       onClick={() => setSelectedPropertyId(prop.id)}
                       className={cn(
-                        "rounded-lg border px-2 py-1 text-[11px] font-semibold transition",
+                        "rounded-lg border px-2 py-1 text-xs font-semibold transition",
                         selectedProp?.id === prop.id
                           ? "border-primary bg-primary text-white"
                           : "border-border bg-surface text-primary hover:border-accent"

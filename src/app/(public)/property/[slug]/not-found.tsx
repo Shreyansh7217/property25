@@ -10,7 +10,7 @@ export default function PropertyNotFoundPage() {
           <Building2 className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+        <p className="mt-5 text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
           Listing Unavailable
         </p>
         <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">

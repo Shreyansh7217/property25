@@ -28,6 +28,19 @@ export function PropertyRelatedSection({
     React.useState<PropertySummary | null>(null);
 
   const visibleItems = items.slice(0, config.relatedConfig.maxCards);
+  const targetCity = citySlugOrName.trim().toLowerCase();
+  // The service falls back to other cities when local inventory is thin; do not call those "nearby".
+  const includesOtherCities = visibleItems.some(
+    (item) =>
+      item.location.city.trim().toLowerCase() !== targetCity &&
+      item.location.slug?.toLowerCase() !== targetCity
+  );
+  const heading = includesOtherCities
+    ? config.headings.relatedHeading.replace(/\s+nearby$/i, "")
+    : config.headings.relatedHeading;
+  const subheading = includesOtherCities
+    ? "Comparable listings, including other cities where local inventory is limited."
+    : config.headings.relatedSubheading;
   // Prevent single orphan card on row 2 when exactly 4 similar properties are returned
   const gridColsClass =
     visibleItems.length >= 4
@@ -44,18 +57,18 @@ export function PropertyRelatedSection({
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
             Continue Exploring
           </p>
           <h2
             id="related-heading"
             className="mt-1 font-display text-xl font-bold tracking-[-0.018em] text-foreground sm:text-2xl"
           >
-            {config.headings.relatedHeading}
+            {heading}
           </h2>
-          {config.headings.relatedSubheading ? (
+          {subheading ? (
             <p className="mt-1 text-sm text-muted-foreground">
-              {config.headings.relatedSubheading}
+              {subheading}
             </p>
           ) : null}
         </div>

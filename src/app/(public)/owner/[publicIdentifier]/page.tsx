@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Owner Profile Unavailable | property25", robots: { index: false, follow: false } };
   }
   return {
-    title: `${profile.displayName} — Verified Property Owner | property25`,
+    title: `${profile.displayName} — ${profile.isVerifiedOwner ? "Verified Property Owner" : "Property Owner"} | property25`,
     description:
       profile.bio ??
-      `Inspect verified residential and commercial listings shared by ${profile.displayName} on property25.`,
+      `Inspect residential and commercial listings shared by ${profile.displayName} on property25.`,
   };
 }
 

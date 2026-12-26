@@ -10,6 +10,7 @@ import {
   type TransactionTypeValue,
 } from "@/validations/search";
 import type { Prisma } from "@/lib/db/types";
+import { buildPgSharingWhere } from "@/modules/search/pg-filters";
 
 /**
  * Strict public select/include projection.
@@ -427,6 +428,9 @@ export async function searchActiveProperties(
         : {}),
       ...(filters.furnishingStatus
         ? { furnishingStatus: filters.furnishingStatus }
+        : {}),
+      ...(filters.transactionType === "PG" && filters.pgSharing
+        ? { AND: [buildPgSharingWhere([filters.pgSharing])] }
         : {}),
       ...(filters.reraVerifiedOnly ? { isVerified: true } : {}),
       ...(filters.listedBy === "OWNER"

@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -39,6 +38,7 @@ import {
   EditorialPageHero,
   type BreadcrumbItem,
 } from "@/components/website/editorial-primitives";
+import { MarketplaceImage } from "@/components/shared/marketplace-media";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 
 const ARTICLES_PER_PAGE = 9;
@@ -327,17 +327,20 @@ export function BlogLandingView({
             <div className="grid lg:grid-cols-12">
               <div className="relative aspect-[16/10] bg-surface-muted lg:col-span-6 lg:aspect-auto lg:min-h-[340px]">
                 {featuredArticle.coverImageUrl ? (
-                  <img
+                  <MarketplaceImage
                     src={featuredArticle.coverImageUrl}
                     alt={featuredArticle.coverImageAlt ?? featuredArticle.title}
-                    className="h-full w-full object-cover"
+                    aspectClassName="h-full"
+                    sizes="(max-width: 1024px) 100vw, 640px"
+                    priority
+                    hoverZoom={false}
                   />
                 ) : (
                   <div className="flex h-full min-h-[240px] items-center justify-center bg-section text-muted-foreground">
                     <Newspaper className="h-10 w-10" aria-hidden="true" />
                   </div>
                 )}
-                <span className="absolute left-4 top-4 rounded-md bg-surface/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-foreground shadow-subtle">
+                <span className="absolute left-4 top-4 rounded-md bg-surface/95 px-3 py-1 text-xs font-bold uppercase tracking-wider text-foreground shadow-subtle">
                   {featuredArticle.isFeatured ? "Featured Insight" : "Latest Insight"}
                 </span>
               </div>
@@ -354,7 +357,7 @@ export function BlogLandingView({
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       {featuredArticle.readingTimeMinutes} min read
                     </span>
-                    <span className="text-border">•</span>
+                    <span aria-hidden="true" className="text-border-strong">•</span>
                     <span className="text-muted-foreground">
                       {formatEditorialDate(featuredArticle.publishedAt)}
                     </span>
@@ -404,11 +407,11 @@ export function BlogLandingView({
                   <div>
                     <div className="relative aspect-[16/10] bg-surface-muted">
                       {article.coverImageUrl ? (
-                        <img
+                        <MarketplaceImage
                           src={article.coverImageUrl}
                           alt={article.coverImageAlt ?? article.title}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                          loading="lazy"
+                          aspectClassName="h-full"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center bg-section text-muted-foreground">
@@ -417,7 +420,7 @@ export function BlogLandingView({
                       )}
                       <Link
                         href={`/blog/category/${article.category.slug}`}
-                        className="absolute left-3 top-3 rounded-md bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-subtle"
+                        className="absolute left-3 top-3 rounded-md bg-surface/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-subtle"
                       >
                         {article.category.name}
                       </Link>
@@ -638,7 +641,7 @@ export function GuidesLandingView({
         ) : (
           <>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {paginatedGuides.map((guide) => (
+              {paginatedGuides.map((guide, index) => (
                 <article
                   key={guide.id}
                   className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card"
@@ -646,18 +649,19 @@ export function GuidesLandingView({
                   <div>
                     <div className="relative aspect-[16/10] bg-surface-muted">
                       {guide.coverImageUrl ? (
-                        <img
+                        <MarketplaceImage
                           src={guide.coverImageUrl}
                           alt={guide.coverImageAlt ?? guide.title}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                          loading="lazy"
+                          aspectClassName="h-full"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                          priority={index === 0}
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center bg-section text-muted-foreground">
                           <BookOpen className="h-8 w-8" aria-hidden="true" />
                         </div>
                       )}
-                      <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-3 py-1 text-[11px] font-semibold text-primary shadow-subtle">
+                      <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-primary shadow-subtle">
                         {guide.category.name}
                       </span>
                     </div>
@@ -708,7 +712,7 @@ export function GuidesLandingView({
           title="Pair these guides with our Indian property calculators"
           description="Estimate home loan EMI, check property budget eligibility, convert regional land units, or analyze rental yields."
           primaryAction={{ label: "Open Property Calculators", href: "/resources" }}
-          secondaryAction={{ label: "Browse Verified Listings", href: "/properties" }}
+          secondaryAction={{ label: "Browse Active Listings", href: "/properties" }}
           variant="navy"
         />
       </div>
@@ -839,7 +843,7 @@ export function HelpCenterLandingView({
                       >
                         <CatIcon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <span className="rounded-md bg-warm px-2.5 py-1 text-[11px] font-semibold text-slate-blue-700">
+                      <span className="rounded-md bg-warm px-2.5 py-1 text-xs font-semibold text-slate-blue-700">
                         {isSelected
                           ? "Active Filter"
                           : `${cat.articleCount} ${cat.articleCount === 1 ? "article" : "articles"}`}
@@ -907,7 +911,7 @@ export function HelpCenterLandingView({
           <section className="space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                   Quick Answers
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-extrabold text-foreground">
@@ -1029,9 +1033,9 @@ export function EditorialArticleDetailView({
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{article.readingTimeMinutes} min read</span>
             </span>
-            <span className="text-border">•</span>
+            <span aria-hidden="true" className="text-border-strong">•</span>
             <span>Published {formatEditorialDate(article.publishedAt)}</span>
-            <span className="text-border">•</span>
+            <span aria-hidden="true" className="text-border-strong">•</span>
             <span>
               By{" "}
               <strong className="font-semibold text-foreground">
@@ -1039,10 +1043,10 @@ export function EditorialArticleDetailView({
               </strong>
               {article.authorRole ? ` (${article.authorRole})` : ""}
             </span>
-            <span className="text-border">•</span>
+            <span aria-hidden="true" className="text-border-strong">•</span>
             <span>Last reviewed {formatEditorialDate(article.updatedAt)}</span>
             {article.isDemoContent ? (
-              <span className="rounded-md bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="rounded-md bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                 Editorial Reference
               </span>
             ) : null}
@@ -1054,10 +1058,13 @@ export function EditorialArticleDetailView({
         {/* Cover Image */}
         {article.coverImageUrl ? (
           <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
-            <img
+            <MarketplaceImage
               src={article.coverImageUrl}
               alt={article.coverImageAlt ?? article.title}
-              className="max-h-[460px] w-full object-cover"
+              aspectClassName="aspect-[16/9] max-h-[460px]"
+              sizes="(max-width: 1280px) 100vw, 1216px"
+              priority
+              hoverZoom={false}
             />
           </div>
         ) : null}
@@ -1074,7 +1081,7 @@ export function EditorialArticleDetailView({
           <article className="space-y-8 rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:col-span-8 lg:p-10">
             {article.summary ? (
               <div className="rounded-2xl border border-border border-l-4 border-l-primary bg-warm/65 p-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                   Key Takeaways
                 </p>
                 <p className="mt-1.5 text-sm font-medium leading-relaxed text-foreground">
@@ -1200,7 +1207,7 @@ export function EditorialArticleDetailView({
             <div className="p25-inverse rounded-2xl border border-inverse bg-inverse p-6 text-inverse-foreground shadow-card">
               <div className="flex items-center gap-2 text-warm">
                 <Compass className="h-4 w-4" aria-hidden="true" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em]">
+                <span className="text-xs font-bold uppercase tracking-[0.14em]">
                   property25
                 </span>
               </div>

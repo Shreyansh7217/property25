@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { LockKeyhole, Plus, Search } from "lucide-react";
+import { Heart, LockKeyhole, Plus, Search } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
 import { GlobalNotificationBell } from "@/components/notifications/global-notification-bell";
 import { CitySelector, type CitySelectorOption } from "@/components/navigation/city-selector";
@@ -23,6 +23,12 @@ import {
   hrefForCity,
   type PublishedHeaderItem,
 } from "@/lib/constants/public-navigation";
+import {
+  canonicalCityName,
+  findCity,
+  readSelectedCity,
+  storeSelectedCity,
+} from "@/lib/navigation/selected-city";
 
 export interface ResponsiveNavigationProps {
   defaultCity?: string;
@@ -38,6 +44,10 @@ export interface ResponsiveNavigationProps {
   publicWaitlistMode?: boolean;
   isAdmin?: boolean;
   showSavedProperties?: boolean;
+  /** Guests get a saved-properties entry that signs them in first. */
+  showSavedSignIn?: boolean;
+  /** Menu destinations whose module is switched off on this deployment. */
+  unavailableHrefs?: readonly string[];
 }
 
 function PublicNotificationBell({ showDashboardLinks }: { showDashboardLinks: boolean }) {
@@ -74,6 +84,8 @@ export function ResponsiveNavigation({
   publicWaitlistMode = false,
   isAdmin = false,
   showSavedProperties = false,
+  showSavedSignIn = false,
+  unavailableHrefs,
 }: ResponsiveNavigationProps) {
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
@@ -81,23 +93,38 @@ export function ResponsiveNavigation({
   const query = searchParams?.toString() ?? "";
   const navigationKey = `${pathname}?${query}`;
   const routeCity = React.useMemo(() => {
-    const match = pathname.match(/^\/cities\/([^/?#]+)/i);
-    if (!match?.[1]) return null;
-    const rawSlug = decodeURIComponent(match[1]).toLowerCase();
-    const matched = initialCities?.find(
-      (c) => c.slug.toLowerCase() === rawSlug || c.name.toLowerCase() === rawSlug
-    );
-    if (matched) return matched.name;
-    return rawSlug
-      .split("-")
-      .filter(Boolean)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(" ");
-  }, [pathname, initialCities]);
+    const slug = pathname.match(/^\/cities\/([^/?#]+)/i)?.[1];
+    return slug ? decodeURIComponent(slug).toLowerCase() : null;
+  }, [pathname]);
+  const rawUrlCity = searchParams?.get("city") || routeCity;
+  const urlCity = rawUrlCity ? canonicalCityName(rawUrlCity, initialCities) : null;
+  // A results page without `city` really is All India, so memory must not override it.
+  const isResultsPage = ["/search", "/properties", "/projects"].includes(pathname);
+  const [remembered, setRemembered] = React.useState<string | null>(null);
+  const [pending, setPending] = React.useState<string | null>(null);
+  const previous = React.useRef<{ results: boolean; city: string | null } | null>(null);
 
-  const urlCity = searchParams?.get("city") || routeCity || defaultCity;
-  const [selectedCity, setSelectedCity] = React.useState(urlCity);
-  React.useEffect(() => setSelectedCity(urlCity), [urlCity]);
+  React.useEffect(() => {
+    if (urlCity) storeSelectedCity(urlCity);
+    // Removing the city filter on a results page is a choice too.
+    else if (isResultsPage && previous.current?.results && previous.current.city) storeSelectedCity(null);
+    previous.current = { results: isResultsPage, city: urlCity };
+    setRemembered(readSelectedCity());
+  }, [urlCity, isResultsPage, navigationKey]);
+  React.useEffect(() => setPending(null), [navigationKey]);
+
+  const selectedCity =
+    pending ?? urlCity ?? (isResultsPage ? defaultCity : remembered ?? defaultCity);
+  const cityEntry = selectedCity === "ALL_INDIA" ? undefined : findCity(selectedCity, initialCities);
+  const cityPage =
+    cityEntry && cityEntry.kind === "CITY" ? { name: cityEntry.name, slug: cityEntry.slug } : undefined;
+  const selectCity = (city: string) => {
+    storeSelectedCity(city);
+    setPending(city);
+    const nextHref = cityChangeHref(pathname, query, city);
+    startNavigationProgress(nextHref);
+    router.push(nextHref);
+  };
   const visibleHeaderItems = React.useMemo(
     () =>
       publicWaitlistMode
@@ -109,14 +136,25 @@ export function ResponsiveNavigation({
     [headerItems, publicWaitlistMode],
   );
   const sections = React.useMemo(
-    () => getMarketplaceNavigation(visibleHeaderItems),
-    [visibleHeaderItems],
+    () =>
+      getMarketplaceNavigation(visibleHeaderItems, {
+        unavailable: unavailableHrefs,
+        cityPage: cityPage && { name: cityPage.name, slug: cityPage.slug },
+      }),
+    // The city page is rebuilt each render; its two fields are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visibleHeaderItems, unavailableHrefs, cityPage?.name, cityPage?.slug],
   );
   const activeId = activeMarketplaceSection(
     sections,
     pathname,
     new URLSearchParams(query),
   );
+  // Login only returns people to property and result pages (see resolveAccountDestination),
+  // so go back to this one, where the header heart then opens the saved list.
+  const savedSignInHref = `/login?redirectTo=${encodeURIComponent(
+    /^\/(property\/|properties$|search$)/.test(pathname) ? `${pathname}${query ? `?${query}` : ""}` : "/properties",
+  )}`;
   const searchHref =
     selectedCity === "ALL_INDIA"
       ? "/search"
@@ -136,6 +174,7 @@ export function ResponsiveNavigation({
     isAuthenticated,
     publicLaunchMode: publicLaunchMode || publicWaitlistMode,
     isAdmin,
+    savedEnabled: showSavedProperties,
   };
   const showNotificationBell = isAuthenticated && (!publicLaunchMode || isAdmin);
   const showDashboardLinks = hasPublicDashboardLinks(account);
@@ -156,6 +195,9 @@ export function ResponsiveNavigation({
         searchHref={searchHref}
         siteName={siteName}
         logoUrl={logoUrl}
+        cities={initialCities}
+        onSelectCity={selectCity}
+        savedSignInHref={showSavedSignIn ? savedSignInHref : undefined}
         notifications={
           showNotificationBell ? (
             <PublicNotificationBell showDashboardLinks={showDashboardLinks} />
@@ -179,12 +221,7 @@ export function ResponsiveNavigation({
 
       <CitySelector
         selectedCity={selectedCity}
-        onSelectCity={(city) => {
-          setSelectedCity(city);
-          const nextHref = cityChangeHref(pathname, query, city);
-          startNavigationProgress(nextHref);
-          router.push(nextHref);
-        }}
+        onSelectCity={selectCity}
         initialCities={initialCities}
       />
 
@@ -208,7 +245,22 @@ export function ResponsiveNavigation({
         </Button>
 
         {showSavedProperties ? (
-          <SavedPropertiesControl className="hidden lg:inline-flex" />
+          <SavedPropertiesControl showCount className="hidden lg:inline-flex" />
+        ) : showSavedSignIn ? (
+          <Button
+            asChild
+            variant="icon"
+            className="hidden h-10 min-h-0 w-10 rounded-[10px] hover:bg-warm lg:inline-flex"
+          >
+            <Link
+              href={savedSignInHref}
+              prefetch={false}
+              aria-label="Saved properties — log in to view"
+              title="Saved properties"
+            >
+              <Heart size={17} className="text-slate-blue-700" aria-hidden="true" />
+            </Link>
+          </Button>
         ) : null}
 
         {showNotificationBell ? (

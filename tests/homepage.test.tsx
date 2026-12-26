@@ -125,7 +125,7 @@ describe("Homepage Discovery & Marketplace Components Tests (Prompt 02)", () => 
     );
 
     expect(
-      screen.getByRole("heading", { name: "Explore By Property Category" })
+      screen.getByRole("heading", { name: "What are you looking for?" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Featured Properties" })
@@ -134,20 +134,19 @@ describe("Homepage Discovery & Marketplace Components Tests (Prompt 02)", () => 
       screen.getByRole("heading", { name: "Find Your Ideal Property" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "New Residential Projects" })
+      screen.getByRole("heading", { name: "New projects" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Explore Popular Locations" })
+      screen.getByRole("heading", { name: "Explore cities" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Property Services" })
+      screen.getByRole("heading", { name: "Work out the numbers first" })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Guides and Insights" })
-    ).toBeInTheDocument();
+    // No published articles: the section is left out rather than shown empty.
+    expect(document.getElementById("guides-and-insights")).toBeNull();
     expect(
       screen.getByRole("heading", {
-        name: "List your residential or commercial property on property25",
+        name: "List your property with Property25",
       })
     ).toBeInTheDocument();
   });

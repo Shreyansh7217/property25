@@ -173,7 +173,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
 
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl space-y-2.5">
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Property Financial &amp; Measurement Utilities</span>
               </p>
@@ -223,7 +223,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         {TOOL_GROUPS.map((group) => (
           <section key={group.id} aria-labelledby={group.id} className="space-y-5">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 {group.eyebrow}
               </p>
               <h2
@@ -248,7 +248,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-warm/65 text-slate-blue-700 transition-colors group-hover:border-primary/30 group-hover:text-primary">
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </span>
-                        <span className="rounded-md border border-border bg-section px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                        <span className="rounded-md border border-border bg-section px-2.5 py-1 text-xs font-semibold text-muted-foreground">
                           {tool.badge}
                         </span>
                       </div>
@@ -277,7 +277,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         <section aria-labelledby="hub-guides-heading" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Published Guides &amp; Resources
               </p>
               <h2
@@ -305,7 +305,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
                   className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-subtle transition hover:border-border-strong hover:shadow-card"
                 >
                   <div>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-blue-700">
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{guide.category?.name ?? "Buying Guide"}</span>
                     </span>
@@ -377,7 +377,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         {/* Frequently Asked Questions */}
         <section aria-labelledby="hub-faqs-heading" className="space-y-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
               Transparency &amp; Methodology
             </p>
             <h2
@@ -397,7 +397,7 @@ export function ToolsHubClient({ cms }: { cms?: ToolsHubCmsContent }) {
         >
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 From Financial Planning to Discovery
               </p>
               <h2

@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, LockKeyhole, MapPin, Menu, Plus, Search } from "lucide-react";
+import { ChevronDown, Heart, LockKeyhole, Menu, Plus, Search } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
+import { CitySelector, type CitySelectorOption } from "@/components/navigation/city-selector";
 import { MarketplaceMenu } from "@/components/navigation/mega-menu";
 import {
   hasPublicAccountMenu,
@@ -42,7 +43,14 @@ export function MobileNavigationDrawer({
   siteName,
   logoUrl,
   notifications,
+  cities,
+  onSelectCity,
+  savedSignInHref,
 }: {
+  cities?: readonly CitySelectorOption[];
+  onSelectCity: (city: string) => void;
+  /** Set for guests: where the saved-properties entry signs them in. */
+  savedSignInHref?: string;
   city: string;
   sections: readonly MarketplaceSection[];
   activeId?: string;
@@ -113,12 +121,19 @@ export function MobileNavigationDrawer({
             siteName={siteName}
             customLogoUrl={logoUrl}
             onClick={close}
-            className="min-h-8 self-start"
+            className="min-h-11 self-start"
           />
-          <div className="mt-2 inline-flex max-w-full items-center gap-1.5 self-start rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-foreground shadow-subtle">
-            <MapPin size={13} className="shrink-0 text-primary" aria-hidden="true" />
-            <span className="truncate">{cityLabel}</span>
-          </div>
+          <CitySelector
+            selectedCity={city}
+            onSelectCity={(next) => {
+              close();
+              onSelectCity(next);
+            }}
+            initialCities={cities}
+            triggerAriaLabel="Change city"
+            showLabel
+            className="mt-2 self-start"
+          />
         </SheetHeader>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-5 pt-4">
@@ -132,7 +147,7 @@ export function MobileNavigationDrawer({
           </Link>
 
           <nav aria-label="Mobile Marketplace Navigation" className="space-y-1.5">
-            <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
+            <p className="px-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               Marketplace Categories
             </p>
             <ul className="divide-y divide-border/70 rounded-xl border border-border bg-surface">
@@ -229,20 +244,32 @@ export function MobileNavigationDrawer({
               <div className="mb-2 flex items-center justify-between gap-2 px-1">
                 <h2
                   id={`${menuId}-account`}
-                  className="min-w-0 break-words text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700"
+                  className="min-w-0 break-words text-xs font-semibold uppercase tracking-[0.12em] text-slate-blue-700"
                 >
                   {account.isAuthenticated ? account.name : "Account"}
                 </h2>
                 {notifications}
               </div>
-              {showSavedProperties ? <SavedPropertiesControl labeled onNavigate={close} /> : null}
+              {showSavedProperties ? (
+                <SavedPropertiesControl labeled showCount onNavigate={close} />
+              ) : savedSignInHref ? (
+                <Link
+                  href={savedSignInHref}
+                  prefetch={false}
+                  onClick={close}
+                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <Heart size={16} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
+                  <span>Saved Properties</span>
+                </Link>
+              ) : null}
               <PublicAccountLinks account={account} onNavigate={close} />
             </section>
           ) : null}
 
           {supportLinks.length > 0 ? (
             <nav aria-label="Support" className="border-t border-border pt-3">
-              <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
+              <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
                 Support
               </p>
               <div className="space-y-0.5">

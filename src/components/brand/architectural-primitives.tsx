@@ -73,7 +73,7 @@ export function ArchitecturalEyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em]",
+        "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.16em]",
         tone === "inverse"
           ? "text-inverse-foreground/90"
           : tone === "muted"
@@ -198,7 +198,7 @@ export function ArchitecturalMetricStrip({
         <div key={item.label} className="space-y-1 p-5 sm:p-6">
           <dt
             className={cn(
-              "text-[11px] font-bold uppercase tracking-[0.14em]",
+              "text-xs font-bold uppercase tracking-[0.14em]",
               surface === "navy" ? "text-slate-300" : "text-muted-foreground"
             )}
           >

@@ -21,7 +21,7 @@ const iconButtonVariants = cva(
           "border-primary/20 bg-primary-subtle text-primary hover:bg-primary hover:text-primary-foreground",
       },
       size: {
-        compact: "size-9 [&_svg]:size-4",
+        compact: "p25-hit-area size-9 [&_svg]:size-4",
         default: "size-[var(--control-height,44px)] [&_svg]:size-[18px]",
         lg: "size-12 [&_svg]:size-5",
       },

@@ -440,7 +440,7 @@ export function PublicContactSupportView({
                     >
                       Detailed Description *
                     </label>
-                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
                       {message.length} chars (min 15)
                     </span>
                   </div>
@@ -740,7 +740,7 @@ export function UserSupportTicketsView({
                       {t.reference}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${
                         t.status === "RESOLVED" || t.status === "CLOSED"
                           ? "bg-emerald-100 text-emerald-800"
                           : t.status === "WAITING_FOR_CUSTOMER"
@@ -754,7 +754,7 @@ export function UserSupportTicketsView({
                   <h3 className="mt-2 font-heading text-sm font-bold text-slate-900">
                     {t.subject}
                   </h3>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
                     <span>{t.category.replaceAll("_", " ")}</span>
                     <span>{t.replies.length} replies</span>
                   </div>
@@ -826,7 +826,7 @@ export function UserSupportTicketsView({
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-900">
                           {reply.authorName}{" "}
-                          <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                          <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
                             {reply.authorRoleLabel}
                           </span>
                         </span>

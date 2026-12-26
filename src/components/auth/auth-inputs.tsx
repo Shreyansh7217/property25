@@ -73,7 +73,7 @@ export function PhoneNumberInput({
       <div className="relative flex items-center">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-3 inline-flex items-center gap-1 rounded border border-border/80 bg-warm/80 px-1.5 py-0.5 text-[11px] font-semibold text-slate-blue-700"
+          className="pointer-events-none absolute left-3 inline-flex items-center gap-1 rounded border border-border/80 bg-warm/80 px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700"
         >
           <Phone className="h-3 w-3 text-primary" />
           <span>IN</span>
@@ -151,7 +151,7 @@ export function PasswordInputField({
         {showMinLengthCue ? (
           <span
             className={cn(
-              "font-mono text-[11px] font-medium tabular-nums",
+              "font-mono text-xs font-medium tabular-nums",
               effectiveLen >= 12 ? "text-success" : "text-muted-foreground"
             )}
           >

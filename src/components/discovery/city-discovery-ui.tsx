@@ -417,7 +417,7 @@ export function CitySearch({
               <button
                 type="button"
                 onClick={() => setRetryCounter((n) => n + 1)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-primary hover:bg-warm"
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-xs font-semibold text-primary hover:bg-warm"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 <span>Retry</span>
@@ -426,7 +426,7 @@ export function CitySearch({
           ) : null}
 
           {!normalizedQuery ? (
-            <p className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+            <p className="px-3 pb-1 pt-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
               Featured Cities &amp; Markets
             </p>
           ) : null}
@@ -475,7 +475,7 @@ export function CitySearch({
                           {renderHighlightedText(item.name, query)}
                         </p>
                         {item.matchedAlias ? (
-                          <span className="rounded bg-warm px-1.5 py-0.5 text-[10px] font-medium text-slate-blue-700">
+                          <span className="rounded bg-warm px-1.5 py-0.5 text-xs font-medium text-slate-blue-700">
                             alias: {item.matchedAlias}
                           </span>
                         ) : null}
@@ -491,12 +491,12 @@ export function CitySearch({
 
                   <div className="flex shrink-0 items-center gap-2">
                     {item.activePropertyCount > 0 ? (
-                      <Badge variant="secondary" className="text-[11px] font-semibold tabular-nums">
+                      <Badge variant="secondary" className="text-xs font-semibold tabular-nums">
                         {item.activePropertyCount}{" "}
                         {item.activePropertyCount === 1 ? "listing" : "listings"}
                       </Badge>
                     ) : null}
-                    <span className="rounded-md border border-border bg-surface px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-blue-700">
+                    <span className="rounded-md border border-border bg-surface px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
                       {entityLabel}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -533,9 +533,12 @@ export function CitySearch({
 export function CityCard({
   city,
   featured = false,
+  priority = false,
 }: {
   city: DiscoveryCityItem;
   featured?: boolean;
+  /** The first card on the page: its photo is the largest thing on screen, so it loads at once. */
+  priority?: boolean;
 }) {
   const imageSrc = resolveCityImage(city.slug || city.name, city.imageUrl ?? null);
   const countLabel =
@@ -564,10 +567,11 @@ export function CityCard({
             fallbackLabel={city.name}
             aspectClassName="aspect-[4/3]"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            priority={priority}
             className="transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-inverse/90 via-inverse/45 to-transparent px-3.5 pb-3 pt-12">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-white/85">
+            <span className="block text-xs font-bold uppercase tracking-[0.14em] text-white/85">
               {city.kind === "SEARCH_REGION"
                 ? "Metro Region"
                 : city.stateName ?? "India"}
@@ -577,7 +581,7 @@ export function CityCard({
             </h3>
           </div>
           {countLabel ? (
-            <span className="absolute right-2.5 top-2.5 rounded-md bg-surface/95 px-2 py-0.5 text-[11px] font-semibold text-primary shadow-subtle tabular-nums">
+            <span className="absolute right-2.5 top-2.5 rounded-md bg-surface/95 px-2 py-0.5 text-xs font-semibold text-primary shadow-subtle tabular-nums">
               {countLabel}
             </span>
           ) : null}
@@ -585,7 +589,7 @@ export function CityCard({
       ) : (
         <div className="flex items-start justify-between gap-2 border-b border-border/70 bg-warm/70 px-4 py-4">
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+            <span className="block text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
               {city.kind === "SEARCH_REGION"
                 ? "Metro Region"
                 : city.stateName ?? "India"}
@@ -603,7 +607,7 @@ export function CityCard({
       <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
         <div className="space-y-1.5">
           {!imageSrc && countLabel ? (
-            <span className="inline-block rounded-md bg-primary-subtle px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
+            <span className="inline-block rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
               {countLabel}
             </span>
           ) : null}
@@ -614,7 +618,7 @@ export function CityCard({
                 : `Browse residential, commercial, and plotted properties in ${city.name}.`)}
           </p>
           {city.activeProjectCount > 0 ? (
-            <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-blue-700">
+            <p className="inline-flex items-center gap-1 text-xs font-semibold text-slate-blue-700">
               <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
               <span>
                 {city.activeProjectCount}{" "}
@@ -650,8 +654,8 @@ export function FeaturedCityGrid({
 
   return (
     <div className="grid grid-cols-2 gap-3.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {cities.map((city) => (
-        <CityCard key={`${city.kind}-${city.id}`} city={city} featured />
+      {cities.map((city, index) => (
+        <CityCard key={`${city.kind}-${city.id}`} city={city} featured priority={index === 0} />
       ))}
     </div>
   );
@@ -777,7 +781,7 @@ export function CityQuickSearch({
         <div className="lg:col-span-4">
           <label
             htmlFor={`city-quick-locality-${citySlug}`}
-            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-blue-700"
           >
             Locality in {cityName}
           </label>
@@ -807,7 +811,7 @@ export function CityQuickSearch({
         <div className="lg:col-span-3">
           <label
             htmlFor={`city-quick-type-${citySlug}`}
-            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-blue-700"
           >
             Property Type
           </label>
@@ -836,7 +840,7 @@ export function CityQuickSearch({
         <div className="lg:col-span-3">
           <label
             htmlFor={`city-quick-budget-${citySlug}`}
-            className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-blue-700"
           >
             Max Budget
           </label>
@@ -877,7 +881,7 @@ export function CityQuickSearch({
       {/* Optional BHK Chips ONLY for Residential / Projects intents */}
       {activeTabConfig.supportsBhk ? (
         <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-blue-700">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-blue-700">
             BHK:
           </span>
           {BHK_OPTIONS.map((opt) => {
@@ -928,12 +932,12 @@ export function LocalityCard({ locality }: { locality: DiscoveryLocalityItem }) 
     >
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+          <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
             <MapPin className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate">{locality.cityName}</span>
           </span>
           {locality.pincode ? (
-            <span className="font-mono text-[11px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {locality.pincode}
             </span>
           ) : null}
@@ -1113,7 +1117,7 @@ export function LocalitySearch({
             type="button"
             onClick={() => setSelectedLetter("ALL")}
             className={cn(
-              "h-7 rounded-md border px-2 text-[11px] font-semibold transition",
+              "h-7 rounded-md border px-2 text-xs font-semibold transition",
               selectedLetter === "ALL"
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -1127,7 +1131,7 @@ export function LocalitySearch({
               type="button"
               onClick={() => setSelectedLetter(letter)}
               className={cn(
-                "h-7 min-w-[28px] rounded-md border px-1.5 text-[11px] font-semibold transition",
+                "h-7 min-w-[28px] rounded-md border px-1.5 text-xs font-semibold transition",
                 selectedLetter === letter
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-surface text-muted-foreground hover:text-foreground"

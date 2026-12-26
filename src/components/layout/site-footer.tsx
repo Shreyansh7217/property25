@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { Mail, MapPin, Phone, Shield } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
 import { FooterColumnsNav } from "@/components/layout/footer-columns-nav";
 import { Container } from "@/components/layout/primitives";
@@ -22,6 +22,16 @@ const FOOTER_CITY_DESTINATIONS = [
   { label: "Properties in Bengaluru", href: "/cities/bengaluru" },
   { label: "Properties in Hyderabad", href: "/cities/hyderabad" },
   { label: "Properties in Pune", href: "/cities/pune" },
+  { label: "Properties in Chennai", href: "/cities/chennai" },
+  { label: "Properties in Kolkata", href: "/cities/kolkata" },
+] as const;
+
+const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: "/privacy-policy", always: true },
+  { label: "Terms & Conditions", href: "/terms-and-conditions", always: true },
+  { label: "Disclaimer", href: "/disclaimer", always: true },
+  { label: "Cookie Policy", href: "/cookie-policy", always: false },
+  { label: "Listing & Moderation Policy", href: "/listing-policy", always: false },
 ] as const;
 
 export function SiteFooter({
@@ -91,12 +101,17 @@ export function SiteFooter({
   );
   const hasContactPhone = Boolean(contactPhone && contactPhone.trim().length >= 7);
 
+  // A footer menu published in the CMS may already carry its own legal column.
+  const columnHrefs = new Set(columns.flatMap((column) => column.links.map((link) => link.href)));
+  const legalLinks = LEGAL_LINKS.filter((link) => link.always || !columnHrefs.has(link.href));
+  const linkClass =
+    "inline-flex min-h-11 items-center rounded-sm underline-offset-4 transition-colors duration-fast hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 md:min-h-8";
+
   return (
-    <footer className="p25-inverse border-t-2 border-primary bg-inverse text-inverse-foreground">
-      <Container width="standard" className="py-10 sm:py-12 lg:py-16">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Brand Introduction & Verified Contact */}
-          <div className="space-y-5 lg:col-span-4">
+    <footer className="p25-inverse border-t-[3px] border-primary bg-inverse text-inverse-foreground">
+      <Container width="standard" className="py-10 lg:py-14">
+        <div className="flex flex-col gap-6 pb-8 lg:flex-row lg:items-start lg:justify-between lg:gap-14 lg:pb-10">
+          <div className="max-w-xl space-y-4">
             {hasCustomLogo ? (
               <div className="inline-flex rounded-lg bg-surface px-3.5 py-2.5 [--ring:var(--primary)]">
                 <BrandIdentity
@@ -116,111 +131,57 @@ export function SiteFooter({
                 customLogoUrl={logoUrl}
               />
             )}
-
-            <p className="max-w-sm text-sm leading-relaxed text-inverse-foreground/85">
-              {description}
-            </p>
-
-            {hasSafeContactEmail || hasContactPhone ? (
-              <div className="space-y-2 pt-1 text-sm">
-                {hasSafeContactEmail ? (
-                  <p className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 shrink-0 text-warm" aria-hidden="true" />
-                    <a
-                      href={`mailto:${contactEmail}`}
-                      className="min-w-0 break-words font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                    >
-                      {contactEmail}
-                    </a>
-                  </p>
-                ) : null}
-                {hasContactPhone ? (
-                  <p className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-warm" aria-hidden="true" />
-                    <a
-                      href={`tel:${contactPhone?.replace(/\s+/g, "")}`}
-                      className="font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                    >
-                      {contactPhone}
-                    </a>
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-
-            <div className="inline-flex items-start gap-2.5 rounded-xl border border-inverse-foreground/15 bg-white/5 px-4 py-3 text-xs leading-relaxed text-inverse-foreground/85">
-              <Shield className="mt-0.5 h-4 w-4 shrink-0 text-warm" aria-hidden="true" />
-              <span>
-                Listings display available RERA disclosures, canonical location hierarchy, and structured area details.
-              </span>
-            </div>
+            <p className="text-[15px] leading-relaxed text-inverse-foreground/85">{description}</p>
           </div>
 
-          {/* 5 Structured Navigation Columns: Explore, Company, Services, Help, Legal */}
-          <FooterColumnsNav columns={columns} />
+          {hasSafeContactEmail || hasContactPhone ? (
+            <address className="space-y-1 text-[15px] not-italic lg:text-right">
+              {hasContactPhone ? (
+                <a href={`tel:${contactPhone?.replace(/\s+/g, "")}`} className={`${linkClass} gap-2 font-semibold`}>
+                  <Phone className="size-4 shrink-0" aria-hidden="true" />
+                  {contactPhone}
+                </a>
+              ) : null}
+              {hasSafeContactEmail ? (
+                <a href={`mailto:${contactEmail}`} className={`${linkClass} min-w-0 gap-2 break-all font-semibold lg:ml-6`}>
+                  <Mail className="size-4 shrink-0" aria-hidden="true" />
+                  {contactEmail}
+                </a>
+              ) : null}
+            </address>
+          ) : null}
         </div>
 
-        {/* Concise Crawlable City Discovery Strip (Real Supported City Destinations Only) */}
-        <div className="mt-10 border-t border-inverse-foreground/15 pt-6">
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-display font-bold uppercase tracking-[0.12em] text-warm">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Explore Cities</span>
-            </span>
+        <FooterColumnsNav columns={columns} />
+
+        <nav aria-label="Cities" className="mt-8 border-t border-inverse-foreground/15 pt-5 lg:mt-10">
+          <ul className="flex flex-wrap items-center gap-x-5 text-sm text-inverse-foreground/85">
             {FOOTER_CITY_DESTINATIONS.map((city) => (
-              <Link
-                key={city.href}
-                href={city.href}
-                prefetch={false}
-                className="rounded-sm text-inverse-foreground/80 underline-offset-4 transition-colors duration-fast hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-              >
-                {city.label}
-              </Link>
+              <li key={city.href}>
+                <Link href={city.href} prefetch={false} className={linkClass}>
+                  {city.label}
+                </Link>
+              </li>
             ))}
-            <Link
-              href="/cities"
-              prefetch={false}
-              className="rounded-sm font-semibold text-warm underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              View All Cities →
-            </Link>
-          </div>
-        </div>
+            <li>
+              <Link href="/cities" prefetch={false} className={`${linkClass} font-semibold text-white`}>
+                View all cities
+              </Link>
+            </li>
+          </ul>
+        </nav>
 
-        {/* Bottom Copyright & Quick Legal Bar */}
-        <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-inverse-foreground/15 pt-6 text-xs text-inverse-foreground/75 md:flex-row md:items-center">
-          <div className="space-y-1">
-            <p className="font-medium text-inverse-foreground">{copyrightSentence}</p>
-            <p>
-              Residential, Commercial, New Projects, PG &amp; Plotted Real Estate Across India
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-            <Link
-              href="/privacy-policy"
-              className="rounded-sm text-inverse-foreground/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms-and-conditions"
-              className="rounded-sm text-inverse-foreground/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              Terms of Use
-            </Link>
-            <Link
-              href="/disclaimer"
-              className="rounded-sm text-inverse-foreground/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              Disclaimer
-            </Link>
-            <Link
-              href="/contact"
-              className="rounded-sm text-inverse-foreground/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              Contact Us
-            </Link>
-          </div>
+        <div className="mt-5 flex flex-col gap-x-8 gap-y-3 border-t border-inverse-foreground/15 pt-5 text-sm text-inverse-foreground/80 lg:flex-row lg:items-center lg:justify-between">
+          <p>{copyrightSentence}</p>
+          <ul className="flex flex-wrap items-center gap-x-5">
+            {legalLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} prefetch={false} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </Container>
     </footer>

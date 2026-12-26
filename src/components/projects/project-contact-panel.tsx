@@ -427,7 +427,7 @@ export function ProjectContactPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <Badge
               variant="outline"
               className="border-[#18794E]/35 bg-surface font-mono text-foreground"
@@ -508,7 +508,7 @@ export function ProjectContactPanel({
                 aria-label={tab.label}
                 onClick={() => switchTab(tab.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 rounded-[8px] px-1.5 py-2 text-[11px] font-semibold transition-colors",
+                  "flex flex-col items-center justify-center gap-0.5 rounded-[8px] px-1.5 py-2 text-xs font-semibold transition-colors",
                   selected
                     ? "bg-primary text-white shadow-sm"
                     : "text-foreground/80 hover:bg-surface hover:text-foreground"
@@ -574,7 +574,7 @@ export function ProjectContactPanel({
               <p
                 id={`${idPrefix}-name-error`}
                 role="alert"
-                className="mt-1 text-[11px] font-medium text-destructive"
+                className="mt-1 text-xs font-medium text-destructive"
               >
                 {fieldErrors.fullName}
               </p>
@@ -618,7 +618,7 @@ export function ProjectContactPanel({
                 <p
                   id={`${idPrefix}-phone-error`}
                   role="alert"
-                  className="mt-1 text-[11px] font-medium text-destructive"
+                  className="mt-1 text-xs font-medium text-destructive"
                 >
                   {fieldErrors.phone}
                 </p>
@@ -660,7 +660,7 @@ export function ProjectContactPanel({
                 <p
                   id={`${idPrefix}-email-error`}
                   role="alert"
-                  className="mt-1 text-[11px] font-medium text-destructive"
+                  className="mt-1 text-xs font-medium text-destructive"
                 >
                   {fieldErrors.email}
                 </p>
@@ -694,7 +694,7 @@ export function ProjectContactPanel({
                         }
                       }}
                       className={cn(
-                        "rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                        "rounded-[8px] border px-2.5 py-1 text-xs font-semibold transition-colors",
                         active
                           ? "border-primary bg-primary text-white"
                           : "border-border bg-warm/45 text-foreground hover:border-slate-blue-400"
@@ -730,12 +730,12 @@ export function ProjectContactPanel({
                 <p
                   id={`${idPrefix}-visit-error`}
                   role="alert"
-                  className="text-[11px] font-medium text-destructive"
+                  className="text-xs font-medium text-destructive"
                 >
                   {fieldErrors.visitDateTime}
                 </p>
               ) : null}
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Site visits are submitted as requests and require confirmation from{" "}
                 {builderName}.
               </p>
@@ -759,7 +759,7 @@ export function ProjectContactPanel({
           </div>
 
           <div>
-            <label className="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-muted-foreground">
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
               <input
                 type="checkbox"
                 checked={consentAccepted}
@@ -785,7 +785,7 @@ export function ProjectContactPanel({
               <p
                 id={`${idPrefix}-consent-error`}
                 role="alert"
-                className="mt-1 text-[11px] font-medium text-destructive"
+                className="mt-1 text-xs font-medium text-destructive"
               >
                 {fieldErrors.consent}
               </p>
@@ -821,7 +821,7 @@ export function ProjectContactPanel({
           ) : null}
         </form>
 
-        <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
           <span>Direct developer enquiry · Zero spam calls or unverified brokers</span>
         </p>
@@ -841,7 +841,7 @@ export function ProjectContactPanel({
           <CardHeader className="border-b border-border/80 bg-warm/45 pb-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                   Direct Developer Desk
                 </p>
                 <CardTitle className="mt-1 truncate font-display text-lg font-bold text-foreground">
@@ -871,7 +871,7 @@ export function ProjectContactPanel({
               {reraRegistrationNo ? (
                 <Badge
                   variant="outline"
-                  className="border-border bg-surface font-mono text-[10px] text-slate-blue-700"
+                  className="border-border bg-surface font-mono text-xs text-slate-blue-700"
                 >
                   RERA Recorded
                 </Badge>
@@ -894,7 +894,7 @@ export function ProjectContactPanel({
               <p className="truncate font-display text-sm font-bold text-foreground tabular-nums">
                 {priceDisplay}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {builderName}
               </p>
             </div>

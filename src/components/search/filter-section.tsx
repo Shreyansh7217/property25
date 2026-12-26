@@ -111,7 +111,7 @@ export function FilterSection({
             checked={reraVerifiedOnly}
             onCheckedChange={(checked) => onReraVerifiedChange(checked === true)}
           />
-          <span>Verified / RERA Registered Only</span>
+          <span>Verified Listings Only</span>
         </label>
       </div>
 

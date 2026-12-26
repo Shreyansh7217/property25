@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
@@ -75,7 +76,7 @@ export default function nextConfig(phase: string): NextConfig {
         { key: "X-DNS-Prefetch-Control", value: "on" },
         {
           key: "Permissions-Policy",
-          value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+          value: "camera=(), microphone=(), geolocation=(self)",
         },
         {
           key: enforceCsp
@@ -99,7 +100,20 @@ export default function nextConfig(phase: string): NextConfig {
         },
       ];
     },
+    webpack(config, { dev, isServer }) {
+      // See the loader for the React bug this corrects. It does nothing on a fixed React.
+      if (!dev && !isServer) {
+        config.module.rules.push({
+          test: /react-dom-client\.production\.js$/,
+          enforce: "pre",
+          use: [path.join(process.cwd(), "scripts/webpack/react-hydration-replay-fix.cjs")],
+        });
+      }
+      return config;
+    },
     images: {
+      // Resized images were discarded after 60 seconds, so the same photo was resized again and again.
+      minimumCacheTTL: 14_400,
       formats: ["image/avif", "image/webp"],
       localPatterns: [
         { pathname: "/images/**" },

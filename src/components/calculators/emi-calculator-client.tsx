@@ -340,7 +340,7 @@ export function EmiCalculatorClient({
           />
 
           {prefillPrice ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-warm/50 px-3.5 py-2.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-warm/50 px-3.5 py-2.5 text-xs">
               <span className="font-semibold text-foreground">
                 Listing price LTV presets ({formatIndianCompactInr(prefillPrice)}):
               </span>
@@ -385,7 +385,7 @@ export function EmiCalculatorClient({
           {/* Tenure + Years/Months Toggle */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                 Tenure Unit
               </span>
               <div
@@ -446,7 +446,7 @@ export function EmiCalculatorClient({
               onChange={(e) => setStartMonthIso(e.target.value)}
               className="h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-sm font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Adds calendar month labels (e.g., Jan 2027) to the amortization schedule below.
             </p>
           </div>
@@ -474,37 +474,37 @@ export function EmiCalculatorClient({
             />
 
             {/* 3 Financial Summary Metrics (Deep Slate + Slate Blue — Zero Rainbow Clutter) */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Principal
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-foreground tabular-nums">
                   {formatInrExact(emiResult.principalAmountInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-primary tabular-nums">
+                <p className="mt-0.5 text-xs font-medium text-primary tabular-nums">
                   {emiResult.principalSharePct}% of total
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Interest
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-slate-blue-700 tabular-nums">
                   {formatInrExact(emiResult.totalInterestInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                <p className="mt-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                   {emiResult.interestSharePct}% of total
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-warm/45 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Repayment
                 </p>
                 <p className="mt-1 font-display text-base font-extrabold text-foreground tabular-nums">
                   {formatInrExact(emiResult.totalRepaymentInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                <p className="mt-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                   {formatIndianCompactInr(emiResult.totalRepaymentInr)}
                 </p>
               </div>
@@ -558,7 +558,7 @@ export function EmiCalculatorClient({
         >
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Repayment Visualization
               </p>
               <h2
@@ -631,7 +631,7 @@ export function EmiCalculatorClient({
         >
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Part-Prepayment Scenario Simulator</span>
               </p>
@@ -746,7 +746,7 @@ export function EmiCalculatorClient({
                         }`}
                       >
                         <p className="text-xs font-bold text-foreground">{opt.title}</p>
-                        <p className="mt-0.5 text-[11px]">{opt.desc}</p>
+                        <p className="mt-0.5 text-xs">{opt.desc}</p>
                       </button>
                     ))}
                   </div>
@@ -758,7 +758,7 @@ export function EmiCalculatorClient({
                   <>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div className="rounded-xl border border-primary/25 bg-warm/70 p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-blue-700">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-blue-700">
                           Estimated Interest Saved
                         </p>
                         <p
@@ -769,7 +769,7 @@ export function EmiCalculatorClient({
                         </p>
                       </div>
                       <div className="rounded-xl border border-border bg-surface p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           {prepayStrategy === "REDUCE_TENURE"
                             ? "Revised Tenure"
                             : "Revised Monthly EMI"}
@@ -779,20 +779,20 @@ export function EmiCalculatorClient({
                             ? formatTenureLabel(prepaymentResult.revised.totalMonths)
                             : formatInrExact(prepaymentResult.revised.revisedMonthlyEmiInr)}
                         </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-slate-blue-700">
+                        <p className="mt-0.5 text-xs font-semibold text-slate-blue-700">
                           {prepayStrategy === "REDUCE_TENURE"
                             ? `${prepaymentResult.monthsSaved} months saved`
                             : `${formatInrExact(prepaymentResult.monthlyEmiReductionInr)}/mo lower`}
                         </p>
                       </div>
                       <div className="rounded-xl border border-border bg-surface p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Revised Total Interest
                         </p>
                         <p className="mt-1 font-display text-xl font-bold text-slate-blue-700 tabular-nums">
                           {formatInrExact(prepaymentResult.revised.totalInterestInr)}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                        <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                           Down from{" "}
                           {formatInrExact(prepaymentResult.original.totalInterestInr)}
                         </p>
@@ -802,7 +802,7 @@ export function EmiCalculatorClient({
                     {/* Before vs After Table */}
                     <div className="overflow-x-auto rounded-xl border border-border">
                       <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-                        <thead className="bg-warm/50 text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <thead className="bg-warm/50 text-xs uppercase tracking-wider text-muted-foreground">
                           <tr>
                             <th className="px-4 py-2.5 font-semibold text-foreground">
                               Metric
@@ -892,7 +892,7 @@ export function EmiCalculatorClient({
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Repayment Schedule
               </p>
               <h2
@@ -928,7 +928,7 @@ export function EmiCalculatorClient({
 
           <div className="mt-5 overflow-x-auto rounded-xl border border-border">
             <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-              <thead className="bg-warm/55 text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="bg-warm/55 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold text-foreground">
                     Period

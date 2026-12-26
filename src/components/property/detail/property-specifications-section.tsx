@@ -95,7 +95,7 @@ export function PropertySpecificationGroup({ title, rows }: SpecificationGroupIt
   if (rows.length === 0) return null;
   return (
     <div className="space-y-2">
-      <h3 className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+      <h3 className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
         {title}
       </h3>
       <dl className="grid grid-cols-1 gap-x-10 border-t border-border/80 sm:grid-cols-2">
@@ -151,7 +151,7 @@ export function PropertyRegulatoryInformation({
             </p>
             <Badge
               variant="outline"
-              className="border-border bg-surface text-[10.5px] font-semibold text-foreground"
+              className="border-border bg-surface text-xs font-semibold text-foreground"
             >
               {isPropertyVerified ? "Identifier Reviewed on Platform" : "Advertiser Supplied"}
             </Badge>
@@ -417,13 +417,13 @@ export function PropertySpecificationsSection({
           className="rounded-xl border border-border/85 bg-warm/45 p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
               <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Recorded Plot Dimensions &amp; Access</span>
             </div>
             <Badge
               variant="outline"
-              className="border-border bg-surface text-[10.5px] font-semibold text-foreground"
+              className="border-border bg-surface text-xs font-semibold text-foreground"
             >
               Advertiser-Recorded Dimensions
             </Badge>
@@ -431,7 +431,7 @@ export function PropertySpecificationsSection({
 
           <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-lg border border-border/75 bg-surface p-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Dimensions (L × B)
               </dt>
               <dd className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
@@ -440,7 +440,7 @@ export function PropertySpecificationsSection({
             </div>
             {property.plotAreaSqft ? (
               <div className="rounded-lg border border-border/75 bg-surface p-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Total Plot Area
                 </dt>
                 <dd className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
@@ -450,7 +450,7 @@ export function PropertySpecificationsSection({
             ) : null}
             {property.publicSpecs?.roadWidthFt ? (
               <div className="rounded-lg border border-border/75 bg-surface p-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Front Road Width
                 </dt>
                 <dd className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
@@ -460,7 +460,7 @@ export function PropertySpecificationsSection({
             ) : null}
             {property.facing ? (
               <div className="rounded-lg border border-border/75 bg-surface p-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Orientation
                 </dt>
                 <dd className="mt-1 font-display text-sm font-bold text-foreground">
@@ -470,7 +470,7 @@ export function PropertySpecificationsSection({
             ) : null}
             {landUseValue ? (
               <div className="rounded-lg border border-border/75 bg-surface p-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Recorded Land Use
                 </dt>
                 <dd className="mt-1 font-display text-sm font-bold text-foreground">
@@ -480,7 +480,7 @@ export function PropertySpecificationsSection({
             ) : null}
             {boundaryStatusValue ? (
               <div className="rounded-lg border border-border/75 bg-surface p-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Boundary Status
                 </dt>
                 <dd className="mt-1 font-display text-sm font-bold text-foreground">
@@ -490,7 +490,7 @@ export function PropertySpecificationsSection({
             ) : null}
           </dl>
 
-          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             Dimensions reflect advertiser-supplied measurements and do not constitute an official cadastral survey or boundary map. Verify exact plot geometry on site and in registered revenue deeds.
           </p>
         </div>
@@ -552,7 +552,7 @@ export function PropertyAmenityRow({
           {amenity.name}
         </p>
         {showCategorySubtitle && amenity.category ? (
-          <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+          <p className="mt-0.5 text-xs font-medium text-muted-foreground">
             {amenity.category}
           </p>
         ) : null}
@@ -609,10 +609,10 @@ export function AllAmenitiesDialog({
             {groups.map((group) => (
               <div key={group.category} className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
                     {group.category}
                   </h3>
-                  <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
                     {group.items.length}
                   </span>
                 </div>
@@ -626,7 +626,7 @@ export function AllAmenitiesDialog({
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-border bg-warm/35 px-5 py-3.5 sm:px-6">
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Amenities reflect advertiser-recorded listing data.
             </p>
             <Button
@@ -694,7 +694,7 @@ export function PropertyAmenitiesSection({
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {groups.map((group) => (
               <div key={group.category} className="space-y-1.5">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+                <h3 className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
                   {group.category}
                 </h3>
                 <ul className="border-t border-border/75">

@@ -290,7 +290,7 @@ export function AreaConverterClient({
 
           {/* Common Plot Size Quick Presets */}
           <div className="flex flex-wrap items-center gap-1.5 print:hidden">
-            <span className="mr-1 text-[11px] font-semibold text-muted-foreground">
+            <span className="mr-1 text-xs font-semibold text-muted-foreground">
               Common sizes:
             </span>
             {QUICK_PLOT_PRESETS.map((preset) => (
@@ -298,7 +298,7 @@ export function AreaConverterClient({
                 key={preset.label}
                 type="button"
                 onClick={() => handlePresetApply(preset.amount, preset.unit)}
-                className="rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
+                className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/50 hover:text-primary"
               >
                 {preset.label}
               </button>
@@ -402,7 +402,7 @@ export function AreaConverterClient({
               <h3 className="font-display text-sm font-bold text-foreground">
                 Price per Area Calculator
               </h3>
-              <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Compute comparable rate per sq.ft., sq.m., and sq.yd. using strict area semantics.
               </p>
             </div>
@@ -453,7 +453,7 @@ export function AreaConverterClient({
                   aria-hidden="true"
                 />
               </div>
-              <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {AREA_SEMANTIC_METADATA[ppaAreaType].explanation}
               </p>
             </div>
@@ -516,19 +516,19 @@ export function AreaConverterClient({
             {/* Multi-Unit Standard Reference Tiles */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-border bg-surface p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">Square Feet</p>
+                <p className="text-xs font-medium text-muted-foreground">Square Feet</p>
                 <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentSqft)} sq.ft.
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">Square Metres</p>
+                <p className="text-xs font-medium text-muted-foreground">Square Metres</p>
                 <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentSqm)} sq.m.
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Square Yards (Gaj)
                 </p>
                 <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
@@ -536,7 +536,7 @@ export function AreaConverterClient({
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-warm/45 p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">Acres</p>
+                <p className="text-xs font-medium text-muted-foreground">Acres</p>
                 <p className="mt-1 font-display text-sm font-bold text-slate-blue-700 tabular-nums">
                   {formatIndianNumber(conversionResult.equivalentAcres, true)} ac
                 </p>
@@ -550,14 +550,14 @@ export function AreaConverterClient({
                   <h3 className="font-display text-base font-bold text-foreground">
                     Comparable Price per Unit ({pricePerAreaResult.areaTypeLabel})
                   </h3>
-                  <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-slate-blue-700 tabular-nums">
+                  <span className="rounded-md border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-slate-blue-700 tabular-nums">
                     {formatIndianCompactInr(pricePerAreaResult.propertyPriceInr)}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-border bg-surface p-3.5">
-                    <p className="text-[11px] font-medium text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Price / Sq.Ft.
                     </p>
                     <p
@@ -568,7 +568,7 @@ export function AreaConverterClient({
                     </p>
                   </div>
                   <div className="rounded-xl border border-border bg-surface p-3.5">
-                    <p className="text-[11px] font-medium text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Price / Sq.M.
                     </p>
                     <p className="mt-1 font-display text-lg font-bold text-foreground tabular-nums">
@@ -576,7 +576,7 @@ export function AreaConverterClient({
                     </p>
                   </div>
                   <div className="rounded-xl border border-border bg-surface p-3.5">
-                    <p className="text-[11px] font-medium text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Price / Sq.Yd.
                     </p>
                     <p className="mt-1 font-display text-lg font-bold text-foreground tabular-nums">
@@ -585,7 +585,7 @@ export function AreaConverterClient({
                   </div>
                 </div>
 
-                <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   <strong className="font-semibold text-foreground">
                     Comparability Rule:
                   </strong>{" "}
@@ -639,7 +639,7 @@ export function AreaConverterClient({
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Multi-Unit Reference Matrix
               </p>
               <h2
@@ -658,7 +658,7 @@ export function AreaConverterClient({
 
           <div className="mt-4 overflow-x-auto rounded-xl border border-border">
             <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-              <thead className="bg-warm/55 text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="bg-warm/55 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold text-foreground">
                     Unit
@@ -682,7 +682,7 @@ export function AreaConverterClient({
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">
                       <span
-                        className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                        className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${
                           row.isRegional
                             ? "border border-border bg-warm/60 text-slate-blue-700"
                             : "bg-section text-muted-foreground"
@@ -1038,7 +1038,7 @@ export function RentalYieldCalculatorClient({
             {/* Warm Ivory Creme Dual Yield Header — Zero Arbitrary Green Investment Grading */}
             <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-warm/65 p-5 sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Estimated Gross Rental Yield
                 </p>
                 <p
@@ -1053,7 +1053,7 @@ export function RentalYieldCalculatorClient({
                 </p>
               </div>
               <div className="border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Illustrative Net Rental Yield
                 </p>
                 <p
@@ -1085,7 +1085,7 @@ export function RentalYieldCalculatorClient({
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-border bg-surface p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Gross Annual Rent
                 </p>
                 <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
@@ -1093,7 +1093,7 @@ export function RentalYieldCalculatorClient({
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Effective Rent
                 </p>
                 <p className="mt-1 font-display text-sm font-bold text-foreground tabular-nums">
@@ -1101,7 +1101,7 @@ export function RentalYieldCalculatorClient({
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Operating Costs
                 </p>
                 <p className="mt-1 font-display text-sm font-bold text-slate-blue-700 tabular-nums">
@@ -1109,7 +1109,7 @@ export function RentalYieldCalculatorClient({
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-warm/45 p-3.5">
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Net Operating Income
                 </p>
                 <p
@@ -1161,7 +1161,7 @@ export function RentalYieldCalculatorClient({
               <p className="font-semibold text-foreground">Transparent Assumptions Panel</p>
               <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">
+                  <dt className="text-xs text-muted-foreground">
                     Occupancy Assumption
                   </dt>
                   <dd className="font-medium text-foreground tabular-nums">
@@ -1170,7 +1170,7 @@ export function RentalYieldCalculatorClient({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">
+                  <dt className="text-xs text-muted-foreground">
                     Investment Denominator
                   </dt>
                   <dd className="font-medium text-foreground tabular-nums">
@@ -1179,7 +1179,7 @@ export function RentalYieldCalculatorClient({
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-[11px] text-muted-foreground">
+                  <dt className="text-xs text-muted-foreground">
                     Financing Exclusion
                   </dt>
                   <dd className="font-medium text-foreground">
@@ -1187,14 +1187,14 @@ export function RentalYieldCalculatorClient({
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-[11px] text-muted-foreground">Tax Treatment</dt>
+                  <dt className="text-xs text-muted-foreground">Tax Treatment</dt>
                   <dd className="font-medium text-foreground">
                     {result.assumptions.taxTreatment}
                   </dd>
                 </div>
               </dl>
               {stressVacancyResult ? (
-                <p className="border-t border-border pt-2 text-[11.5px] text-muted-foreground">
+                <p className="border-t border-border pt-2 text-xs text-muted-foreground">
                   <strong className="font-semibold text-foreground">
                     Vacancy Sensitivity (+1 vacant month):
                   </strong>{" "}

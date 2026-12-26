@@ -68,7 +68,7 @@ export function DeveloperProjectInventory({
     <section aria-labelledby="developer-projects-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-3.5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
             Developer Portfolio
           </p>
           <h2

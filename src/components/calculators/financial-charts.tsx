@@ -79,17 +79,17 @@ export function FinancialDonutChart({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
           {title}
         </p>
         {total > 0 ? (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Hover or focus breakdown rows to inspect
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-col items-center gap-5 rounded-xl border border-border/80 bg-warm/35 p-4 sm:flex-row sm:items-center sm:p-5">
+      <div className="flex flex-col items-center gap-5 rounded-xl border border-border/80 bg-warm/35 p-4 sm:flex-row sm:items-center sm:p-5 lg:flex-col xl:flex-row">
         <div className="relative h-[176px] w-[176px] shrink-0 sm:h-[196px] sm:w-[196px]">
           <svg
             viewBox="0 0 168 168"
@@ -135,7 +135,7 @@ export function FinancialDonutChart({
               : null}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               {activeSegment ? activeSegment.label : centerLabel}
             </span>
             <span className="mt-0.5 font-display text-base font-bold text-foreground tabular-nums sm:text-lg">
@@ -144,14 +144,14 @@ export function FinancialDonutChart({
                 : centerValue}
             </span>
             {activePct !== null ? (
-              <span className="mt-0.5 text-[11px] font-semibold text-primary tabular-nums">
+              <span className="mt-0.5 text-xs font-semibold text-primary tabular-nums">
                 {activePct}% share
               </span>
             ) : null}
           </div>
         </div>
 
-        <div className="w-full flex-1 space-y-2.5">
+        <div className="w-full min-w-0 flex-1 space-y-2.5">
           {segments.map((seg, idx) => {
             const pct = total > 0 ? Math.round((seg.value / total) * 1000) / 10 : 0;
             const isHighlighted = activeIndex === idx;
@@ -180,7 +180,7 @@ export function FinancialDonutChart({
                       {seg.label}
                     </p>
                     {seg.sublabel ? (
-                      <p className="truncate text-[11px] text-muted-foreground">
+                      <p className="truncate text-xs text-muted-foreground">
                         {seg.sublabel}
                       </p>
                     ) : null}
@@ -190,7 +190,7 @@ export function FinancialDonutChart({
                   <p className="font-display text-xs font-bold text-foreground sm:text-sm">
                     {formatInrExact(seg.value)}
                   </p>
-                  <p className="text-[11px] font-semibold text-slate-blue-700">
+                  <p className="text-xs font-semibold text-slate-blue-700">
                     {pct}%
                   </p>
                 </div>
@@ -290,7 +290,7 @@ export function LoanBalanceCurveChart({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
             {title}
           </p>
           {inspectedPoint ? (
@@ -303,14 +303,14 @@ export function LoanBalanceCurveChart({
                 : ""}
             </p>
           ) : (
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Declining principal from {formatIndianCompactInr(maxBalance)} to ₹0 over{" "}
               {maxYear} {maxYear === 1 ? "year" : "years"}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-foreground">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span
               className="h-2.5 w-2.5 rounded-full"
@@ -496,7 +496,7 @@ export function AnnualPrincipalInterestChart({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
             {title}
           </p>
           {activeRow ? (
@@ -506,12 +506,12 @@ export function AnnualPrincipalInterestChart({
               {formatIndianCompactInr(activeRow.closingBalanceInr)}
             </p>
           ) : (
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Hover or tap any year bar to inspect annual principal and interest allocation
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-foreground">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span
               className="h-2.5 w-2.5 rounded-[3px]"
@@ -577,7 +577,7 @@ export function AnnualPrincipalInterestChart({
                     }}
                   />
                 </div>
-                <span className="text-[10px] font-medium text-muted-foreground tabular-nums">
+                <span className="text-xs font-medium text-muted-foreground tabular-nums">
                   {rows.length <= 15 || r.year === 1 || r.year % 5 === 0 || r.year === rows.length
                     ? `Y${r.year}`
                     : ""}
@@ -616,7 +616,7 @@ export function HorizontalComparisonBars({
 
   return (
     <div className="space-y-3" aria-label={title}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
         {title}
       </p>
       <div className="space-y-3">
@@ -651,7 +651,7 @@ export function HorizontalComparisonBars({
                 />
               </div>
               {item.sublabel ? (
-                <p className="text-[11px] text-muted-foreground">{item.sublabel}</p>
+                <p className="text-xs text-muted-foreground">{item.sublabel}</p>
               ) : null}
             </div>
           );

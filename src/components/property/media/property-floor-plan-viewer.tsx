@@ -130,7 +130,7 @@ export function PropertyFloorPlanViewer({
                       activePlan.caption ||
                       `Floor Plan ${safeIndex + 1}`}
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground tabular-nums">
+                  <p className="truncate text-xs text-muted-foreground tabular-nums">
                     {floorPlans.length > 1
                       ? `Layout ${safeIndex + 1} of ${floorPlans.length}`
                       : "Architectural Layout"}
@@ -154,7 +154,7 @@ export function PropertyFloorPlanViewer({
                   >
                     <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <span className="min-w-[44px] text-center text-[11px] font-semibold text-foreground tabular-nums">
+                  <span className="min-w-[44px] text-center text-xs font-semibold text-foreground tabular-nums">
                     {Math.round(zoom * 100)}%
                   </span>
                   <button
@@ -171,7 +171,7 @@ export function PropertyFloorPlanViewer({
                       type="button"
                       onClick={() => setZoom(1)}
                       aria-label="Reset floor plan zoom"
-                      className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-primary transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-primary transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span className="hidden sm:inline">Reset</span>

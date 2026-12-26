@@ -260,10 +260,10 @@ export function SavedSearchesControl({
                   <div className="min-w-0 space-y-1">
                     <p className="truncate text-sm font-semibold text-foreground">{item.name}</p>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {item.purposeCode ?? item.transactionType}
                       </Badge>
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-xs">
                         {item.alertFrequency}
                       </Badge>
                     </div>

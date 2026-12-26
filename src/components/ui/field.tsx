@@ -36,24 +36,42 @@ export function FieldError({ className, ...props }: React.ComponentPropsWithoutR
   return <p role="alert" className={cn("text-sm font-medium leading-snug text-destructive", className)} {...props} />;
 }
 
+export function FieldSuccess({ className, ...props }: React.ComponentPropsWithoutRef<"p">) {
+  return <p role="status" className={cn("text-sm font-medium leading-snug text-success", className)} {...props} />;
+}
+
 export interface FormFieldProps extends React.ComponentPropsWithoutRef<"div"> {
   id?: string;
   label?: React.ReactNode;
   description?: React.ReactNode;
   error?: React.ReactNode;
+  /** Confirmation shown once a value has been validated. Ignored while `error` is set. */
+  success?: React.ReactNode;
   required?: boolean;
   children: React.ReactNode;
+}
+
+interface FieldControlProps {
+  id?: string;
+  required?: boolean;
+  "aria-describedby"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-required"?: React.AriaAttributes["aria-required"];
 }
 
 /**
  * Composable FormField container providing consistent spacing, accessible label
  * linkage, required indicator, helper description, and alert-role error messaging.
+ *
+ * When `children` is a single control whose `id` matches the field, its description, error and
+ * required state are exposed to assistive technology. Explicit props on the control win.
  */
 export function FormField({
   id,
   label,
   description,
   error,
+  success,
   required = false,
   className,
   children,
@@ -61,6 +79,18 @@ export function FormField({
 }: FormFieldProps) {
   const descriptionId = id && description ? `${id}-description` : undefined;
   const errorId = id && error ? `${id}-error` : undefined;
+  const successId = id && success && !error ? `${id}-success` : undefined;
+  const describedBy = (error ? [errorId] : [descriptionId, successId]).filter(Boolean).join(" ") || undefined;
+
+  const control =
+    id && React.isValidElement<FieldControlProps>(children) && children.props.id === id
+      ? React.cloneElement(children, {
+          "aria-describedby": children.props["aria-describedby"] ?? describedBy,
+          "aria-invalid": children.props["aria-invalid"] ?? (error ? true : undefined),
+          "aria-required":
+            children.props["aria-required"] ?? (required && !children.props.required ? true : undefined),
+        })
+      : children;
 
   return (
     <Field className={className} {...props}>
@@ -69,10 +99,11 @@ export function FormField({
           {label}
         </Label>
       ) : null}
-      {children}
+      {control}
       {description && !error ? (
         <FieldDescription id={descriptionId}>{description}</FieldDescription>
       ) : null}
+      {success && !error ? <FieldSuccess id={successId}>{success}</FieldSuccess> : null}
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}
     </Field>
   );

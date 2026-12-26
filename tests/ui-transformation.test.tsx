@@ -43,7 +43,7 @@ describe("UI/UX Transformation & Curated Media Integrity Tests", () => {
   });
 
   it("renders homepage category and popular city cards with curated architectural images", () => {
-    render(
+    const { container } = render(
       <>
         <ExploreByCategorySection />
         <PopularLocalitiesSection
@@ -52,7 +52,8 @@ describe("UI/UX Transformation & Curated Media Integrity Tests", () => {
       </>
     );
 
-    expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(8);
+    // Each photograph sits inside a link that already names it, so its alt text is empty.
+    expect(container.querySelectorAll("a img").length).toBeGreaterThanOrEqual(8);
   });
 
   it("renders interactive role selection cards in AuthFlowForm registration mode", () => {

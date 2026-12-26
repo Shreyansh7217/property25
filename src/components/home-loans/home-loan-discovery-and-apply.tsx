@@ -272,7 +272,7 @@ export function HomeLoanDiscoveryWorkspace({
                   <p className="text-xs text-muted-foreground">
                     Tenure: {item.minTenureYears}–{item.maxTenureYears} yrs · Fees: {item.processingFeeSummary}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">{item.commercialDisclosureText}</p>
+                  <p className="text-xs text-muted-foreground">{item.commercialDisclosureText}</p>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
                   <a

@@ -117,7 +117,7 @@ export function PropertyContactIdentity({
           <p className="truncate text-xs font-bold text-foreground">
             {advertiser.displayName}
           </p>
-          <p className="truncate text-[11px] font-medium text-slate-blue-700">
+          <p className="truncate text-xs font-medium text-slate-blue-700">
             {advertiser.roleLabel}
             {advertiser.organizationName &&
             advertiser.organizationName !== advertiser.displayName
@@ -126,7 +126,7 @@ export function PropertyContactIdentity({
           </p>
         </div>
         {advertiser.verificationBadgeText ? (
-          <Badge variant="success" className="shrink-0 gap-1 text-[10px]">
+          <Badge variant="success" className="shrink-0 gap-1 text-xs">
             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
             <span>{advertiser.verificationBadgeText}</span>
           </Badge>
@@ -138,11 +138,11 @@ export function PropertyContactIdentity({
   return (
     <div data-testid="property-contact-identity" className="px-5 py-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+        <span className="text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
           {sectionLabel}
         </span>
         {advertiser.verificationBadgeText ? (
-          <Badge variant="success" className="gap-1 text-[10px]">
+          <Badge variant="success" className="gap-1 text-xs">
             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
             <span>{advertiser.verificationBadgeText}</span>
           </Badge>
@@ -186,7 +186,7 @@ export function PropertyContactIdentity({
           {showDeveloperLink ? (
             <Link
               href={`/developers/${encodeURIComponent(advertiser.organizationSlug as string)}`}
-              className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>View Developer Profile</span>
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

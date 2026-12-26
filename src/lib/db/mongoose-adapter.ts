@@ -16,6 +16,14 @@ import { buildGeoJsonPoint, getMongooseModel } from "@/models/registry";
 
 const COLLECTION_CACHE_TTL_MS = 2_500;
 const REFERENCE_COLLECTION_CACHE_TTL_MS = 60_000;
+/** An expired reference collection may still answer for this long while one reload runs behind it. */
+const REFERENCE_STALE_LIMIT_MS = 5 * 60_000;
+/** Above this many single lookups on one model in one query, loading the collection is cheaper. */
+const MAX_POINT_READS_PER_QUERY = 8;
+/** A lookup that returns more than this is no longer a small read. */
+const MAX_POINT_READ_KEYS = 50;
+/** The same limit for one read that serves every record of a list, such as the owners of all listings. */
+const MAX_BATCH_READ_KEYS = 500;
 // Permissions and verification must reflect cross-process approvals/revocations.
 // Transaction-local snapshots remain cached within their MongoDB session.
 const AUTHORIZATION_MODELS = new Set(["User","UserProfile","AuthenticationSession","RoleAssignment","BusinessVerification","Organization","OrganizationMembership"]);
@@ -44,28 +52,46 @@ interface CollectionCacheState {
   loadedAt: number;
   docsById: Map<string, LooseRecord>;
   loadingPromise: Promise<Map<string, LooseRecord>> | null;
+  /** Counts local writes, so a reload that overlapped one is not trusted as current. */
+  writes: number;
+}
+
+interface QuerySnapshot {
+  maps: Map<string, Promise<Map<string, LooseRecord>>>;
+  /** Set for queries that return one record; see `readDocsByKey`. */
+  singleRecord: boolean;
+  pointReads: Map<string, number>;
+  /** Related records already read for a whole list, by `Model.field`. */
+  batches: Map<string, { keys: Set<string>; docs: Map<string, LooseRecord> }>;
 }
 
 const globalCollectionCaches = new Map<string, CollectionCacheState>();
 const collectionCaches = globalCollectionCaches;
-const mongoTransaction = new AsyncLocalStorage<{ session: ClientSession; caches: Map<string, CollectionCacheState> }>();
-const queryReadSnapshot = new AsyncLocalStorage<Map<string, Promise<Map<string, LooseRecord>>>>();
+const mongoTransaction = new AsyncLocalStorage<{
+  session: ClientSession;
+  caches: Map<string, CollectionCacheState>;
+  written: Set<string>;
+}>();
+const queryReadSnapshot = new AsyncLocalStorage<QuerySnapshot>();
 
-function runWithQueryReadSnapshot<T>(work: () => Promise<T>): Promise<T> {
+function runWithQueryReadSnapshot<T>(work: () => Promise<T>, singleRecord = false): Promise<T> {
   if (queryReadSnapshot.getStore() || getMongoTransactionSession()) {
     return work();
   }
-  return queryReadSnapshot.run(new Map(), work);
+  return queryReadSnapshot.run({ maps: new Map(), singleRecord, pointReads: new Map(), batches: new Map() }, work);
 }
 export function getMongoTransactionSession() { return mongoTransaction.getStore()?.session; }
 export async function withMongoTransaction<T>(work: () => Promise<T>): Promise<T> {
   if (getMongoTransactionSession()) return work();
   const conn = await connectToMongoDB();
   const session = await conn.startSession();
+  const written = new Set<string>();
   try {
-    return await session.withTransaction(() => mongoTransaction.run({ session, caches: new Map() }, work));
+    return await session.withTransaction(() => mongoTransaction.run({ session, caches: new Map(), written }, work));
   } finally {
-    collectionCaches.clear();
+    // Only what the transaction touched is out of date. Dropping everything made each recorded
+    // property view cost the next visitor a reload of every city, type and listing.
+    for (const modelName of written) collectionCaches.delete(modelName);
     await session.endSession();
   }
 }
@@ -163,7 +189,7 @@ function cloneDocForCaller(meta: ModelMeta, doc: LooseRecord): LooseRecord {
 async function getModelDocsMap(
   meta: ModelMeta
 ): Promise<Map<string, LooseRecord>> {
-  const snapshot = queryReadSnapshot.getStore();
+  const snapshot = queryReadSnapshot.getStore()?.maps;
   if (snapshot) {
     const existing = snapshot.get(meta.name);
     if (existing) return existing;
@@ -186,6 +212,24 @@ async function getModelDocsMap(
     if (snapshot) snapshot.set(meta.name, Promise.resolve(state.docsById));
     return state.docsById;
   }
+  // Reference data changes rarely. Once loaded, visitors get the copy in memory while a single
+  // reload replaces it, instead of one visitor a minute waiting for every city to be read again.
+  const canServeStale =
+    !isTestEnv &&
+    !getMongoTransactionSession() &&
+    REFERENCE_MODELS.has(meta.name) &&
+    state !== undefined &&
+    state.loadedAt > 0 &&
+    now - state.loadedAt < REFERENCE_STALE_LIMIT_MS;
+  if (canServeStale && state) {
+    if (!state.loadingPromise) {
+      void startCollectionLoad(meta, state).catch(() => {
+        // The next request retries; past the stale limit the error reaches the caller.
+      });
+    }
+    if (snapshot) snapshot.set(meta.name, Promise.resolve(state.docsById));
+    return state.docsById;
+  }
   if (state?.loadingPromise) {
     if (snapshot) snapshot.set(meta.name, state.loadingPromise);
     return state.loadingPromise;
@@ -196,10 +240,22 @@ async function getModelDocsMap(
       loadedAt: 0,
       docsById: new Map(),
       loadingPromise: null,
+      writes: 0,
     };
     collectionCaches.set(meta.name, state);
   }
 
+  const loadPromise = startCollectionLoad(meta, state);
+  if (snapshot) snapshot.set(meta.name, loadPromise);
+
+  return loadPromise;
+}
+
+function startCollectionLoad(
+  meta: ModelMeta,
+  state: CollectionCacheState
+): Promise<Map<string, LooseRecord>> {
+  const writesAtStart = state.writes;
   const loadPromise = (async () => {
     await connectToMongoDB();
     const Model = getMongooseModel(meta.name);
@@ -209,19 +265,96 @@ async function getModelDocsMap(
       const hydrated = hydrateDocument(meta, raw as LooseRecord);
       map.set(String(hydrated._id), hydrated);
     }
-    state!.docsById = map;
-    state!.loadedAt = Date.now();
-    state!.loadingPromise = null;
+    state.docsById = map;
+    state.loadedAt = state.writes === writesAtStart ? Date.now() : 0;
+    state.loadingPromise = null;
     return map;
   })().catch((err) => {
-    state!.loadingPromise = null;
+    state.loadingPromise = null;
     throw err;
   });
 
   state.loadingPromise = loadPromise;
-  if (snapshot) snapshot.set(meta.name, loadPromise);
-
   return loadPromise;
+}
+
+/**
+ * Reads only the documents whose `field` holds one of `values`, for the account, session and
+ * organisation models. Those are never cached between requests, so without this every signed-in
+ * page view downloaded all users, sessions and roles to find one of each.
+ *
+ * Returns null when the whole collection should be used instead: another model, too many keys, a
+ * transaction, or a copy that is already loaded for this query. `batch` marks a read made once on
+ * behalf of a whole list, rather than once for each of its records.
+ */
+async function readDocsByKey(
+  meta: ModelMeta,
+  field: string,
+  values: readonly unknown[],
+  batch = false
+): Promise<Map<string, LooseRecord> | null> {
+  const query = queryReadSnapshot.getStore();
+  if (!query || !(batch || query.singleRecord) || !AUTHORIZATION_MODELS.has(meta.name)) return null;
+  if (getMongoTransactionSession() || query.maps.has(meta.name)) return null;
+  if (process.env.NODE_ENV === "test" && (globalCollectionCaches.get(meta.name)?.docsById.size ?? 0) > 0) return null;
+  // Only exact text keys: other stored types are normalised while loading, so a raw match could miss some.
+  const type = meta.fields[field]?.type;
+  if (type !== "String" || meta.fields[field]?.isList) return null;
+  if (values.length > (batch ? MAX_BATCH_READ_KEYS : MAX_POINT_READ_KEYS) || !values.every((value) => typeof value === "string")) return null;
+  if (!batch) {
+    const reads = query.pointReads.get(meta.name) ?? 0;
+    if (reads >= MAX_POINT_READS_PER_QUERY) return null;
+    query.pointReads.set(meta.name, reads + 1);
+  }
+
+  const docs = new Map<string, LooseRecord>();
+  if (values.length === 0) return docs;
+  await connectToMongoDB();
+  const match = { $in: [...values] };
+  const lookup = getMongooseModel(meta.name).find(
+    (field === "id" ? { $or: [{ _id: match }, { id: match }] } : { [field]: match }) as never
+  );
+  // Several records can share this key. An index would return them in its own order, while callers
+  // such as the active-role fallback rely on the stored order that a full read gives.
+  const identifiesOne = Boolean(meta.fields[field]?.isId || meta.fields[field]?.isUnique);
+  const rows = await (identifiesOne ? lookup : lookup.sort({ $natural: 1 })).lean();
+  for (const raw of rows) {
+    const doc = hydrateDocument(meta, raw as LooseRecord);
+    docs.set(String(doc._id), doc);
+  }
+  return docs;
+}
+
+/** Documents whose own top-level fields satisfy `where`. Relations and AND/OR/NOT are left for the full match. */
+function matchOwnFields(
+  meta: ModelMeta,
+  docsMap: Map<string, LooseRecord>,
+  where: LooseRecord | undefined
+): LooseRecord[] {
+  const docs = [...docsMap.values()];
+  if (!where) return docs;
+  const own = Object.entries(expandWhereUnique(meta, where)).filter(([key]) => {
+    const field = meta.fields[key];
+    return field && !field.isModelRelation;
+  });
+  if (own.length === 0) return docs;
+  const ownWhere = Object.fromEntries(own);
+  const noRelations = new Map<string, Map<string, LooseRecord>>();
+  return docs.filter((doc) => matchesWhereSync(meta, doc, ownWhere, noRelations));
+}
+
+/** The exact text key a top-level `where` pins, such as `{ id: "…" }` or `{ tokenHash: "…" }`. */
+function pinnedKey(meta: ModelMeta, where: LooseRecord | undefined): { field: string; value: string } | null {
+  if (!where) return null;
+  const entries = Object.entries(expandWhereUnique(meta, where)).flatMap(([field, cond]) => {
+    const value =
+      cond && typeof cond === "object" && !Array.isArray(cond) && Object.keys(cond).length === 1
+        ? (cond as LooseRecord).equals
+        : cond;
+    const isText = meta.fields[field]?.type === "String" && !meta.fields[field]?.isList;
+    return isText && typeof value === "string" ? [{ field, value }] : [];
+  });
+  return entries.find((entry) => meta.fields[entry.field]?.isId) ?? entries.find((entry) => meta.fields[entry.field]?.isUnique) ?? entries[0] ?? null;
 }
 
 function sanitizeForBson(value: unknown): unknown {
@@ -240,6 +373,12 @@ function sanitizeForBson(value: unknown): unknown {
   return value;
 }
 
+function noteLocalWrite(meta: ModelMeta): void {
+  mongoTransaction.getStore()?.written.add(meta.name);
+  const state = globalCollectionCaches.get(meta.name);
+  if (state) state.writes += 1;
+}
+
 async function persistDocToMongo(
   meta: ModelMeta,
   doc: LooseRecord
@@ -248,9 +387,11 @@ async function persistDocToMongo(
   const Model = getMongooseModel(meta.name);
   const pk = resolveDocPrimaryKey(meta, doc);
   doc._id = pk;
+  noteLocalWrite(meta);
   const payload = sanitizeForBson(doc) as LooseRecord;
   try {
     await Model.replaceOne({ _id: pk }, payload as never, { upsert: true, session: getMongoTransactionSession() });
+    noteLocalWrite(meta);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes("E11000")) {
@@ -266,6 +407,7 @@ async function persistDocToMongo(
 async function removeDocFromMongo(meta: ModelMeta, pk: string): Promise<void> {
   await connectToMongoDB();
   const Model = getMongooseModel(meta.name);
+  noteLocalWrite(meta);
   await Model.deleteOne({ _id: pk }, { session: getMongoTransactionSession() });
 }
 
@@ -329,6 +471,21 @@ function matchesScalarCondition(
   }
 
   const c = cond as LooseRecord;
+
+  // JSON path filter: `{ path: ["sharing_type"], equals: "DOUBLE" }` tests a value inside the
+  // document. A stored list matches when any of its entries does.
+  if (Array.isArray(c.path)) {
+    const { path, ...inner } = c;
+    const nested = (path as unknown[]).reduce<unknown>(
+      (value, key) =>
+        value !== null && typeof value === "object" ? (value as LooseRecord)[String(key)] : undefined,
+      docVal
+    );
+    return Array.isArray(nested)
+      ? nested.some((entry) => matchesScalarCondition(entry, inner))
+      : matchesScalarCondition(nested, inner);
+  }
+
   const insensitive = c.mode === "insensitive";
 
   const strMatch = (a: unknown, b: unknown, op: "eq" | "contains" | "startsWith" | "endsWith"): boolean => {
@@ -505,8 +662,57 @@ async function getRelatedDocsForRecord(
   const targetMeta = SCHEMA_MODELS[rm.targetModel];
   if (!targetMeta) return [];
 
-  const targetMap = await getModelDocsMap(targetMeta);
+  const targetMap = (await readRelatedDocs(targetMeta, relField, [doc])) ?? (await getModelDocsMap(targetMeta));
   return getRelatedDocsFromMap(doc, relField, targetMap);
+}
+
+/** The records `docs` point to through one relation, or null when the whole collection is needed. */
+async function readRelatedDocs(
+  targetMeta: ModelMeta,
+  relField: FieldMeta,
+  docs: readonly LooseRecord[],
+  batch = false
+): Promise<Map<string, LooseRecord> | null> {
+  const relation = relField.relationMeta;
+  if (!relation || relation.localFields.length !== 1) return null;
+  const keys = docs.map((doc) => doc[relation.localFields[0]!]).filter((key) => key !== null && key !== undefined);
+  const field = relation.targetFields[0]!;
+  const batches = queryReadSnapshot.getStore()?.batches;
+  const known = batches?.get(`${targetMeta.name}.${field}`);
+  if (known && keys.every((key) => known.keys.has(String(key)))) return known.docs;
+  const found = await readDocsByKey(targetMeta, field, [...new Set(keys)], batch);
+  if (found && batch) {
+    const earlier = batches?.get(`${targetMeta.name}.${field}`);
+    batches?.set(`${targetMeta.name}.${field}`, {
+      keys: new Set([...(earlier?.keys ?? []), ...keys.map(String)]),
+      docs: new Map([...(earlier?.docs ?? []), ...found]),
+    });
+  }
+  return found;
+}
+
+/**
+ * Reads the accounts and organisations a list will show in one query for the whole list, so its
+ * records do not each look them up and the full collections stay in the database.
+ */
+async function readListAccounts(
+  meta: ModelMeta,
+  docs: readonly LooseRecord[],
+  args: { select?: LooseRecord; include?: LooseRecord } | undefined
+): Promise<void> {
+  if (docs.length === 0) return;
+  await Promise.all(
+    Object.entries(args?.select ?? args?.include ?? {}).map(async ([key, spec]) => {
+      const field = meta.fields[key];
+      const targetName = field?.relationMeta?.targetModel;
+      const targetMeta = spec && field?.isModelRelation && targetName ? SCHEMA_MODELS[targetName] : undefined;
+      if (!field || !targetMeta || !AUTHORIZATION_MODELS.has(targetMeta.name)) return;
+      const related = await readRelatedDocs(targetMeta, field, docs, true);
+      if (related && typeof spec === "object") {
+        await readListAccounts(targetMeta, [...related.values()], spec as { select?: LooseRecord; include?: LooseRecord });
+      }
+    })
+  );
 }
 
 /**
@@ -517,7 +723,9 @@ async function getRelatedDocsForRecord(
 async function preloadWhereRelationMaps(
   meta: ModelMeta,
   rawWhere: LooseRecord | undefined,
-  loadedMaps: Map<string, Map<string, LooseRecord>>
+  loadedMaps: Map<string, Map<string, LooseRecord>>,
+  /** The only documents that will be tested, when they are already known. */
+  candidates?: readonly LooseRecord[]
 ): Promise<void> {
   if (!rawWhere || typeof rawWhere !== "object") return;
   const where = expandWhereUnique(meta, rawWhere);
@@ -530,7 +738,7 @@ async function preloadWhereRelationMaps(
     if (key === "AND" || key === "OR" || key === "NOT") {
       const list = Array.isArray(cond) ? cond : [cond];
       for (const item of list) {
-        tasks.push(preloadWhereRelationMaps(meta, item as LooseRecord, loadedMaps));
+        tasks.push(preloadWhereRelationMaps(meta, item as LooseRecord, loadedMaps, candidates));
       }
       continue;
     }
@@ -542,24 +750,34 @@ async function preloadWhereRelationMaps(
       if (!targetMeta) continue;
       tasks.push(
         (async () => {
-          if (!loadedMaps.has(targetModelName)) {
-            loadedMaps.set(targetModelName, await getModelDocsMap(targetMeta));
+          const related = candidates ? await readRelatedDocs(targetMeta, fieldMeta, candidates, true) : null;
+          let next = related ? [...related.values()] : undefined;
+          if (related) {
+            // Two relations can lead to the same model, so keep what either of them needs.
+            loadedMaps.set(targetModelName, new Map([...(loadedMaps.get(targetModelName) ?? []), ...related]));
+          } else if (candidates || !loadedMaps.has(targetModelName)) {
+            const all = await getModelDocsMap(targetMeta);
+            loadedMaps.set(targetModelName, all);
+            // Following a parent link is a direct lookup, so what lies beyond it stays narrow too.
+            if (candidates && fieldMeta.relationMeta?.side === "owning") {
+              next = [...new Set(candidates.flatMap((doc) => getRelatedDocsFromMap(doc, fieldMeta, all)))];
+            }
           }
           if (typeof cond === "object") {
             const relCond = cond as LooseRecord;
             if (fieldMeta.isList) {
               const subTasks: Array<Promise<void>> = [];
-              if (relCond.some) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.some as LooseRecord, loadedMaps));
-              if (relCond.none) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.none as LooseRecord, loadedMaps));
-              if (relCond.every) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.every as LooseRecord, loadedMaps));
+              if (relCond.some) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.some as LooseRecord, loadedMaps, next));
+              if (relCond.none) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.none as LooseRecord, loadedMaps, next));
+              if (relCond.every) subTasks.push(preloadWhereRelationMaps(targetMeta, relCond.every as LooseRecord, loadedMaps, next));
               if (subTasks.length > 0) await Promise.all(subTasks);
             } else {
               if (relCond.is && typeof relCond.is === "object") {
-                await preloadWhereRelationMaps(targetMeta, relCond.is as LooseRecord, loadedMaps);
+                await preloadWhereRelationMaps(targetMeta, relCond.is as LooseRecord, loadedMaps, next);
               } else if (relCond.isNot && typeof relCond.isNot === "object") {
-                await preloadWhereRelationMaps(targetMeta, relCond.isNot as LooseRecord, loadedMaps);
+                await preloadWhereRelationMaps(targetMeta, relCond.isNot as LooseRecord, loadedMaps, next);
               } else if (!("is" in relCond) && !("isNot" in relCond)) {
-                await preloadWhereRelationMaps(targetMeta, relCond, loadedMaps);
+                await preloadWhereRelationMaps(targetMeta, relCond, loadedMaps, next);
               }
             }
           }
@@ -700,7 +918,7 @@ async function matchesWhere(
 ): Promise<boolean> {
   if (!rawWhere || typeof rawWhere !== "object") return true;
   const loadedMaps = new Map<string, Map<string, LooseRecord>>();
-  await preloadWhereRelationMaps(meta, rawWhere, loadedMaps);
+  await preloadWhereRelationMaps(meta, rawWhere, loadedMaps, [doc]);
   return matchesWhereSync(meta, doc, rawWhere, loadedMaps);
 }
 
@@ -1227,8 +1445,10 @@ function createModelDelegate(
   getDelegate: (modelName: string) => ModelDelegate
 ): ModelDelegate {
   async function findMatchingRawDocs(args?: LooseRecord): Promise<LooseRecord[]> {
-    const docsMap = await getModelDocsMap(meta);
     const where = args?.where as LooseRecord | undefined;
+    const pin = pinnedKey(meta, where);
+    const pinnedDocs = pin ? await readDocsByKey(meta, pin.field, [pin.value]) : null;
+    const docsMap = pinnedDocs ?? (await getModelDocsMap(meta));
 
     // Fast path for direct primary-key lookup
     if (
@@ -1241,10 +1461,12 @@ function createModelDelegate(
     }
 
     const loadedMaps = new Map<string, Map<string, LooseRecord>>();
-    await preloadWhereRelationMaps(meta, where, loadedMaps);
+    // Testing the record's own fields first leaves fewer related accounts to look up.
+    const candidates = matchOwnFields(meta, docsMap, where);
+    await preloadWhereRelationMaps(meta, where, loadedMaps, candidates);
 
     const matched: LooseRecord[] = [];
-    for (const doc of docsMap.values()) {
+    for (const doc of candidates) {
       if (matchesWhereSync(meta, doc, where, loadedMaps)) {
         matched.push(doc);
       }
@@ -1289,7 +1511,7 @@ function createModelDelegate(
           select: args.select,
           include: args.include,
         });
-      });
+      }, true);
     },
 
     async findUniqueOrThrow(args?: LooseRecord) {
@@ -1315,7 +1537,7 @@ function createModelDelegate(
           select: args?.select,
           include: args?.include,
         });
-      });
+      }, true);
     },
 
     async findFirstOrThrow(args?: LooseRecord) {
@@ -1332,6 +1554,7 @@ function createModelDelegate(
     async findMany(args?: LooseRecord) {
       return runWithQueryReadSnapshot(async () => {
         const matches = await findMatchingRawDocs(args);
+        await readListAccounts(meta, matches, args);
         return Promise.all(
           matches.map((doc) =>
             projectDoc(meta, doc, {

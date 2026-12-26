@@ -84,7 +84,7 @@ export const DEFAULT_PROPERTY_DETAIL_CMS_CONFIG: PropertyDetailConfigPayload = {
     siteVisitCtaLabel: "Schedule Site Visit",
     brochureCtaLabel: "Download Brochure",
     enquiryPhaseNotice:
-      "Your contact details are shared only with this listing's verified advertiser or authorized representative when you submit an enquiry.",
+      "Your contact details are shared only with this listing's advertiser or authorized representative when you submit an enquiry.",
     locationMapNotice:
       "Locality hierarchy and geographic coordinates reflect recorded listing details. Exact unit or tower address is shared directly by the advertiser upon enquiry.",
   },

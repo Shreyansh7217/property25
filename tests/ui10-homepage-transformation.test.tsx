@@ -194,7 +194,7 @@ describe("UI-10 — Next-Generation Homepage Experience & Architectural Storytel
     );
   });
 
-  it("renders Category Mosaic, Explore India Cities Bento with authentic Pan-India count, Editorial Trust 01-04, 4-step How It Works, and Magazine Guides", () => {
+  it("renders Category Mosaic, Explore India Cities Bento with authentic Pan-India count, trust points, 4-step How It Works, and guides", () => {
     render(
       <>
         <ExploreByCategorySection selectedCity="Pune" />
@@ -208,18 +208,17 @@ describe("UI-10 — Next-Generation Homepage Experience & Architectural Storytel
       </>
     );
 
-    expect(screen.getByText("Featured Asset Class")).toBeInTheDocument();
-    expect(screen.getByText(/5,055 cities & towns across all 28 States/i)).toBeInTheDocument();
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("04")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What are you looking for?" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Search 5,055 cities and towns" })).toHaveAttribute("href", "/cities");
+    expect(screen.getByRole("heading", { name: "Why choose Property25" })).toBeInTheDocument();
     expect(screen.getByText("Step 04")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Read Full Guide/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: sampleArticles[0]!.title })).toHaveAttribute(
       "href",
       "/guides/carpet-area-vs-built-up-area"
     );
   });
 
-  it("renders Concept D signature hero default copy, city-scoped discovery shortcuts, and Advanced Filters link", () => {
+  it("renders default hero copy, city-scoped suggested searches, and the Advanced Filters link", () => {
     render(
       <HeroSection
         initialDbStatus="connected"
@@ -232,15 +231,16 @@ describe("UI-10 — Next-Generation Homepage Experience & Architectural Storytel
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Find the right property for your next move\./i,
+        name: /Your next address, with the details up front\./i,
       })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Apartments & Flats" })
-    ).toHaveAttribute("href", "/search?intent=buy&propertyType=APARTMENT&city=Pune");
+      screen.getByRole("link", { name: "2 BHK Apartments" })
+    ).toHaveAttribute("href", "/search?intent=buy&propertyType=APARTMENT&bhk=2&city=Pune");
     expect(
       screen.getByRole("link", { name: "Commercial Offices" })
     ).toHaveAttribute("href", "/search?intent=commercial&propertyType=COMMERCIAL_OFFICE&city=Pune");
+    fireEvent.click(screen.getByRole("button", { name: "More filters" }));
     expect(
       screen.getByRole("link", { name: /Advanced Filters/i })
     ).toHaveAttribute("href", "/properties?purpose=buy&category=residential&city=Pune");

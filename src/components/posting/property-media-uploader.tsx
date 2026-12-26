@@ -359,7 +359,7 @@ export function PropertyMediaUploader({
             <p className="text-sm font-semibold text-foreground">{guidanceTitle}</p>
             <Badge
               variant={storageStatus.available ? "outline" : "destructive"}
-              className="bg-surface text-[11px]"
+              className="bg-surface text-xs"
             >
               {storageStatus.modeLabel}
             </Badge>
@@ -372,13 +372,13 @@ export function PropertyMediaUploader({
         </div>
 
         <div className="flex shrink-0 flex-wrap gap-1.5 text-xs">
-          <Badge variant="outline" className="bg-surface font-mono text-[11px]">
+          <Badge variant="outline" className="bg-surface font-mono text-xs">
             Photos: {photos.length}/{limits.maxImages}
           </Badge>
-          <Badge variant="outline" className="bg-surface font-mono text-[11px]">
+          <Badge variant="outline" className="bg-surface font-mono text-xs">
             Plans: {floorPlans.length}/{limits.maxFloorPlans}
           </Badge>
-          <Badge variant="outline" className="bg-surface font-mono text-[11px]">
+          <Badge variant="outline" className="bg-surface font-mono text-xs">
             Videos: {videos.length}/{limits.maxVideos}
           </Badge>
         </div>
@@ -593,7 +593,7 @@ export function PropertyMediaUploader({
                     </Button>
                   </div>
                 ) : (
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-primary tabular-nums">
+                  <span className="shrink-0 font-mono text-xs font-semibold text-primary tabular-nums">
                     {q.progressPct}%
                   </span>
                 )}
@@ -666,11 +666,11 @@ export function PropertyMediaUploader({
                   )}
 
                   <div className="absolute left-2 top-2 flex flex-wrap gap-1">
-                    <span className="rounded bg-foreground/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    <span className="rounded bg-foreground/80 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
                       {item.mediaType.replaceAll("_", " ")}
                     </span>
                     {item.isPrimary ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span className="inline-flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-xs font-bold text-white">
                         <Star className="h-2.5 w-2.5 fill-current" />
                         <span>Cover Photo</span>
                       </span>
@@ -776,7 +776,7 @@ export function PropertyMediaUploader({
                           variant="outline"
                           size="sm"
                           onClick={() => setCoverPhoto(idx)}
-                          className="h-7 px-2 text-[11px]"
+                          className="h-7 px-2 text-xs"
                         >
                           Set Cover
                         </Button>

@@ -33,8 +33,8 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-[var(--control-height)] px-4 py-2",
-        compact: "h-9 px-3 text-xs",
-        sm: "h-9 px-3 text-xs",
+        compact: "p25-hit-area h-9 px-3 text-xs",
+        sm: "p25-hit-area h-9 px-3 text-xs",
         lg: "h-12 px-6 py-2.5 text-sm",
         search: "h-[var(--control-h-search,52px)] px-6 py-3 text-[15px] font-semibold",
         icon: "size-[var(--control-height)] shrink-0",

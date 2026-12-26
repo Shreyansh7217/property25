@@ -83,7 +83,7 @@ export function PriceDisplay({
         ) : null}
 
         {isNegotiable && hasPrice ? (
-          <span className="rounded-md border border-border/80 bg-warm px-1.5 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+          <span className="rounded-md border border-border/80 bg-warm px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700">
             Negotiable
           </span>
         ) : null}

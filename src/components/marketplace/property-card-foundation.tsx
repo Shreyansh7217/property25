@@ -109,7 +109,7 @@ export function PropertyCardMeta({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-blue-700",
+        "flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-slate-blue-700",
         className
       )}
       {...props}

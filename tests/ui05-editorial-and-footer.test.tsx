@@ -375,7 +375,7 @@ describe("UI-05 Corporate, Editorial, Calculator & Footer Experience", () => {
     const footerEl = container.querySelector("footer");
     expect(footerEl).toHaveClass("bg-inverse");
 
-    for (const heading of ["Explore", "Company", "Services", "Help", "Legal"]) {
+    for (const heading of ["Explore", "Owners and partners", "Tools and guides", "Company", "Help"]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
 

@@ -326,17 +326,17 @@ export function CustomerAccountOverview({
                               ? "warm"
                               : "secondary"
                       }
-                      className="text-[11px]"
+                      className="text-xs"
                     >
                       {enq.buyerStatusLabel}
                     </Badge>
                     {enq.siteVisitCount > 0 ? (
-                      <Badge variant="outline" className="text-[11px]">
+                      <Badge variant="outline" className="text-xs">
                         {enq.siteVisitCount} site{" "}
                         {enq.siteVisitCount === 1 ? "visit" : "visits"}
                       </Badge>
                     ) : null}
-                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                    <span className="text-xs text-muted-foreground tabular-nums">
                       {formatCustomerIstDateTime(enq.createdAt)} IST
                     </span>
                   </div>

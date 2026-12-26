@@ -97,13 +97,13 @@ export function FeatureComingSoonDialog({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge
                     variant="outline"
-                    className="inline-flex items-center gap-1 border-primary/25 bg-primary/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary"
+                    className="inline-flex items-center gap-1 border-primary/25 bg-primary/5 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.12em] text-primary"
                   >
                     <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                     <span>Coming Soon</span>
                   </Badge>
                   {categoryLabel ? (
-                    <span className="truncate text-[11px] font-medium text-slate-blue-700">
+                    <span className="truncate text-xs font-medium text-slate-blue-700">
                       {categoryLabel}
                     </span>
                   ) : null}
@@ -144,7 +144,7 @@ export function FeatureComingSoonDialog({
 
           {/* Planned Capabilities */}
           <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
               Planned capabilities
             </p>
             <ul className="space-y-2 text-[13.5px] leading-relaxed text-foreground/90">

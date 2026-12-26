@@ -71,17 +71,17 @@ export function CityDirectoryItem({
             {city.name}
           </span>
           {city.isPopular ? (
-            <span className="shrink-0 rounded bg-warm px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700">
+            <span className="shrink-0 rounded bg-warm px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700">
               Major
             </span>
           ) : null}
         </div>
         {subParts.length > 0 ? (
-          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {subParts.join(" · ")}
           </p>
         ) : city.stateName ? (
-          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {city.stateName}
           </p>
         ) : null}
@@ -89,7 +89,7 @@ export function CityDirectoryItem({
 
       <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
         {activePropertyCount > 0 ? (
-          <span className="rounded-full bg-primary-subtle px-2 py-0.5 text-[10px] font-semibold text-primary tabular-nums">
+          <span className="rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
             {activePropertyCount}
           </span>
         ) : null}
@@ -303,7 +303,7 @@ export function StateNavigation({
     if (items.length === 0) return null;
     return (
       <div className="space-y-1">
-        <p className="px-2.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+        <p className="px-2.5 pb-1 pt-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
           {title} ({items.length})
         </p>
         {items.map((st) => {
@@ -329,7 +329,7 @@ export function StateNavigation({
               </span>
               <span
                 className={cn(
-                  "shrink-0 rounded-md px-1.5 py-0.5 text-[11px] tabular-nums",
+                  "shrink-0 rounded-md px-1.5 py-0.5 text-xs tabular-nums",
                   isSelected
                     ? "bg-surface/90 font-semibold text-primary"
                     : "bg-section text-muted-foreground"
@@ -442,7 +442,7 @@ export function MobileStateSelector({
                 <MapPin className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+                <span className="block text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                   State / Union Territory
                 </span>
                 <span className="block truncate text-sm font-semibold text-foreground">
@@ -521,7 +521,7 @@ export function MobileStateSelector({
                 ({ label, list }) =>
                   list.length > 0 && (
                     <div key={label} className="space-y-1">
-                      <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+                      <p className="px-2 py-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                         {label} ({list.length})
                       </p>
                       {list.map((st) => {
@@ -719,7 +719,7 @@ export function StateDirectory({
     >
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
             State-Wise Location Directory
           </p>
           <h2
@@ -759,7 +759,7 @@ export function StateDirectory({
                   <h3 className="font-display text-lg font-bold text-foreground sm:text-xl">
                     {selectedState.name}
                   </h3>
-                  <span className="rounded-md bg-warm px-2 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+                  <span className="rounded-md bg-warm px-2 py-0.5 text-xs font-semibold text-slate-blue-700">
                     {selectedState.type === "UNION_TERRITORY" ? "Union Territory" : "State"}
                   </span>
                 </div>

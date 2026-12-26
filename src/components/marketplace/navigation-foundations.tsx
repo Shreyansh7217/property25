@@ -80,7 +80,7 @@ export function MegaMenuPanel({
       >
         {columns.map((column) => (
           <div key={column.heading} className="space-y-2.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-blue-700">
               {column.heading}
             </p>
             <ul className="space-y-1">
@@ -109,7 +109,7 @@ export function MegaMenuPanel({
       {featuredCallout ? (
         <div className="flex flex-col justify-between rounded-lg border border-border bg-warm p-4">
           <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-blue-700">
               {featuredCallout.eyebrow}
             </p>
             <h3 className="font-display text-base font-bold text-foreground">
@@ -231,7 +231,7 @@ export function NavigationCta({
       <Link href={href}>
         <span>{label}</span>
         {badgeText ? (
-          <span className="ml-1 rounded bg-primary-foreground/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+          <span className="ml-1 rounded bg-primary-foreground/15 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground">
             {badgeText}
           </span>
         ) : null}
@@ -266,7 +266,7 @@ export const AccountMenuTrigger = React.forwardRef<
     </span>
     <span className="max-w-[120px] truncate">{label}</span>
     {roleTag ? (
-      <span className="hidden rounded bg-warm px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-blue-700 sm:inline">
+      <span className="hidden rounded bg-warm px-1.5 py-0.5 text-xs font-bold uppercase text-slate-blue-700 sm:inline">
         {roleTag}
       </span>
     ) : null}

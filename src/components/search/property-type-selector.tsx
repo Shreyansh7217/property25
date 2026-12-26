@@ -1,69 +1,68 @@
 "use client";
 
 import * as React from "react";
-import { Check } from "lucide-react";
-import { PROPERTY_TYPE_OPTIONS } from "@/lib/constants/marketplace";
-import type {
-  PropertyTypeValue,
-  SearchIntentValue,
-  TransactionTypeValue,
-} from "@/validations/search";
+import { ChevronDown } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { HeroTypeOption } from "@/lib/search/hero-search-model";
 import { cn } from "@/lib/utils/cn";
 
 export interface PropertyTypeSelectorProps {
-  transactionType: TransactionTypeValue;
-  intent?: SearchIntentValue;
-  selectedTypes: readonly PropertyTypeValue[];
-  onToggleType: (type: PropertyTypeValue) => void;
+  options: readonly HeroTypeOption[];
+  selected: readonly string[];
+  onChange: (next: string[]) => void;
   className?: string;
 }
 
-/**
- * Multi-select chip selector for Indian residential, commercial, PG, and plot property types.
- */
-export function PropertyTypeSelector({
-  transactionType,
-  intent,
-  selectedTypes,
-  onToggleType,
-  className,
-}: PropertyTypeSelectorProps) {
-  const applicableOptions = React.useMemo(
-    () =>
-      PROPERTY_TYPE_OPTIONS.filter((option) =>
-        intent
-          ? option.applicableIntents.includes(intent)
-          : option.applicableModes.includes(transactionType),
-      ),
-    [transactionType, intent],
-  );
+/** Multi-select property type field for the search bar. */
+export function PropertyTypeSelector({ options, selected, onChange, className }: PropertyTypeSelectorProps) {
+  const chosen = options.filter((option) => selected.includes(option.id));
+  const summary =
+    chosen.length === 0 ? "Any type" : chosen.length === 1 ? chosen[0]!.label : `${chosen.length} selected`;
 
   return (
-    <div
-      role="group"
-      aria-label="Property types"
-      className={cn("flex flex-wrap items-center gap-1.5", className)}
-    >
-      {applicableOptions.map((option) => {
-        const isSelected = selectedTypes.includes(option.value);
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={isSelected}
-            onClick={() => onToggleType(option.value)}
-            className={cn(
-              "inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              isSelected
-                ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
-            )}
-          >
-            {isSelected ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : null}
-            <span>{option.label}</span>
-          </button>
-        );
-      })}
-    </div>
+    <Popover>
+      <PopoverTrigger
+        className={cn(
+          "group flex min-w-0 items-center justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          className,
+        )}
+      >
+        <span className="min-w-0">
+          <span className="block text-xs font-medium text-muted-foreground">Property type</span>
+          <span className="block truncate text-sm font-semibold leading-6 text-foreground group-hover:text-primary">
+            {summary}
+          </span>
+        </span>
+        <ChevronDown
+          className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-fast group-data-[state=open]:rotate-180"
+          aria-hidden="true"
+        />
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-1.5" aria-label="Property types">
+        <fieldset>
+          <legend className="sr-only">Property types</legend>
+          {options.map((option) => (
+            <label
+              key={option.id}
+              className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2.5 text-sm font-medium text-foreground transition-colors duration-fast hover:bg-warm"
+            >
+              <input
+                type="checkbox"
+                className="size-4 shrink-0 accent-primary"
+                checked={selected.includes(option.id)}
+                onChange={(event) =>
+                  onChange(
+                    event.target.checked
+                      ? [...selected, option.id]
+                      : selected.filter((id) => id !== option.id),
+                  )
+                }
+              />
+              {option.label}
+            </label>
+          ))}
+        </fieldset>
+      </PopoverContent>
+    </Popover>
   );
 }

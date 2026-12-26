@@ -57,7 +57,7 @@ export function FooterColumnsNav({
   };
 
   return (
-    <div className="divide-y divide-inverse-foreground/15 border-y border-inverse-foreground/15 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-8 md:divide-y-0 md:border-y-0 lg:col-span-8 lg:grid-cols-5">
+    <div className="divide-y divide-inverse-foreground/15 border-y border-inverse-foreground/15 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-8 md:divide-y-0 md:border-y-0 lg:grid-cols-5 lg:gap-x-8">
       {columns.map((column) => {
         const isOpen = openColumnIds.includes(column.id);
         const panelId = `p25-footer-col-${column.id}`;
@@ -84,7 +84,7 @@ export function FooterColumnsNav({
             </h3>
             <ul
               id={panelId}
-              className={`space-y-2.5 text-[13px] ${
+              className={`space-y-0.5 text-sm md:space-y-1.5 ${
                 isOpen ? "block pb-4 pt-1 md:py-0" : "hidden md:block"
               }`}
             >
@@ -94,7 +94,7 @@ export function FooterColumnsNav({
                     <Link
                       href={item.href}
                       prefetch={false}
-                      className="inline-flex min-h-[28px] items-center rounded-sm text-inverse-foreground/80 underline-offset-4 transition-colors duration-fast hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 md:min-h-0"
+                      className="inline-flex min-h-10 items-center rounded-sm text-inverse-foreground/85 underline-offset-4 transition-colors duration-fast hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 md:min-h-7"
                     >
                       {item.label}
                     </Link>

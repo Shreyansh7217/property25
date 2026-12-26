@@ -204,7 +204,7 @@ export function AddReplacePropertyModal({
             </div>
           </div>
         ) : (
-          <div className="border-b border-border bg-section/40 px-5 py-2 text-[11px] text-muted-foreground">
+          <div className="border-b border-border bg-section/40 px-5 py-2 text-xs text-muted-foreground">
             Shortlisted properties are stored locally in this browser session only (no login required).
           </div>
         )}
@@ -249,7 +249,7 @@ export function AddReplacePropertyModal({
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-xs">
                               {prop.transactionType}
                             </Badge>
                             <span className="font-display text-xs font-bold text-primary">

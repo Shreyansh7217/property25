@@ -34,6 +34,7 @@ import {
   DEFAULT_CRM_PLATFORM_SETTINGS,
   type ContactAdvertiserConfigPayload,
 } from "@/validations/crm";
+import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
 export interface PropertyAdvertiserSidebarProps {
   property: PropertyDetailDto;
@@ -72,6 +73,7 @@ export function PropertyAdvertiserSidebar({
   const { advertiser } = property;
   const compactPrice = formatIndianPrice(property.price).compactFormatted;
   const perSqftLabel = formatPricePerSqft(property.pricePerSqft);
+  const rateBasisLabel = resolveRateBasisLabel(property);
   const isRental =
     property.transactionType === "RENT" || property.transactionType === "PG";
   const isInactivePublicListing =
@@ -84,7 +86,7 @@ export function PropertyAdvertiserSidebar({
   }, [isInactivePublicListing]);
   const launchMode = isPublicLaunchMode();
   const safeEnquiryNotice = /Prompt\s*\d+/i.test(config.labels.enquiryPhaseNotice)
-    ? "Your contact details are shared only with this listing's verified advertiser or authorized representative when you submit an enquiry."
+    ? "Your contact details are shared only with this listing's advertiser or authorized representative when you submit an enquiry."
     : config.labels.enquiryPhaseNotice;
 
   const roleCopy = React.useMemo(
@@ -112,13 +114,14 @@ export function PropertyAdvertiserSidebar({
                   </span>
                 ) : null}
               </p>
-              <span className="font-mono text-[11px] font-medium text-muted-foreground">
+              <span className="font-mono text-xs font-medium text-muted-foreground">
                 {property.referenceCode}
               </span>
             </div>
             {!isRental && perSqftLabel ? (
               <p className="mt-0.5 text-xs font-medium text-slate-blue-700 tabular-nums">
                 {perSqftLabel}
+                {rateBasisLabel ? ` · ${rateBasisLabel}` : ""}
               </p>
             ) : null}
           </div>
@@ -204,11 +207,11 @@ export function PropertyAdvertiserSidebar({
               </div>
 
               {publicReadOnly ? (
-                <p className="text-center text-[11px] text-muted-foreground">
+                <p className="text-center text-xs text-muted-foreground">
                   Browsing is open. Contact actions unlock after launch.
                 </p>
               ) : !isInactivePublicListing ? (
-                <p className="text-center text-[11px] leading-snug text-muted-foreground">
+                <p className="text-center text-xs leading-snug text-muted-foreground">
                   {allowGuestEnquiries
                     ? "No sign-in required for enquiries. Site visits require advertiser confirmation."
                     : "Sign in to send enquiries and track responses in your account."}
@@ -278,7 +281,7 @@ export function PropertyAdvertiserSidebar({
                 {compactPrice}
                 {isRental ? " / mo" : ""}
               </p>
-              <p className="truncate text-[11px] font-medium text-slate-blue-700">
+              <p className="truncate text-xs font-medium text-slate-blue-700">
                 {advertiser.roleLabel}
               </p>
             </div>

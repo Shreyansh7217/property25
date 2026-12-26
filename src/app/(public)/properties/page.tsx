@@ -225,7 +225,7 @@ export default async function PropertiesSearchPage({
     ...(citySeo && (citySeo.h1Heading || citySeo.introContent)
       ? {
           [citySeo.targetSlug]: {
-            heading: citySeo.h1Heading || `Verified Properties in ${citySeo.targetLabel}`,
+            heading: citySeo.h1Heading || `Properties in ${citySeo.targetLabel}`,
             description: citySeo.introContent ?? undefined,
           },
         }

@@ -335,7 +335,7 @@ export function BuyerEnquiriesView({
                 >
                   {purposeFilter === "rent"
                     ? "Browse Rental Properties"
-                    : "Browse Verified Properties"}
+                    : "Browse Properties"}
                 </Link>
               </Button>
             )

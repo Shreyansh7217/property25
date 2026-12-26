@@ -171,14 +171,14 @@ export default async function DeveloperProfilePage({
 
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="success" className="gap-1 text-[11px]">
+                    <Badge variant="success" className="gap-1 text-xs">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                       <span>Verified Developer Organization</span>
                     </Badge>
                     {developer.establishedYear ? (
                       <Badge
                         variant="outline"
-                        className="gap-1 border-border bg-warm/45 text-[11px] font-semibold text-foreground"
+                        className="gap-1 border-border bg-warm/45 text-xs font-semibold text-foreground"
                       >
                         <Calendar className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
                         <span>Est. {developer.establishedYear}</span>
@@ -222,7 +222,7 @@ export default async function DeveloperProfilePage({
               {/* Documented Metrics Strip */}
               <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-border bg-warm/50 px-5 py-3.5 lg:flex-col lg:items-end lg:text-right">
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     Published Developments
                   </span>
                   <p className="mt-0.5 font-display text-2xl font-bold text-foreground tabular-nums">
@@ -231,7 +231,7 @@ export default async function DeveloperProfilePage({
                 </div>
                 {developer.reraRegistrationNo ? (
                   <div className="border-l border-border pl-3 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-2.5">
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    <span className="block text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                       Organization RERA Reference (Provided by Developer)
                     </span>
                     <span className="mt-0.5 block font-mono text-xs font-semibold text-slate-blue-700">
@@ -248,7 +248,7 @@ export default async function DeveloperProfilePage({
               </p>
             ) : null}
 
-            <p className="mt-4 text-[11px] text-muted-foreground">
+            <p className="mt-4 text-xs text-muted-foreground">
               Profile details reflect verified organization records submitted on Property25. Verify individual project RERA validity directly on the applicable State RERA portal prior to booking.
             </p>
           </div>
@@ -269,7 +269,7 @@ export default async function DeveloperProfilePage({
           <section aria-labelledby="developer-listings-heading" className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border/80 pb-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Available Units
                 </p>
                 <h2

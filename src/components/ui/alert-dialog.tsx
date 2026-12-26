@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { cn } from "@/lib/utils/cn";
+import { Button } from "./button";
 import { dialogOverlayClasses, dialogSurfaceClasses } from "./dialog";
 
 export const AlertDialog = AlertDialogPrimitive.Root;
@@ -36,3 +37,60 @@ export const AlertDialogDescription = React.forwardRef<
   <AlertDialogPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
 ));
 AlertDialogDescription.displayName = "AlertDialogDescription";
+
+export interface ConfirmDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  /** State the consequence of confirming, in plain words. */
+  description: React.ReactNode;
+  confirmLabel: string;
+  cancelLabel?: string;
+  /** Use `destructive` for actions that remove or permanently change data. */
+  tone?: "default" | "destructive";
+  /** Keeps the dialog open and locks both actions while the confirmed work runs. */
+  pending?: boolean;
+  onConfirm: () => void;
+}
+
+/**
+ * Standard confirmation prompt. The caller owns `open`, so it can keep the dialog visible while
+ * `pending` and close it when the work succeeds. Cancel receives initial focus.
+ */
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  tone = "default",
+  pending = false,
+  onConfirm,
+}: ConfirmDialogProps) {
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => (pending ? undefined : onOpenChange(next))}>
+      <AlertDialogContent>
+        <div className="space-y-2">
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </div>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <AlertDialogCancel asChild>
+            <Button type="button" variant="ghost" disabled={pending}>
+              {cancelLabel}
+            </Button>
+          </AlertDialogCancel>
+          <Button
+            type="button"
+            variant={tone === "destructive" ? "destructive" : "primary"}
+            isLoading={pending}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

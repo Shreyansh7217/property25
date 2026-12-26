@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2, Check, Compass, Landmark, MapPin } from "lucide-react";
+import { BriefcaseBusiness, Building2, Check, Compass, House, Landmark, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ComboboxOption } from "@/components/ui/combobox";
 import { normalizeSearchQuery } from "@/lib/search/location-cache";
@@ -68,6 +68,12 @@ export function formatGeographicContext(item: LocationSuggestionItem): string {
     return item.subLocality || "State / Union Territory";
   }
 
+  if (item.kind === "BUILDER") return "Builder profile and projects";
+
+  if (item.kind === "PROPERTY") {
+    return [item.subLocality, item.city].filter(Boolean).join(", ");
+  }
+
   if (item.kind === "PROJECT") {
     return [item.subLocality, item.city, item.state].filter(Boolean).join(", ");
   }
@@ -99,6 +105,12 @@ export function getSuggestionEntityLabel(
       return "State / UT";
     case "PROJECT":
       return "Project";
+    case "SOCIETY":
+      return "Society";
+    case "BUILDER":
+      return "Builder";
+    case "PROPERTY":
+      return "Listing";
     default:
       return null;
   }
@@ -113,7 +125,13 @@ export function getSuggestionEntityIcon(kind: LocationSuggestionItem["kind"]) {
       />
     );
   }
-  if (kind === "PROJECT") {
+  if (kind === "BUILDER") {
+    return <BriefcaseBusiness className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />;
+  }
+  if (kind === "PROPERTY") {
+    return <House className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />;
+  }
+  if (kind === "PROJECT" || kind === "SOCIETY") {
     return (
       <Building2
         className="h-4 w-4 shrink-0 text-primary"
@@ -194,7 +212,7 @@ export function SearchSuggestionRow({
             {item.matchedAlias ? (
               <Badge
                 variant="outline"
-                className="border-primary/25 bg-surface px-1.5 py-0 text-[10px] font-medium text-primary"
+                className="border-primary/25 bg-surface px-1.5 py-0 text-xs font-medium text-primary"
               >
                 Alias: {item.matchedAlias}
               </Badge>
@@ -220,7 +238,7 @@ export function SearchSuggestionRow({
         {entityLabel ? (
           <span
             className={cn(
-              "rounded-md border px-2 py-0.5 text-[11px] font-medium",
+              "rounded-md border px-2 py-0.5 text-xs font-medium",
               item.kind === "PROJECT"
                 ? "border-primary/20 bg-primary-subtle text-primary"
                 : "border-border/80 bg-surface-muted/80 text-slate-blue-700"

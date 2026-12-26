@@ -122,7 +122,7 @@ export function PropertyPagination({
             aria-label="Properties per page"
             className="inline-flex items-center gap-1 text-xs text-muted-foreground"
           >
-            <span className="text-[11px] font-semibold text-slate-blue-700">
+            <span className="text-xs font-semibold text-slate-blue-700">
               Show:
             </span>
             {SUPPORTED_PAGE_SIZES.map((size) => {
@@ -137,7 +137,7 @@ export function PropertyPagination({
                     if (!active) onPageSizeChange(size);
                   }}
                   className={cn(
-                    "min-h-7 rounded-md border px-2 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "min-h-7 rounded-md border px-2 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "border-primary bg-primary-subtle text-primary"
                       : "border-border bg-surface text-foreground hover:bg-surface-muted"

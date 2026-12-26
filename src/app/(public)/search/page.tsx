@@ -176,6 +176,7 @@ export default async function SearchResultsPage({
     isProjectsIntent
       ? searchActiveProjects({
           city: filters.city,
+          state: filters.state,
           localityQuery: filters.localityQuery,
           possessionStatus: filters.possessionStatus,
           propertyTypes: filters.propertyTypes,
@@ -281,7 +282,9 @@ export default async function SearchResultsPage({
   }
   if (filters.bedrooms.length > 0) {
     appliedFilterChips.push({
-      label: `${filters.bedrooms.join(", ")} BHK`,
+      label: `${[5, 6, 7, 8, 9, 10].every((n) => filters.bedrooms.includes(n))
+        ? [...filters.bedrooms.filter((n) => n < 5), "5+"].join(", ")
+        : filters.bedrooms.join(", ")} BHK`,
       key: "bhk",
       removeHref: buildFilteredHref({ bhk: [] }),
     });
@@ -364,6 +367,8 @@ export default async function SearchResultsPage({
       <div className="border-b border-border bg-surface">
         <div className="mx-auto max-w-[1280px] px-4 py-2.5 sm:px-6 lg:px-8">
           <HeroSearch
+            // The form reads its defaults once, so rebuild it when the applied filters change.
+            key={buildFilteredHref({ sort: "RELEVANCE" })}
             initialDbStatus={dbStatus}
             defaultIntent={intent}
             defaultCity={filters.city ?? "ALL_INDIA"}
@@ -502,7 +507,7 @@ export default async function SearchResultsPage({
             aria-label="Applied filters"
             className="flex flex-wrap items-center gap-2 py-0.5"
           >
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.1em] text-slate-blue-700">
               <Filter className="h-3 w-3" aria-hidden="true" />
               <span>Active ({appliedFilterChips.length})</span>
             </span>
@@ -546,9 +551,10 @@ export default async function SearchResultsPage({
                     : "md:grid-cols-2"
                 )}
               >
-                {projectResults.items.map((project) => (
+                {projectResults.items.map((project, index) => (
                   <ProjectCard
                     key={project.id}
+                    priority={index === 0}
                     project={project}
                     featuredSingle={projectResults.items.length === 1}
                   />

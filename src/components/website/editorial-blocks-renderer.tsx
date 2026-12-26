@@ -137,7 +137,7 @@ export function EditorialBlocksRenderer({ blocks }: { blocks: EditorialBlockInpu
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
                       badgeStyles[block.tone] ?? badgeStyles.info
                     }`}
                   >

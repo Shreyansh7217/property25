@@ -48,6 +48,12 @@ export interface LocationAutocompleteProps {
   autoFocus?: boolean;
   disabled?: boolean;
   debounceMs?: number;
+  /** Also suggest builders, societies and property references. Their items carry `href`. */
+  directory?: boolean;
+  /** Classes for the floating results panel, e.g. when it should be wider than the field. */
+  panelClassName?: string;
+  /** Hide when a neighbouring control already shows the city. */
+  showCityBadge?: boolean;
 }
 
 function filterLocalSuggestions(
@@ -108,7 +114,7 @@ export function LocationSuggestionGroup({
 
   return (
     <div role="group" aria-label={title}>
-      <div className="border-y border-border/60 bg-surface-muted/70 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-slate-blue-700 first:border-t-0">
+      <div className="border-y border-border/60 bg-surface-muted/70 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700 first:border-t-0">
         {title}
       </div>
       <ul role="presentation" className="divide-y divide-border/50">
@@ -161,6 +167,9 @@ export function LocationAutocomplete({
   autoFocus = false,
   disabled = false,
   debounceMs = 220,
+  directory = false,
+  panelClassName,
+  showCityBadge = true,
 }: LocationAutocompleteProps) {
   const generatedId = React.useId();
   const id = inputId ?? `location-${generatedId}`;
@@ -187,6 +196,8 @@ export function LocationAutocomplete({
   );
 
   const panelVisible = inlineResults || isOpen;
+  // "No match" may only be said once the directory has answered.
+  const awaitingAnswer = isLoading || (remoteSuggestions === null && !apiError);
   const normalizedQuery = normalizeSearchQuery(value);
 
   const refreshRecentHistory = React.useCallback(() => {
@@ -229,13 +240,19 @@ export function LocationAutocomplete({
     const citiesAndRegions: LocationSuggestionItem[] = [];
     const localities: LocationSuggestionItem[] = [];
     const projects: LocationSuggestionItem[] = [];
+    const builders: LocationSuggestionItem[] = [];
+    const listings: LocationSuggestionItem[] = [];
     const districtsAndStates: LocationSuggestionItem[] = [];
 
     for (const item of suggestions) {
       if (item.kind === "SEARCH_REGION" || item.kind === "CITY") {
         citiesAndRegions.push(item);
-      } else if (item.kind === "PROJECT") {
+      } else if (item.kind === "PROJECT" || item.kind === "SOCIETY") {
         projects.push(item);
+      } else if (item.kind === "BUILDER") {
+        builders.push(item);
+      } else if (item.kind === "PROPERTY") {
+        listings.push(item);
       } else if (item.kind === "DISTRICT" || item.kind === "STATE") {
         districtsAndStates.push(item);
       } else {
@@ -243,7 +260,7 @@ export function LocationAutocomplete({
       }
     }
 
-    return { citiesAndRegions, localities, projects, districtsAndStates };
+    return { citiesAndRegions, localities, projects, builders, listings, districtsAndStates };
   }, [suggestions]);
 
   const flatOrderedSuggestions = React.useMemo(
@@ -251,6 +268,8 @@ export function LocationAutocomplete({
       ...groupedSuggestions.citiesAndRegions,
       ...groupedSuggestions.localities,
       ...groupedSuggestions.projects,
+      ...groupedSuggestions.builders,
+      ...groupedSuggestions.listings,
       ...groupedSuggestions.districtsAndStates,
     ],
     [groupedSuggestions]
@@ -282,6 +301,7 @@ export function LocationAutocomplete({
         query: normalizedQuery,
         city,
         limit: 10,
+        directory,
       });
       if (cached) {
         setApiError(null);
@@ -305,6 +325,7 @@ export function LocationAutocomplete({
           limit: 10,
           signal: controller.signal,
           bypassCache,
+          directory,
         });
         if (cancelled || controller.signal.aborted || seq !== requestSeqRef.current) {
           return;
@@ -336,7 +357,7 @@ export function LocationAutocomplete({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [normalizedQuery, city, panelVisible, disabled, debounceMs, retryCounter]);
+  }, [normalizedQuery, city, panelVisible, disabled, debounceMs, retryCounter, directory]);
 
   // Close popover on outside click (popover mode only)
   React.useEffect(() => {
@@ -355,6 +376,12 @@ export function LocationAutocomplete({
   }, [inlineResults, isOpen]);
 
   const handleSelect = (item: LocationSuggestionItem) => {
+    if (item.href) {
+      setIsOpen(inlineResults);
+      setHighlightedIndex(-1);
+      onSelectSuggestion?.(item);
+      return;
+    }
     setSelectedItem(item);
     onChange(item.locality);
     onSelectSuggestion?.(item);
@@ -462,7 +489,9 @@ export function LocationAutocomplete({
   const citiesStart = 0;
   const localitiesStart = groupedSuggestions.citiesAndRegions.length;
   const projectsStart = localitiesStart + groupedSuggestions.localities.length;
-  const districtsStart = projectsStart + groupedSuggestions.projects.length;
+  const buildersStart = projectsStart + groupedSuggestions.projects.length;
+  const listingsStart = buildersStart + groupedSuggestions.builders.length;
+  const districtsStart = listingsStart + groupedSuggestions.listings.length;
 
   const showEmptyFocusRecents =
     showRecent &&
@@ -472,7 +501,7 @@ export function LocationAutocomplete({
 
   const renderPanelContent = () => (
     <>
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/70 px-3.5 py-2 text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/70 px-3.5 py-2 text-xs text-muted-foreground">
         <span className="truncate font-semibold text-foreground">
           {city && city !== "ALL_INDIA"
             ? `Searching in ${city} & Across India`
@@ -481,7 +510,7 @@ export function LocationAutocomplete({
         <span className="hidden shrink-0 font-medium text-slate-blue-700 sm:inline">
           {apiError
             ? "Connection issue"
-            : isLoading
+            : awaitingAnswer
               ? "Searching..."
               : flatOrderedSuggestions.length > 0
                 ? "↑↓ Navigate · Enter Select"
@@ -501,7 +530,7 @@ export function LocationAutocomplete({
           {onRestoreRecentSearch && recentSearches.length > 0 ? (
             <div className="px-3.5 py-2.5">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   <span>Recent Searches</span>
                 </div>
@@ -510,7 +539,7 @@ export function LocationAutocomplete({
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => setRecentSearches(clearRecentSearches())}
                   aria-label="Clear recent searches"
-                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-blue-700 transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700 transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Trash2 className="h-3 w-3" aria-hidden="true" />
                   <span>Clear Recent</span>
@@ -558,7 +587,7 @@ export function LocationAutocomplete({
           {recentLocations.length > 0 ? (
             <div className="px-3.5 py-2.5">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   <span>Recent Locations</span>
                 </div>
@@ -570,7 +599,7 @@ export function LocationAutocomplete({
                     inputRef.current?.focus();
                   }}
                   aria-label="Clear recent location picks"
-                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-blue-700 transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700 transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Trash2 className="h-3 w-3" aria-hidden="true" />
                   <span>Clear</span>
@@ -590,7 +619,7 @@ export function LocationAutocomplete({
                     >
                       <span>{recent.locality}</span>
                       {recent.city && recent.city !== recent.locality ? (
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           · {recent.city}
                         </span>
                       ) : null}
@@ -618,7 +647,7 @@ export function LocationAutocomplete({
       {/* Main Suggestions Body: Error > Loading Skeleton > Grouped List > Empty Recovery */}
       {apiError ? (
         <SearchErrorState message={apiError} onRetry={handleRetry} />
-      ) : isLoading && flatOrderedSuggestions.length === 0 ? (
+      ) : awaitingAnswer && flatOrderedSuggestions.length === 0 ? (
         <ComboboxList
           id={listboxId}
           aria-label="Location suggestions"
@@ -657,11 +686,31 @@ export function LocationAutocomplete({
             onSelect={handleSelect}
           />
           <LocationSuggestionGroup
-            title="Published Projects"
+            title={directory ? "Projects & Societies" : "Published Projects"}
             items={groupedSuggestions.projects}
             startIndex={projectsStart}
             highlightedIndex={highlightedIndex}
             selectedId={selectedItem?.id}
+            query={value}
+            inputId={id}
+            onHighlight={setHighlightedIndex}
+            onSelect={handleSelect}
+          />
+          <LocationSuggestionGroup
+            title="Builders"
+            items={groupedSuggestions.builders}
+            startIndex={buildersStart}
+            highlightedIndex={highlightedIndex}
+            query={value}
+            inputId={id}
+            onHighlight={setHighlightedIndex}
+            onSelect={handleSelect}
+          />
+          <LocationSuggestionGroup
+            title="Property Reference"
+            items={groupedSuggestions.listings}
+            startIndex={listingsStart}
+            highlightedIndex={highlightedIndex}
             query={value}
             inputId={id}
             onHighlight={setHighlightedIndex}
@@ -743,16 +792,16 @@ export function LocationAutocomplete({
           className={cn(
             "pl-10 pr-12",
             isLoading && value.length > 0 && "pr-16",
-            selectedItem?.city && !inlineResults && "sm:pr-40",
+            showCityBadge && selectedItem?.city && !inlineResults && "sm:pr-40",
             inputClassName
           )}
         />
 
         <div className="absolute right-2.5 flex items-center gap-1.5">
-          {selectedItem && selectedItem.city && !inlineResults ? (
+          {showCityBadge && selectedItem && selectedItem.city && !inlineResults ? (
             <Badge
               variant="accent"
-              className="hidden max-w-[120px] truncate px-2 py-0.5 text-[10px] sm:inline-flex"
+              className="hidden max-w-[120px] truncate px-2 py-0.5 text-xs sm:inline-flex"
               title={`${selectedItem.locality}, ${selectedItem.city}`}
             >
               {selectedItem.city}
@@ -796,7 +845,12 @@ export function LocationAutocomplete({
           {renderPanelContent()}
         </div>
       ) : isOpen ? (
-        <div className="lsf-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-floating">
+        <div
+          className={cn(
+            "lsf-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-floating",
+            panelClassName
+          )}
+        >
           {renderPanelContent()}
         </div>
       ) : null}

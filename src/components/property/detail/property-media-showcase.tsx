@@ -343,7 +343,7 @@ export function PropertyMediaShowcase({
                 {/* Top-Left Subtle Verified / RERA Pill (Max 1 signal on hero photo) */}
                 {reraRegistrationNo || isVerified ? (
                   <div className="pointer-events-none absolute left-3.5 top-3.5 z-10 hidden sm:flex">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-subtle backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-subtle backdrop-blur-sm">
                       <ShieldCheck
                         className="h-3.5 w-3.5 text-success"
                         aria-hidden="true"
@@ -359,7 +359,7 @@ export function PropertyMediaShowcase({
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent p-3.5 text-white sm:p-4">
                   <div className="min-w-0 space-y-1">
                     {primaryPhoto.mediaCategory ? (
-                      <span className="inline-block rounded-md bg-slate-950/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                      <span className="inline-block rounded-md bg-slate-950/65 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
                         {primaryPhoto.mediaCategory}
                       </span>
                     ) : null}
@@ -389,7 +389,7 @@ export function PropertyMediaShowcase({
               {/* Mobile Counter & 44px Touch Slide Controls (< lg) */}
               {filteredPhotos.length > 1 ? (
                 <>
-                  <span className="pointer-events-none absolute right-3 top-3 rounded-lg bg-foreground/80 px-2.5 py-1 text-[11px] font-semibold text-white tabular-nums backdrop-blur-sm lg:hidden">
+                  <span className="pointer-events-none absolute right-3 top-3 rounded-lg bg-foreground/80 px-2.5 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur-sm lg:hidden">
                     {safeSlideIndex + 1} / {filteredPhotos.length}
                   </span>
                   <button
@@ -472,7 +472,7 @@ export function PropertyMediaShowcase({
                       )}
 
                       {thumb.mediaCategory && !(isLastVisibleThumb && remainingCount > 0) ? (
-                        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-md bg-slate-950/65 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-md bg-slate-950/65 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
                           {thumb.mediaCategory}
                         </span>
                       ) : null}
@@ -514,7 +514,7 @@ export function PropertyMediaShowcase({
           >
             <div className="flex flex-col justify-between gap-4 bg-slate-blue-700 p-4 text-white sm:p-6 lg:col-span-7 lg:p-7">
               <div className="space-y-2 sm:space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white">
+                <div className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold tracking-wide text-white">
                   <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Privacy-Protected Gallery &amp; Exact Location</span>
                 </div>
@@ -522,7 +522,7 @@ export function PropertyMediaShowcase({
                   Explore the complete property gallery &amp; street location
                 </h2>
                 <p className="max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
-                  Sign in and add your mobile number to view verified property photographs,
+                  Sign in and add your mobile number to view property photographs,
                   floor plans, and exact street location. Property Viewers do not need an OTP.
                 </p>
               </div>
@@ -599,7 +599,7 @@ export function PropertyMediaShowcase({
 
             <div className="hidden flex-col justify-between gap-4 border-l border-border/80 bg-warm/65 p-7 lg:col-span-5 lg:flex">
               <div className="space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
                   Included Once Signed In
                 </p>
                 <ul className="space-y-2.5 text-sm text-foreground">
@@ -630,7 +630,7 @@ export function PropertyMediaShowcase({
                 </ul>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Property specifications, verified pricing, area conversions, and advertiser
+                Property specifications, asking price, area conversions, and advertiser
                 enquiry controls remain fully accessible below.
               </p>
             </div>
@@ -682,7 +682,7 @@ export function PropertyMediaShowcase({
                         className="object-contain p-3 transition-transform duration-200 group-hover:scale-[1.01]"
                       />
                     )}
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-border bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-subtle">
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-border bg-surface/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-subtle">
                       <Expand className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
                       <span>Zoom Plan</span>
                     </span>
@@ -695,7 +695,7 @@ export function PropertyMediaShowcase({
                       </span>
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-bold text-slate-blue-700"
+                        className="text-xs font-bold text-slate-blue-700"
                       >
                         PDF
                       </Badge>

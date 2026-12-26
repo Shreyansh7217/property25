@@ -138,14 +138,32 @@ function getUtmValues() {
   };
 }
 
+/** True while someone is typing, choosing from a menu, or already has a dialog or drawer open. */
+function isVisitorBusy() {
+  const active = document.activeElement;
+  return (
+    (active instanceof HTMLElement && active.matches("input, textarea, select, [contenteditable=true], [role=combobox]")) ||
+    document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]') !== null
+  );
+}
+
 export function LaunchWaitlistGate({
   enabled,
   config,
   cityOptions = [],
+  autoOpen = true,
+  openRequested = false,
+  onListening,
 }: {
   enabled: boolean;
   config: EarlyAccessCampaignConfig;
   cityOptions?: readonly string[];
+  /** Whether the offer may open by itself on this page. Buttons and links open it regardless. */
+  autoOpen?: boolean;
+  /** Someone asked for the offer before this component had loaded. */
+  openRequested?: boolean;
+  /** Called once this component answers open requests itself. */
+  onListening?: () => void;
 }) {
   const searchParams = useSearchParams();
   const registerRequested = searchParams?.get("register") === "1";
@@ -158,6 +176,7 @@ export function LaunchWaitlistGate({
   const registeredRef = React.useRef(false);
   const hasAutoShownRef = React.useRef(false);
   const registerRequestHandledRef = React.useRef(false);
+  const openRequestHandledRef = React.useRef(false);
 
   const openCampaign = React.useCallback((nextStep: PopupStep = "offer") => {
     registeredRef.current = false;
@@ -179,6 +198,12 @@ export function LaunchWaitlistGate({
       openCampaign("offer");
     };
     window.addEventListener(LAUNCH_WAITLIST_OPEN_EVENT, openRegistration);
+    onListening?.();
+    if (openRequested && !openRequestHandledRef.current) {
+      openRequestHandledRef.current = true;
+      openRegistration();
+      return () => window.removeEventListener(LAUNCH_WAITLIST_OPEN_EVENT, openRegistration);
+    }
 
     if (!registerRequested) registerRequestHandledRef.current = false;
     if (registerRequested && !registerRequestHandledRef.current) {
@@ -189,7 +214,7 @@ export function LaunchWaitlistGate({
     }
 
     // Strict show-once behavior: never schedule another auto-popup once shown, dismissed, or submitted.
-    if (hasAutoShownRef.current || hasAlreadySeenPopup(config.campaignId)) {
+    if (!autoOpen || hasAutoShownRef.current || hasAlreadySeenPopup(config.campaignId)) {
       return () => window.removeEventListener(LAUNCH_WAITLIST_OPEN_EVENT, openRegistration);
     }
 
@@ -198,17 +223,23 @@ export function LaunchWaitlistGate({
         ? config.displayDelayMs
         : EARLY_ACCESS_POPUP_INTERVAL_MS;
 
-    const timeout = window.setTimeout(() => {
+    let timeout = 0;
+    const openWhenIdle = () => {
       if (hasAutoShownRef.current || hasAlreadySeenPopup(config.campaignId)) return;
+      if (isVisitorBusy()) {
+        timeout = window.setTimeout(openWhenIdle, delayMs);
+        return;
+      }
       hasAutoShownRef.current = true;
       openCampaign("offer");
-    }, delayMs);
+    };
+    timeout = window.setTimeout(openWhenIdle, delayMs);
 
     return () => {
       window.clearTimeout(timeout);
       window.removeEventListener(LAUNCH_WAITLIST_OPEN_EVENT, openRegistration);
     };
-  }, [config.campaignId, config.displayDelayMs, enabled, openCampaign, registerRequested]);
+  }, [autoOpen, config.campaignId, config.displayDelayMs, enabled, onListening, openCampaign, openRequested, registerRequested]);
 
   function changeOpen(nextOpen: boolean) {
     setOpen(nextOpen);
@@ -289,9 +320,9 @@ export function LaunchWaitlistGate({
         className="max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-[640px] gap-0 overflow-y-auto rounded-2xl border border-border bg-surface p-0 shadow-modal duration-200 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:animate-none sm:w-full"
       >
         <div key={submitted ? "success" : step} className="animate-in fade-in-0 duration-150 motion-reduce:animate-none">
-          <div className="flex items-center justify-between border-b border-border bg-warm px-5 py-4 sm:px-8">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-warm px-5 py-4 sm:px-8">
             <BrandLogo variant="header" className="origin-left scale-[0.92]" />
-            <p className="mr-8 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-subtle px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-primary sm:text-[11px]">
+            <p className="mr-8 hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/20 bg-primary-subtle px-2.5 py-1 text-xs font-bold text-primary min-[360px]:inline-flex sm:px-3 sm:uppercase sm:tracking-[0.12em]">
               <Sparkles className="size-3.5" aria-hidden="true" />
               Early Access Offer
             </p>
@@ -327,7 +358,7 @@ export function LaunchWaitlistGate({
               </DialogHeader>
 
               <div className="relative mt-5 overflow-hidden rounded-xl border border-primary/20 bg-primary p-5 text-primary-foreground shadow-subtle sm:px-7 sm:py-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-warm">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-warm">
                   Early access onboarding offer
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">

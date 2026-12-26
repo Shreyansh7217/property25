@@ -180,7 +180,7 @@ function renderCellContent(cell: ComparisonCell, isDiffHighlight: boolean) {
           <span>{cell.display}</span>
         </span>
         {cell.subLabel ? (
-          <p className="text-[10px] text-muted-foreground">{cell.subLabel}</p>
+          <p className="text-xs text-muted-foreground">{cell.subLabel}</p>
         ) : null}
       </div>
     );
@@ -190,7 +190,7 @@ function renderCellContent(cell: ComparisonCell, isDiffHighlight: boolean) {
       <div className="space-y-0.5">
         <span className="text-xs font-medium text-amber-800">{cell.display}</span>
         {cell.subLabel ? (
-          <p className="text-[10px] text-muted-foreground">{cell.subLabel}</p>
+          <p className="text-xs text-muted-foreground">{cell.subLabel}</p>
         ) : null}
       </div>
     );
@@ -210,7 +210,7 @@ function renderCellContent(cell: ComparisonCell, isDiffHighlight: boolean) {
         {cell.display}
       </p>
       {cell.subLabel ? (
-        <p className="text-[10px] leading-snug text-muted-foreground">
+        <p className="text-xs leading-snug text-muted-foreground">
           {cell.subLabel}
         </p>
       ) : null}
@@ -502,11 +502,11 @@ export function CompareWorkspace({
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="gap-1 border-accent/25 bg-accent/5 text-[11px] font-semibold text-accent">
+              <Badge variant="outline" className="gap-1 border-accent/25 bg-accent/5 text-xs font-semibold text-accent">
                 <Scale className="h-3 w-3" aria-hidden="true" />
                 <span>Side-by-Side Analysis</span>
               </Badge>
-              <Badge variant="secondary" className="text-[11px] font-semibold">
+              <Badge variant="secondary" className="text-xs font-semibold">
                 {items.length} of {MAX_COMPARE_PROPERTIES} Selected
               </Badge>
             </div>
@@ -622,7 +622,7 @@ export function CompareWorkspace({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Area Unit:
               </span>
               <div
@@ -847,7 +847,7 @@ export function CompareWorkspace({
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {prop.transactionType}
                           </Badge>
                           <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold text-foreground">
@@ -894,7 +894,7 @@ export function CompareWorkspace({
           <Card className="border-border bg-surface shadow-subtle lg:col-span-5">
             <CardHeader className="border-b border-border/70 pb-3">
               <div className="flex items-center justify-between gap-2">
-                <Badge variant="accent" className="text-[11px]">
+                <Badge variant="accent" className="text-xs">
                   1 Property Selected
                 </Badge>
                 <button
@@ -956,7 +956,7 @@ export function CompareWorkspace({
 
               {suggestedProperties.length > 0 ? (
                 <div className="space-y-2.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Suggested Published Listings
                   </p>
                   {suggestedProperties
@@ -1064,7 +1064,7 @@ export function CompareWorkspace({
                       scope="col"
                       className="w-48 align-bottom border-r border-border bg-section/60 p-4 lg:w-56"
                     >
-                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
                         Selected Listings
                       </p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -1129,11 +1129,11 @@ export function CompareWorkspace({
 
                             {/* Badges */}
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <Badge variant="outline" className="text-[10px] font-semibold">
+                              <Badge variant="outline" className="text-xs font-semibold">
                                 {item.transactionType}
                               </Badge>
                               {item.bedrooms ? (
-                                <Badge variant="secondary" className="text-[10px]">
+                                <Badge variant="secondary" className="text-xs">
                                   {item.bedrooms} BHK
                                 </Badge>
                               ) : null}
@@ -1147,7 +1147,7 @@ export function CompareWorkspace({
                               >
                                 {item.title}
                               </Link>
-                              <p className="mt-1 flex items-center gap-1 truncate text-[11px] font-normal text-muted-foreground">
+                              <p className="mt-1 flex items-center gap-1 truncate text-xs font-normal text-muted-foreground">
                                 <MapPin className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
                                 <span className="truncate">
                                   {item.location.locality}, {item.location.city}
@@ -1221,7 +1221,7 @@ export function CompareWorkspace({
                             <p className="font-display text-sm font-bold text-primary">
                               {section.title}
                             </p>
-                            <p className="mt-0.5 text-[11px] font-normal text-muted-foreground">
+                            <p className="mt-0.5 text-xs font-normal text-muted-foreground">
                               {section.subtitle}
                             </p>
                           </th>
@@ -1252,7 +1252,7 @@ export function CompareWorkspace({
                                   ) : null}
                                 </div>
                                 {row.helpText ? (
-                                  <p className="mt-1 text-[10px] font-normal leading-snug text-muted-foreground">
+                                  <p className="mt-1 text-xs font-normal leading-snug text-muted-foreground">
                                     {row.helpText}
                                   </p>
                                 ) : null}
@@ -1348,7 +1348,7 @@ export function CompareWorkspace({
                             aria-label={`Choose ${side} property to compare`}
                             value={idx}
                             onChange={(e) => onChangeIdx(Number(e.target.value))}
-                            className="h-8 w-full rounded-lg border border-border bg-section px-2 text-[11px] font-semibold text-primary"
+                            className="h-8 w-full rounded-lg border border-border bg-section px-2 text-xs font-semibold text-primary"
                           >
                             {items.map((opt, optIdx) => (
                               <option key={opt.id} value={optIdx}>
@@ -1387,7 +1387,7 @@ export function CompareWorkspace({
                         >
                           {prop.title}
                         </Link>
-                        <p className="truncate text-[10px] text-muted-foreground">
+                        <p className="truncate text-xs text-muted-foreground">
                           {prop.location.locality}, {prop.location.city}
                         </p>
                         <p className="font-display text-sm font-extrabold text-primary tabular-nums">
@@ -1400,7 +1400,7 @@ export function CompareWorkspace({
                           asChild
                           size="sm"
                           variant="accent"
-                          className="min-h-[36px] w-full text-[11px] font-semibold"
+                          className="min-h-[36px] w-full text-xs font-semibold"
                         >
                           <Link href={`/property/${encodeURIComponent(prop.slug)}`}>
                             View Details
@@ -1413,7 +1413,7 @@ export function CompareWorkspace({
                           onClick={() =>
                             setContactProperty(comparableToSummaryForContact(prop))
                           }
-                          className="min-h-[36px] w-full bg-surface text-[11px] font-semibold"
+                          className="min-h-[36px] w-full bg-surface text-xs font-semibold"
                         >
                           Enquire
                         </Button>
@@ -1453,7 +1453,7 @@ export function CompareWorkspace({
                                 isDiff && filterMode === "DIFFERENCES" && "bg-secondary-subtle/60"
                               )}
                             >
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                                 {row.label}
                               </p>
                               <div className="grid grid-cols-2 gap-3">

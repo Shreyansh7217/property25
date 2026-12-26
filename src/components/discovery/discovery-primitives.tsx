@@ -121,7 +121,7 @@ export function DiscoveryPageHeader({
         >
           <div className={cn("space-y-2.5", heroImageSrc ? "lg:col-span-8" : "max-w-3xl")}>
             {eyebrow ? (
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 {eyebrow}
               </p>
             ) : null}

@@ -262,7 +262,7 @@ export function HomeLoanComparisonClient() {
                   <div>
                     <label
                       htmlFor={`${draft.id}-principal`}
-                      className="text-[11px] font-semibold text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       Principal (₹)
                     </label>
@@ -280,7 +280,7 @@ export function HomeLoanComparisonClient() {
                   <div>
                     <label
                       htmlFor={`${draft.id}-rate`}
-                      className="text-[11px] font-semibold text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       Interest Rate (% p.a.)
                     </label>
@@ -296,7 +296,7 @@ export function HomeLoanComparisonClient() {
                   <div>
                     <label
                       htmlFor={`${draft.id}-tenure`}
-                      className="text-[11px] font-semibold text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       Tenure (Years)
                     </label>
@@ -312,7 +312,7 @@ export function HomeLoanComparisonClient() {
                   <div>
                     <label
                       htmlFor={`${draft.id}-type`}
-                      className="text-[11px] font-semibold text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       Rate Type
                     </label>
@@ -333,7 +333,7 @@ export function HomeLoanComparisonClient() {
                   <div>
                     <label
                       htmlFor={`${draft.id}-fee`}
-                      className="text-[11px] font-semibold text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       Processing Fee ({draft.processingFeeType === "PERCENT" ? "%" : "₹"})
                     </label>
@@ -356,7 +356,7 @@ export function HomeLoanComparisonClient() {
                               draft.processingFeeType === "PERCENT" ? "FLAT" : "PERCENT",
                           })
                         }
-                        className="h-9 rounded-lg border border-border bg-surface px-2 text-[11px] font-bold text-accent"
+                        className="h-9 rounded-lg border border-border bg-surface px-2 text-xs font-bold text-accent"
                       >
                         {draft.processingFeeType === "PERCENT" ? "%" : "₹"}
                       </button>
@@ -365,7 +365,7 @@ export function HomeLoanComparisonClient() {
                   <div>
                     <label
                       htmlFor={`${draft.id}-other`}
-                      className="text-[11px] font-semibold text-muted-foreground"
+                      className="text-xs font-semibold text-muted-foreground"
                     >
                       Other Upfront Fees (₹)
                     </label>
@@ -391,7 +391,7 @@ export function HomeLoanComparisonClient() {
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="inline-flex rounded-full border border-border bg-secondary-subtle px-2.5 py-0.5 text-[11px] font-semibold text-supporting">
+                <span className="inline-flex rounded-full border border-border bg-secondary-subtle px-2.5 py-0.5 text-xs font-semibold text-supporting">
                   User-Entered Manual Comparison (Not Live Bank Quotes)
                 </span>
                 <h2 className="mt-2 font-display text-xl font-bold text-foreground">
@@ -419,13 +419,13 @@ export function HomeLoanComparisonClient() {
             {/* Desktop Side-by-Side Comparison Table */}
             <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
               <table className="min-w-full divide-y divide-border text-left text-xs sm:text-sm">
-                <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-section text-xs uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-semibold text-primary">Metric</th>
                     {result.offers.map((offer) => (
                       <th key={offer.id} className="px-4 py-3 font-semibold text-primary">
                         <div>{offer.label}</div>
-                        <span className="mt-0.5 inline-block text-[10px] font-medium text-muted-foreground">
+                        <span className="mt-0.5 inline-block text-xs font-medium text-muted-foreground">
                           {offer.rateType} · {offer.annualInterestRatePct}% · {offer.tenureYears}y
                         </span>
                       </th>
@@ -443,7 +443,7 @@ export function HomeLoanComparisonClient() {
                       >
                         {formatInrExact(o.monthlyEmiInr)}
                         {o.id === result.lowestEmiOfferId ? (
-                          <span className="ml-1.5 inline-block rounded bg-secondary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-supporting">
+                          <span className="ml-1.5 inline-block rounded bg-secondary-subtle px-1.5 py-0.5 text-xs font-semibold text-supporting">
                             Lowest EMI
                           </span>
                         ) : null}
@@ -482,7 +482,7 @@ export function HomeLoanComparisonClient() {
                       <td key={o.id} className="px-4 py-3 font-display font-bold text-foreground tabular-nums">
                         {formatInrExact(o.comparableTotalCostInr)}
                         {o.id === result.lowestTotalCostOfferId ? (
-                          <span className="ml-1.5 inline-block rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                          <span className="ml-1.5 inline-block rounded border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                             Lowest Total
                           </span>
                         ) : null}
@@ -550,17 +550,17 @@ export function HomeLoanComparisonClient() {
                       className="space-y-2 rounded-xl border border-border bg-section/60 p-3 text-xs"
                     >
                       <p className="font-display text-sm font-bold text-primary">{o.label}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {o.rateType} · {o.annualInterestRatePct}% · {o.tenureYears} yrs
                       </p>
                       <div className="border-t border-border pt-2">
-                        <p className="text-[10px] uppercase text-muted-foreground">Monthly EMI</p>
+                        <p className="text-xs uppercase text-muted-foreground">Monthly EMI</p>
                         <p className="font-display text-base font-bold text-primary">
                           {formatInrExact(o.monthlyEmiInr)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase text-muted-foreground">
+                        <p className="text-xs uppercase text-muted-foreground">
                           Total Interest
                         </p>
                         <p className="font-semibold text-amber-700">
@@ -568,7 +568,7 @@ export function HomeLoanComparisonClient() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase text-muted-foreground">
+                        <p className="text-xs uppercase text-muted-foreground">
                           Upfront Fees
                         </p>
                         <p className="font-semibold text-primary">
@@ -576,7 +576,7 @@ export function HomeLoanComparisonClient() {
                         </p>
                       </div>
                       <div className="border-t border-border pt-2">
-                        <p className="text-[10px] uppercase text-muted-foreground">
+                        <p className="text-xs uppercase text-muted-foreground">
                           Total Cost
                         </p>
                         <p className="font-display font-bold text-primary">

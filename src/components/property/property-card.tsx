@@ -9,6 +9,7 @@ import {
   Check,
   CheckCircle2,
   Eye,
+  FileText,
   Heart,
   Loader2,
   LockKeyhole,
@@ -41,6 +42,7 @@ import {
 import type { PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
+import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
 export interface PropertyCardProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "property"> {
@@ -256,21 +258,21 @@ export function PropertyCard({
             {availability.label ? (
               <Badge
                 variant="destructive"
-                className="bg-destructive text-[10px] font-bold uppercase tracking-wider text-destructive-foreground shadow-subtle"
+                className="bg-destructive text-xs font-bold uppercase tracking-wider text-destructive-foreground shadow-subtle"
               >
                 {availability.label}
               </Badge>
             ) : isDemoPreview ? (
               <Badge
                 variant="warning"
-                className="text-[10px] font-bold uppercase tracking-wider shadow-subtle"
+                className="text-xs font-bold uppercase tracking-wider shadow-subtle"
               >
                 Illustrative Fixture
               </Badge>
             ) : property.isFeatured === true ? (
               <Badge
                 variant="default"
-                className="bg-primary text-[10px] font-semibold tracking-wide text-primary-foreground shadow-subtle"
+                className="bg-primary text-xs font-semibold tracking-wide text-primary-foreground shadow-subtle"
               >
                 Featured
               </Badge>
@@ -295,7 +297,7 @@ export function PropertyCard({
                 onClick={handleShareClick}
                 aria-label={`Share ${property.title}`}
                 title={copied ? "Link copied" : "Copy listing link"}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border/75 bg-surface/95 text-foreground shadow-subtle backdrop-blur-sm transition-colors duration-fast hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="p25-hit-area flex h-9 w-9 items-center justify-center rounded-full border border-border/75 bg-surface/95 text-foreground shadow-subtle backdrop-blur-sm transition-colors duration-fast hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {copied ? (
                   <Check className="h-4 w-4 text-success" aria-hidden="true" />
@@ -327,7 +329,7 @@ export function PropertyCard({
                       : "Save property"
                 }
                 className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-full border shadow-subtle backdrop-blur-sm transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait",
+                  "p25-hit-area flex h-9 w-9 items-center justify-center rounded-full border shadow-subtle backdrop-blur-sm transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait",
                   effectiveSaved
                     ? "border-primary/35 bg-surface text-primary"
                     : "border-border/75 bg-surface/95 text-foreground hover:bg-surface hover:text-primary"
@@ -365,16 +367,16 @@ export function PropertyCard({
                 {/* Single-Row Category Classification & Possession Indicator */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="inline-flex min-w-0 max-w-full items-center truncate rounded-md border border-border/80 bg-secondary-subtle px-2 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+                    <span className="inline-flex min-w-0 max-w-full items-center truncate rounded-md border border-border/80 bg-secondary-subtle px-2 py-0.5 text-xs font-semibold text-slate-blue-700">
                       {purposeLabel} · {typeLabel}
                     </span>
                     <PropertyStatusBadge
                       possessionStatus={property.possessionStatus}
-                      className="text-[11px]"
+                      className="text-xs"
                     />
                   </div>
                   {publishedDateLabel ? (
-                    <span className="hidden items-center gap-1 text-[11px] text-muted-foreground tabular-nums md:inline-flex">
+                    <span className="hidden items-center gap-1 text-xs text-muted-foreground tabular-nums md:inline-flex">
                       <Calendar className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
                       <span>{publishedDateLabel}</span>
                     </span>
@@ -389,6 +391,7 @@ export function PropertyCard({
                       transactionType={property.transactionType}
                       listingPurposeCode={property.listingPurposeCode}
                       pricePerSqft={property.pricePerSqft}
+                      areaBasisLabel={resolveRateBasisLabel(property)}
                       maintenanceMonthly={property.maintenanceMonthly}
                       isNegotiable={property.isPriceNegotiable}
                       size="list"
@@ -426,14 +429,14 @@ export function PropertyCard({
               <div className={cn(isCompact ? "space-y-2" : "space-y-2.5")}>
                 {/* Single-Row Category Classification & Possession Indicator */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex min-w-0 max-w-full items-center truncate rounded-md border border-border/80 bg-secondary-subtle px-2 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+                  <span className="inline-flex min-w-0 max-w-full items-center truncate rounded-md border border-border/80 bg-secondary-subtle px-2 py-0.5 text-xs font-semibold text-slate-blue-700">
                     {purposeLabel} · {typeLabel}
                   </span>
 
                   <div className="flex shrink-0 items-center gap-2">
                     <PropertyStatusBadge
                       possessionStatus={property.possessionStatus}
-                      className="text-[11px]"
+                      className="text-xs"
                     />
                   </div>
                 </div>
@@ -444,6 +447,7 @@ export function PropertyCard({
                   transactionType={property.transactionType}
                   listingPurposeCode={property.listingPurposeCode}
                   pricePerSqft={property.pricePerSqft}
+                  areaBasisLabel={resolveRateBasisLabel(property)}
                   maintenanceMonthly={property.maintenanceMonthly}
                   isNegotiable={property.isPriceNegotiable}
                   size={isCompact ? "sm" : "md"}
@@ -521,18 +525,25 @@ export function PropertyCard({
                       <span
                         title={
                           property.reraRegistrationNo
-                            ? `RERA Registered: ${property.reraRegistrationNo}`
+                            ? `RERA number disclosed by the advertiser: ${property.reraRegistrationNo}`
                             : "Verified Listing"
                         }
-                        className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-blue-700"
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-blue-700"
                       >
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 shrink-0 text-success"
-                          aria-hidden="true"
-                        />
+                        {property.reraRegistrationNo ? (
+                          <FileText
+                            className="h-3.5 w-3.5 shrink-0 text-slate-blue-700"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 shrink-0 text-success"
+                            aria-hidden="true"
+                          />
+                        )}
                         <span>
                           {property.reraRegistrationNo
-                            ? "RERA Registered"
+                            ? "RERA No. Disclosed"
                             : "Verified Listing"}
                         </span>
                       </span>
@@ -545,13 +556,13 @@ export function PropertyCard({
                           .map((amenity) => (
                             <span
                               key={amenity.code}
-                              className="rounded-md border border-border/65 bg-surface-muted/70 px-2 py-0.5 text-[11px] font-medium text-ink-slate"
+                              className="rounded-md border border-border/65 bg-surface-muted/70 px-2 py-0.5 text-xs font-medium text-ink-slate"
                             >
                               {amenity.name}
                             </span>
                           ))}
                         {property.amenities.length > (isList ? 3 : 2) ? (
-                          <span className="text-[11px] font-medium text-muted-foreground">
+                          <span className="text-xs font-medium text-muted-foreground">
                             +{property.amenities.length - (isList ? 3 : 2)} more
                           </span>
                         ) : null}
@@ -562,7 +573,7 @@ export function PropertyCard({
                   {publishedDateLabel ? (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums",
+                        "inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums",
                         isList && "md:hidden"
                       )}
                     >
@@ -586,7 +597,7 @@ export function PropertyCard({
               <p className="truncate text-xs font-semibold text-foreground">
                 {property.listerName}
               </p>
-              <p className="truncate text-[11px] font-medium text-slate-blue-700">
+              <p className="truncate text-xs font-medium text-slate-blue-700">
                 {LISTER_TYPE_LABELS[property.listerType]}
               </p>
             </div>
@@ -615,7 +626,7 @@ export function PropertyCard({
               <button
                 type="button"
                 onClick={() => onSelectProperty(property)}
-                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-subtle transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="p25-hit-area inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-subtle transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>View Details</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -671,7 +682,7 @@ export function PropertyCard({
                   prefetch={false}
                   aria-busy={isNavigating || undefined}
                   className={cn(
-                    "inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "p25-hit-area inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     availability.isUnavailable
                       ? "border border-border bg-surface text-muted-foreground hover:bg-surface-muted"
                       : "bg-primary text-primary-foreground shadow-subtle hover:bg-primary-hover",
@@ -704,7 +715,7 @@ export function PropertyCard({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 pr-6 font-display text-base font-bold text-foreground sm:text-lg">
               {isDemoPreview ? (
-                <Badge variant="warning" className="shrink-0 text-[10px]">
+                <Badge variant="warning" className="shrink-0 text-xs">
                   SAMPLE FIXTURE
                 </Badge>
               ) : null}
@@ -722,6 +733,7 @@ export function PropertyCard({
               transactionType={property.transactionType}
               listingPurposeCode={property.listingPurposeCode}
               pricePerSqft={property.pricePerSqft}
+              areaBasisLabel={resolveRateBasisLabel(property)}
               maintenanceMonthly={property.maintenanceMonthly}
               isNegotiable={property.isPriceNegotiable}
               size="lg"
@@ -730,7 +742,7 @@ export function PropertyCard({
             <div className="grid grid-cols-2 gap-3 rounded-xl border border-border/80 bg-warm/65 p-3.5 text-xs">
               {detailedSpecs.map((spec) => (
                 <div key={spec.key}>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-blue-700">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-slate-blue-700">
                     {spec.label}
                   </span>
                   <span className="font-semibold text-foreground">

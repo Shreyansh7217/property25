@@ -72,7 +72,7 @@ export function AuthBrandPanel({
         </div>
 
         <div className="space-y-3 pt-4">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-warm">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-warm">
             <span className="h-1.5 w-1.5 rounded-full bg-warm" aria-hidden="true" />
             <span>{eyebrow}</span>
           </p>
@@ -425,7 +425,7 @@ export function AccountStatusNotice({
         <div className="min-w-0">
           <span
             className={cn(
-              "inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em]",
+              "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.12em]",
               toneConfig.badgeCls
             )}
           >

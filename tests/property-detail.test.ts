@@ -402,7 +402,9 @@ describe("Prompt 08 Tests A-H: Property Detail Architecture, Privacy, Auth, Spec
     });
     expect(breakdown).toHaveLength(2);
     expect(breakdown[0]?.sqYd).toBe(167);
-    expect(breakdown[0]?.rateLabel).toContain("10,000");
+    // The stored ₹10,000 rate is ₹2 Cr / 2,000 sq.ft. super built-up, so carpet is ₹13,333.
+    expect(breakdown[0]?.rateLabel).toContain("13,333");
+    expect(breakdown[1]?.rateLabel).toContain("10,000");
 
     // 4. Taxonomy dynamic field resolution + grouping
     const resolved = resolvePropertyFieldRecords(

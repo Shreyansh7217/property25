@@ -25,12 +25,12 @@ export function AdminSocietyRolloutLockedScreen({
           <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-section text-primary">
             <Lock className="h-5 w-5" aria-hidden="true" />
           </div>
-          <Badge variant="outline" className="bg-section text-[11px] font-bold uppercase tracking-wider">
+          <Badge variant="outline" className="bg-section text-xs font-bold uppercase tracking-wider">
             Feature Locked
           </Badge>
         </div>
 
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+        <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-accent">
           property25 Release Governance · {title}
         </p>
         <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-primary">

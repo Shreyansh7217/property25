@@ -97,7 +97,7 @@ export function LocalityConnectivitySection({
                 {localityName}, {cityName}.
               </p>
             </div>
-            <Badge variant="outline" className="text-[11px] font-medium">
+            <Badge variant="outline" className="text-xs font-medium">
               {providerConfigured ? "Provider Connected" : "POI Feed Not Connected"}
             </Badge>
           </div>
@@ -129,7 +129,7 @@ export function LocalityConnectivitySection({
                   {count > 0 ? (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[10px]",
+                        "rounded-full px-1.5 py-0.5 text-xs",
                         isSelected
                           ? "bg-white/20 text-white"
                           : "bg-surface text-muted-foreground"
@@ -158,7 +158,7 @@ export function LocalityConnectivitySection({
                         {poi.name}
                       </p>
                       {poi.operationalStatus ? (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {poi.operationalStatus.replaceAll("_", " ")}
                         </Badge>
                       ) : null}
@@ -166,7 +166,7 @@ export function LocalityConnectivitySection({
                     <p className="text-xs text-muted-foreground">
                       {poi.subCategory} · {poi.addressLabel}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-primary">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-primary">
                       {poi.distanceKm != null ? (
                         <span>
                           {poi.distanceKm.toFixed(1)} km (
@@ -179,7 +179,7 @@ export function LocalityConnectivitySection({
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Source: {poi.sourceAttribution}
                     </p>
                   </div>

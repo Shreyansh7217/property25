@@ -6,7 +6,10 @@ import {
   Briefcase,
   ChevronDown,
   CircleUserRound,
+  Heart,
   HelpCircle,
+  History,
+  Home,
   LayoutDashboard,
   LogIn,
   MessageSquare,
@@ -19,6 +22,7 @@ import {
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { readRecentSearches, type RecentSearchRecord } from "@/lib/search/recent-searches";
 import { cn } from "@/lib/utils/cn";
 
 export interface PublicAccountNavigation {
@@ -27,6 +31,8 @@ export interface PublicAccountNavigation {
   isAuthenticated: boolean;
   publicLaunchMode: boolean;
   isAdmin: boolean;
+  /** Buyer shortlist and enquiry pages are switched on for this account. */
+  savedEnabled?: boolean;
 }
 
 export function hasPublicAccountMenu(account: PublicAccountNavigation) {
@@ -73,8 +79,10 @@ function accountLinks(account: PublicAccountNavigation): AccountNavItem[] {
   if (!hasPublicAccountMenu(account)) return [];
   if (!account.isAuthenticated) {
     return [
-      { label: "Log in", href: "/login", icon: LogIn },
-      { label: "Register", href: "/register", icon: UserPlus },
+      { label: "Sign In", href: "/login", icon: LogIn },
+      { label: "Create Account", href: "/register", icon: UserPlus },
+      { label: "Register as Property Owner", href: "/register?accountType=OWNER", icon: Home },
+      { label: "Register as Broker", href: "/register?accountType=BROKER", icon: Briefcase },
     ];
   }
 
@@ -96,15 +104,25 @@ function accountLinks(account: PublicAccountNavigation): AccountNavItem[] {
         : destination.startsWith("/dashboard/builder")
           ? "Builder dashboard"
           : "Dashboard";
+    const isSeeker = /^\/dashboard(?:\/(?:buyer|tenant))?$/.test(destination);
+    const savedLinks: AccountNavItem[] = account.savedEnabled
+      ? [
+          { label: "Saved Properties", href: "/dashboard/buyer/saved-properties", icon: Heart },
+          ...(isSeeker
+            ? [{ label: "My Enquiries", href: "/dashboard/buyer/enquiries", icon: MessageSquare }]
+            : []),
+        ]
+      : [];
     const workspaceLinks: AccountNavItem[] = [
-      { label: "Profile", href: "/dashboard/profile", icon: User },
+      { label: "My Profile", href: "/dashboard/profile", icon: User },
+      ...savedLinks,
       ...roleLinks,
-      { label: "Settings", href: "/dashboard/settings", icon: Settings },
+      { label: "Account Settings", href: "/dashboard/settings", icon: Settings },
       { label: "Help & Support", href: "/dashboard/support", icon: HelpCircle },
     ].filter(({ href }) => href !== destination);
     return [
       {
-        label: destination === "/dashboard/profile" ? "Profile" : label,
+        label: destination === "/dashboard/profile" ? "My Profile" : label,
         href: destination,
         icon: destination === "/dashboard/profile" ? User : LayoutDashboard,
       },
@@ -125,6 +143,29 @@ function accountLinks(account: PublicAccountNavigation): AccountNavItem[] {
     { label, href: account.destination, icon: User },
     { label: "Help & Support", href: "/contact", icon: HelpCircle },
   ];
+}
+
+function RecentSearches({ onNavigate }: { onNavigate: () => void }) {
+  const [items, setItems] = React.useState<RecentSearchRecord[]>([]);
+  React.useEffect(() => setItems(readRecentSearches().slice(0, 3)), []);
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-2 border-t border-border pt-2">
+      <p className="px-3 pb-1 text-xs font-semibold text-slate-blue-700">Recent Searches</p>
+      {items.map(({ url, label }) => (
+        <Link
+          key={url}
+          href={url}
+          prefetch={false}
+          onClick={onNavigate}
+          className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <History size={16} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
+          <span className="min-w-0 truncate">{label}</span>
+        </Link>
+      ))}
+    </div>
+  );
 }
 
 export function PublicAccountLinks({
@@ -158,12 +199,15 @@ export function PublicAccountLinks({
             href="/broker/login"
             prefetch={false}
             onClick={onNavigate}
-            className="group flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-warm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-warm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <Briefcase size={14} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
             <span>Broker Partner Sign In</span>
           </Link>
         </div>
+      ) : null}
+      {account.isAuthenticated && !account.publicLaunchMode ? (
+        <RecentSearches onNavigate={onNavigate} />
       ) : null}
       {account.isAuthenticated ? (
         <div className="mt-2 border-t border-border px-1 pt-2">
@@ -197,14 +241,14 @@ export function HeaderAccountMenu({
           variant="ghost"
           aria-label="Account menu"
           className={cn(
-            "hidden h-10 min-h-0 shrink-0 gap-1.5 rounded-[10px] border border-border bg-surface px-2.5 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm md:inline-flex xl:px-3",
+            "h-10 min-h-0 w-10 shrink-0 gap-1.5 rounded-[10px] border border-border bg-surface px-0 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm md:w-auto md:px-2.5 xl:px-3",
             open && "border-primary bg-primary-subtle text-primary",
           )}
         >
           {account.isAuthenticated ? (
             <span
               aria-hidden="true"
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
             >
               {accountInitials(account.name)}
             </span>
@@ -221,7 +265,7 @@ export function HeaderAccountMenu({
           <ChevronDown
             size={13}
             className={cn(
-              "hidden shrink-0 text-slate-blue-700 transition-transform duration-base sm:inline",
+              "hidden shrink-0 text-slate-blue-700 transition-transform duration-base md:inline",
               open && "rotate-180 text-primary",
             )}
             aria-hidden="true"
@@ -231,7 +275,7 @@ export function HeaderAccountMenu({
       <PopoverContent
         align="end"
         aria-label="Account"
-        className="w-72 overflow-hidden rounded-xl border border-border bg-surface p-0 shadow-floating"
+        className="max-h-[calc(100dvh-var(--public-header-offset,68px)-1rem)] w-72 overflow-y-auto overflow-x-hidden rounded-xl border border-border bg-surface p-0 shadow-floating"
         sideOffset={10}
       >
         <div className="border-b border-border bg-warm/70 px-4 py-3">
@@ -248,7 +292,7 @@ export function HeaderAccountMenu({
                   {account.name}
                 </p>
                 {roleLabel ? (
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-blue-700">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-blue-700">
                     {roleLabel}
                   </p>
                 ) : null}

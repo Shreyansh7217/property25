@@ -124,7 +124,7 @@ export function DynamicPropertyFieldsStep({
           <h3 className="text-sm font-semibold text-foreground">
             Core Dimensions &amp; Configuration
           </h3>
-          <Badge variant="outline" className="bg-surface text-[11px]">
+          <Badge variant="outline" className="bg-surface text-xs">
             Adapted for {propertyType.replaceAll("_", " ")}
           </Badge>
         </div>
@@ -226,7 +226,7 @@ export function DynamicPropertyFieldsStep({
                 placeholder="e.g. 2400"
               />
               {Number(coreSpecs.plotAreaSqft) > 0 ? (
-                <p className="mt-1 text-[11px] font-medium text-slate-blue-700 tabular-nums">
+                <p className="mt-1 text-xs font-medium text-slate-blue-700 tabular-nums">
                   ≈ {(Number(coreSpecs.plotAreaSqft) / 9).toLocaleString("en-IN", { maximumFractionDigits: 1 })} sq.yd.
                   {Number(coreSpecs.plotAreaSqft) >= 4356
                     ? ` · ${(Number(coreSpecs.plotAreaSqft) / 43560).toFixed(2)} acres`
@@ -618,7 +618,7 @@ export function DynamicPropertyFieldsStep({
                       placeholder={field.placeholder || ""}
                     />
                     {field.helpText ? (
-                      <p className="mt-1 text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {field.helpText}
                       </p>
                     ) : null}

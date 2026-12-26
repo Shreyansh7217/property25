@@ -64,11 +64,11 @@ export function PropertyHighlightsGrid({
       <div className="mb-4 flex items-center justify-between gap-2 border-b border-border/70 pb-2.5">
         <h2
           id="highlights-heading"
-          className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700"
+          className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700"
         >
           {heading}
         </h2>
-        <span className="text-[11px] font-medium text-muted-foreground">
+        <span className="text-xs font-medium text-muted-foreground">
           Essential Facts
         </span>
       </div>
@@ -88,7 +88,7 @@ export function PropertyHighlightsGrid({
                 <dd className="text-[14px] font-bold leading-snug text-foreground tabular-nums sm:text-[15px]">
                   {item.value}
                 </dd>
-                <dt className="mt-0.5 text-[11.5px] font-medium leading-tight text-slate-blue-700">
+                <dt className="mt-0.5 text-xs font-medium leading-tight text-slate-blue-700">
                   {item.label}
                 </dt>
               </div>

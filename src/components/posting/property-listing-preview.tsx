@@ -176,11 +176,11 @@ export function PropertyListingPreview({
     >
       {/* Preview Frame Banner */}
       <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/80 px-4 py-2.5">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-primary">
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Listing Preview — Draft</span>
         </span>
-        <span className="text-[10px] font-medium text-muted-foreground">
+        <span className="text-xs font-medium text-muted-foreground">
           Live Marketplace Card
         </span>
       </div>
@@ -206,12 +206,12 @@ export function PropertyListingPreview({
               <button
                 type="button"
                 onClick={() => onJumpToStep(6)}
-                className="text-[11px] font-semibold text-primary underline-offset-4 hover:underline"
+                className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Upload photos in Step 7 →
               </button>
             ) : (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Upload photographs in the Media step
               </p>
             )}
@@ -219,11 +219,11 @@ export function PropertyListingPreview({
         )}
 
         <div className="absolute inset-x-2.5 top-2.5 flex flex-wrap items-center justify-between gap-1.5">
-          <span className="rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
+          <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-white">
             {purposeLabel}
           </span>
           {photoCount > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-foreground/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+            <span className="inline-flex items-center gap-1 rounded-md bg-foreground/80 px-2 py-0.5 text-xs font-semibold text-white">
               <Camera className="h-3 w-3" aria-hidden="true" />
               <span>{photoCount}</span>
             </span>
@@ -243,13 +243,13 @@ export function PropertyListingPreview({
               {formattedPrice}
             </p>
             {data.isPriceNegotiable && data.price > 0 ? (
-              <span className="rounded bg-warm px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700">
+              <span className="rounded bg-warm px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700">
                 Negotiable
               </span>
             ) : null}
           </div>
           {data.computedRateLabel ? (
-            <p className="text-[11px] font-medium text-muted-foreground tabular-nums">
+            <p className="text-xs font-medium text-muted-foreground tabular-nums">
               {data.computedRateLabel}
             </p>
           ) : null}
@@ -257,7 +257,7 @@ export function PropertyListingPreview({
 
         {/* Title & Category */}
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-blue-700">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-blue-700">
             {[data.categoryName, data.subtypeName].filter(Boolean).join(" · ") ||
               "Select Category & Subtype"}
           </p>
@@ -278,7 +278,7 @@ export function PropertyListingPreview({
         </div>
 
         {/* Category-Adapted Key Specs */}
-        <div className="flex flex-wrap gap-1.5 border-t border-border/80 pt-2.5 text-[11px] font-medium text-ink-slate">
+        <div className="flex flex-wrap gap-1.5 border-t border-border/80 pt-2.5 text-xs font-medium text-ink-slate">
           {isResidential && data.bedrooms !== "" && data.bedrooms !== undefined ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-warm/80 px-2 py-1">
               <BedDouble className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
@@ -324,7 +324,7 @@ export function PropertyListingPreview({
         </div>
 
         {/* Footer Metadata */}
-        <div className="flex items-center justify-between gap-2 border-t border-border/80 pt-2.5 text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-t border-border/80 pt-2.5 text-xs text-muted-foreground">
           <span className="truncate font-medium text-foreground">
             By {data.advertiserDisplayName || "Verified Seller"}
           </span>
@@ -334,13 +334,13 @@ export function PropertyListingPreview({
         </div>
 
         {data.reraNo?.trim() ? (
-          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/40 px-2.5 py-1.5 text-[11px] text-ink-slate">
+          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/40 px-2.5 py-1.5 text-xs text-ink-slate">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
             <span className="truncate font-mono">RERA: {data.reraNo.trim()}</span>
           </div>
         ) : null}
 
-        <p className="flex items-center gap-1.5 text-[10px] leading-relaxed text-muted-foreground">
+        <p className="flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground">
           <Lock className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
           <span>Enquiry actions stay disabled until approved &amp; published.</span>
         </p>
@@ -441,7 +441,7 @@ export function ListingCompletenessIndicator({
                 </span>
               </span>
               {!item.done ? (
-                <span className="shrink-0 text-[10px] font-semibold text-primary">
+                <span className="shrink-0 text-xs font-semibold text-primary">
                   Add
                 </span>
               ) : null}

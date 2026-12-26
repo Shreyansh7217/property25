@@ -171,7 +171,7 @@ export default async function PostPropertyPage() {
             />
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{cms.config.pageEyebrow}</span>
                 </span>
@@ -308,7 +308,7 @@ export default async function PostPropertyPage() {
         >
           <div className="mx-auto max-w-4xl space-y-5">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                 Submission Clarity
               </p>
               <h2

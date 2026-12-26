@@ -142,7 +142,7 @@ export function PropertyEMICalculator({
             <h3 className="font-display text-base font-bold text-foreground">
               Estimated Monthly EMI Calculator
             </h3>
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Prefilled with listed asking price ({formatIndianPrice(safePropertyPrice).compactFormatted})
             </p>
           </div>
@@ -290,7 +290,7 @@ export function PropertyEMICalculator({
           {calculation ? (
             <div className="space-y-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
                   Estimated Monthly EMI
                 </p>
                 <p
@@ -319,7 +319,7 @@ export function PropertyEMICalculator({
                     style={{ width: `${calculation.interestSharePct}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-medium tabular-nums">
+                <div className="flex items-center justify-between text-xs font-medium tabular-nums">
                   <span className="inline-flex items-center gap-1.5 text-foreground">
                     <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
                     Principal ({calculation.principalSharePct}%)
@@ -370,7 +370,7 @@ export function PropertyEMICalculator({
                 <ArrowUpRight className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
               </Link>
             </Button>
-            <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Indicative fixed-rate estimate only. Actual lender interest rates, processing
               fees, insurance, and loan eligibility may differ.
             </p>

@@ -36,6 +36,8 @@ export interface MarketplaceLink {
 export interface MarketplaceGroup {
   title: string;
   links: readonly MarketplaceLink[];
+  /** Short options (BHK, budget) render as compact chips instead of a list. */
+  variant?: "chips";
 }
 
 export interface MarketplaceFeatureCard extends MarketplaceLink {
@@ -50,6 +52,10 @@ export interface MarketplaceSection {
   href?: string;
   groups: readonly MarketplaceGroup[];
   feature?: MarketplaceFeatureCard;
+  /** Popular market shortcuts, shown under the columns. */
+  markets?: readonly MarketplaceLink[];
+  /** "Browse all" destination when it differs from the top-level link. */
+  browse?: MarketplaceLink;
 }
 
 const link = (
@@ -64,40 +70,64 @@ export const SUPPORT_LINKS = [
   link("Contact Us", "/contact"),
 ] as const;
 
-const MENUS: Record<string, Pick<MarketplaceSection, "groups" | "feature">> = {
+// Each name must be a city in the location directory; a region such as "Delhi NCR" is not searchable.
+const POPULAR_MARKETS = ["Bengaluru", "Mumbai", "Delhi", "Pune", "Hyderabad"] as const;
+
+function markets(prefix: string, base: string) {
+  return POPULAR_MARKETS.map((city) =>
+    link(`${prefix} ${city}`, `${base}city=${encodeURIComponent(city)}`, MapPin),
+  );
+}
+
+// `/search` matches bedrooms exactly, so "5+" has to list each value it accepts.
+const BHK_CHIPS = ["1", "2", "3", "4", "5,6,7,8,9,10"];
+
+function bhkLinks(intent: "buy" | "rent") {
+  return BHK_CHIPS.map((value, index) =>
+    link(index === 4 ? "5+ BHK" : `${value} BHK`, `/search?intent=${intent}&bhk=${value}`),
+  );
+}
+
+type MenuContent = Pick<MarketplaceSection, "groups" | "feature" | "markets" | "browse">;
+
+// Every destination below uses a parameter that the target page applies to its query.
+const MENUS: Record<string, MenuContent> = {
   buy: {
     groups: [
       {
-        title: "Residential types",
+        title: "Property type",
         links: [
           link("Apartments & Flats", "/search?intent=buy&propertyType=APARTMENT", Building2),
-          link("Independent Houses", "/search?intent=buy&propertyType=INDEPENDENT_HOUSE,BUILDER_FLOOR", House),
-          link("Builder Floors", "/search?intent=buy&propertyType=BUILDER_FLOOR", Layers),
+          link("Independent Houses", "/search?intent=buy&propertyType=INDEPENDENT_HOUSE", House),
           link("Independent Villas", "/search?intent=buy&propertyType=VILLA", Home),
+          link("Builder Floors", "/search?intent=buy&propertyType=BUILDER_FLOOR", Layers),
+          link("Penthouses", "/search?intent=buy&propertyType=PENTHOUSE", Building),
           link("Residential Plots", "/search?intent=plots&propertyType=RESIDENTIAL_PLOT", LandPlot),
         ],
       },
+      { title: "Configuration", variant: "chips", links: bhkLinks("buy") },
       {
-        title: "Buying preferences",
+        title: "Budget",
+        variant: "chips",
+        links: [
+          link("Under ₹50 Lakh", "/search?intent=buy&maxPrice=5000000"),
+          link("₹50 Lakh – ₹1 Crore", "/search?intent=buy&minPrice=5000000&maxPrice=10000000"),
+          link("₹1 – ₹2 Crore", "/search?intent=buy&minPrice=10000000&maxPrice=20000000"),
+          link("₹2 Crore and above", "/search?intent=buy&minPrice=20000000"),
+        ],
+      },
+      {
+        title: "Preference",
         links: [
           link("Ready-to-Move Homes", "/search?intent=buy&status=READY_TO_MOVE"),
           link("Under-Construction Homes", "/search?intent=buy&status=UNDER_CONSTRUCTION"),
-          link("New Residential Projects", "/projects"),
+          link("New Launch Homes", "/search?intent=buy&status=NEW_LAUNCH"),
+          link("Owner Properties", "/search?intent=buy&listedBy=OWNER"),
           link("All Properties for Sale", "/search?intent=buy"),
-          link("Affordability Calculator", "/resources/affordability-calculator"),
-        ],
-      },
-      {
-        title: "Popular buy markets",
-        links: [
-          link("Homes in Bengaluru", "/search?intent=buy&city=Bengaluru", MapPin),
-          link("Homes in Mumbai", "/search?intent=buy&city=Mumbai", MapPin),
-          link("Homes in Delhi NCR", "/search?intent=buy&city=Delhi%20NCR", MapPin),
-          link("Homes in Pune", "/search?intent=buy&city=Pune", MapPin),
-          link("Homes in Hyderabad", "/search?intent=buy&city=Hyderabad", MapPin),
         ],
       },
     ],
+    markets: markets("Homes in", "/search?intent=buy&"),
     feature: {
       ...link("Home Loan EMI Calculator", "/resources/emi-calculator", Calculator),
       eyebrow: "Buyer Planning Tool",
@@ -108,34 +138,43 @@ const MENUS: Record<string, Pick<MarketplaceSection, "groups" | "feature">> = {
   rent: {
     groups: [
       {
-        title: "Residential rentals",
+        title: "Home type",
         links: [
           link("Apartments for Rent", "/search?intent=rent&propertyType=APARTMENT", Building2),
-          link("Independent Houses", "/search?intent=rent&propertyType=INDEPENDENT_HOUSE,BUILDER_FLOOR", House),
-          link("Builder Floors", "/search?intent=rent&propertyType=BUILDER_FLOOR", Layers),
+          link("Independent Houses", "/search?intent=rent&propertyType=INDEPENDENT_HOUSE", House),
           link("Villas for Rent", "/search?intent=rent&propertyType=VILLA", Home),
+          link("Builder Floors", "/search?intent=rent&propertyType=BUILDER_FLOOR", Layers),
         ],
       },
       {
-        title: "Furnishing & rental options",
+        title: "Furnishing",
         links: [
           link("Furnished Homes", "/properties?purpose=rent&category=residential&furnishing=FULLY_FURNISHED"),
           link("Semi-Furnished Homes", "/properties?purpose=rent&category=residential&furnishing=SEMI_FURNISHED"),
           link("Unfurnished Homes", "/properties?purpose=rent&category=residential&furnishing=UNFURNISHED"),
-          link("Commercial Rentals", "/properties?purpose=rent&category=commercial"),
         ],
       },
       {
-        title: "Popular rental markets",
+        title: "Monthly rent",
+        variant: "chips",
         links: [
-          link("Rentals in Bengaluru", "/search?intent=rent&city=Bengaluru", MapPin),
-          link("Rentals in Mumbai", "/search?intent=rent&city=Mumbai", MapPin),
-          link("Rentals in Delhi NCR", "/search?intent=rent&city=Delhi%20NCR", MapPin),
-          link("Rentals in Pune", "/search?intent=rent&city=Pune", MapPin),
-          link("Rentals in Hyderabad", "/search?intent=rent&city=Hyderabad", MapPin),
+          link("Under ₹10,000", "/search?intent=rent&maxPrice=10000"),
+          link("₹10,000 – ₹20,000", "/search?intent=rent&minPrice=10000&maxPrice=20000"),
+          link("₹20,000 – ₹35,000", "/search?intent=rent&minPrice=20000&maxPrice=35000"),
+          link("₹35,000 – ₹50,000", "/search?intent=rent&minPrice=35000&maxPrice=50000"),
+          link("₹50,000 and above", "/search?intent=rent&minPrice=50000"),
+        ],
+      },
+      {
+        title: "More rentals",
+        links: [
+          link("Owner Listings", "/search?intent=rent&listedBy=OWNER"),
+          link("Commercial Rentals", "/properties?purpose=rent&category=commercial"),
+          link("All Rentals", "/search?intent=rent"),
         ],
       },
     ],
+    markets: markets("Rentals in", "/search?intent=rent&"),
     feature: {
       ...link("Rental Yield Calculator", "/resources/rental-yield-calculator", Calculator),
       eyebrow: "Rental Analysis",
@@ -146,37 +185,34 @@ const MENUS: Record<string, Pick<MarketplaceSection, "groups" | "feature">> = {
   commercial: {
     groups: [
       {
-        title: "Commercial property types",
+        title: "Commercial spaces",
         links: [
-          link("Office Spaces", "/search?intent=commercial&propertyType=COMMERCIAL_OFFICE", Building2),
-          link("Retail Shops", "/search?intent=commercial&propertyType=RETAIL_SHOP", Store),
+          link("Office Spaces", "/properties?category=commercial&type=office-space", Building2),
+          link("Retail Shops", "/properties?category=commercial&types=commercial-shop,retail-space", Store),
           link("Showrooms", "/properties?category=commercial&type=showroom", Building),
-          link("Warehouses", "/search?intent=commercial&propertyType=WAREHOUSE", Factory),
+          link("Commercial Buildings", "/properties?category=commercial&type=commercial-building", Briefcase),
+          link("Coworking Spaces", "/properties?category=coworking", Users),
+        ],
+      },
+      {
+        title: "Industrial & land",
+        links: [
+          link("Warehouses", "/properties?category=industrial&type=warehouse", Factory),
           link("Industrial Properties", "/properties?category=industrial", Layers),
-          link("Coworking Spaces", "/search?intent=commercial&propertyType=CO_WORKING", Users),
           link("Commercial Land", "/properties?category=land-plots&type=commercial-land", LandPlot),
         ],
       },
       {
-        title: "Transaction intent",
+        title: "By transaction",
         links: [
           link("Buy Commercial Property", "/properties?purpose=buy&category=commercial"),
           link("Rent Commercial Property", "/properties?purpose=rent&category=commercial"),
           link("Lease Commercial Property", "/properties?purpose=lease&category=commercial"),
-          link("All Commercial Properties", "/search?intent=commercial"),
-        ],
-      },
-      {
-        title: "Major commercial hubs",
-        links: [
-          link("Commercial in Bengaluru", "/search?intent=commercial&city=Bengaluru", MapPin),
-          link("Commercial in Mumbai", "/search?intent=commercial&city=Mumbai", MapPin),
-          link("Commercial in Delhi NCR", "/search?intent=commercial&city=Delhi%20NCR", MapPin),
-          link("Commercial in Pune", "/search?intent=commercial&city=Pune", MapPin),
-          link("Commercial in Hyderabad", "/search?intent=commercial&city=Hyderabad", MapPin),
         ],
       },
     ],
+    markets: markets("Commercial in", "/properties?category=commercial&"),
+    browse: link("Browse all commercial property", "/properties?category=commercial"),
     feature: {
       ...link("Browse by City", "/cities", MapPin),
       eyebrow: "Market Directory",
@@ -189,31 +225,22 @@ const MENUS: Record<string, Pick<MarketplaceSection, "groups" | "feature">> = {
       {
         title: "Projects by stage",
         links: [
+          link("Explore All Projects", "/projects"),
           link("New Launches", "/projects?status=NEW_LAUNCH"),
           link("Under-Construction Projects", "/projects?status=UNDER_CONSTRUCTION"),
           link("Ready-to-Move Projects", "/projects?status=READY_TO_MOVE"),
-          link("All Residential Projects", "/projects"),
         ],
       },
       {
         title: "Discover developments",
         links: [
-          link("Developer Directory", "/developers", Building2),
+          link("Verified Builders & Developers", "/developers", Building2),
           link("Residential Societies", "/societies", House),
           link("Cities & Localities", "/cities", MapPin),
         ],
       },
-      {
-        title: "Projects by city",
-        links: [
-          link("Projects in Bengaluru", "/projects?city=Bengaluru", MapPin),
-          link("Projects in Mumbai", "/projects?city=Mumbai", MapPin),
-          link("Projects in Delhi NCR", "/projects?city=Delhi%20NCR", MapPin),
-          link("Projects in Pune", "/projects?city=Pune", MapPin),
-          link("Projects in Hyderabad", "/projects?city=Hyderabad", MapPin),
-        ],
-      },
     ],
+    markets: markets("Projects in", "/projects?"),
     feature: {
       ...link("Price Trends & Insights", "/market-intelligence/trends", TrendingUp),
       eyebrow: "Market Intelligence",
@@ -225,41 +252,45 @@ const MENUS: Record<string, Pick<MarketplaceSection, "groups" | "feature">> = {
 
 const EXPLORE_GROUPS: readonly MarketplaceGroup[] = [
   {
-    title: "Discover locations",
+    title: "Discover",
     links: [
       link("Explore Cities & Localities", "/cities", MapPin),
       link("Property Categories", "/categories", Compass),
+      link("Developer Directory", "/developers", Building2),
       link("Residential Societies", "/societies", House),
       link("Compare Properties", "/compare", GitCompareArrows),
       link("Compare Localities", "/localities/compare", TrendingUp),
     ],
   },
   {
-    title: "Property calculators",
+    title: "Property tools",
     links: [
-      link("Property Calculators", "/resources"),
       link("Home Loan EMI & Prepayment", "/resources/emi-calculator"),
-      link("Buying Cost & Stamp Duty", "/resources/buying-cost-calculator"),
-      link("Stamp Duty Estimator", "/resources/stamp-duty-calculator"),
       link("Affordability Calculator", "/resources/affordability-calculator"),
       link("Land Area Converter", "/resources/area-converter"),
       link("Rental Yield Calculator", "/resources/rental-yield-calculator"),
+      link("Buying Cost Calculator", "/resources/buying-cost-calculator"),
+      link("Stamp Duty Estimator", "/resources/stamp-duty-calculator"),
+      link("Property Calculators", "/resources"),
     ],
   },
   {
-    title: "Guides & support",
+    title: "Knowledge",
     links: [
       link("Real Estate Guides", "/guides"),
       link("Market Blog & Articles", "/blog"),
+      link("Frequently Asked Questions", "/faq"),
       link("Help Center", "/help"),
       link("Contact Us", "/contact"),
-      link("Frequently Asked Questions", "/faq"),
       link("About Property25", "/about"),
     ],
   },
   {
-    title: "For professionals",
+    title: "Professionals",
     links: [
+      link("For Property Owners", "/for-owners", House),
+      link("For Brokers", "/for-brokers", Users),
+      link("For Builders", "/for-builders", Building),
       link("Broker Onboarding", "/broker/onboarding", Briefcase),
       link("Broker Sign In", "/broker/login", LogIn),
       link("Listing Plans & Pricing", "/pricing", Receipt),
@@ -278,12 +309,23 @@ const DEFAULT_HEADER_ITEMS = ["buy", "rent", "commercial", "new-projects", "pg",
   .flatMap((id) => PRIMARY_HEADER_NAVIGATION.filter((item) => item.id === id))
   .map(({ isImplemented, ...item }) => ({ ...item, enabled: isImplemented }));
 
-export function getMarketplaceNavigation(published?: readonly PublishedHeaderItem[]): MarketplaceSection[] {
+export interface MarketplaceNavigationOptions {
+  /** Destinations whose module is switched off on this deployment. */
+  unavailable?: readonly string[];
+  /** The selected city's directory page, when it has one. */
+  cityPage?: { name: string; slug: string };
+}
+
+export function getMarketplaceNavigation(
+  published?: readonly PublishedHeaderItem[],
+  { unavailable = [], cityPage }: MarketplaceNavigationOptions = {},
+): MarketplaceSection[] {
   const items = published ?? DEFAULT_HEADER_ITEMS;
   // The account section is the entry for protected destinations.
   const visible = items.filter(({ enabled, href }) => enabled && !/^\/(?:admin|dashboard)(?:[/?#]|$)/.test(href));
   const publishedHrefs = new Set(visible.map(({ href }) => href));
   const disabledHrefs = new Set(items.filter(({ enabled, href }) => !enabled && !publishedHrefs.has(href)).map(({ href }) => href));
+  for (const href of unavailable) disabledHrefs.add(href);
   const sections = new Map<string, MarketplaceSection>();
   const supportingLinks: MarketplaceLink[] = [];
   const groupedLinks = new Map<string, MarketplaceLink>();
@@ -314,9 +356,14 @@ export function getMarketplaceNavigation(published?: readonly PublishedHeaderIte
 
   const customExplore = visible.find((item) => sectionId(item.id) === "explore");
   const knownHrefs = new Set(supportingLinks.map(({ href }) => href));
-  const exploreGroups = EXPLORE_GROUPS.map((group) => ({
+  const exploreGroups = EXPLORE_GROUPS.map((group, index) => ({
     ...group,
-    links: group.links.filter(({ href }) => !knownHrefs.has(href)),
+    links: [
+      ...(index === 0 && cityPage
+        ? [link(`Localities in ${cityPage.name}`, `/cities/${cityPage.slug}`, MapPin)]
+        : []),
+      ...group.links,
+    ].filter(({ href }) => !knownHrefs.has(href)),
   })).filter(({ links }) => links.length > 0);
   if (supportingLinks.length) {
     // Merge supporting items cleanly into the first group if there are already 4 groups so desktop grid stays balanced (max 4 columns)
@@ -396,7 +443,7 @@ export function activeMarketplaceSection(sections: readonly MarketplaceSection[]
   }
 
   if (/^\/(projects|developers|societies)(?:\/|$)/.test(pathname) && sections.some(({ id }) => id === "new-projects")) return "new-projects";
-  if (/^\/(cities|categories|compare|localities|market-intelligence|resources|guides|blog|help|faq|contact|home-loans|pricing|tools)(?:\/|$)/.test(pathname)) return "explore";
+  if (/^\/(cities|categories|compare|localities|market-intelligence|resources|guides|blog|help|faq|contact|home-loans|pricing|tools|about|for-owners|for-brokers|for-builders)(?:\/|$)/.test(pathname)) return "explore";
 
   return sections.find((section) =>
     (section.href && isCurrentMarketplaceLink(section.href, pathname, query)) ||

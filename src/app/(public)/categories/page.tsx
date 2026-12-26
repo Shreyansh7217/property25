@@ -206,7 +206,7 @@ export default async function CategoriesDirectoryPage() {
           <>
             <section aria-labelledby="categories-grid-heading" className="space-y-5">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Marketplace Asset Classes
                 </p>
                 <h2

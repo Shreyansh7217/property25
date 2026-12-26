@@ -161,7 +161,7 @@ export function BrandWordmark({
       {subtitle ? (
         <span
           className={cn(
-            "mt-1 truncate text-[10px] font-semibold uppercase tracking-[0.16em]",
+            "brand-tagline mt-1 truncate text-xs font-semibold uppercase tracking-[0.16em]",
             subtitleClass
           )}
         >

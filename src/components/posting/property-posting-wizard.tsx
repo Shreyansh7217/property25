@@ -1006,7 +1006,7 @@ export function PropertyPostingWizard({
                 Status: {status.replaceAll("_", " ")}
               </Badge>
               {referenceCode ? (
-                <Badge variant="outline" className="font-mono text-[11px]">
+                <Badge variant="outline" className="font-mono text-xs">
                   Ref: {referenceCode}
                 </Badge>
               ) : null}
@@ -1064,7 +1064,7 @@ export function PropertyPostingWizard({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <PropertyStatusBadge status={status} />
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="font-mono text-xs">
                 {referenceCode ? `Ref: ${referenceCode} · ` : ""}v{version ?? 1}
               </Badge>
             </div>
@@ -1130,7 +1130,7 @@ export function PropertyPostingWizard({
               >
                 <span
                   className={cn(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                     active
                       ? "bg-white text-primary"
                       : completed
@@ -1140,7 +1140,7 @@ export function PropertyPostingWizard({
                 >
                   {completed ? <Check className="h-3 w-3" /> : idx + 1}
                 </span>
-                <span className="truncate text-[11px] font-semibold">{step.shortLabel}</span>
+                <span className="truncate text-xs font-semibold">{step.shortLabel}</span>
               </button>
             );
           })}
@@ -1170,7 +1170,7 @@ export function PropertyPostingWizard({
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-subtle">
             <div className="mb-3 flex items-center justify-between gap-2 border-b border-border/80 pb-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                   Listing Studio
                 </p>
                 <p className="mt-0.5 text-xs font-semibold text-foreground tabular-nums">
@@ -1203,7 +1203,7 @@ export function PropertyPostingWizard({
                   >
                     <span
                       className={cn(
-                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                         active
                           ? "bg-white text-primary"
                           : completed
@@ -1219,7 +1219,7 @@ export function PropertyPostingWizard({
               })}
             </nav>
 
-            <div className="mt-4 border-t border-border/80 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="mt-4 border-t border-border/80 pt-3 text-xs leading-relaxed text-muted-foreground">
               Progress is saved to your account whenever you click <strong className="font-semibold text-foreground">Save Draft</strong>.
             </div>
           </div>
@@ -1232,7 +1232,7 @@ export function PropertyPostingWizard({
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                       Step {stepIndex + 1} of {WIZARD_STEPS.length} · {currentStep.shortLabel}
                     </p>
                     {renderSaveStatePill()}
@@ -1360,7 +1360,7 @@ export function PropertyPostingWizard({
                         {active ? (
                           <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
                         ) : (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {opt.code}
                           </Badge>
                         )}
@@ -1771,7 +1771,7 @@ export function PropertyPostingWizard({
                   placeholder="Unit/House no., Tower/Wing, Street or Landmark for moderation review only"
                   className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   Public pages show only City, Locality, Sector, and PIN code summary.
                 </p>
               </div>
@@ -2035,7 +2035,7 @@ export function PropertyPostingWizard({
                         />
                         <div className="min-w-0">
                           <span className="block truncate">{amenity.name}</span>
-                          <span className="block text-[11px] font-normal text-muted-foreground">
+                          <span className="block text-xs font-normal text-muted-foreground">
                             {amenity.category}
                           </span>
                         </div>
@@ -2123,7 +2123,7 @@ export function PropertyPostingWizard({
                   </label>
                   <span
                     className={cn(
-                      "font-mono text-[11px] tabular-nums",
+                      "font-mono text-xs tabular-nums",
                       title.trim().length >= 10 ? "text-emerald-700" : "text-muted-foreground"
                     )}
                   >
@@ -2151,7 +2151,7 @@ export function PropertyPostingWizard({
                   </label>
                   <span
                     className={cn(
-                      "font-mono text-[11px] tabular-nums",
+                      "font-mono text-xs tabular-nums",
                       description.trim().length >= 30
                         ? "text-emerald-700"
                         : "text-muted-foreground"
@@ -2309,7 +2309,7 @@ export function PropertyPostingWizard({
 
                 <div className="space-y-3 md:col-span-7">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-primary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white">
+                    <span className="rounded-md bg-primary px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.08em] text-white">
                       {purpose}
                     </span>
                     <Badge variant="outline">
@@ -2408,7 +2408,7 @@ export function PropertyPostingWizard({
                     className="flex items-start justify-between gap-3 rounded-xl border border-border bg-surface p-3.5"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+                      <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                         {section.label}
                       </p>
                       <p className="text-xs leading-relaxed text-foreground">

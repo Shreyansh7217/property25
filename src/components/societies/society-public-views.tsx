@@ -27,7 +27,7 @@ export function SocietyDirectoryView({
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
           property25 Communities
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-primary sm:text-3xl">
@@ -75,11 +75,11 @@ export function SocietyDirectoryView({
               </div>
               <div className="space-y-2 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {soc.communityType.replaceAll("_", " ")}
                   </Badge>
                   {soc.isVerified ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       Verified
                     </span>
@@ -169,7 +169,7 @@ export function SocietyDetailView({
                   <span>Verified Community</span>
                 </Badge>
               ) : null}
-              <Badge variant="outline" className="gap-1 text-[10px]">
+              <Badge variant="outline" className="gap-1 text-xs">
                 <Shield className="h-3 w-3 text-accent" aria-hidden="true" />
                 <span>Resident Privacy Protected</span>
               </Badge>
@@ -188,14 +188,14 @@ export function SocietyDetailView({
           </div>
 
           <div className="rounded-xl border border-border bg-section/60 px-4 py-3 text-right">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Live Published Inventory
             </p>
             <p className="font-display text-xl font-bold text-primary">
               {society.inventory.totalActive} Active{" "}
               {society.inventory.totalActive === 1 ? "Listing" : "Listings"}
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {society.inventory.forSaleCount} Sale · {society.inventory.forRentCount} Rent
             </p>
           </div>
@@ -212,7 +212,7 @@ export function SocietyDetailView({
           <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
             {society.projectSummary ? (
               <div className="rounded-xl border border-border bg-section/40 p-3.5 text-xs">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Associated Development Project
                 </p>
                 <Link
@@ -226,7 +226,7 @@ export function SocietyDetailView({
             ) : null}
             {society.developerSummary ? (
               <div className="rounded-xl border border-border bg-section/40 p-3.5 text-xs">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Originating Developer
                 </p>
                 <Link
@@ -237,7 +237,7 @@ export function SocietyDetailView({
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 {society.developerRelationshipNote ? (
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {society.developerRelationshipNote}
                   </p>
                 ) : null}
@@ -265,7 +265,7 @@ export function SocietyDetailView({
                 />
                 <div>
                   <p className="font-semibold text-primary">{am.label}</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {am.status === "PROPOSED" ? "Proposed facility" : "Operational"} ·{" "}
                     {am.sourceAttribution}
                   </p>

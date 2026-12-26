@@ -181,7 +181,7 @@ export function CmsDynamicPageRenderer({
             className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8"
           >
             <div className="rounded-2xl border border-border border-l-4 border-l-primary bg-surface p-6 shadow-subtle sm:p-8">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 Platform Privacy Supplement
               </p>
               <h2
@@ -213,7 +213,7 @@ export function CmsDynamicPageRenderer({
             <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                     Platform Governance
                   </p>
                   <h2 className="mt-0.5 font-display text-base font-bold text-foreground">
@@ -254,7 +254,7 @@ export function CmsDynamicPageRenderer({
           <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
             <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:p-10">
               <div className="max-w-2xl">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                   Platform Ecosystem
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -341,7 +341,7 @@ export function CmsSectionView({
         <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
           {breadcrumbs ? <EditorialBreadcrumbs items={breadcrumbs} className="mb-5" /> : null}
           {section.payload.eyebrow ? (
-            <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+            <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
               {section.payload.eyebrow}
             </span>
@@ -380,7 +380,7 @@ export function CmsSectionView({
               }`}
             >
               {section.payload.eyebrow ? (
-                <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {section.payload.eyebrow}
                 </span>
@@ -471,7 +471,7 @@ export function CmsSectionView({
             }`}
           >
             {section.payload.eyebrow ? (
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                 {section.payload.eyebrow}
               </p>
             ) : null}
@@ -561,7 +561,7 @@ export function CmsSectionView({
       <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8 lg:p-10">
           {section.payload.eyebrow ? (
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
               {section.payload.eyebrow}
             </p>
           ) : null}
@@ -588,7 +588,7 @@ export function CmsSectionView({
                       {st.stepNumber}
                     </span>
                     {st.badgeLabel ? (
-                      <Badge variant="outline" className="bg-surface text-[10px]">
+                      <Badge variant="outline" className="bg-surface text-xs">
                         {st.badgeLabel}
                       </Badge>
                     ) : null}
@@ -623,7 +623,7 @@ export function CmsSectionView({
     return (
       <section className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         {section.payload.eyebrow ? (
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
             {section.payload.eyebrow}
           </p>
         ) : null}
@@ -655,11 +655,11 @@ export function CmsSectionView({
                 ) : null}
                 <div className="p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className="bg-warm/60 text-[10px] font-bold text-slate-blue-700">
+                    <Badge variant="outline" className="bg-warm/60 text-xs font-bold text-slate-blue-700">
                       {r.roleKey}
                     </Badge>
                     {r.subtitle ? (
-                      <span className="text-[11px] text-muted-foreground">{r.subtitle}</span>
+                      <span className="text-xs text-muted-foreground">{r.subtitle}</span>
                     ) : null}
                   </div>
                   <h3 className="mt-2.5 font-display text-lg font-bold text-foreground">
@@ -714,7 +714,7 @@ export function CmsSectionView({
               <div className="flex flex-wrap items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
                 {section.payload.badgeLabel ? (
-                  <Badge variant="outline" className="bg-surface text-[11px] text-foreground">
+                  <Badge variant="outline" className="bg-surface text-xs text-foreground">
                     {section.payload.badgeLabel}
                   </Badge>
                 ) : null}
@@ -813,7 +813,7 @@ export function CmsSectionView({
         <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:flex-row sm:items-center sm:p-8">
           <div>
             {section.payload.eyebrow ? (
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
                 {section.payload.eyebrow}
               </p>
             ) : null}
@@ -843,7 +843,7 @@ export function CmsSectionView({
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="space-y-2">
               {section.payload.eyebrow ? (
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-warm">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-warm">
                   {section.payload.eyebrow}
                 </p>
               ) : null}
@@ -913,7 +913,7 @@ export function CmsSectionView({
                     : "Approved Platform Policy"}
                 </span>
               </span>
-              <div className="flex flex-wrap gap-2 text-[11px]">
+              <div className="flex flex-wrap gap-2 text-xs">
                 <Badge variant="outline" className="bg-surface font-mono text-foreground">
                   Version: {section.payload.documentVersion}
                 </Badge>

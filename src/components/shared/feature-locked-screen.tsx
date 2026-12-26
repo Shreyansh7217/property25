@@ -46,12 +46,12 @@ export function FeatureLockedScreen({
               <span className="font-semibold text-foreground">
                 Module: {def.displayName}
               </span>
-              <code className="rounded bg-surface px-2 py-0.5 font-mono text-[11px] text-slate-700">
+              <code className="rounded bg-surface px-2 py-0.5 font-mono text-xs text-slate-700">
                 {def.featureKey}
               </code>
             </div>
             <p className="mt-1.5">{def.description}</p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-foreground">Readiness:</span>
               <span>{def.readiness}</span>
             </div>

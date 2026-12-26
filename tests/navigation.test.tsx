@@ -28,8 +28,8 @@ describe("Property25 public navigation", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
     const account = within(screen.getByRole("dialog", { name: "Account" }));
-    expect(account.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
-    expect(account.getByRole("link", { name: "Register" })).toHaveAttribute("href", "/register");
+    expect(account.getByRole("link", { name: "Sign In" })).toHaveAttribute("href", "/login");
+    expect(account.getByRole("link", { name: "Create Account" })).toHaveAttribute("href", "/register");
   });
 
   it("opens one desktop panel at a time and preserves real destinations with city scope", () => {
@@ -47,7 +47,7 @@ describe("Property25 public navigation", () => {
     expect(screen.queryByRole("region", { name: "Rent options" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Commercial menu" }));
-    expect(screen.getByRole("link", { name: "Office Spaces" })).toHaveAttribute("href", "/search?intent=commercial&propertyType=COMMERCIAL_OFFICE&city=Pune");
+    expect(screen.getByRole("link", { name: "Office Spaces" })).toHaveAttribute("href", "/properties?category=commercial&type=office-space&city=Pune");
     fireEvent.click(screen.getByRole("button", { name: "New Projects menu" }));
     expect(screen.getByRole("link", { name: "New Launches" })).toHaveAttribute("href", "/projects?status=NEW_LAUNCH&city=Pune");
   });
@@ -113,7 +113,7 @@ describe("Property25 public navigation", () => {
     expect(request).toHaveBeenCalledWith("/api/account/saved-properties", expect.objectContaining({ cache: "no-store" }));
   });
 
-  it("renders all 5 required footer columns (Explore, Company, Services, Help, Legal)", () => {
+  it("renders all 5 footer columns and the legal links", () => {
     render(<SiteFooter />);
 
     expect(
@@ -123,14 +123,15 @@ describe("Property25 public navigation", () => {
       screen.getByRole("heading", { name: "Company" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Services" })
+      screen.getByRole("heading", { name: "Owners and partners" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Help" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Legal" })
+      screen.getByRole("heading", { name: "Tools and guides" })
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cookie Policy" })).toHaveAttribute("href", "/cookie-policy");
   });
 
   it("renders structured popular market shortcuts, professional entries, and authenticated role menus", () => {
@@ -160,7 +161,7 @@ describe("Property25 public navigation", () => {
     const buyMenu = within(screen.getByRole("region", { name: "Buy options" }));
     expect(buyMenu.getByRole("link", { name: "Homes in Bengaluru" })).toHaveAttribute("href", "/search?intent=buy&city=Bengaluru");
     expect(buyMenu.getByRole("link", { name: "Apartments & Flats" })).toHaveAttribute("href", "/search?intent=buy&propertyType=APARTMENT&city=Pune");
-    expect(buyMenu.getByText("Pune")).toBeInTheDocument();
+    expect(buyMenu.getByText("Pune", { selector: "strong" })).toBeInTheDocument();
 
     // Explore mega menu provides professional and tool destinations
     fireEvent.click(screen.getByRole("button", { name: "Explore" }));

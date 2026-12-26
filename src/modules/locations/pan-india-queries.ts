@@ -1,5 +1,5 @@
 import { connectToMongoDB } from "@/lib/db/mongodb";
-import { isDatabaseConfigured } from "@/lib/db/client";
+import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import type { SettlementType, StateType } from "@/lib/db/types";
 import {
   CityModel,
@@ -14,6 +14,9 @@ import {
   SubLocalityModel,
 } from "@/models/Location";
 import { ProjectModel } from "@/models/Property";
+import { OrganizationModel } from "@/models/Enquiry";
+import { SocietyModel } from "@/models/Society";
+import { isSocietyEngineRolloutEnabled } from "@/lib/societies/rollout-gate";
 import {
   LGD_SOURCE_NAME,
   LGD_SOURCE_URL,
@@ -22,6 +25,7 @@ import {
 } from "@/modules/locations/india-lgd-dataset";
 import { normalizeLocalityMatchKey } from "@/lib/locations/normalization";
 import { normalizeLocationAliasText } from "@/validations/locations";
+import { buildPublicActivePropertyWhere } from "@/modules/properties/service";
 import type { DatabaseConnectionStatus, LocationSuggestionItem } from "@/types";
 
 export interface PublicStateDto {
@@ -651,6 +655,105 @@ export async function searchPanIndiaCities(options?: {
   }
 }
 
+/** Projects the public project pages would show: the builder must still be verified. */
+async function findPublicProjectIds(ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const projects = await ProjectModel.find({ id: { $in: ids } }).select("id organizationId").lean();
+  const builders = await OrganizationModel.find({
+    id: { $in: projects.map((p) => String(p.organizationId)) },
+    status: "VERIFIED",
+    deletedAt: null,
+  })
+    .select("id")
+    .lean();
+  const verified = new Set(builders.map((b) => String(b.id)));
+  return new Set(
+    projects.filter((p) => verified.has(String(p.organizationId))).map((p) => String(p.id))
+  );
+}
+
+/** Named entries with a public page of their own. Each query mirrors that page's visibility rule. */
+async function findDirectoryEntries(rawQ: string): Promise<LocationSuggestionItem[]> {
+  const rx = new RegExp(escapeRegex(rawQ), "i");
+  // Reference codes always carry a hyphen, which keeps "Sector 54" out of the listing lookup.
+  const looksLikeReference = /^[a-z0-9]{2,}-[a-z0-9-]*$/i.test(rawQ) && /\d/.test(rawQ);
+
+  const [builders, societies, listings] = await Promise.all([
+    OrganizationModel.find({
+      type: "BUILDER_DEVELOPER",
+      status: "VERIFIED",
+      deletedAt: null,
+      name: rx,
+    })
+      .select("id name slug")
+      .sort({ name: 1 })
+      .limit(3)
+      .lean(),
+    isSocietyEngineRolloutEnabled()
+      ? SocietyModel.find({
+          status: "ACTIVE",
+          deletedAt: null,
+          $or: [{ name: rx }, { alternateNames: rx }],
+        })
+          .select("id name slug cityName stateName localityName")
+          .sort({ name: 1 })
+          .limit(3)
+          .lean()
+      : Promise.resolve([]),
+    looksLikeReference
+      ? prisma.property.findMany({
+          where: buildPublicActivePropertyWhere({
+            referenceCode: { startsWith: rawQ, mode: "insensitive" },
+          }),
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            referenceCode: true,
+            location: { select: { city: true, state: true } },
+          },
+          orderBy: [{ referenceCode: "asc" }],
+          take: 3,
+        })
+      : Promise.resolve([]),
+  ]);
+
+  return [
+    ...societies.map((s): LocationSuggestionItem => ({
+      id: String(s.id),
+      city: String(s.cityName),
+      state: String(s.stateName),
+      locality: String(s.name),
+      subLocality: s.localityName ? String(s.localityName) : null,
+      source: "database",
+      kind: "SOCIETY",
+      slug: String(s.slug),
+      href: `/societies/${encodeURIComponent(String(s.slug))}`,
+    })),
+    ...builders.map((b): LocationSuggestionItem => ({
+      id: String(b.id),
+      city: "",
+      state: "",
+      locality: String(b.name),
+      source: "database",
+      kind: "BUILDER",
+      slug: String(b.slug),
+      href: `/developers/${encodeURIComponent(String(b.slug))}`,
+    })),
+    ...listings.map((p): LocationSuggestionItem => ({
+      id: String(p.id),
+      city: String(p.location.city),
+      state: String(p.location.state),
+      locality: String(p.referenceCode),
+      subLocality: String(p.title),
+      source: "database",
+      kind: "PROPERTY",
+      slug: String(p.slug),
+      href: `/property/${encodeURIComponent(String(p.slug))}`,
+    })),
+  ];
+}
+
 /**
  * Fast, indexed Pan-India autocomplete across Regions, Cities/Towns (all 5,055+),
  * Districts (790), States/UTs (36), Localities, Sub-localities, and Aliases.
@@ -661,6 +764,8 @@ export async function searchPanIndiaAutocomplete(
     city?: string;
     stateId?: string;
     limit?: number;
+    /** Also suggest verified builders, public societies and exact property references. */
+    includeDirectory?: boolean;
   }
 ): Promise<{
   items: LocationSuggestionItem[];
@@ -1036,6 +1141,21 @@ export async function searchPanIndiaAutocomplete(
         slug: String(st.slug),
         matchedAlias: null,
       });
+    }
+
+    if (options?.includeDirectory && rawQ.length >= 2) {
+      const [entries, publicProjectIds] = await Promise.all([
+        findDirectoryEntries(rawQ),
+        findPublicProjectIds(matchingProjects.map((p) => String(p.id))),
+      ]);
+      const places = suggestions.filter((s) => s.kind !== "PROJECT");
+      // Builders and projects are few; hold their places so a long locality list cannot hide them.
+      const named = [
+        ...suggestions.filter((s) => s.kind === "PROJECT" && publicProjectIds.has(s.id)),
+        ...entries,
+      ];
+      const items = [...places.slice(0, Math.max(limit - named.length, 0)), ...named].slice(0, limit);
+      return { items, totalCount: items.length, dbStatus: "connected" };
     }
 
     const sliced = suggestions.slice(0, limit);

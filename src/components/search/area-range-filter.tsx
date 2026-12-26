@@ -215,7 +215,7 @@ export function AreaRangeFilter({
       {/* Measurement Basis */}
       {!supportsPlot ? (
         <div className="space-y-1.5">
-          <span className="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+          <span className="block text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
             Measurement Basis
           </span>
           <div
@@ -230,7 +230,7 @@ export function AreaRangeFilter({
                 aria-pressed={areaMetric === metric}
                 onClick={() => onChange({ areaMetric: metric as AreaMetricValue })}
                 className={cn(
-                  "min-h-8 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-h-8 rounded-md border px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   areaMetric === metric
                     ? "border-primary/35 bg-primary-subtle text-primary"
                     : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -242,14 +242,14 @@ export function AreaRangeFilter({
           </div>
         </div>
       ) : (
-        <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-warm/70 px-2.5 py-1 text-[11px] font-semibold text-foreground">
+        <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-warm/70 px-2.5 py-1 text-xs font-semibold text-foreground">
           <span>Basis: Plot Area</span>
         </div>
       )}
 
       {/* Area Unit */}
       <div className="space-y-1.5">
-        <span className="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+        <span className="block text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
           Area Unit
         </span>
         <div
@@ -264,7 +264,7 @@ export function AreaRangeFilter({
               aria-pressed={areaUnit === unit}
               onClick={() => onChange({ areaUnit: unit })}
               className={cn(
-                "min-h-8 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "min-h-8 rounded-md border px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 areaUnit === unit
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -323,7 +323,7 @@ export function AreaRangeFilter({
           />
           <div
             aria-hidden="true"
-            className="flex items-center justify-between text-[10px] font-medium text-muted-foreground tabular-nums"
+            className="flex items-center justify-between text-xs font-medium text-muted-foreground tabular-nums"
           >
             <span>Any</span>
             <span>{supportsPlot ? "2,500" : "1,250"}</span>
@@ -336,7 +336,7 @@ export function AreaRangeFilter({
       {/* Min / Max Numeric Inputs */}
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground">
             Min ({AREA_UNIT_LABELS[areaUnit]})
           </span>
           <Input
@@ -356,7 +356,7 @@ export function AreaRangeFilter({
           />
         </div>
         <div>
-          <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">
+          <span className="mb-1 block text-xs font-semibold text-muted-foreground">
             Max ({AREA_UNIT_LABELS[areaUnit]})
           </span>
           <Input
@@ -378,13 +378,13 @@ export function AreaRangeFilter({
       </div>
 
       {convertedPreview ? (
-        <div className="rounded-md border border-border/80 bg-warm/65 px-2.5 py-1.5 text-[11px] font-semibold text-foreground tabular-nums">
+        <div className="rounded-md border border-border/80 bg-warm/65 px-2.5 py-1.5 text-xs font-semibold text-foreground tabular-nums">
           Equivalent: {convertedPreview}
         </div>
       ) : null}
 
       {areaError ? (
-        <p role="alert" className="text-[11px] font-semibold text-destructive">
+        <p role="alert" className="text-xs font-semibold text-destructive">
           {areaError}
         </p>
       ) : null}
@@ -411,7 +411,7 @@ export function AreaRangeFilter({
                   onChange({ minArea: nextMin, maxArea: nextMax });
                 }}
                 className={cn(
-                  "min-h-8 rounded-md border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-primary/35 bg-primary-subtle font-semibold text-primary"
                     : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"
@@ -424,7 +424,7 @@ export function AreaRangeFilter({
         </div>
       ) : null}
 
-      <p className="flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
         <span>
           Matches strictly against recorded{" "}

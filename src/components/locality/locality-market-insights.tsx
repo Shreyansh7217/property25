@@ -133,7 +133,7 @@ export function LocalityInventorySnapshot({
             className="rounded-xl border border-border bg-surface p-4 shadow-subtle"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {stat.label}
               </span>
               {stat.icon}
@@ -157,7 +157,7 @@ export function LocalityInventorySnapshot({
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-subtle transition hover:border-accent/40 hover:text-accent"
             >
               <span>{item.label}</span>
-              <span className="rounded-full bg-section px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              <span className="rounded-full bg-section px-1.5 py-0.5 text-xs text-muted-foreground">
                 {item.count}
               </span>
             </Link>
@@ -227,7 +227,7 @@ export function LocalityPriceTrendChart({
           <p className="font-display text-sm font-bold text-primary">
             Historical Median Asking Rate ({activePoint.pt.areaBasisLabel})
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {activePoint.pt.periodLabel}:{" "}
             <strong className="text-primary">
               {formatPricePerSqft(activePoint.pt.medianPricePerSqft)}
@@ -235,7 +235,7 @@ export function LocalityPriceTrendChart({
             ({activePoint.pt.sampleCount} listings observed)
           </p>
         </div>
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           Historical Listing Data
         </Badge>
       </div>
@@ -278,7 +278,7 @@ export function LocalityPriceTrendChart({
                 x={x}
                 y={svgHeight - 6}
                 textAnchor="middle"
-                className="fill-slate-500 text-[10px]"
+                className="fill-slate-500 text-xs"
               >
                 {pt.periodLabel}
               </text>
@@ -291,7 +291,7 @@ export function LocalityPriceTrendChart({
       <div className="overflow-x-auto sm:hidden">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-border text-[10px] uppercase text-muted-foreground">
+            <tr className="border-b border-border text-xs uppercase text-muted-foreground">
               <th className="py-1.5 pr-2">Period</th>
               <th className="py-1.5 pr-2">Median Rate</th>
               <th className="py-1.5 text-right">Samples</th>
@@ -360,7 +360,7 @@ export function LocalityMarketInsightsSection({
                 Sale Asking Price Insights — {localityName}
               </CardTitle>
             </div>
-            <Badge variant="outline" className="text-[11px] font-semibold">
+            <Badge variant="outline" className="text-xs font-semibold">
               Advertised Asking Prices
             </Badge>
           </div>
@@ -401,19 +401,19 @@ export function LocalityMarketInsightsSection({
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-border/80 bg-section/60 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Median Asking Price
                   </span>
                   <p className="mt-1 font-display text-xl font-extrabold text-primary tabular-nums">
                     {formatIndianPrice(activeSale.medianAskingPrice).compactFormatted}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {activeSale.categoryLabel}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border/80 bg-section/60 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Asking Price Range
                   </span>
                   <p className="mt-1 font-display text-lg font-bold text-primary tabular-nums">
@@ -421,14 +421,14 @@ export function LocalityMarketInsightsSection({
                       ? formatIndianPrice(activeSale.medianAskingPrice).compactFormatted
                       : `${formatIndianPrice(activeSale.minAskingPrice).compactFormatted} – ${formatIndianPrice(activeSale.maxAskingPrice).compactFormatted}`}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Sample: {activeSale.sampleCount} active{" "}
                     {activeSale.sampleCount === 1 ? "listing" : "listings"}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border/80 bg-section/60 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Available Configurations
                   </span>
                   <p className="mt-1 font-display text-sm font-bold text-primary">
@@ -437,7 +437,7 @@ export function LocalityMarketInsightsSection({
                   {activeSale.status === "LIMITED_SAMPLE" ? (
                     <Badge
                       variant="outline"
-                      className="mt-1.5 border-amber-300 bg-amber-50 text-[10px] font-semibold text-amber-900"
+                      className="mt-1.5 border-amber-300 bg-amber-50 text-xs font-semibold text-amber-900"
                     >
                       Small Sample Size (n = {activeSale.sampleCount})
                     </Badge>
@@ -461,7 +461,7 @@ export function LocalityMarketInsightsSection({
                           <p className="font-semibold text-primary">
                             {rate.basisLabel} Basis
                           </p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {rate.sampleCount}{" "}
                             {rate.sampleCount === 1 ? "listing" : "listings"} with{" "}
                             {rate.basisLabel.toLowerCase()}
@@ -507,7 +507,7 @@ export function LocalityMarketInsightsSection({
                 Rental Market Insights — {localityName}
               </CardTitle>
             </div>
-            <Badge variant="outline" className="text-[11px] font-semibold">
+            <Badge variant="outline" className="text-xs font-semibold">
               Advertised Monthly Rent
             </Badge>
           </div>
@@ -548,19 +548,19 @@ export function LocalityMarketInsightsSection({
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-border/80 bg-section/60 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Median Monthly Rent
                   </span>
                   <p className="mt-1 font-display text-xl font-extrabold text-primary tabular-nums">
                     {formatIndianPrice(activeRent.medianMonthlyRent).compactFormatted}/mo
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {activeRent.categoryLabel}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border/80 bg-section/60 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Monthly Rent Range
                   </span>
                   <p className="mt-1 font-display text-lg font-bold text-primary tabular-nums">
@@ -568,14 +568,14 @@ export function LocalityMarketInsightsSection({
                       ? `${formatIndianPrice(activeRent.medianMonthlyRent).compactFormatted}/mo`
                       : `${formatIndianPrice(activeRent.minMonthlyRent).compactFormatted} – ${formatIndianPrice(activeRent.maxMonthlyRent).compactFormatted}/mo`}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Sample: {activeRent.sampleCount} active rental{" "}
                     {activeRent.sampleCount === 1 ? "listing" : "listings"}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border/80 bg-section/60 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Security Deposit &amp; Furnishing
                   </span>
                   <p className="mt-1 text-xs font-semibold text-primary">
@@ -588,7 +588,7 @@ export function LocalityMarketInsightsSection({
                       : "Deposit disclosed per listing"}
                   </p>
                   {activeRent.furnishingBreakdown.length > 0 ? (
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {activeRent.furnishingBreakdown
                         .map((f) => `${f.label} (${f.count})`)
                         .join(" · ")}
@@ -641,7 +641,7 @@ export function LocalityMarketInsightsSection({
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 text-[11px]">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
           <Badge variant="outline">
             {market.dataTransparency.totalListingsAnalysed} Listings Analysed
           </Badge>

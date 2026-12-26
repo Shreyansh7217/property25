@@ -317,7 +317,7 @@ export default async function ProjectsDirectoryPage({
             >
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                     Geographic Discovery
                   </p>
                   <h2
@@ -371,7 +371,7 @@ export default async function ProjectsDirectoryPage({
             >
               <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                 <div className="max-w-2xl space-y-2">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>For Builders &amp; Developers</span>
                   </div>

@@ -3,6 +3,7 @@ import {
   formatPricePerSqft,
 } from "@/lib/utils/format";
 import type { PropertySummary } from "@/types";
+import { resolveRateForArea } from "@/lib/property/rate-basis";
 
 export type MarketDataConfidenceStatus =
   | "SUFFICIENT_SAMPLE"
@@ -323,10 +324,7 @@ export function buildLocalityMarketIntelligence(
     for (const item of bucket.items) {
       const area = extractAreaBasis(item);
       if (area) {
-        const rate =
-          item.pricePerSqft && item.pricePerSqft > 0
-            ? item.pricePerSqft
-            : Math.round(item.price / area.sqft);
+        const rate = resolveRateForArea(item.price, area.sqft, item.pricePerSqft);
         if (rate > 0) {
           const g = rateGroups.get(area.basis) ?? {
             basisLabel: area.basisLabel,

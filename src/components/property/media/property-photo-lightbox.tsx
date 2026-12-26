@@ -292,7 +292,7 @@ export function PropertyPhotoLightbox({
                   >
                     <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <span className="hidden min-w-[44px] text-center text-[11px] font-semibold text-slate-200 tabular-nums sm:inline-block">
+                  <span className="hidden min-w-[44px] text-center text-xs font-semibold text-slate-200 tabular-nums sm:inline-block">
                     {Math.round(zoom * 100)}%
                   </span>
                   <button
@@ -309,7 +309,7 @@ export function PropertyPhotoLightbox({
                       type="button"
                       onClick={() => setZoom(1)}
                       aria-label="Reset photo zoom"
-                      className="flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span className="hidden sm:inline">Reset</span>
@@ -453,11 +453,11 @@ export function PropertyPhotoLightbox({
                           unoptimized={shouldUseUnoptimizedImage(item.url)}
                           className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                         />
-                        <span className="absolute left-2.5 top-2.5 rounded-md bg-[#0F161E]/80 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums backdrop-blur-sm">
+                        <span className="absolute left-2.5 top-2.5 rounded-md bg-[#0F161E]/80 px-2 py-0.5 text-xs font-semibold text-white tabular-nums backdrop-blur-sm">
                           {index + 1} / {items.length}
                         </span>
                         {item.mediaCategory ? (
-                          <span className="absolute right-2.5 top-2.5 rounded-md bg-[#0F161E]/80 px-2 py-0.5 text-[10px] font-semibold text-slate-200 backdrop-blur-sm">
+                          <span className="absolute right-2.5 top-2.5 rounded-md bg-[#0F161E]/80 px-2 py-0.5 text-xs font-semibold text-slate-200 backdrop-blur-sm">
                             {item.mediaCategory}
                           </span>
                         ) : null}
@@ -554,7 +554,7 @@ export function PropertyPhotoLightbox({
                           )}
                         >
                           {failedThumbIds[item.id] ? (
-                            <span className="flex h-full w-full items-center justify-center bg-white/10 text-[10px] font-semibold text-slate-300">
+                            <span className="flex h-full w-full items-center justify-center bg-white/10 text-xs font-semibold text-slate-300">
                               {idx + 1}
                             </span>
                           ) : (

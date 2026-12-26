@@ -100,7 +100,7 @@ export function SocietyCard({ society }: { society: SocietyCardItem }) {
           </p>
         </div>
         {society.resaleCount || society.rentalCount ? (
-          <div className="flex flex-wrap gap-2 border-t border-border/70 pt-2.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+          <div className="flex flex-wrap gap-2 border-t border-border/70 pt-2.5 text-xs font-medium text-muted-foreground tabular-nums">
             {society.resaleCount ? <span>{society.resaleCount} resale</span> : null}
             {society.rentalCount ? <span>{society.rentalCount} rentals</span> : null}
           </div>
@@ -183,7 +183,7 @@ export function ProjectListCard({
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {project.isFeatured ? (
-            <Badge className="border-0 bg-primary text-[10px] font-semibold tracking-wide text-white shadow-sm">
+            <Badge className="border-0 bg-primary text-xs font-semibold tracking-wide text-white shadow-sm">
               Featured Project
             </Badge>
           ) : null}
@@ -192,10 +192,10 @@ export function ProjectListCard({
           ) : null}
         </div>
 
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-medium text-white/95">
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-xs font-medium text-white/95">
           <span className="truncate">{project.location.city}</span>
           {project.bhkConfigs && project.bhkConfigs.length > 0 ? (
-            <span className="shrink-0 rounded bg-inverse/75 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+            <span className="shrink-0 rounded bg-inverse/75 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
               {project.bhkConfigs.map((b) => `${b} BHK`).join(" · ")}
             </span>
           ) : null}
@@ -210,17 +210,17 @@ export function ProjectListCard({
               <Link
                 href={`/developers/${encodeURIComponent(project.builderSlug)}`}
                 onClick={() => startNavigationProgress()}
-                className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
               >
                 {project.builderName}
               </Link>
             ) : (
-              <span className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+              <span className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-xs font-semibold text-foreground">
                 {project.builderName}
               </span>
             )}
             {project.isVerified ? (
-              <Badge variant="success" className="gap-1 text-[10px]">
+              <Badge variant="success" className="gap-1 text-xs">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 <span>Verified Development</span>
               </Badge>
@@ -244,7 +244,7 @@ export function ProjectListCard({
               {project.bhkConfigs.map((b) => (
                 <span
                   key={b}
-                  className="inline-flex items-center rounded-md border border-border bg-section/60 px-2 py-0.5 text-[11px] font-semibold text-foreground"
+                  className="inline-flex items-center rounded-md border border-border bg-section/60 px-2 py-0.5 text-xs font-semibold text-foreground"
                 >
                   {b} BHK
                 </span>
@@ -276,7 +276,7 @@ export function ProjectListCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/70 pt-3 text-xs text-muted-foreground">
           {project.reraRegistrationNo ? (
             <span className="font-mono text-slate-blue-700">
               RERA: {project.reraRegistrationNo}
@@ -295,7 +295,7 @@ export function ProjectListCard({
       {/* Right Pricing & Action Rail */}
       <div className="flex flex-col justify-between gap-4 border-t border-border/80 bg-warm/45 p-5 lg:col-span-3 lg:border-l lg:border-t-0 lg:p-6">
         <div className="space-y-1.5">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             Price Range
           </span>
           <p className="font-display text-xl font-bold text-foreground tabular-nums">
@@ -382,7 +382,7 @@ export function ProjectGridCard({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-inverse/65 via-inverse/15 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {project.isFeatured ? (
-            <Badge className="border-0 bg-primary text-[10px] font-semibold text-white">
+            <Badge className="border-0 bg-primary text-xs font-semibold text-white">
               Featured
             </Badge>
           ) : null}
@@ -399,12 +399,12 @@ export function ProjectGridCard({
               <Link
                 href={`/developers/${encodeURIComponent(project.builderSlug)}`}
                 onClick={() => startNavigationProgress()}
-                className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
               >
                 {project.builderName}
               </Link>
             ) : (
-              <span className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+              <span className="inline-flex items-center rounded-md border border-border bg-warm/70 px-2.5 py-0.5 text-xs font-semibold text-foreground">
                 {project.builderName}
               </span>
             )}
@@ -423,7 +423,7 @@ export function ProjectGridCard({
           </h3>
           <LocationDisplay location={project.location} />
           {project.bhkConfigs?.length || linkedListingCount ? (
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-muted-foreground tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground tabular-nums">
               {project.bhkConfigs && project.bhkConfigs.length > 0 ? (
                 <span className="font-semibold text-foreground">
                   {project.bhkConfigs.map((b) => `${b} BHK`).join(", ")}
@@ -440,7 +440,7 @@ export function ProjectGridCard({
 
         <div className="flex items-center justify-between gap-3 border-t border-border/80 bg-warm/45 px-5 py-3.5">
           <div>
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Starting Price
             </span>
             <span className="font-display text-base font-bold text-foreground tabular-nums">
@@ -562,7 +562,7 @@ export function ProjectConfigurationPreview({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[460px] text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-warm/50 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border bg-warm/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <th className="px-3 py-2.5">Configuration</th>
                 <th className="px-3 py-2.5">Recorded Area</th>
                 <th className="px-3 py-2.5">Quoted Price</th>
@@ -650,7 +650,7 @@ export function ProjectFilterBar({
         <div className="lg:col-span-3">
           <label
             htmlFor="project-filter-city"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             City
           </label>
@@ -678,7 +678,7 @@ export function ProjectFilterBar({
         <div className="lg:col-span-3">
           <label
             htmlFor="project-filter-query"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             Project, Locality or Developer
           </label>
@@ -695,7 +695,7 @@ export function ProjectFilterBar({
         <div className="lg:col-span-2">
           <label
             htmlFor="project-filter-status"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             Possession
           </label>
@@ -723,7 +723,7 @@ export function ProjectFilterBar({
         <div className="lg:col-span-2">
           <label
             htmlFor="project-filter-budget"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             Max Budget
           </label>
@@ -840,7 +840,7 @@ export function DeveloperCard({
               ) : null}
             </div>
           </div>
-          <Badge variant="success" className="shrink-0 gap-1 text-[10px]">
+          <Badge variant="success" className="shrink-0 gap-1 text-xs">
             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
             <span>Verified</span>
           </Badge>
@@ -858,7 +858,7 @@ export function DeveloperCard({
             {developer.publishedProjectCount === 1 ? "Published Project" : "Published Projects"}
           </span>
           {developer.reraRegistrationNo ? (
-            <span className="font-mono text-[11px] text-slate-blue-700">
+            <span className="font-mono text-xs text-slate-blue-700">
               RERA: {developer.reraRegistrationNo}
             </span>
           ) : null}
@@ -908,7 +908,7 @@ export function DeveloperDirectory({
     <section aria-labelledby="verified-developers-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
             Developer Directory
           </p>
           <h2

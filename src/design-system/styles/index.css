@@ -1,5 +1,5 @@
-/* Property25 — Unified Brand Design System Stylesheet Entry */
+/* Property25 — Unified Brand Design System Stylesheet Entry
+ * Tokens only. Component styling lives in src/components/ui, and the type scale in globals.css.
+ * typography.css and components.css are loaded solely by docs/ui-redesign/design-system-preview. */
 @import "./primitives.css";
 @import "./semantic.css";
-@import "./typography.css";
-@import "./components.css";

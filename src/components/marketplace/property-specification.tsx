@@ -74,7 +74,7 @@ export function PropertySpecification({
       >
         <Icon className="mt-0.5 size-4 shrink-0 text-slate-blue-700" aria-hidden="true" />
         <div className="min-w-0">
-          <dt className="text-[11px] font-medium text-muted-foreground">{label}</dt>
+          <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
           <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums text-foreground">
             {value}
           </dd>

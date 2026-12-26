@@ -3,64 +3,57 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Loader2,
-  MapPin,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Loader2, MapPin, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
-import { saveRecentSearch } from "@/lib/search/recent-searches";
+import {
+  HeroAllFilters,
+  HeroAppliedChips,
+  HeroBudgetRange,
+  HeroLeadFilter,
+  HeroMoreFilters,
+} from "@/components/search/hero-search-filters";
+import { LocationAutocomplete } from "@/components/search/location-autocomplete";
+import { PropertyTypeSelector } from "@/components/search/property-type-selector";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { LocationAutocomplete } from "./location-autocomplete";
-import { BudgetSelector } from "./budget-selector";
-import { PropertyTypeSelector } from "./property-type-selector";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { INDIAN_METRO_MARKETS, SEARCH_INTENT_TABS } from "@/lib/constants/marketplace";
+import { SELECTED_CITY_EVENT, readSelectedCity } from "@/lib/navigation/selected-city";
 import {
-  BHK_OPTIONS,
-  INDIAN_METRO_MARKETS,
-  PG_SHARING_OPTIONS,
-  POSSESSION_OPTIONS,
-  SEARCH_INTENT_TABS,
-} from "@/lib/constants/marketplace";
-import {
-  buildSearchQueryString,
-  propertySearchFilterSchema,
-  type PgSharingValue,
-  type PossessionStatusValue,
-  type PropertyTypeValue,
-  type SearchIntentValue,
-} from "@/validations/search";
-import { serializeAdvancedSearchUrl } from "@/validations/search-config";
+  ALL_INDIA,
+  applyHeroCity,
+  applyHeroSuggestion,
+  buildHeroSearchUrl,
+  clearHeroFilters,
+  createHeroState,
+  describeHeroSearch,
+  heroAdvancedFiltersHref,
+  heroAppliedFilters,
+  heroTypeOptions,
+  isMonthlyBudget,
+  resolveTypedPlace,
+  sanitizeHeroState,
+  switchHeroCategory,
+  typeIdsFromLegacy,
+  type HeroSearchState,
+} from "@/lib/search/hero-search-model";
+import { readCachedLocationSuggestions } from "@/lib/search/location-cache";
+import { saveRecentSearch } from "@/lib/search/recent-searches";
+import type { DatabaseConnectionStatus, LocationSuggestionItem } from "@/types";
 import type {
-  DatabaseConnectionStatus,
-  LocationSuggestionItem,
-} from "@/types";
+  PgSharingValue,
+  PossessionStatusValue,
+  PropertyTypeValue,
+  SearchIntentValue,
+} from "@/validations/search";
 import { cn } from "@/lib/utils/cn";
-
-const HERO_LEGACY_TYPE_TO_SLUG: Record<PropertyTypeValue, string> = {
-  APARTMENT: "apartment",
-  INDEPENDENT_HOUSE: "independent-house",
-  VILLA: "villa",
-  FARMHOUSE: "farmhouse",
-  BUILDER_FLOOR: "builder-floor",
-  PENTHOUSE: "penthouse",
-  STUDIO: "studio-apartment",
-  RESIDENTIAL_PLOT: "residential-plot",
-  COMMERCIAL_OFFICE: "office-space",
-  RETAIL_SHOP: "commercial-shop",
-  WAREHOUSE: "warehouse",
-  CO_WORKING: "dedicated-desk",
-  PG_ACCOMMODATION: "unisex-pg",
-};
 
 export interface HeroSearchProps {
   initialDbStatus: DatabaseConnectionStatus;
@@ -78,22 +71,43 @@ export interface HeroSearchProps {
   availableCities?: readonly string[];
   onSearchNavigate?: (targetUrl: string) => void;
   onSubmitted?: () => void;
+  /**
+   * Homepage only: follow the city chosen in the header, and restore the last search made in this
+   * tab when someone comes back from the results.
+   */
+  remember?: boolean;
   className?: string;
 }
 
+const MEMORY_KEY = "property25_homepage_search";
+
+function readMemory(): HeroSearchState | null {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(MEMORY_KEY) ?? "null") as HeroSearchState | null;
+    return saved && SEARCH_INTENT_TABS.some((tab) => tab.intent === saved.intent)
+      ? sanitizeHeroState(createHeroState(saved))
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeMemory(state: HeroSearchState) {
+  try {
+    window.sessionStorage.setItem(MEMORY_KEY, JSON.stringify(state));
+  } catch {
+    // Storage can be blocked. The search still works; it just is not restored on return.
+  }
+}
+
 /**
- * Property25 Signature Search Omnibox (Phase 07)
- * - Clean elevated white container anchored cleanly onto the Ivory Creme hero horizon.
- * - Accessible horizontal Transaction Intent Tabs with Burgundy Prime active bar.
- * - Dominant primary row: City Select + Pan-India Location Autocomplete + Burgundy Prime Search CTA.
- * - Structured Ivory Creme refinement tray for Budget, BHK / Possession / Sharing, Property Types,
- *   progressive Advanced Filters link, and one-click Reset.
- * - Preserves 100% of existing canonical location slugs, URL serializers, and Zod validation.
+ * Property discovery search: category tabs, then location, type, budget and search in one row.
+ * One filter that matters most in the category stays visible; the rest sit behind "More filters"
+ * (a panel from `md` up, a drawer on phones). URLs come from `hero-search-model`.
  */
 export function HeroSearch({
-  initialDbStatus: _initialDbStatus,
   defaultIntent = "buy",
-  defaultCity = "ALL_INDIA",
+  defaultCity = ALL_INDIA,
   defaultLocality = "",
   defaultState,
   defaultDistrict,
@@ -106,743 +120,435 @@ export function HeroSearch({
   availableCities,
   onSearchNavigate,
   onSubmitted,
+  remember = false,
   className,
 }: HeroSearchProps) {
   const router = useRouter();
-  const cityOptions =
-    availableCities && availableCities.length > 0
-      ? availableCities
-      : INDIAN_METRO_MARKETS;
-
-  const [intent, setIntent] = React.useState<SearchIntentValue>(defaultIntent);
-  const [city, setCity] = React.useState<string>(defaultCity);
-  const [selectedCitySlug, setSelectedCitySlug] = React.useState<string | undefined>(
-    undefined,
+  const cityOptions = availableCities && availableCities.length > 0 ? availableCities : INDIAN_METRO_MARKETS;
+  const [state, setState] = React.useState<HeroSearchState>(() =>
+    sanitizeHeroState(
+      createHeroState({
+        intent: defaultIntent,
+        city: defaultCity,
+        locality: defaultLocality,
+        state: defaultState,
+        district: defaultDistrict,
+        minBudget: defaultMinBudget,
+        maxBudget: defaultMaxBudget,
+        // A shared "5+ BHK" link lists 5 to 10; the form has one chip for them.
+        bhk: [...new Set(defaultBedrooms.map((n) => Math.min(n, 5)))],
+        types: typeIdsFromLegacy(defaultIntent, defaultPropertyTypes),
+        possession: defaultPossession,
+        pgSharing: defaultPgSharing,
+      }),
+    ),
   );
-  const [selectedRegionSlug, setSelectedRegionSlug] = React.useState<
-    string | undefined
-  >(undefined);
-  const [selectedState, setSelectedState] = React.useState<string | undefined>(
-    defaultState,
-  );
-  const [selectedDistrict, setSelectedDistrict] = React.useState<
-    string | undefined
-  >(defaultDistrict);
-  const [localityQuery, setLocalityQuery] = React.useState<string>(defaultLocality);
-  const [selectedPropertyTypes, setSelectedPropertyTypes] = React.useState<
-    PropertyTypeValue[]
-  >([...defaultPropertyTypes]);
-  const [minBudget, setMinBudget] = React.useState<number | undefined>(
-    defaultMinBudget,
-  );
-  const [maxBudget, setMaxBudget] = React.useState<number | undefined>(
-    defaultMaxBudget,
-  );
-  const [selectedBedrooms, setSelectedBedrooms] = React.useState<number[]>([
-    ...defaultBedrooms,
-  ]);
-  const [possessionStatus, setPossessionStatus] = React.useState<
-    PossessionStatusValue | undefined
-  >(defaultPossession);
-  const [pgSharing, setPgSharing] = React.useState<PgSharingValue | undefined>(
-    defaultPgSharing,
-  );
-  const [validationError, setValidationError] = React.useState<string | null>(
-    null,
-  );
+  const [panelOpen, setPanelOpen] = React.useState(false);
+  const [locationSheetOpen, setLocationSheetOpen] = React.useState(false);
+  const [filterSheetOpen, setFilterSheetOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const submitResetTimerRef = React.useRef<number | null>(null);
+  const tabListRef = React.useRef<HTMLDivElement>(null);
+  const submitTimer = React.useRef<number | null>(null);
+  const panelId = React.useId();
+
+  React.useEffect(
+    () => () => {
+      if (submitTimer.current !== null) window.clearTimeout(submitTimer.current);
+    },
+    [],
+  );
+
+  // The homepage city comes from the URL first, then from the header's remembered choice.
+  React.useEffect(() => {
+    if (!remember) return;
+    const city = defaultCity !== ALL_INDIA ? defaultCity : readSelectedCity() ?? ALL_INDIA;
+    const saved = readMemory();
+    setState((current) => (saved && saved.city === city ? saved : applyHeroCity(current, city)));
+  }, [remember, defaultCity]);
 
   React.useEffect(() => {
-    return () => {
-      if (submitResetTimerRef.current !== null) {
-        window.clearTimeout(submitResetTimerRef.current);
-      }
+    if (!remember) return;
+    const follow = (event: Event) => {
+      const city = (event as CustomEvent<string | null>).detail || ALL_INDIA;
+      setState((current) => (current.city === city ? current : { ...applyHeroCity(current, city), locality: "" }));
     };
+    window.addEventListener(SELECTED_CITY_EVENT, follow);
+    return () => window.removeEventListener(SELECTED_CITY_EVENT, follow);
+  }, [remember]);
+
+  const update = React.useCallback((change: (current: HeroSearchState) => HeroSearchState) => {
+    setState((current) => sanitizeHeroState(change(current)));
   }, []);
 
-  React.useEffect(() => {
-    setCity(defaultCity);
-    setSelectedCitySlug(undefined);
-    setSelectedRegionSlug(undefined);
-  }, [defaultCity]);
-  React.useEffect(() => setIntent(defaultIntent), [defaultIntent]);
-  React.useEffect(() => setLocalityQuery(defaultLocality), [defaultLocality]);
-  React.useEffect(() => setSelectedState(defaultState), [defaultState]);
-  React.useEffect(() => setSelectedDistrict(defaultDistrict), [defaultDistrict]);
+  const applied = heroAppliedFilters(state);
+  const panelCount = applied.filter((item) => item.place === "panel").length;
+  const tab = SEARCH_INTENT_TABS.find((item) => item.intent === state.intent) ?? SEARCH_INTENT_TABS[0]!;
+  const area = state.district && state.state ? `${state.district} District, ${state.state}` : state.state;
+  const regionLabel = area ?? (state.regionSlug ? `${state.city} region` : null);
+  const cityLabel = state.city === ALL_INDIA ? "All India" : state.city;
+  const targetUrl = buildHeroSearchUrl(state);
 
-  const activeTabConfig =
-    SEARCH_INTENT_TABS.find((t) => t.intent === intent) ??
-    SEARCH_INTENT_TABS[0]!;
-
-  const hasActiveRefinements =
-    localityQuery.trim().length > 0 ||
-    Boolean(selectedState) ||
-    Boolean(selectedDistrict) ||
-    selectedPropertyTypes.length > 0 ||
-    minBudget !== undefined ||
-    maxBudget !== undefined ||
-    selectedBedrooms.length > 0 ||
-    possessionStatus !== undefined ||
-    pgSharing !== undefined;
-
-  const advancedFiltersHref = React.useMemo(() => {
-    if (intent === "projects") {
-      return city && city !== "ALL_INDIA"
-        ? `/projects?city=${encodeURIComponent(city)}`
-        : "/projects";
-    }
-    const purposeMap = {
-      buy: "buy",
-      rent: "rent",
-      commercial: "lease",
-      pg: "rent",
-      plots: "buy",
-    } as const;
-    const categoryMap = {
-      buy: "residential",
-      rent: "residential",
-      commercial: "commercial",
-      pg: "pg-coliving",
-      plots: "land-plots",
-    } as const;
-
-    return serializeAdvancedSearchUrl(
-      {
-        purpose: purposeMap[intent],
-        category: categoryMap[intent],
-        city: city === "ALL_INDIA" ? undefined : selectedCitySlug ?? city,
-        region: selectedRegionSlug,
-        state: selectedState,
-        district: selectedDistrict,
-      },
-      "/properties",
-    );
-  }, [intent, city, selectedCitySlug, selectedRegionSlug, selectedState, selectedDistrict]);
-
-  const handleIntentChange = (nextIntent: SearchIntentValue) => {
-    const nextConfig =
-      SEARCH_INTENT_TABS.find((t) => t.intent === nextIntent) ??
-      SEARCH_INTENT_TABS[0]!;
-
-    setIntent(nextIntent);
-    setSelectedPropertyTypes([]);
-    setMinBudget(undefined);
-    setMaxBudget(undefined);
-
-    if (!nextConfig.supportsBhk) {
-      setSelectedBedrooms([]);
-    }
-    if (!nextConfig.supportsPossession) {
-      setPossessionStatus(undefined);
-    }
-    if (!nextConfig.supportsPgSharing) {
-      setPgSharing(undefined);
-    }
-    setValidationError(null);
-  };
-
-  const handleTogglePropertyType = (type: PropertyTypeValue) => {
-    setSelectedPropertyTypes((prev) =>
-      prev.includes(type)
-        ? prev.filter((item) => item !== type)
-        : [...prev, type],
-    );
-  };
-
-  const handleToggleBedroom = (bhk: number) => {
-    setSelectedBedrooms((prev) =>
-      prev.includes(bhk) ? prev.filter((item) => item !== bhk) : [...prev, bhk],
-    );
-  };
-
-  const handleSelectSuggestion = (suggestion: LocationSuggestionItem) => {
-    if (suggestion.kind === "SEARCH_REGION") {
-      setCity(suggestion.city);
-      setSelectedRegionSlug(suggestion.slug);
-      setSelectedCitySlug(undefined);
-      setSelectedState(undefined);
-      setSelectedDistrict(undefined);
-      setLocalityQuery("");
-      return;
-    }
-    if (suggestion.kind === "CITY") {
-      setCity(suggestion.city);
-      setSelectedCitySlug(suggestion.slug);
-      setSelectedRegionSlug(undefined);
-      setSelectedState(undefined);
-      setSelectedDistrict(undefined);
-      setLocalityQuery("");
-      return;
-    }
-    if (suggestion.kind === "STATE") {
-      setCity("ALL_INDIA");
-      setSelectedCitySlug(undefined);
-      setSelectedRegionSlug(undefined);
-      setSelectedState(suggestion.state);
-      setSelectedDistrict(undefined);
-      setLocalityQuery("");
-      return;
-    }
-    if (suggestion.kind === "DISTRICT") {
-      setCity("ALL_INDIA");
-      setSelectedCitySlug(undefined);
-      setSelectedRegionSlug(undefined);
-      setSelectedState(suggestion.state);
-      setSelectedDistrict(suggestion.district ?? suggestion.city);
-      setLocalityQuery("");
-      return;
-    }
-    if (suggestion.kind === "PROJECT") {
-      setCity(
-        suggestion.city && suggestion.city !== "India"
-          ? suggestion.city
-          : "ALL_INDIA",
-      );
-      setSelectedCitySlug(undefined);
-      setSelectedRegionSlug(undefined);
-      setSelectedState(undefined);
-      setSelectedDistrict(undefined);
-      setLocalityQuery(suggestion.locality);
-      return;
-    }
-    setCity(suggestion.city || "ALL_INDIA");
-    setSelectedCitySlug(undefined);
-    setSelectedRegionSlug(undefined);
-    setSelectedState(undefined);
-    setSelectedDistrict(undefined);
-    setLocalityQuery(suggestion.locality);
-  };
-
-  const handleResetFilters = () => {
-    setLocalityQuery("");
-    setSelectedCitySlug(undefined);
-    setSelectedRegionSlug(undefined);
-    setSelectedState(undefined);
-    setSelectedDistrict(undefined);
-    setSelectedPropertyTypes([]);
-    setMinBudget(undefined);
-    setMaxBudget(undefined);
-    setSelectedBedrooms([]);
-    setPossessionStatus(undefined);
-    setPgSharing(undefined);
-    setValidationError(null);
-  };
-
-  const handleSearchSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setValidationError(null);
-
-    const parsed = propertySearchFilterSchema.safeParse({
-      transactionType: activeTabConfig.transactionType,
-      intent,
-      state: selectedState,
-      district: selectedDistrict,
-      city: city === "ALL_INDIA" ? undefined : city,
-      localityQuery: localityQuery.trim() || undefined,
-      propertyTypes: selectedPropertyTypes,
-      minBudget,
-      maxBudget,
-      bedrooms: activeTabConfig.supportsBhk ? selectedBedrooms : [],
-      possessionStatus: activeTabConfig.supportsPossession
-        ? possessionStatus
-        : undefined,
-      pgSharing: activeTabConfig.supportsPgSharing ? pgSharing : undefined,
-    });
-
-    if (!parsed.success) {
-      setValidationError(
-        parsed.error.issues[0]?.message ?? "Invalid search parameters.",
-      );
-      return;
-    }
-
-    let targetUrl: string;
-    if (intent === "projects") {
-      const queryString = buildSearchQueryString({
-        intent,
-        state: selectedState,
-        district: selectedDistrict,
-        city: city === "ALL_INDIA" ? undefined : city,
-        locality: parsed.data.localityQuery,
-        propertyType: parsed.data.propertyTypes,
-        minPrice: parsed.data.minBudget,
-        maxPrice: parsed.data.maxBudget,
-        bhk: activeTabConfig.supportsBhk ? parsed.data.bedrooms : undefined,
-        status: activeTabConfig.supportsPossession
-          ? parsed.data.possessionStatus
-          : undefined,
-      });
-      targetUrl = `/search?${queryString}`;
-    } else {
-      const purposeMap = {
-        buy: "buy",
-        rent: "rent",
-        commercial: "lease",
-        pg: "rent",
-        plots: "buy",
-      } as const;
-      const categoryMap = {
-        buy: "residential",
-        rent: "residential",
-        commercial: "commercial",
-        pg: "pg-coliving",
-        plots: "land-plots",
-      } as const;
-
-      const mappedTypeSlugs = parsed.data.propertyTypes.map(
-        (t) => HERO_LEGACY_TYPE_TO_SLUG[t],
-      );
-
-      targetUrl = serializeAdvancedSearchUrl(
-        {
-          purpose: purposeMap[intent],
-          category: categoryMap[intent],
-          type: mappedTypeSlugs.length === 1 ? mappedTypeSlugs[0] : undefined,
-          types: mappedTypeSlugs.length > 1 ? mappedTypeSlugs : undefined,
-          state: selectedState,
-          district: selectedDistrict,
-          region: selectedRegionSlug,
-          city: selectedRegionSlug
-            ? undefined
-            : city === "ALL_INDIA"
-              ? undefined
-              : selectedCitySlug ?? city,
-          localities: parsed.data.localityQuery
-            ? [parsed.data.localityQuery]
-            : undefined,
-          minPrice: parsed.data.minBudget,
-          maxPrice: parsed.data.maxBudget,
-          bhk: activeTabConfig.supportsBhk ? parsed.data.bedrooms : undefined,
-          possession:
-            activeTabConfig.supportsPossession && parsed.data.possessionStatus
-              ? [parsed.data.possessionStatus]
-              : undefined,
-          pgSharing:
-            activeTabConfig.supportsPgSharing && parsed.data.pgSharing
-              ? [parsed.data.pgSharing]
-              : undefined,
-        },
-        "/properties",
-      );
-    }
-
-    const summaryParts = [
-      activeTabConfig.label,
-      selectedState
-        ? selectedDistrict
-          ? `${selectedDistrict}, ${selectedState}`
-          : selectedState
-        : city && city !== "ALL_INDIA"
-          ? city
-          : "All India",
-      parsed.data.localityQuery || null,
-      activeTabConfig.supportsBhk && parsed.data.bedrooms.length > 0
-        ? parsed.data.bedrooms.map((b) => (b === 0 ? "Studio" : `${b} BHK`)).join("/")
-        : null,
-    ].filter(Boolean);
-    saveRecentSearch(targetUrl, summaryParts.join(" · "));
-
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    startNavigationProgress(targetUrl);
-    if (submitResetTimerRef.current !== null) {
-      window.clearTimeout(submitResetTimerRef.current);
-    }
-    submitResetTimerRef.current = window.setTimeout(() => {
-      setIsSubmitting(false);
-    }, 6000);
-
+  const go = (url: string) => {
     onSubmitted?.();
-    if (onSearchNavigate) {
-      onSearchNavigate(targetUrl);
-    } else {
-      router.push(targetUrl);
-    }
+    if (onSearchNavigate) onSearchNavigate(url);
+    else router.push(url);
   };
+
+  const selectIntent = (intent: SearchIntentValue) => {
+    setState((current) => switchHeroCategory(current, { intent }));
+    const button = tabListRef.current?.querySelector<HTMLElement>(`[data-search-intent="${intent}"]`);
+    button?.scrollIntoView?.({ block: "nearest", inline: "center" });
+    return button;
+  };
+
+  const handleTabKey = (event: React.KeyboardEvent, index: number) => {
+    const last = SEARCH_INTENT_TABS.length - 1;
+    const next = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectIntent(SEARCH_INTENT_TABS[next]!.intent)?.focus();
+  };
+
+  const handleSuggestion = (item: LocationSuggestionItem) => {
+    if (item.href) {
+      setLocationSheetOpen(false);
+      startNavigationProgress(item.href);
+      go(item.href);
+      return;
+    }
+    update((current) => applyHeroSuggestion(current, item));
+    setLocationSheetOpen(false);
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    const cached = readCachedLocationSuggestions({
+      query: state.locality,
+      city: state.city,
+      limit: 10,
+      directory: true,
+    });
+    const final = resolveTypedPlace(state, cached?.items, cityOptions);
+    const url = buildHeroSearchUrl(final);
+    setState(final);
+    if (remember) writeMemory(final);
+    saveRecentSearch(url, describeHeroSearch(final));
+
+    setIsSubmitting(true);
+    startNavigationProgress(url);
+    if (submitTimer.current !== null) window.clearTimeout(submitTimer.current);
+    submitTimer.current = window.setTimeout(() => setIsSubmitting(false), 6000);
+    go(url);
+  };
+
+  const citySelect = (triggerClass: string, labelled: boolean) => (
+    <Select value={state.city} onValueChange={(city) => update((current) => applyHeroCity(current, city))}>
+      <SelectTrigger aria-label="Select City" className={triggerClass}>
+        <span className="block min-w-0 text-left">
+          {labelled ? <span className="block text-xs font-medium text-muted-foreground">City</span> : null}
+          <span className="block truncate text-sm font-semibold leading-6">
+            <SelectValue placeholder="All India" />
+          </span>
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL_INDIA}>All India</SelectItem>
+        {state.city !== ALL_INDIA && !cityOptions.includes(state.city) ? (
+          <SelectItem value={state.city}>{state.city}</SelectItem>
+        ) : null}
+        {cityOptions.map((city) => (
+          <SelectItem key={city} value={city}>
+            {city}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  const locationProps = {
+    directory: true,
+    showCityBadge: false,
+    city: state.city,
+    value: state.locality,
+    onChange: (locality: string) => update((current) => ({ ...current, locality })),
+    onSelectSuggestion: handleSuggestion,
+    onRestoreRecentSearch: (url: string) => {
+      setLocationSheetOpen(false);
+      startNavigationProgress(url);
+      go(url);
+    },
+    onBroadenToAllIndia: () => update((current) => applyHeroCity(current, ALL_INDIA)),
+  } as const;
 
   return (
     <div
       id="discovery-search"
       className={cn(
-        "w-full min-w-0 max-w-full overflow-visible rounded-2xl border border-border bg-surface text-foreground shadow-elevated",
+        "w-full min-w-0 max-w-full rounded-xl border border-border bg-surface text-foreground shadow-elevated",
         className,
       )}
     >
-      {/* Search Mode Tabs */}
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label="Property search categories"
-        className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto border-b border-border px-3 pt-2.5 sm:px-6 sm:pt-3"
+        className="no-scrollbar flex max-w-full items-end gap-0.5 overflow-x-auto rounded-t-[11px] bg-slate-blue-900 px-2 pt-2 md:px-3"
       >
-        {SEARCH_INTENT_TABS.map((tab) => {
-          const isActive = tab.intent === intent;
+        {SEARCH_INTENT_TABS.map((item, index) => {
+          const isActive = item.intent === state.intent;
           return (
             <button
-              key={tab.intent}
+              key={item.intent}
               type="button"
               role="tab"
-              id={`search-tab-${tab.intent}`}
+              id={`search-tab-${item.intent}`}
               aria-controls="search-panel"
               aria-selected={isActive}
+              aria-label={item.label}
               tabIndex={isActive ? 0 : -1}
-              data-search-intent={tab.intent}
-              onKeyDown={(event) => {
-                const currentIndex = SEARCH_INTENT_TABS.findIndex(
-                  (item) => item.intent === tab.intent,
-                );
-                let nextIndex: number | null = null;
-                if (event.key === "ArrowRight") {
-                  nextIndex = (currentIndex + 1) % SEARCH_INTENT_TABS.length;
-                } else if (event.key === "ArrowLeft") {
-                  nextIndex =
-                    (currentIndex - 1 + SEARCH_INTENT_TABS.length) %
-                    SEARCH_INTENT_TABS.length;
-                } else if (event.key === "Home") {
-                  nextIndex = 0;
-                } else if (event.key === "End") {
-                  nextIndex = SEARCH_INTENT_TABS.length - 1;
-                }
-
-                if (nextIndex !== null) {
-                  event.preventDefault();
-                  const nextTab = SEARCH_INTENT_TABS[nextIndex];
-                  if (nextTab) {
-                    handleIntentChange(nextTab.intent);
-                    event.currentTarget.parentElement
-                      ?.querySelector<HTMLButtonElement>(
-                        `[data-search-intent="${nextTab.intent}"]`,
-                      )
-                      ?.focus();
-                  }
-                }
-              }}
-              onClick={() => handleIntentChange(tab.intent)}
+              data-search-intent={item.intent}
+              onKeyDown={(event) => handleTabKey(event, index)}
+              onClick={() => selectIntent(item.intent)}
               className={cn(
-                "relative shrink-0 whitespace-nowrap border-b-[2.5px] px-3.5 pb-3 pt-1.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4 sm:text-sm",
+                "relative min-h-11 shrink-0 whitespace-nowrap rounded-t-md px-3.5 text-sm font-semibold transition-colors duration-fast ease-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset sm:px-4",
                 isActive
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
+                  ? "bg-surface text-primary before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-md before:bg-primary focus-visible:ring-ring"
+                  : "text-slate-blue-100 hover:bg-white/10 hover:text-white focus-visible:ring-white",
               )}
             >
-              {tab.label}
+              <span className="sm:hidden">{item.shortLabel}</span>
+              <span className="hidden sm:inline">{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Main Search Form */}
       <form
         id="search-panel"
         role="tabpanel"
-        aria-labelledby={`search-tab-${intent}`}
-        tabIndex={0}
-        action={intent === "projects" ? "/search" : "/properties"}
+        aria-labelledby={`search-tab-${state.intent}`}
+        action={targetUrl.split("?")[0]}
         method="GET"
-        onSubmit={handleSearchSubmit}
-        className="space-y-3.5 p-4 sm:p-5 lg:px-6 lg:py-5"
+        onSubmit={handleSubmit}
       >
-        <input type="hidden" name="intent" value={intent} />
+        {/* Lets the form work before the page's scripts have loaded. */}
+        {[...new URLSearchParams(targetUrl.split("?")[1])].map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
 
-        {/* Primary Search Row: City + Pan-India Autocomplete + Burgundy Search CTA */}
-        <div className="flex min-w-0 flex-col gap-2.5 lg:flex-row lg:items-center">
-          {/* City Scope Select */}
-          <div className="w-full min-w-0 shrink-0 lg:w-44">
-            <Select
-              value={city}
-              onValueChange={(nextCity) => {
-                setCity(nextCity);
-                setSelectedCitySlug(undefined);
-                setSelectedRegionSlug(undefined);
-                setSelectedState(undefined);
-                setSelectedDistrict(undefined);
-              }}
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-2.5 p-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-3 md:p-4">
+          {/* Phones: one location button that opens a full-height picker, clear of the keyboard. */}
+          <Sheet open={locationSheetOpen} onOpenChange={setLocationSheetOpen}>
+            <SheetTrigger
+              type="button"
+              data-testid="mobile-search-sheet-trigger"
+              aria-label={`Choose location. Current: ${[state.locality || regionLabel, cityLabel].filter(Boolean).join(", ")}`}
+              className="col-span-2 flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-input bg-surface px-3.5 text-left transition-colors duration-fast hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
             >
-              <SelectTrigger
-                aria-label="Select City"
-                className="h-12 rounded-xl border-border bg-warm/75 text-left text-sm font-semibold text-foreground transition-colors duration-fast hover:border-border-strong focus:bg-surface lg:h-[52px]"
-              >
-                <div className="flex min-w-0 items-center gap-2 truncate">
-                  <MapPin
-                    className="h-4 w-4 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <SelectValue placeholder="All India" />
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL_INDIA">All India</SelectItem>
-                {city !== "ALL_INDIA" && !cityOptions.includes(city) ? (
-                  <SelectItem value={city}>{city}</SelectItem>
-                ) : null}
-                {cityOptions.map((market) => (
-                  <SelectItem key={market} value={market}>
-                    {market}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block text-xs font-medium text-muted-foreground">{cityLabel}</span>
+                <span className="block truncate text-base font-semibold leading-6">
+                  {state.locality || regionLabel || "City, locality or project"}
+                </span>
+              </span>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              closeLabel="Close location picker"
+              className="flex h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-0"
+            >
+              <SheetHeader className="shrink-0 space-y-1 border-b border-border px-4 py-4 pr-14">
+                <SheetTitle className="font-display text-lg font-bold">Search Properties Across India</SheetTitle>
+                <SheetDescription>Pick a city, then a locality, project or builder.</SheetDescription>
+              </SheetHeader>
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 pb-[max(1.25rem,var(--safe-bottom))]">
+                {citySelect("h-12 bg-surface", false)}
+                <LocationAutocomplete
+                  {...locationProps}
+                  inlineResults
+                  autoFocus
+                  placeholder="Locality, project or builder"
+                  inputClassName="h-12 text-base"
+                />
+              </div>
+              <div className="shrink-0 border-t border-border bg-surface p-3 pb-[max(0.75rem,var(--safe-bottom))]">
+                <Button type="button" size="lg" fullWidth onClick={() => setLocationSheetOpen(false)}>
+                  Done
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          {/* Tablet and desktop: every primary choice in one bar. */}
+          <div className="hidden min-w-0 rounded-lg border border-input bg-surface md:grid md:grid-cols-[11rem_minmax(0,1fr)] md:divide-border lg:flex lg:divide-x">
+            <div className="min-w-0 max-lg:border-b max-lg:border-r max-lg:border-border lg:w-36 lg:shrink-0">
+              {citySelect(
+                "h-16 rounded-l-lg rounded-r-none border-0 bg-transparent px-4 hover:text-primary focus-visible:ring-inset focus-visible:ring-offset-0",
+                true,
+              )}
+            </div>
+            <LocationAutocomplete
+              {...locationProps}
+              placeholder={tab.intent === "projects" ? "Project or builder" : "Locality or project"}
+              className="max-lg:border-b max-lg:border-border lg:min-w-[13rem]"
+              panelClassName="right-auto w-[max(100%,27rem)]"
+              inputClassName="h-16 rounded-none border-0 bg-transparent text-base font-medium shadow-none focus-visible:ring-inset focus-visible:ring-offset-0"
+            />
+            <PropertyTypeSelector
+              key={state.intent}
+              options={heroTypeOptions(state)}
+              selected={state.types}
+              onChange={(types) => update((current) => ({ ...current, types }))}
+              className="h-16 px-4 max-lg:border-r max-lg:border-border lg:w-40 lg:shrink-0 xl:w-48"
+            />
+            <div className="flex h-16 min-w-0 flex-col justify-center px-4 lg:w-56 lg:shrink-0 xl:w-60">
+              <span className="block text-xs font-medium text-muted-foreground">
+                {isMonthlyBudget(state) ? "Monthly budget" : "Budget"}
+              </span>
+              <HeroBudgetRange state={state} update={update} plain />
+            </div>
           </div>
 
-          {/* Pan-India Location / Locality / Project Autocomplete */}
-          <LocationAutocomplete
-            city={city}
-            value={localityQuery}
-            onChange={setLocalityQuery}
-            onSelectSuggestion={handleSelectSuggestion}
-            onRestoreRecentSearch={(url) => {
-              onSubmitted?.();
-              if (onSearchNavigate) {
-                onSearchNavigate(url);
-              } else {
-                router.push(url);
-              }
-            }}
-            onBroadenToAllIndia={() => {
-              setCity("ALL_INDIA");
-              setSelectedCitySlug(undefined);
-              setSelectedRegionSlug(undefined);
-              setSelectedState(undefined);
-              setSelectedDistrict(undefined);
-            }}
-            placeholder={activeTabConfig.searchPlaceholder}
-            className="min-w-0"
-            inputClassName="h-12 rounded-xl border-input bg-surface text-sm shadow-subtle focus-visible:border-primary lg:h-[52px]"
-          />
+          <Sheet open={filterSheetOpen} onOpenChange={setFilterSheetOpen}>
+            <SheetTrigger asChild>
+              <Button type="button" variant="outline" className="h-12 min-w-0 px-3 md:hidden">
+                <SlidersHorizontal aria-hidden="true" />
+                Filters
+                {applied.length > 0 ? (
+                  <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground">
+                    {applied.length}
+                    <span className="sr-only"> applied</span>
+                  </span>
+                ) : null}
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              closeLabel="Close filters"
+              className="flex h-[90dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-0"
+            >
+              <SheetHeader className="shrink-0 space-y-1 border-b border-border px-4 py-4 pr-14">
+                <SheetTitle className="font-display text-lg font-bold">Filters for {tab.label}</SheetTitle>
+                <SheetDescription>
+                  {applied.length === 0 ? "None applied yet." : `${applied.length} applied.`}
+                </SheetDescription>
+              </SheetHeader>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
+                <HeroAppliedChips state={state} update={update} className="mb-6" />
+                <HeroAllFilters state={state} update={update} />
+              </div>
+              <div className="flex shrink-0 gap-2.5 border-t border-border bg-surface p-3 pb-[max(0.75rem,var(--safe-bottom))]">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={applied.length === 0}
+                  onClick={() => update(clearHeroFilters)}
+                >
+                  Reset
+                </Button>
+                <Button type="button" size="lg" className="flex-1" onClick={() => setFilterSheetOpen(false)}>
+                  Apply filters
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
 
-          {/* Primary Burgundy Prime CTA */}
           <Button
             type="submit"
             variant="primary"
             disabled={isSubmitting}
             aria-busy={isSubmitting || undefined}
-            className="h-12 w-full shrink-0 gap-2 rounded-xl px-6 text-sm font-semibold shadow-card lg:h-[52px] lg:w-auto"
+            className="h-12 min-w-0 px-4 text-base active:translate-y-px motion-reduce:active:translate-y-0 md:h-full md:min-h-16 md:rounded-lg md:px-7"
           >
             {isSubmitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Searching…</span>
-              </>
+              <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             ) : (
-              <>
-                <Search className="h-4 w-4" aria-hidden="true" />
-                <span>Search Properties</span>
-              </>
+              <Search className="size-5" aria-hidden="true" />
             )}
+            <span>{isSubmitting ? "Searching…" : "Search"}</span>
           </Button>
         </div>
 
-        {/* Active Geographic Scope Indicator (State / District / Search Region) */}
-        {(selectedState || selectedDistrict || selectedRegionSlug) ? (
-          <div
-            aria-label="Selected geographic area"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            <span className="inline-flex min-h-7 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary-subtle pl-2.5 pr-1 text-xs font-semibold text-primary">
-              <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>
-                {selectedDistrict && selectedState
-                  ? `${selectedDistrict} District, ${selectedState}`
-                  : selectedState
-                    ? selectedState
-                    : `${city} (Region)`}
-              </span>
-              <button
+        <div className="hidden border-t border-border px-4 py-3 md:block">
+          <div className="flex items-center justify-between gap-4">
+            <div
+              key={state.intent}
+              className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 duration-fast animate-in fade-in-0 motion-reduce:animate-none"
+            >
+              <HeroLeadFilter state={state} update={update} />
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              {applied.length > 0 || state.locality || regionLabel ? (
+                <Button type="button" variant="text" size="sm" onClick={() => update(clearHeroFilters)}>
+                  <RotateCcw aria-hidden="true" />
+                  Reset
+                </Button>
+              ) : null}
+              <Button
                 type="button"
-                aria-label="Clear selected geographic area"
-                onClick={() => {
-                  setCity("ALL_INDIA");
-                  setSelectedCitySlug(undefined);
-                  setSelectedRegionSlug(undefined);
-                  setSelectedState(undefined);
-                  setSelectedDistrict(undefined);
-                }}
-                className="inline-flex h-5 w-5 items-center justify-center rounded text-primary hover:bg-primary/15"
+                variant="outline"
+                size="sm"
+                className="text-sm"
+                aria-expanded={panelOpen}
+                aria-controls={panelId}
+                onClick={() => setPanelOpen((open) => !open)}
               >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </span>
-          </div>
-        ) : null}
-
-        {/* Structured Ivory Refinement Tray */}
-        <div className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-warm/65 p-3 sm:p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
-            {/* Budget Selector */}
-            <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto sm:flex-row sm:items-center sm:gap-2.5">
-              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.11em] text-slate-blue-700">
-                Budget
-              </span>
-              <BudgetSelector
-                transactionType={activeTabConfig.transactionType}
-                minBudget={minBudget}
-                maxBudget={maxBudget}
-                onMinBudgetChange={(nextMin) => {
-                  setMinBudget(nextMin);
-                  setValidationError(null);
-                }}
-                onMaxBudgetChange={(nextMax) => {
-                  setMaxBudget(nextMax);
-                  setValidationError(null);
-                }}
-              />
-            </div>
-
-            {/* Contextual BHK / Possession / Sharing Filters */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {activeTabConfig.supportsBhk ? (
-                <div
-                  role="group"
-                  aria-label="BHK Configuration"
-                  className="flex flex-wrap items-center gap-1.5"
-                >
-                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
-                    BHK
-                  </span>
-                  {BHK_OPTIONS.map((bhk) => {
-                    const active = selectedBedrooms.includes(bhk.value);
-                    return (
-                      <button
-                        key={bhk.value}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => handleToggleBedroom(bhk.value)}
-                        className={cn(
-                          "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          active
-                            ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                            : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
-                        )}
-                      >
-                        {bhk.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              {activeTabConfig.supportsPossession ? (
-                <div
-                  role="group"
-                  aria-label="Possession Status"
-                  className="flex flex-wrap items-center gap-1.5"
-                >
-                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
-                    Status
-                  </span>
-                  {POSSESSION_OPTIONS.map((opt) => {
-                    const active = possessionStatus === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setPossessionStatus(active ? undefined : opt.value)
-                        }
-                        className={cn(
-                          "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          active
-                            ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                            : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              {activeTabConfig.supportsPgSharing ? (
-                <div
-                  role="group"
-                  aria-label="Sharing Preference"
-                  className="flex flex-wrap items-center gap-1.5"
-                >
-                  <span className="mr-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
-                    Sharing
-                  </span>
-                  {PG_SHARING_OPTIONS.map((opt) => {
-                    const active = pgSharing === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setPgSharing(active ? undefined : opt.value)
-                        }
-                        className={cn(
-                          "min-h-8 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          active
-                            ? "border-primary bg-primary text-primary-foreground shadow-subtle"
-                            : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-warm",
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
+                <SlidersHorizontal aria-hidden="true" />
+                {panelOpen ? "Fewer filters" : "More filters"}
+                {panelCount > 0 ? ` (${panelCount})` : ""}
+              </Button>
             </div>
           </div>
 
-          {/* Property Type Quick Chips + Progressive Advanced Filters Entry + Reset */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-2.5 lg:flex-nowrap">
-            <div className="relative min-w-0 flex-1">
-              <div className="overflow-x-auto pr-12 no-scrollbar">
-                <PropertyTypeSelector
-                  transactionType={activeTabConfig.transactionType}
-                  intent={intent}
-                  selectedTypes={selectedPropertyTypes}
-                  onToggleType={handleTogglePropertyType}
-                  className="lg:flex-nowrap"
-                />
+          {regionLabel || (!panelOpen && panelCount > 0) ? (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {regionLabel ? (
+                <button
+                  type="button"
+                  aria-label={`Remove area ${regionLabel}`}
+                  onClick={() => update((current) => applyHeroCity(current, ALL_INDIA))}
+                  className="p25-hit-area inline-flex min-h-8 items-center gap-1.5 rounded-md bg-secondary-subtle pl-2.5 pr-2 text-xs font-medium text-slate-blue-700 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <MapPin className="size-3.5" aria-hidden="true" />
+                  {regionLabel}
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : null}
+              {!panelOpen ? <HeroAppliedChips state={state} update={update} place="panel" /> : null}
+            </div>
+          ) : null}
+
+          <div id={panelId} hidden={!panelOpen}>
+            {panelOpen ? (
+              <div className="mt-3 border-t border-border pt-4 duration-base ease-architectural animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
+                <div className="flex flex-wrap gap-x-10 gap-y-5">
+                  <HeroMoreFilters state={state} update={update} />
+                </div>
+                <div className="mt-5 flex items-center justify-between gap-4">
+                  <Link
+                    href={heroAdvancedFiltersHref(state)}
+                    prefetch={false}
+                    onClick={() => onSubmitted?.()}
+                    className="text-sm font-medium text-slate-blue-700 underline underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    All Advanced Filters
+                  </Link>
+                  <Button type="button" size="sm" className="text-sm" onClick={() => setPanelOpen(false)}>
+                    Apply filters
+                  </Button>
+                </div>
               </div>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-warm via-warm/90 to-transparent"
-              />
-            </div>
-
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:border-l lg:border-border/70 lg:pl-3">
-              <Link
-                href={advancedFiltersHref}
-                prefetch={false}
-                onClick={() => onSubmitted?.()}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-slate-blue-700 transition-colors duration-fast hover:border-primary hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Advanced Filters</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className={cn(
-                  "inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  hasActiveRefinements
-                    ? "bg-primary-subtle text-primary hover:bg-primary/15"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>Reset</span>
-              </button>
-            </div>
+            ) : null}
           </div>
         </div>
-
-        {validationError ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive"
-          >
-            {validationError}
-          </p>
-        ) : null}
       </form>
     </div>
   );

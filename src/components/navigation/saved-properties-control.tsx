@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, GitCompareArrows, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { SAVED_PROPERTIES_CHANGED_EVENT } from "@/lib/properties/saved-events";
 import {
   Dialog,
   DialogContent,
@@ -21,14 +22,39 @@ export function SavedPropertiesControl({
   labeled = false,
   className,
   onNavigate,
+  showCount = false,
 }: {
+  showCount?: boolean;
   labeled?: boolean;
   className?: string;
   onNavigate?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
+  const countId = React.useId();
   const [result, setResult] = React.useState<SavedPropertiesListResult | "error" | null>(null);
   const [attempt, retry] = React.useReducer((count: number) => count + 1, 0);
+
+  const [count, setCount] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (!showCount) return;
+    let active = true;
+    async function refresh() {
+      try {
+        const response = await fetch("/api/account/saved-properties", { cache: "no-store" });
+        const data: SavedPropertiesListResult = await response.json();
+        if (active && response.ok && data.dbStatus === "connected") setCount(data.totalCount);
+      } catch {
+        // No badge is better than a wrong number.
+      }
+    }
+    void refresh();
+    window.addEventListener(SAVED_PROPERTIES_CHANGED_EVENT, refresh);
+    return () => {
+      active = false;
+      window.removeEventListener(SAVED_PROPERTIES_CHANGED_EVENT, refresh);
+    };
+  }, [showCount]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -65,8 +91,9 @@ export function SavedPropertiesControl({
           type="button"
           variant={labeled ? "ghost" : "icon"}
           aria-label="Saved properties"
+          aria-describedby={count ? countId : undefined}
           className={cn(
-            "group rounded-[10px] transition-colors hover:bg-warm data-[state=open]:bg-primary-subtle data-[state=open]:text-primary",
+            "group relative rounded-[10px] transition-colors hover:bg-warm data-[state=open]:bg-primary-subtle data-[state=open]:text-primary",
             labeled ? "min-h-10 w-full justify-start gap-2.5 px-3 text-sm font-medium text-foreground" : "h-10 min-h-0 w-10",
             className,
           )}
@@ -77,6 +104,18 @@ export function SavedPropertiesControl({
             aria-hidden="true"
           />
           {labeled ? "Saved properties" : null}
+          {count ? (
+            <span
+              id={countId}
+              className={cn(
+                "flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground tabular-nums",
+                labeled ? "ml-auto" : "absolute -right-1 -top-1",
+              )}
+            >
+              {count > 99 ? "99+" : count}
+              <span className="sr-only"> saved</span>
+            </span>
+          ) : null}
         </Button>
       </DialogTrigger>
       <DialogContent className="overflow-hidden p-0">

@@ -159,7 +159,7 @@ export default async function DevelopersDirectoryPage({
             <div className="lg:col-span-5">
               <label
                 htmlFor="developers-search"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
               >
                 Developer Name or City
               </label>
@@ -176,7 +176,7 @@ export default async function DevelopersDirectoryPage({
             <div className="lg:col-span-3">
               <label
                 htmlFor="developers-city"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
               >
                 Operating City
               </label>
@@ -264,7 +264,7 @@ export default async function DevelopersDirectoryPage({
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-warm text-slate-blue-700">
                   <Building2 className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Verified Builder Organizations
                 </p>
                 <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -337,7 +337,7 @@ export default async function DevelopersDirectoryPage({
         >
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Verification &amp; Transparency Policy</span>
               </div>

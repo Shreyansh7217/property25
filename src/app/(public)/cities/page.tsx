@@ -149,7 +149,7 @@ export default async function ExploreCitiesPage() {
               <section aria-labelledby="popular-cities-heading" className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                       Key Urban Markets
                     </p>
                     <h2
@@ -213,7 +213,7 @@ export default async function ExploreCitiesPage() {
               <section aria-labelledby="recent-city-listings-heading" className="space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                       Live Marketplace Inventory
                     </p>
                     <h2
@@ -271,7 +271,7 @@ export default async function ExploreCitiesPage() {
                     <Card key={guide.id} className="border-border bg-surface shadow-subtle">
                       <CardContent className="flex h-full flex-col justify-between p-5">
                         <div className="space-y-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-blue-700">
                             {guide.category?.name ?? "Guide"}
                           </span>
                           <h3 className="font-display text-base font-bold text-foreground">

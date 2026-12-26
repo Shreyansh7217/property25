@@ -66,7 +66,19 @@ export interface LocationSuggestionItem {
   district?: string | null;
   pincode?: string | null;
   source: "database" | "taxonomy";
-  kind?: "STATE" | "DISTRICT" | "CITY" | "SEARCH_REGION" | "LOCALITY" | "SUB_LOCALITY" | "PROJECT";
+  kind?:
+    | "STATE"
+    | "DISTRICT"
+    | "CITY"
+    | "SEARCH_REGION"
+    | "LOCALITY"
+    | "SUB_LOCALITY"
+    | "PROJECT"
+    | "SOCIETY"
+    | "BUILDER"
+    | "PROPERTY";
+  /** Set on entries that open their own page (builder, society, listing) instead of filling the search. */
+  href?: string;
   slug?: string;
   matchedAlias?: string | null;
 }

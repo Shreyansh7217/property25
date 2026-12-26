@@ -37,7 +37,7 @@ export default async function Page() {
     >
       <div className="space-y-6">
         <div className="space-y-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-primary">
             <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Broker Onboarding</span>
           </span>

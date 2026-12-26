@@ -274,7 +274,7 @@ export default async function CityLandingPage({ params }: PageProps) {
         <section aria-labelledby="city-categories-heading" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Property Categories
               </p>
               <h2
@@ -332,7 +332,7 @@ export default async function CityLandingPage({ params }: PageProps) {
         <section aria-labelledby="city-listings-heading" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Available Inventory
               </p>
               <h2
@@ -378,7 +378,7 @@ export default async function CityLandingPage({ params }: PageProps) {
           >
             <div className="flex flex-col justify-between gap-3 border-b border-border/80 pb-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Observed Asking Price Snapshot
                 </p>
                 <h2
@@ -399,20 +399,20 @@ export default async function CityLandingPage({ params }: PageProps) {
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-border/80 bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
                   Active Listings
                 </p>
                 <p className="mt-1.5 font-display text-2xl font-bold text-foreground tabular-nums">
                   {data.totalActiveProperties}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {data.marketSnapshot.forSaleCount} for sale · {data.marketSnapshot.forRentCount} for rent
                 </p>
               </div>
 
               {data.marketSnapshot.minSalePrice !== null ? (
                 <div className="rounded-xl border border-border/80 bg-surface p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
                     Asking Range (Sale)
                   </p>
                   <p className="mt-1.5 font-display text-lg font-bold text-foreground tabular-nums sm:text-xl">
@@ -422,7 +422,7 @@ export default async function CityLandingPage({ params }: PageProps) {
                           formatIndianPrice(data.marketSnapshot.maxSalePrice!).compactFormatted
                         }`}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Listed asking price, not registered deal value
                   </p>
                 </div>
@@ -430,20 +430,20 @@ export default async function CityLandingPage({ params }: PageProps) {
 
               {data.marketSnapshot.medianPricePerSqft !== null ? (
                 <div className="rounded-xl border border-border/80 bg-surface p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
                     Median Asking Rate
                   </p>
                   <p className="mt-1.5 font-display text-xl font-bold text-foreground tabular-nums">
                     {formatPricePerSqft(data.marketSnapshot.medianPricePerSqft)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    Across listed residential area basis
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Listed rates; area basis varies by listing
                   </p>
                 </div>
               ) : null}
 
               <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-blue-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
                   Estimate Financing
                 </p>
                 <Link
@@ -462,7 +462,7 @@ export default async function CityLandingPage({ params }: PageProps) {
         {data.localities.length > 0 ? (
           <section aria-labelledby="city-localities-heading" className="space-y-5">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Micro-Market Discovery
               </p>
               <h2

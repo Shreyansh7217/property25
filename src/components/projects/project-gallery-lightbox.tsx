@@ -244,7 +244,7 @@ export function ProjectGalleryLightbox({
           {/* Top-right media origin disclosure pill */}
           {activeItem ? (
             <div className="pointer-events-none absolute right-3.5 top-3.5">
-              <Badge className="border border-white/20 bg-inverse/80 text-[11px] font-medium text-white backdrop-blur-sm">
+              <Badge className="border border-white/20 bg-inverse/80 text-xs font-medium text-white backdrop-blur-sm">
                 {activeItem.mediaOriginLabel}
               </Badge>
             </div>
@@ -280,7 +280,7 @@ export function ProjectGalleryLightbox({
                   {activeItem.caption}
                 </p>
               ) : null}
-              <p className="text-[11px] text-white/80 tabular-nums">
+              <p className="text-xs text-white/80 tabular-nums">
                 Photo {safeIndex + 1} of {count}
               </p>
             </div>
@@ -348,7 +348,7 @@ export function ProjectGalleryLightbox({
                     sizes="22vw"
                     className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
                   />
-                  <span className="absolute bottom-2 left-2 rounded bg-inverse/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  <span className="absolute bottom-2 left-2 rounded bg-inverse/80 px-1.5 py-0.5 text-xs font-medium text-white">
                     {img.category === "ELEVATION" ? "Rendering" : "Photo"}
                   </span>
                   {isLastThumbWithMore ? (

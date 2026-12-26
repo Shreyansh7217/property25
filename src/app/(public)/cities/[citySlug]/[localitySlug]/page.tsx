@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     `${data.locality.name}, ${data.city.name} — Locality Guide, Properties & Insights | ${globalSeo.siteName}`;
   const description =
     data.locality.seoDescription ??
-    `Explore verified properties, category-separated asking price insights, published projects, and geographic context for ${data.locality.name}, ${data.city.name}, ${data.city.stateName}.`;
+    `Explore properties, category-separated asking price insights, published projects, and geographic context for ${data.locality.name}, ${data.city.name}, ${data.city.stateName}.`;
   const canonical = `${data.canonicalBaseUrl}/cities/${encodeURIComponent(
     data.city.slug
   )}/${encodeURIComponent(data.locality.slug)}`;

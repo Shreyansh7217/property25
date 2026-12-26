@@ -263,7 +263,7 @@ export function BudgetRangeFilter({
               setSliderIndices([0, maxStopIdx]);
               onChange({ minPrice: undefined, maxPrice: undefined });
             }}
-            className="text-[11px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+            className="text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           >
             Clear
           </button>
@@ -312,7 +312,7 @@ export function BudgetRangeFilter({
         />
         <div
           aria-hidden="true"
-          className="flex items-center justify-between text-[10px] font-medium text-muted-foreground tabular-nums"
+          className="flex items-center justify-between text-xs font-medium text-muted-foreground tabular-nums"
         >
           {scaleTicks.map((tick) => (
             <span key={tick}>{tick}</span>
@@ -325,7 +325,7 @@ export function BudgetRangeFilter({
         <div>
           <label
             htmlFor={minId}
-            className="mb-1 block text-[11px] font-semibold text-muted-foreground"
+            className="mb-1 block text-xs font-semibold text-muted-foreground"
           >
             {isRental ? "Min Rent (₹)" : "Min Budget (₹)"}
           </label>
@@ -347,7 +347,7 @@ export function BudgetRangeFilter({
             className="h-9 rounded-lg text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           {parsedMin.value !== undefined && !parsedMin.error ? (
-            <span className="mt-1 block text-[10.5px] font-semibold text-slate-blue-700 tabular-nums">
+            <span className="mt-1 block text-xs font-semibold text-slate-blue-700 tabular-nums">
               {formatStopReadable(parsedMin.value, isRental, "min")}
             </span>
           ) : null}
@@ -355,7 +355,7 @@ export function BudgetRangeFilter({
         <div>
           <label
             htmlFor={maxId}
-            className="mb-1 block text-[11px] font-semibold text-muted-foreground"
+            className="mb-1 block text-xs font-semibold text-muted-foreground"
           >
             {isRental ? "Max Rent (₹)" : "Max Budget (₹)"}
           </label>
@@ -377,7 +377,7 @@ export function BudgetRangeFilter({
             className="h-9 rounded-lg text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           {parsedMax.value !== undefined && !parsedMax.error ? (
-            <span className="mt-1 block text-[10.5px] font-semibold text-slate-blue-700 tabular-nums">
+            <span className="mt-1 block text-xs font-semibold text-slate-blue-700 tabular-nums">
               {formatStopReadable(parsedMax.value, isRental, "max")}
             </span>
           ) : null}
@@ -385,7 +385,7 @@ export function BudgetRangeFilter({
       </div>
 
       {activeError ? (
-        <p role="alert" className="text-[11px] font-semibold text-destructive">
+        <p role="alert" className="text-xs font-semibold text-destructive">
           {activeError}
         </p>
       ) : null}
@@ -414,7 +414,7 @@ export function BudgetRangeFilter({
                   onChange({ minPrice: nextMin, maxPrice: nextMax });
                 }}
                 className={cn(
-                  "min-h-8 rounded-md border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-h-8 rounded-md border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-primary bg-primary text-primary-foreground shadow-subtle"
                     : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"

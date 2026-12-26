@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { notifySavedPropertiesChanged } from "@/lib/properties/saved-events";
 import {
   toCompareTrayEntry,
   useCompareOptional,
@@ -53,6 +54,7 @@ import type { PropertyDetailConfigPayload } from "@/validations/property-detail"
 import { REPORT_REASON_VALUES } from "@/validations/property-detail";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { usePropertyInteractionOptional } from "@/components/property/detail/property-interaction-context";
+import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
 const REPORT_LABELS: Record<(typeof REPORT_REASON_VALUES)[number], string> = {
   INCORRECT_PRICE: "Incorrect or outdated price details",
@@ -191,6 +193,7 @@ export function PropertyDetailHero({
         return;
       }
 
+      notifySavedPropertiesChanged();
       setLocalIsSaved((prev) => !prev);
       setLocalSaveNotice(
         localIsSaved
@@ -336,7 +339,7 @@ export function PropertyDetailHero({
               </p>
             </div>
           </div>
-          <Badge variant="outline" className="shrink-0 bg-surface font-mono text-[11px]">
+          <Badge variant="outline" className="shrink-0 bg-surface font-mono text-xs">
             NOINDEX PREVIEW
           </Badge>
         </div>
@@ -376,7 +379,7 @@ export function PropertyDetailHero({
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                 <span>
                   {purposeLabel} · {typeLabel}
@@ -386,7 +389,7 @@ export function PropertyDetailHero({
               {showInactiveBanner ? <PropertyStatusBadge status={property.status} /> : null}
 
               {property.isVerified ? (
-                <Badge variant="success" className="gap-1 text-[11px]">
+                <Badge variant="success" className="gap-1 text-xs">
                   <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                   <span>{config.labels.verifiedBadgeText}</span>
                 </Badge>
@@ -395,7 +398,7 @@ export function PropertyDetailHero({
               {property.reraRegistrationNo ? (
                 <Badge
                   variant="outline"
-                  className="gap-1 border-slate-blue-700/25 bg-secondary-subtle text-[11px] font-semibold text-slate-blue-700"
+                  className="gap-1 border-slate-blue-700/25 bg-secondary-subtle text-xs font-semibold text-slate-blue-700"
                   title={`RERA Registration: ${property.reraRegistrationNo}`}
                 >
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -406,7 +409,7 @@ export function PropertyDetailHero({
               ) : null}
 
               {property.isFeatured ? (
-                <Badge variant="warm" className="gap-1 text-[11px] text-foreground">
+                <Badge variant="warm" className="gap-1 text-xs text-foreground">
                   <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
                   <span>Featured</span>
                 </Badge>
@@ -422,6 +425,7 @@ export function PropertyDetailHero({
                 transactionType={property.transactionType}
                 listingPurposeCode={property.listingPurposeCode}
                 pricePerSqft={property.pricePerSqft}
+                areaBasisLabel={resolveRateBasisLabel(property)}
                 maintenanceMonthly={property.maintenanceMonthly}
                 isNegotiable={property.isPriceNegotiable}
                 size="lg"
@@ -526,6 +530,7 @@ export function PropertyDetailHero({
                 transactionType={property.transactionType}
                 listingPurposeCode={property.listingPurposeCode}
                 pricePerSqft={property.pricePerSqft}
+                areaBasisLabel={resolveRateBasisLabel(property)}
                 maintenanceMonthly={property.maintenanceMonthly}
                 isNegotiable={property.isPriceNegotiable}
                 size="lg"

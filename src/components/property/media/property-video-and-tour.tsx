@@ -153,7 +153,7 @@ export function PropertyVideoPlayer({
                     <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-elevated transition-transform duration-fast group-hover:scale-105">
                       <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
                     </span>
-                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-[#131B24]/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-[#131B24]/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                       <Film className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Click to Load Video</span>
                     </span>
@@ -165,7 +165,7 @@ export function PropertyVideoPlayer({
                 <p className="truncate text-xs font-semibold text-foreground">
                   {video.caption || `Property Walkthrough Video ${index + 1}`}
                 </p>
-                <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+                <span className="shrink-0 text-xs font-medium text-muted-foreground">
                   {classified.providerLabel}
                 </span>
               </div>
@@ -191,7 +191,7 @@ export function PropertyVideoPlayer({
                 />
               ) : null}
               <div className="relative z-10 flex flex-col items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                   <Film className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{classified.providerLabel}</span>
                 </span>

@@ -95,8 +95,8 @@ describe("Phase 09 — Homepage Discovery, Conversion, ₹25 Offer & Footer", ()
     expect(
       screen.getByRole("heading", { name: "Explore Properties Across India" })
     ).toBeInTheDocument();
-    expect(screen.getByText("2 Active Listings")).toBeInTheDocument();
-    expect(screen.getByText("1 Active Listing")).toBeInTheDocument();
+    expect(screen.getByText("2 listings")).toBeInTheDocument();
+    expect(screen.getByText("1 listing")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open Pan-India Directory/i })).toHaveAttribute(
       "href",
       "/cities"
@@ -112,7 +112,7 @@ describe("Phase 09 — Homepage Discovery, Conversion, ₹25 Offer & Footer", ()
     );
 
     expect(
-      screen.getByRole("heading", { name: "Explore Neighborhoods in Bengaluru" })
+      screen.getByRole("heading", { name: "Explore localities in Bengaluru" })
     ).toBeInTheDocument();
     expect(screen.getByText("Whitefield")).toBeInTheDocument();
     expect(screen.queryByText("Sector 42")).not.toBeInTheDocument();
@@ -120,7 +120,10 @@ describe("Phase 09 — Homepage Discovery, Conversion, ₹25 Offer & Footer", ()
 
   it("renders Concept C Category Mosaic preserving selectedCity in destination links", () => {
     render(<ExploreByCategorySection selectedCity="Mumbai" />);
-    expect(screen.getByText("Featured Asset Class")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Apartments/ })).toHaveAttribute(
+      "href",
+      "/properties?purpose=buy&category=residential&type=apartment&city=Mumbai"
+    );
     expect(screen.getByRole("link", { name: /Browse All Categories/i })).toHaveAttribute(
       "href",
       "/categories"

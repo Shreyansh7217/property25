@@ -119,7 +119,7 @@ export function PropertyDetailMap({
   return (
     <div className="space-y-2.5" data-testid="property-location-map">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11.5px] font-medium text-slate-blue-700">
+        <span className="text-xs font-medium text-slate-blue-700">
           {exactLocation
             ? "Recorded property coordinates · Interactive street map"
             : `${safeCoord.precisionLabel} · Shaded ~450 m neighborhood zone`}
@@ -128,7 +128,7 @@ export function PropertyDetailMap({
           <button
             type="button"
             onClick={() => setMobileInteractive((prev) => !prev)}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:bg-warm/60 sm:hidden"
+            className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-warm/60 sm:hidden"
           >
             {mobileInteractive ? (
               <>
@@ -145,7 +145,7 @@ export function PropertyDetailMap({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {expanded ? (
               <>

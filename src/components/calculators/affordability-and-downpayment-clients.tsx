@@ -242,7 +242,7 @@ export function AffordabilityCalculatorClient() {
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                 Income Basis
               </span>
               <div
@@ -439,33 +439,33 @@ export function AffordabilityCalculatorClient() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Estimated Monthly EMI
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-foreground tabular-nums">
                   {formatInrExact(result.illustrativeAffordableEmiInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">Per month</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Per month</p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Estimated Loan Amount
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-primary tabular-nums">
                   {formatIndianCompactInr(result.illustrativeLoanCapacityInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                   {formatInrExact(result.illustrativeLoanCapacityInr)}
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-warm/45 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Down Payment Share
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-slate-blue-700 tabular-nums">
                   {result.downPaymentSharePct}%
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                   {formatIndianCompactInr(result.availableDownPaymentInr)} upfront
                 </p>
               </div>
@@ -501,21 +501,21 @@ export function AffordabilityCalculatorClient() {
               </p>
               <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">Numerator</dt>
+                  <dt className="text-xs text-muted-foreground">Numerator</dt>
                   <dd className="font-medium text-foreground tabular-nums">
                     {result.ratioDefinition.numeratorLabel} (
                     {formatInrExact(result.ratioDefinition.totalDebtObligationsInr)})
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-muted-foreground">Denominator</dt>
+                  <dt className="text-xs text-muted-foreground">Denominator</dt>
                   <dd className="font-medium text-foreground tabular-nums">
                     {result.ratioDefinition.denominatorLabel} (
                     {formatInrExact(pIncome.value ?? 0)})
                   </dd>
                 </div>
               </dl>
-              <p className="mt-2 text-[11.5px] text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Estimated remaining monthly income buffer after EMIs &amp; entered fixed
                 expenses:{" "}
                 <strong className="font-semibold text-foreground tabular-nums">
@@ -751,7 +751,7 @@ export function DownPaymentCalculatorClient({
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-blue-700">
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
                 Down Payment Input Mode
               </span>
               <div className="inline-flex rounded-[10px] border border-border bg-section p-0.5">
@@ -832,7 +832,7 @@ export function DownPaymentCalculatorClient({
           <div className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-7">
             <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-warm/65 p-5 sm:grid-cols-2 sm:p-6">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Upfront Down Payment ({result.downPaymentPct}%)
                 </p>
                 <p
@@ -846,7 +846,7 @@ export function DownPaymentCalculatorClient({
                 </p>
               </div>
               <div className="border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                   Estimated Monthly EMI
                 </p>
                 <p className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums">
@@ -861,35 +861,35 @@ export function DownPaymentCalculatorClient({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Loan Principal
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-foreground tabular-nums">
                   {formatInrExact(result.illustrativeLoanPrincipalInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {result.loanToValuePct}% of property price
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Loan Interest
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-slate-blue-700 tabular-nums">
                   {formatInrExact(result.totalInterestInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Over {pTenure.value} years
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-warm/45 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Total Loan Repayment
                 </p>
                 <p className="mt-1 font-display text-base font-extrabold text-foreground tabular-nums">
                   {formatInrExact(result.totalLoanRepaymentInr)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Principal + Interest
                 </p>
               </div>

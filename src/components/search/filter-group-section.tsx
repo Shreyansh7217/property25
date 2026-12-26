@@ -51,14 +51,14 @@ export function FilterGroupSection({
               {activeCount > 0 ? (
                 <span
                   aria-label={`${activeCount} active`}
-                  className="inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground tabular-nums"
+                  className="inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground tabular-nums"
                 >
                   {activeCount}
                 </span>
               ) : null}
             </div>
             {!isOpen && collapsedSummary ? (
-              <p className="mt-0.5 truncate text-[11px] font-medium text-slate-blue-700">
+              <p className="mt-0.5 truncate text-xs font-medium text-slate-blue-700">
                 {collapsedSummary}
               </p>
             ) : null}
@@ -89,7 +89,7 @@ export function FilterGroupSection({
       {isOpen ? (
         <div id={panelId} className="px-3.5 pb-3 pt-0.5">
           {description ? (
-            <p className="mb-2.5 text-[11.5px] leading-relaxed text-muted-foreground">
+            <p className="mb-2.5 text-xs leading-relaxed text-muted-foreground">
               {description}
             </p>
           ) : null}

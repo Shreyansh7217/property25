@@ -31,19 +31,21 @@ export function buildLocationCacheKey(options: {
   query: string;
   city?: string;
   limit: number;
+  directory?: boolean;
 }): string {
   const normalizedQ = normalizeSearchQuery(options.query).toLowerCase();
   const normalizedCity =
     options.city && options.city !== "ALL_INDIA"
       ? normalizeSearchQuery(options.city).toLowerCase()
       : "all_india";
-  return `${normalizedCity}|${normalizedQ}|${options.limit}`;
+  return `${normalizedCity}|${normalizedQ}|${options.limit}${options.directory ? "|directory" : ""}`;
 }
 
 export function readCachedLocationSuggestions(options: {
   query: string;
   city?: string;
   limit: number;
+  directory?: boolean;
 }): LocationSuggestResult | null {
   const key = buildLocationCacheKey(options);
   const entry = suggestionCache.get(key);
@@ -102,6 +104,8 @@ export async function fetchLocationSuggestions(options: {
   limit?: number;
   signal?: AbortSignal;
   bypassCache?: boolean;
+  /** Also ask for builders, societies and property references. */
+  directory?: boolean;
 }): Promise<LocationSuggestResult> {
   const limit = options.limit ?? 10;
   const normalizedQuery = normalizeSearchQuery(options.query);
@@ -109,6 +113,7 @@ export async function fetchLocationSuggestions(options: {
     query: normalizedQuery,
     city: options.city,
     limit,
+    directory: options.directory,
   });
 
   if (!options.bypassCache) {
@@ -116,6 +121,7 @@ export async function fetchLocationSuggestions(options: {
       query: normalizedQuery,
       city: options.city,
       limit,
+      directory: options.directory,
     });
     if (hit) return hit;
   }
@@ -126,6 +132,7 @@ export async function fetchLocationSuggestions(options: {
     params.set("city", normalizeSearchQuery(options.city));
   }
   params.set("limit", String(limit));
+  if (options.directory) params.set("include", "directory");
 
   const response = await fetch(`/api/locations/suggest?${params.toString()}`, {
     method: "GET",

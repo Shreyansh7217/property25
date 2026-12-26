@@ -61,7 +61,7 @@ export function PropertyListingMetadata({
     >
       <h2
         id="listing-metadata-heading"
-        className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700"
+        className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700"
       >
         Additional Listing Information
       </h2>
@@ -69,7 +69,7 @@ export function PropertyListingMetadata({
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <div key={item.label} className="min-w-0">
-            <dt className="text-[11px] font-medium text-muted-foreground">
+            <dt className="text-xs font-medium text-muted-foreground">
               {item.label}
             </dt>
             <dd

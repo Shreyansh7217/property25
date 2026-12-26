@@ -4,6 +4,7 @@ import {
   formatPricePerSqft,
 } from "@/lib/utils/format";
 import { resolveCardClassificationLabel, resolveListingKind } from "@/lib/property/card-specs";
+import { RATE_BASIS_LABELS, resolveRateForArea } from "@/lib/property/rate-basis";
 import type { ResolvedPropertyField } from "@/modules/taxonomy/field-engine";
 import type {
   CategorizedPropertyMedia,
@@ -376,15 +377,15 @@ export function buildAreaBreakdown(params: {
     basisLabel: string;
     sqft?: number | null;
   }> = [
-    { key: "carpet", label: "Carpet Area", basisLabel: "Carpet basis", sqft: params.carpetAreaSqft },
-    { key: "builtUp", label: "Built-up Area", basisLabel: "Built-up basis", sqft: params.builtUpAreaSqft },
+    { key: "carpet", label: "Carpet Area", basisLabel: RATE_BASIS_LABELS.CARPET, sqft: params.carpetAreaSqft },
+    { key: "builtUp", label: "Built-up Area", basisLabel: RATE_BASIS_LABELS.BUILT_UP, sqft: params.builtUpAreaSqft },
     {
       key: "superBuiltUp",
       label: "Super Built-up Area",
-      basisLabel: "Super Built-up basis",
+      basisLabel: RATE_BASIS_LABELS.SUPER_BUILT_UP,
       sqft: params.superBuiltUpAreaSqft,
     },
-    { key: "plot", label: "Plot / Land Area", basisLabel: "Plot basis", sqft: params.plotAreaSqft },
+    { key: "plot", label: "Plot / Land Area", basisLabel: RATE_BASIS_LABELS.PLOT, sqft: params.plotAreaSqft },
   ];
 
   const resolved: AreaUnitRow[] = [];
@@ -393,9 +394,7 @@ export function buildAreaBreakdown(params: {
     const computedRate =
       !isRental && params.price > 0
         ? formatPricePerSqft(
-            params.pricePerSqft && resolved.length === 0
-              ? params.pricePerSqft
-              : params.price / row.sqft
+            resolveRateForArea(params.price, row.sqft, params.pricePerSqft)
           )
         : null;
     // Exact imperial-to-acre conversion (1 acre = 43,560 sq.ft.) shown for sizable land plots
@@ -658,7 +657,7 @@ export function sanitizePublicAdvertiser(input: {
     input.organization?.name ??
     input.listerFullName?.trim() ??
     input.ownerFullName?.trim() ??
-    "Verified property25 Advertiser";
+    "Property Advertiser";
 
   let verificationBadgeText: string | null = null;
   if (isOrganizationVerified || input.isVerifiedBusiness) {

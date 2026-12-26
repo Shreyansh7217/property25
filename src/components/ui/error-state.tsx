@@ -1,7 +1,9 @@
 import * as React from "react";
-import { AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "./button";
+import { EmptyState } from "./empty-state";
 
 export interface ErrorStateProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string;
@@ -59,3 +61,59 @@ export function ErrorState({
   );
 }
 
+
+/** Request failed before a response arrived. Always offers a retry. */
+export function NetworkErrorState({
+  onRetry,
+  subject = "this content",
+  className,
+}: {
+  onRetry: () => void;
+  /** What failed to load, in the customer's words, e.g. "search results". */
+  subject?: string;
+  className?: string;
+}) {
+  return (
+    <ErrorState
+      title="Connection problem"
+      description={`We could not load ${subject}. Check your internet connection and try again.`}
+      onRetry={onRetry}
+      className={className}
+    />
+  );
+}
+
+/** The visitor must sign in, or lacks permission. Presentation only: access is enforced on the server. */
+export function UnauthorizedState({
+  title = "Sign in to continue",
+  description,
+  signInHref,
+  className,
+}: {
+  title?: string;
+  description: string;
+  /** Omit when the visitor is signed in but lacks permission. */
+  signInHref?: string;
+  className?: string;
+}) {
+  return (
+    <EmptyState
+      icon={LockKeyhole}
+      title={title}
+      description={description}
+      className={className}
+      actions={
+        <>
+          {signInHref ? (
+            <Button asChild variant="primary">
+              <Link href={signInHref}>Sign in</Link>
+            </Button>
+          ) : null}
+          <Button asChild variant="outline">
+            <Link href="/">Return to homepage</Link>
+          </Button>
+        </>
+      }
+    />
+  );
+}

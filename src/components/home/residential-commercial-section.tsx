@@ -68,7 +68,7 @@ export function ResidentialCommercialSection({
             </div>
 
             <div className="relative flex items-center justify-between p-6 sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-inverse/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-inverse/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
                 <Home className="h-3.5 w-3.5 text-inverse-foreground" aria-hidden="true" />
                 <span>Residential Collection</span>
               </span>
@@ -127,7 +127,7 @@ export function ResidentialCommercialSection({
             </div>
 
             <div className="relative flex items-center justify-between p-6 sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-inverse/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-inverse/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-subtle backdrop-blur-md">
                 <Building2 className="h-3.5 w-3.5 text-inverse-foreground" aria-hidden="true" />
                 <span>Commercial &amp; Enterprise</span>
               </span>

@@ -111,7 +111,7 @@ export function WishlistButton({
       {errorMessage ? (
         <span
           role="alert"
-          className="rounded bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive"
+          className="rounded bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive"
         >
           {errorMessage}
         </span>
@@ -279,7 +279,7 @@ export function ContactIdentity({
               {name}
             </p>
             {isVerified ? (
-              <Badge variant="success" className="gap-1 py-0 text-[11px]">
+              <Badge variant="success" className="gap-1 py-0 text-xs">
                 <ShieldCheck className="size-3" aria-hidden="true" />
                 <span>{verifiedLabel}</span>
               </Badge>

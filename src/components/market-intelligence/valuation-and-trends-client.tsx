@@ -673,7 +673,7 @@ export function MarketIntelligenceWorkspace({
                         key={pt.periodKey}
                         className="flex flex-1 flex-col items-center justify-end gap-1.5"
                       >
-                        <span className="text-[11px] font-semibold text-foreground">
+                        <span className="text-xs font-semibold text-foreground">
                           {pt.available && pt.medianPricePerSqftInr
                             ? `₹${pt.medianPricePerSqftInr.toLocaleString("en-IN")}`
                             : "No data"}
@@ -686,13 +686,13 @@ export function MarketIntelligenceWorkspace({
                               title={`${pt.periodKey}: ₹${pt.medianPricePerSqftInr}/sq.ft. (n=${pt.observationCount})`}
                             />
                           ) : (
-                            <span className="mb-2 text-[10px] text-muted-foreground">—</span>
+                            <span className="mb-2 text-xs text-muted-foreground">—</span>
                           )}
                         </div>
-                        <span className="text-[11px] font-medium text-muted-foreground">
+                        <span className="text-xs font-medium text-muted-foreground">
                           {pt.periodKey}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           n={pt.observationCount}
                         </span>
                       </div>
@@ -896,7 +896,7 @@ export function MarketIntelligenceWorkspace({
                   >
                     {invResult.yields.grossRentalYieldPct}%
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Before vacancy, expenses &amp; loan EMI
                   </p>
                 </div>
@@ -908,7 +908,7 @@ export function MarketIntelligenceWorkspace({
                   >
                     {invResult.yields.unleveredNetRentalYieldPct}%
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Annual NOI: {fmtInr(invResult.operatingBreakdown.annualNetOperatingIncomeInr)}
                   </p>
                 </div>
@@ -919,7 +919,7 @@ export function MarketIntelligenceWorkspace({
                       ? fmtInr(invResult.financing.monthlyLeveredPreTaxCashFlowInr)
                       : fmtInr(invResult.operatingBreakdown.monthlyNetOperatingIncomeInr)}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {invResult.financing
                       ? `EMI: ${fmtInr(invResult.financing.monthlyEmiInr)}/mo (LTV ${invResult.financing.ltvPct}%)`
                       : "Unlevered (no loan applied)"}

@@ -28,6 +28,7 @@ import {
 import { formatAreaSqft, formatIndianPrice, formatPricePerSqft } from "@/lib/utils/format";
 import type { PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
+import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
 export const MAX_COMPARE_PROPERTIES = 4;
 
@@ -150,7 +151,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
               {items.map((prop) => (
                 <span
                   key={prop.id}
-                  className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 py-1 pl-2.5 pr-1.5 text-[11px] font-medium text-white"
+                  className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 py-1 pl-2.5 pr-1.5 text-xs font-medium text-white"
                 >
                   <span className="truncate">{prop.title}</span>
                   <button
@@ -220,7 +221,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
               <DialogTitle className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
                 <Scale className="h-5 w-5 text-primary" aria-hidden="true" />
                 <span>Side-by-Side Property Comparison</span>
-                <Badge variant="secondary" className="text-[11px]">
+                <Badge variant="secondary" className="text-xs">
                   {items.length} Selected
                 </Badge>
               </DialogTitle>
@@ -247,7 +248,7 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
             <table className="w-full min-w-[600px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="w-36 py-3 pr-3 align-top text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <th className="w-36 py-3 pr-3 align-top text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Specification
                   </th>
                   {items.map((prop) => {
@@ -318,6 +319,11 @@ export function CompareTray({ items, onRemove, onClear }: CompareTrayProps) {
                   {items.map((prop) => (
                     <td key={prop.id} className="px-3 py-2.5 font-medium text-foreground tabular-nums">
                       {formatPricePerSqft(prop.pricePerSqft) ?? "—"}
+                      {resolveRateBasisLabel(prop) ? (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {resolveRateBasisLabel(prop)}
+                        </span>
+                      ) : null}
                     </td>
                   ))}
                 </tr>

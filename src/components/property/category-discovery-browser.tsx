@@ -292,7 +292,7 @@ export function CategoryDiscoveryBrowser({
                       <Compass className="mr-1 h-3 w-3" aria-hidden="true" />
                       <span>Property Taxonomy & Location Explorer</span>
                     </Badge>
-                    <Badge variant="outline" className="text-[11px] font-normal">
+                    <Badge variant="outline" className="text-xs font-normal">
                       <Database className="mr-1 h-3 w-3 text-accent" aria-hidden="true" />
                       {dbStatus === "connected"
                         ? "Live Marketplace Taxonomy"
@@ -312,7 +312,7 @@ export function CategoryDiscoveryBrowser({
 
                 {/* Listing Purpose Pills */}
                 <div className="shrink-0 space-y-1.5">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Listing Purpose
                   </span>
                   <div
@@ -369,10 +369,11 @@ export function CategoryDiscoveryBrowser({
                 fallbackVariant="category"
                 aspectClassName="h-44 sm:h-52 lg:h-full"
                 sizes="(max-width: 1024px) 100vw, 33vw"
+                priority
                 hoverZoom={false}
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-4 pb-3 pt-10 text-white">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-inverse-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-inverse-foreground">
                   {activeCategory?.name ?? "Category Showcase"}
                 </p>
                 <p className="truncate text-sm font-semibold">
@@ -565,7 +566,7 @@ export function CategoryDiscoveryBrowser({
                     >
                       <TaxonomyIcon name={cat.icon} className="h-4 w-4" />
                     </div>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {cat.propertyTypes?.length ?? cat.propertyTypeCount} types
                     </Badge>
                   </div>
@@ -573,7 +574,7 @@ export function CategoryDiscoveryBrowser({
                     <p className="text-sm font-semibold text-foreground">
                       {cat.name}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {cat.allowedPurposes.map((p) => p.name).join(" • ")}
                     </p>
                   </div>
@@ -596,7 +597,7 @@ export function CategoryDiscoveryBrowser({
                 </p>
               </div>
               {activeCategory.supportsNewProjects ? (
-                <Badge variant="secondary" className="w-fit text-[11px]">
+                <Badge variant="secondary" className="w-fit text-xs">
                   Supports New Projects integration
                 </Badge>
               ) : null}
@@ -688,12 +689,12 @@ export function CategoryDiscoveryBrowser({
                                 </span>
                                 <Badge
                                   variant={field.isRequired ? "accent" : "outline"}
-                                  className="shrink-0 px-1.5 py-0 text-[10px]"
+                                  className="shrink-0 px-1.5 py-0 text-xs"
                                 >
                                   {field.isRequired ? "Required" : "Optional"}
                                 </Badge>
                               </div>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                                 <span className="rounded bg-surface px-1.5 py-0.5 font-mono">
                                   {field.controlType.toLowerCase()}
                                 </span>
@@ -732,7 +733,7 @@ export function CategoryDiscoveryBrowser({
           >
             <Card className="border-border bg-surface">
               <CardHeader className="pb-3">
-                <Badge variant="secondary" className="w-fit text-[11px]">
+                <Badge variant="secondary" className="w-fit text-xs">
                   Canonical Discovery Context
                 </Badge>
                 <CardTitle className="pt-2 text-lg">

@@ -131,11 +131,11 @@ export function CustomerAccountLayout({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 <span>{eyebrow}</span>
               </span>
               {badgeText ? (
-                <Badge variant="secondary" className="text-[11px]">
+                <Badge variant="secondary" className="text-xs">
                   {badgeText}
                 </Badge>
               ) : null}
@@ -191,7 +191,7 @@ export function CustomerAccountLayout({
                 {showUnread ? (
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                      "rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums",
                       isActive
                         ? "bg-white/20 text-white"
                         : "bg-primary text-primary-foreground"
@@ -289,7 +289,7 @@ export function CustomerActivitySummary({
           <p className="mt-0.5 text-xs font-semibold text-foreground">
             {tile.label}
           </p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">{tile.note}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{tile.note}</p>
         </Link>
       ))}
     </div>
@@ -331,7 +331,7 @@ export function ContinueBrowserSearchCard({
     <section className="rounded-2xl border border-border bg-surface p-5 shadow-subtle sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Continue Searching
           </p>
           <h2 className="mt-1 font-display text-lg font-bold text-foreground">
@@ -392,7 +392,7 @@ export function ContinueBrowserSearchCard({
                     <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
                       {entry.label}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Searched {formatRelativeNotificationTime(entry.savedAt)} · This browser
                     </p>
                   </div>

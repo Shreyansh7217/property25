@@ -124,7 +124,7 @@ export function LocationExplorer({
               <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
               <span>{title}</span>
             </span>
-            <Badge variant="outline" className="text-[10px] font-medium">
+            <Badge variant="outline" className="text-xs font-medium">
               <Shield className="mr-1 h-3 w-3 text-slate-blue-700" aria-hidden="true" />
               Privacy Protected
             </Badge>
@@ -137,7 +137,7 @@ export function LocationExplorer({
           <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
             {hasCoords
               ? "Canonical geographic coordinates are recorded for this area. Exact street or unit numbers remain private until shared directly by the advertiser."
-              : "Browse verified listings by canonical city and locality hierarchy. Interactive street-level map tiles require a map provider integration and are not simulated."}
+              : "Browse active listings by canonical city and locality hierarchy. Interactive street-level map tiles require a map provider integration and are not simulated."}
           </p>
           {hasCoords ? (
             <p className="font-mono text-xs font-medium text-primary">
@@ -231,7 +231,7 @@ export function RelatedLocations({
               <span className="truncate">{item.name}</span>
             </span>
             {item.activePropertyCount > 0 ? (
-              <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-primary tabular-nums">
+              <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-xs font-semibold text-primary tabular-nums">
                 {item.activePropertyCount}
               </span>
             ) : null}

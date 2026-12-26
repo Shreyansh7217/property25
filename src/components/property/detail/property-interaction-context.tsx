@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { notifySavedPropertiesChanged } from "@/lib/properties/saved-events";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 
@@ -88,6 +89,7 @@ export function PropertyInteractionProvider({
         return;
       }
 
+      notifySavedPropertiesChanged();
       setIsSaved((prev) => !prev);
       setSaveNotice(
         isSaved

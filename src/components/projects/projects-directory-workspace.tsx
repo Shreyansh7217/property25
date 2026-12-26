@@ -252,7 +252,7 @@ export function ProjectsDirectoryWorkspace({
           <div className="lg:col-span-2">
             <label
               htmlFor="projects-city"
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               City
             </label>
@@ -281,7 +281,7 @@ export function ProjectsDirectoryWorkspace({
           <div className="lg:col-span-4">
             <label
               htmlFor="projects-query"
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Project, Locality or Developer
             </label>
@@ -299,7 +299,7 @@ export function ProjectsDirectoryWorkspace({
           <div className="hidden lg:col-span-2 lg:block">
             <label
               htmlFor="projects-status"
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Possession
             </label>
@@ -328,7 +328,7 @@ export function ProjectsDirectoryWorkspace({
           <div className="hidden lg:col-span-2 lg:block">
             <label
               htmlFor="projects-max-budget"
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Max Budget
             </label>
@@ -378,7 +378,7 @@ export function ProjectsDirectoryWorkspace({
         {/* Desktop Secondary Refine Row: BHK Chips, Developer Select & RERA Filter */}
         <div className="mt-4 hidden flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-3.5 lg:flex">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Configuration:
             </span>
             {BHK_CHOICES.map((b) => {
@@ -581,14 +581,14 @@ export function ProjectsDirectoryWorkspace({
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-warm text-slate-blue-700">
                 <Building2 className="h-6 w-6" aria-hidden="true" />
               </div>
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+              <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
                 Verified New Developments
               </p>
               <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 No new residential projects published yet
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                Property25 publishes new residential developments only after builder verification and project record review. Explore active verified properties across Indian cities or register your development organization.
+                Property25 publishes new residential developments only after builder verification and project record review. Explore active properties across Indian cities or register your development organization.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Button asChild variant="primary" size="default" className="gap-1.5 rounded-[10px]">
@@ -736,7 +736,7 @@ export function ProjectsDirectoryWorkspace({
                 <Dialog.Title className="font-display text-base font-bold text-foreground">
                   Filter Projects
                 </Dialog.Title>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Filter published developments by stage, budget, BHK, or RERA
                 </p>
               </div>

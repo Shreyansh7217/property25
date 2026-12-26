@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { notifySavedPropertiesChanged } from "@/lib/properties/saved-events";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -342,7 +343,7 @@ export function AdvancedSearchWorkspace({
             isVerified: false,
             isFeatured: false,
             isExclusive: false,
-            listerName: "Verified Advertiser",
+            listerName: "Property Advertiser",
             listerType: "OWNER",
             location: {
               id: entry.id,
@@ -675,18 +676,21 @@ export function AdvancedSearchWorkspace({
       return locOverride.heading;
     }
 
+    // A category link without a purpose lists sale, rent and lease together.
     const purposeLabel =
       filters.purpose === "rent"
         ? "Rent"
         : filters.purpose === "lease"
           ? "Commercial Lease"
-          : "Buy";
+          : filters.purpose === "buy" || !filters.category
+            ? "Buy"
+            : "";
     const typeObj = activeCategoryObj?.propertyTypes?.find(
       (t) => t.slug === filters.type
     );
     const typeLabel = typeObj?.name ?? activeCategoryObj?.name ?? "Properties";
     if (!cmsContent?.headingTemplate) {
-      return `${purposeLabel} ${typeLabel} in ${selectedCityOrRegionLabel}`;
+      return `${purposeLabel} ${typeLabel} in ${selectedCityOrRegionLabel}`.trim();
     }
     return interpolateTemplate(cmsContent.headingTemplate, {
       purpose: purposeLabel,
@@ -696,6 +700,7 @@ export function AdvancedSearchWorkspace({
     });
   }, [
     filters.purpose,
+    filters.category,
     filters.type,
     filters.city,
     filters.region,
@@ -704,6 +709,8 @@ export function AdvancedSearchWorkspace({
     selectedCityOrRegionLabel,
     cmsContent,
   ]);
+
+  const showsAllPurposes = !filters.purpose && Boolean(filters.category);
 
   // Record meaningful searches in local browser recent history (privacy-safe)
   const searchSummaryLabel = React.useMemo(() => {
@@ -716,15 +723,17 @@ export function AdvancedSearchWorkspace({
         filters.bhk.map((n) => (n === 0 ? "Studio" : `${n} BHK`)).join("/")
       );
     }
-    parts.push(
-      filters.purpose === "rent"
-        ? "Rent"
-        : filters.purpose === "lease"
-          ? "Lease"
-          : "Buy"
-    );
-    return parts.join(" — ");
-  }, [selectedCityOrRegionLabel, filters.bhk, filters.purpose]);
+    if (!showsAllPurposes) {
+      parts.push(
+        filters.purpose === "rent"
+          ? "Rent"
+          : filters.purpose === "lease"
+            ? "Lease"
+            : "Buy"
+      );
+    }
+    return parts.join(" — ") || "All listings";
+  }, [selectedCityOrRegionLabel, filters.bhk, filters.purpose, showsAllPurposes]);
 
   React.useEffect(() => {
     if (activeChips.length > 0 && !publicReadOnly) {
@@ -1134,6 +1143,7 @@ export function AdvancedSearchWorkspace({
         const body = await res.json();
         throw new Error(body.message ?? "Could not update saved property.");
       }
+      notifySavedPropertiesChanged();
     } catch (err) {
       setSavedIds(snapshot);
       setFavoriteError(
@@ -1388,7 +1398,9 @@ export function AdvancedSearchWorkspace({
                   | "buy"
                   | "rent"
                   | "lease";
-                const isSelected = (filters.purpose ?? "buy") === codeLower;
+                const isSelected = showsAllPurposes
+                  ? false
+                  : (filters.purpose ?? "buy") === codeLower;
                 const isAllowed = availablePurposesForSelection.some(
                   (p) => p.code === purpose.code
                 );
@@ -1423,7 +1435,7 @@ export function AdvancedSearchWorkspace({
               onOpenChange={handleOpenMobileSearch}
               triggerLabel={selectedCityOrRegionLabel}
               purposes={purposes}
-              activePurpose={filters.purpose ?? "buy"}
+              activePurpose={showsAllPurposes ? undefined : (filters.purpose ?? "buy")}
               allowedPurposeCodes={availablePurposesForSelection.map(
                 (p) => p.code
               )}
@@ -1548,7 +1560,7 @@ export function AdvancedSearchWorkspace({
                 );
                 return (
                   <div className="hidden items-center gap-2 xl:flex">
-                    <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                       Quick:
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -1569,7 +1581,7 @@ export function AdvancedSearchWorkspace({
               if (presets.length === 0) return null;
               return (
                 <div className="hidden items-center gap-2 xl:flex">
-                  <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Quick:
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -1592,7 +1604,7 @@ export function AdvancedSearchWorkspace({
           {/* Selected Multi-Locality Chips (within active city) */}
           {filters.localities.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700">
+              <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate-blue-700">
                 Localities:
               </span>
               {filters.localities.map((loc) => (
@@ -1647,16 +1659,20 @@ export function AdvancedSearchWorkspace({
                   <Link href="/">Home</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link
-                    href={`/properties?purpose=${filters.purpose ?? "buy"}`}
-                  >
-                    {currentPurposeLabel}
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
+              {showsAllPurposes ? null : (
+                <>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link
+                        href={`/properties?purpose=${filters.purpose ?? "buy"}`}
+                      >
+                        {currentPurposeLabel}
+                      </Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                </>
+              )}
               {activeCategoryObj ? (
                 <>
                   <BreadcrumbSeparator />
@@ -1700,7 +1716,7 @@ export function AdvancedSearchWorkspace({
                 {locationScope.matchedViaAlias ? (
                   <Badge
                     variant="outline"
-                    className="gap-1 rounded-md border-border bg-warm/70 text-[11px] font-medium text-foreground"
+                    className="gap-1 rounded-md border-border bg-warm/70 text-xs font-medium text-foreground"
                   >
                     <Compass
                       className="h-3 w-3 text-slate-blue-700"
@@ -1716,7 +1732,7 @@ export function AdvancedSearchWorkspace({
                 locationScope.regionCityNames.length > 0 ? (
                   <Badge
                     variant="outline"
-                    className="rounded-md border-border bg-secondary-subtle text-[11px] font-medium text-slate-blue-700"
+                    className="rounded-md border-border bg-secondary-subtle text-xs font-medium text-slate-blue-700"
                   >
                     Includes: {locationScope.regionCityNames.join(", ")}
                   </Badge>
@@ -1758,7 +1774,7 @@ export function AdvancedSearchWorkspace({
                 />
                 <span>Filters</span>
                 {activeChips.length > 0 ? (
-                  <Badge variant="default" className="h-5 px-1.5 text-[10px] tabular-nums">
+                  <Badge variant="default" className="h-5 px-1.5 text-xs tabular-nums">
                     {activeChips.length}
                   </Badge>
                 ) : null}
@@ -1775,7 +1791,7 @@ export function AdvancedSearchWorkspace({
                     Filter {activeCategoryObj?.name ?? "Properties"}
                   </SheetTitle>
                   {mobileDraftCount > 0 ? (
-                    <Badge variant="default" className="text-[11px] tabular-nums">
+                    <Badge variant="default" className="text-xs tabular-nums">
                       {mobileDraftCount} selected
                     </Badge>
                   ) : null}
@@ -1891,7 +1907,7 @@ export function AdvancedSearchWorkspace({
                   {activeChips.length > 0 ? (
                     <Badge
                       variant="default"
-                      className="h-5 px-1.5 text-[10px] tabular-nums"
+                      className="h-5 px-1.5 text-xs tabular-nums"
                     >
                       {activeChips.length}
                     </Badge>
@@ -2287,7 +2303,7 @@ export function AdvancedSearchWorkspace({
                 <p className="text-xs font-bold text-foreground">
                   Plan Your Budget Before Enquiring
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Free anonymous calculators — no login or phone number required.
                 </p>
               </div>

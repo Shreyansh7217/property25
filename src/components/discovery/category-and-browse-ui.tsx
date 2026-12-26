@@ -81,7 +81,7 @@ export function PropertyCategoryCard({
             <TaxonomyIcon name={category.icon} className="h-4 w-4" />
           </div>
           {category.activePropertyCount > 0 ? (
-            <span className="absolute right-3 top-3 rounded-md bg-inverse/85 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-subtle backdrop-blur-sm tabular-nums">
+            <span className="absolute right-3 top-3 rounded-md bg-inverse/85 px-2.5 py-0.5 text-xs font-semibold text-white shadow-subtle backdrop-blur-sm tabular-nums">
               {category.activePropertyCount}{" "}
               {category.activePropertyCount === 1 ? "Listing" : "Listings"}
             </span>
@@ -112,7 +112,7 @@ export function PropertyCategoryCard({
                 key={pt.id}
                 href={`/properties?category=${encodeURIComponent(category.slug)}&type=${encodeURIComponent(pt.slug)}`}
                 onClick={() => startNavigationProgress()}
-                className="rounded-md border border-border bg-warm/50 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-slate-blue-400 hover:bg-warm hover:text-primary"
+                className="rounded-md border border-border bg-warm/50 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-slate-blue-400 hover:bg-warm hover:text-primary"
               >
                 {pt.name}
               </Link>
@@ -242,7 +242,7 @@ export function CategoryQuickFilters({
               );
             })}
           </div>
-          <span className="text-[11px] font-medium text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             {isPlot
               ? "Plots & land filters — residential BHK hidden"
               : isCommercial || isCoworking
@@ -257,7 +257,7 @@ export function CategoryQuickFilters({
         <div className={showPossession ? "lg:col-span-4" : "lg:col-span-5"}>
           <label
             htmlFor="cat-filter-city"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             City
           </label>
@@ -286,7 +286,7 @@ export function CategoryQuickFilters({
         <div className={showPossession ? "lg:col-span-4" : "lg:col-span-5"}>
           <label
             htmlFor="cat-filter-type"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             {isPlot ? "Land Category" : `${category.name} Type`}
           </label>
@@ -316,7 +316,7 @@ export function CategoryQuickFilters({
           <div className="lg:col-span-2">
             <label
               htmlFor="cat-filter-possession"
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
             >
               Possession
             </label>
@@ -357,7 +357,7 @@ export function CategoryQuickFilters({
       {/* Residential BHK chips — strictly omitted on Plots, Commercial, Coworking, Industrial, and PG */}
       {isResidential ? (
         <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border/75 pt-3">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Bedrooms:
           </span>
           {BHK_OPTIONS.map((opt) => {
@@ -448,7 +448,7 @@ export function BrowseByIntent({
                 <p className="font-display text-sm font-bold text-foreground transition-colors group-hover:text-primary">
                   {tab.label}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+                <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
                   {tab.description}
                 </p>
               </div>
@@ -490,7 +490,7 @@ export function BrowseByConfiguration({
             Jump straight into residential apartments, homes, and villas matching your room requirement.
           </p>
         </div>
-        <Badge variant="outline" className="text-[11px] font-medium">
+        <Badge variant="outline" className="text-xs font-medium">
           {intent === "rent" ? "For Rent" : "For Sale"}
         </Badge>
       </div>

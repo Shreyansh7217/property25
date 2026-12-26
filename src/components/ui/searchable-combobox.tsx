@@ -329,7 +329,7 @@ export function SearchableCombobox<TMeta = unknown>({
               {grouped.map(([groupName, entries]) => (
                 <div key={groupName || "ungrouped"}>
                   {groupName ? (
-                    <div className="border-b border-border/60 bg-warm px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+                    <div className="border-b border-border/60 bg-warm px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-blue-700">
                       {groupName}
                     </div>
                   ) : null}

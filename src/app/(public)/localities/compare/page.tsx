@@ -63,6 +63,8 @@ export default async function LocalitiesComparePage({ searchParams }: PageProps)
           ]}
         />
 
+        <h1 className="sr-only">Compare Localities</h1>
+
         <LocalityCompareWorkspace
           localityA={data.localityA}
           localityB={data.localityB}

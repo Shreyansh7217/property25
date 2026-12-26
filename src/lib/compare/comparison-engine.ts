@@ -13,6 +13,7 @@ import type {
   PropertyTypeValue,
   TransactionTypeValue,
 } from "@/validations/search";
+import { resolveRateForArea } from "@/lib/property/rate-basis";
 
 export const MAX_COMPARE_PROPERTIES = 4;
 export const MIN_COMPARE_PROPERTIES = 2;
@@ -576,10 +577,7 @@ export function buildComparisonSections(
           comparableKey: null,
         };
       }
-      const computedRate =
-        item.pricePerSqft && item.pricePerSqft > 0
-          ? item.pricePerSqft
-          : Math.round(item.price / areaInfo.sqft);
+      const computedRate = resolveRateForArea(item.price, areaInfo.sqft, item.pricePerSqft);
       const rateFormatted = formatPricePerSqft(computedRate);
       return {
         propertyId: item.id,

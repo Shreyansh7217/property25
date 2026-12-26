@@ -70,7 +70,7 @@ export function ProjectSectionNav({
   return (
     <nav
       aria-label="Project page sections"
-      className="sticky top-[var(--public-header-offset,68px)] z-30 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className="sticky top-[var(--public-header-offset,68px)] z-20 -mx-4 border-y border-border bg-surface/95 px-4 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
     >
       <div className="no-scrollbar mx-auto flex max-w-[1360px] items-center gap-1 overflow-x-auto py-2.5">
         {sections.map((section) => {
@@ -220,7 +220,7 @@ export function ProjectOverviewGrid({
           key={item.label}
           className="rounded-xl border border-border/80 bg-warm/45 p-3.5"
         >
-          <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {item.icon}
             <span className="truncate">{item.label}</span>
           </dt>
@@ -361,7 +361,7 @@ export function ProjectConstructionSection({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-border/80 bg-warm/45 p-3.5">
-              <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Documented Stage
               </span>
               <span className="mt-1 block font-display text-sm font-bold text-foreground">
@@ -371,7 +371,7 @@ export function ProjectConstructionSection({
 
             {launchLabel ? (
               <div className="rounded-xl border border-border/80 bg-warm/45 p-3.5">
-                <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Launch Milestone
                 </span>
                 <span className="mt-1 block font-display text-sm font-bold text-foreground">
@@ -381,7 +381,7 @@ export function ProjectConstructionSection({
             ) : null}
 
             <div className="rounded-xl border border-border/80 bg-warm/45 p-3.5">
-              <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {possessionStatus === "READY_TO_MOVE"
                   ? "Handover Status"
                   : "Estimated Possession"}
@@ -514,12 +514,12 @@ export function ProjectReraSection({
             {reraRegistrationNo ? (
               <Badge
                 variant="outline"
-                className="border-emerald-200 bg-emerald-50/75 text-[11px] font-semibold text-emerald-800"
+                className="border-emerald-200 bg-emerald-50/75 text-xs font-semibold text-emerald-800"
               >
                 RERA Registration Recorded
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-[11px] font-medium text-muted-foreground">
+              <Badge variant="outline" className="text-xs font-medium text-muted-foreground">
                 Pending Disclosure
               </Badge>
             )}
@@ -531,7 +531,7 @@ export function ProjectReraSection({
             <>
               <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-warm/60 p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Project RERA Registration Number (Provided by Developer)
                   </span>
                   <p className="mt-1 break-all font-mono text-sm font-bold text-foreground sm:text-base">
@@ -667,7 +667,7 @@ export function ProjectDocumentsSection({
                   <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                     {doc.title}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">{doc.typeLabel}</p>
+                  <p className="text-xs text-muted-foreground">{doc.typeLabel}</p>
                 </div>
               </div>
               <ExternalLink

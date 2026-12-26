@@ -203,7 +203,7 @@ export function NearbyFacilitiesSection({
           </p>
         </div>
         {pois.length > 0 ? (
-          <span className="text-[11px] font-medium text-slate-blue-700 tabular-nums">
+          <span className="text-xs font-medium text-slate-blue-700 tabular-nums">
             {filteredPois.length} of {pois.length} verified places
           </span>
         ) : null}
@@ -301,7 +301,7 @@ export function NearbyFacilitiesSection({
                 )}
               >
                 <span>All</span>
-                <span className="text-[11px] opacity-80 tabular-nums">
+                <span className="text-xs opacity-80 tabular-nums">
                   ({pois.length})
                 </span>
               </button>
@@ -327,7 +327,7 @@ export function NearbyFacilitiesSection({
                   >
                     <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>{meta.label}</span>
-                    <span className="text-[11px] opacity-80 tabular-nums">({count})</span>
+                    <span className="text-xs opacity-80 tabular-nums">({count})</span>
                   </button>
                 );
               })}
@@ -382,7 +382,7 @@ export function NearbyFacilitiesSection({
                         <p className="text-xs font-bold text-foreground">
                           {poi.distanceKm.toFixed(1)} km
                         </p>
-                        <p className="text-[10.5px] text-slate-blue-700">
+                        <p className="text-xs text-slate-blue-700">
                           {formatDistanceBasis(poi.distanceBasis)}
                         </p>
                       </div>
@@ -409,7 +409,7 @@ export function NearbyFacilitiesSection({
             })}
           </ul>
 
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Distances are calculated straight-line (geodesic) unless a routing provider specifies
             road or walking distance. Source:{" "}
             {pois[0]?.sourceAttribution || "Verified places feed"}.

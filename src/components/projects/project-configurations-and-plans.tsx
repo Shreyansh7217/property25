@@ -271,7 +271,7 @@ export function ProjectConfigurationsSection({
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[600px] text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-warm/50 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-border bg-warm/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <th className="px-3 py-2.5">Configuration</th>
                   <th className="px-3 py-2.5">Area Breakdown</th>
                   <th className="px-3 py-2.5">Quoted Price</th>
@@ -314,7 +314,7 @@ export function ProjectConfigurationsSection({
                       {row.priceLabel}
                     </td>
                     <td className="px-3 py-3.5 align-top">
-                      <Badge variant={row.availabilityVariant} className="text-[11px]">
+                      <Badge variant={row.availabilityVariant} className="text-xs">
                         {row.availabilityLabel}
                       </Badge>
                     </td>
@@ -391,14 +391,14 @@ export function ProjectConfigurationsSection({
                     </p>
                     <p className="text-xs text-muted-foreground">{row.unitOrSource}</p>
                   </div>
-                  <Badge variant={row.availabilityVariant} className="text-[10px]">
+                  <Badge variant={row.availabilityVariant} className="text-xs">
                     {row.availabilityLabel}
                   </Badge>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
                   <div className="rounded-lg border border-border/70 bg-surface p-2.5">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Price
                     </span>
                     <span className="mt-0.5 block font-display text-sm font-bold text-foreground">
@@ -406,7 +406,7 @@ export function ProjectConfigurationsSection({
                     </span>
                   </div>
                   <div className="rounded-lg border border-border/70 bg-surface p-2.5">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Recorded Area
                     </span>
                     <span className="mt-0.5 block font-semibold text-foreground">
@@ -646,7 +646,7 @@ export function ProjectFloorPlansSection({
                   alt={plan.label}
                   className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-                <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-[8px] border border-border bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-subtle">
+                <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-[8px] border border-border bg-surface/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-subtle">
                   <Maximize2 className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
                   <span>Inspect</span>
                 </span>
@@ -672,7 +672,7 @@ export function ProjectFloorPlansSection({
                   {plan.areaLabel ? <span>{plan.areaLabel}</span> : null}
                 </div>
                 {plan.sourceNote ? (
-                  <p className="text-[11px] text-muted-foreground">{plan.sourceNote}</p>
+                  <p className="text-xs text-muted-foreground">{plan.sourceNote}</p>
                 ) : null}
               </div>
             </button>
@@ -854,7 +854,7 @@ export function ProjectTowersSection({
                           {tower.name}
                         </p>
                       </div>
-                      <Badge variant="outline" className="bg-surface text-[10px] font-semibold">
+                      <Badge variant="outline" className="bg-surface text-xs font-semibold">
                         {POSSESSION_LABELS[tower.possessionStatus]}
                       </Badge>
                     </div>
@@ -889,7 +889,7 @@ export function ProjectTowersSection({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums">
               {totalTowers ? (
                 <div className="rounded-xl border border-border bg-warm/45 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Planned Towers
                   </span>
                   <span className="mt-1 block font-display text-lg font-bold text-foreground">
@@ -899,7 +899,7 @@ export function ProjectTowersSection({
               ) : null}
               {totalUnits ? (
                 <div className="rounded-xl border border-border bg-warm/45 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Total Residences
                   </span>
                   <span className="mt-1 block font-display text-lg font-bold text-foreground">
@@ -909,7 +909,7 @@ export function ProjectTowersSection({
               ) : null}
               {totalAreaAcres ? (
                 <div className="rounded-xl border border-border bg-warm/45 p-4">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Land Parcel
                   </span>
                   <span className="mt-1 block font-display text-lg font-bold text-foreground">

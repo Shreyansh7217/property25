@@ -70,7 +70,7 @@ export function ActiveFilterChips({
           aria-label="Active property filters"
           className="flex flex-wrap items-center gap-2 py-0.5"
         >
-          <span className="mr-0.5 shrink-0 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-blue-700 tabular-nums">
+          <span className="mr-0.5 shrink-0 text-xs font-bold uppercase tracking-[0.1em] text-slate-blue-700 tabular-nums">
             Active ({chips.length})
           </span>
 

@@ -156,7 +156,7 @@ export function PropertyMapPreview({
     >
       {clusterPeers.length > 1 && onSelectPeer ? (
         <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-warm/70 px-3 py-1.5">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
+          <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-slate-blue-700">
             {clusterPeers.length} here:
           </span>
           {clusterPeers.map((peer, idx) => (
@@ -165,7 +165,7 @@ export function PropertyMapPreview({
               type="button"
               onClick={() => onSelectPeer(peer)}
               className={cn(
-                "shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors",
+                "shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold transition-colors",
                 peer.id === property.id
                   ? "bg-primary text-primary-foreground"
                   : "bg-surface text-foreground hover:bg-primary-subtle hover:text-primary"
@@ -196,7 +196,7 @@ export function PropertyMapPreview({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center rounded bg-secondary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700">
+            <span className="inline-flex items-center rounded bg-secondary-subtle px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700">
               {purposeLabel} · {typeLabel}
             </span>
             <button
@@ -224,7 +224,7 @@ export function PropertyMapPreview({
             </Link>
           </p>
 
-          <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
             <MapPin className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
             <span className="truncate">
               {property.location.locality}, {property.location.city}
@@ -232,7 +232,7 @@ export function PropertyMapPreview({
           </p>
 
           {specs.length > 0 ? (
-            <p className="truncate text-[11px] font-medium text-muted-foreground">
+            <p className="truncate text-xs font-medium text-muted-foreground">
               {specs.map((s) => s.value).join(" · ")}
             </p>
           ) : null}
@@ -247,7 +247,7 @@ export function PropertyMapPreview({
             size="sm"
             disabled
             title="Contact actions are locked during launch"
-            className="h-7 gap-1 border-border bg-surface-muted px-2.5 text-[11px] font-semibold text-muted-foreground"
+            className="h-7 gap-1 border-border bg-surface-muted px-2.5 text-xs font-semibold text-muted-foreground"
           >
             <LockKeyhole className="h-3 w-3" aria-hidden="true" />
             <span>Locked</span>
@@ -258,19 +258,19 @@ export function PropertyMapPreview({
             variant="outline"
             size="sm"
             onClick={() => onContactAdvertiser(property)}
-            className="h-7 gap-1 border-border bg-surface px-2.5 text-[11px] font-semibold text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
+            className="h-7 gap-1 border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
           >
             <MessageSquare className="h-3 w-3" aria-hidden="true" />
             <span>Enquire</span>
           </Button>
         ) : (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {property.listerName}
           </span>
         )}
         <Link
           href={`/property/${property.slug}`}
-          className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           <span>View Details</span>
           <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -502,7 +502,7 @@ export function SearchMapView({
               size="sm"
               variant="outline"
               onClick={handleClearAllSpatial}
-              className="h-8 gap-1 rounded-full border-border bg-surface/95 px-3 text-[11px] font-semibold text-primary shadow-card backdrop-blur-sm hover:bg-section"
+              className="h-8 gap-1 rounded-full border-border bg-surface/95 px-3 text-xs font-semibold text-primary shadow-card backdrop-blur-sm hover:bg-section"
             >
               <RotateCcw className="h-3 w-3 text-primary" aria-hidden="true" />
               <span>
@@ -549,7 +549,7 @@ export function SearchMapView({
               {geocodedItems.length}{" "}
               {geocodedItems.length === 1 ? "Property" : "Properties"} on Map
             </p>
-            <p className="truncate text-[11px] text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               Approximate locality pins · Privacy protected
             </p>
           </div>
@@ -615,7 +615,7 @@ export function SearchMapView({
           </span>
           <Badge
             variant="outline"
-            className="gap-1 border-border bg-surface text-[10px] font-medium text-slate-blue-700"
+            className="gap-1 border-border bg-surface text-xs font-medium text-slate-blue-700"
           >
             <Shield className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
             <span>Approximate locality pins · Privacy protected</span>
@@ -632,7 +632,7 @@ export function SearchMapView({
                 size="sm"
                 onClick={() => setRadiusMenuOpen((prev) => !prev)}
                 className={cn(
-                  "h-7 gap-1 px-2.5 text-[11px]",
+                  "h-7 gap-1 px-2.5 text-xs",
                   !activeRadius &&
                     "border-border bg-surface text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
                 )}
@@ -645,10 +645,10 @@ export function SearchMapView({
               </Button>
               {radiusMenuOpen ? (
                 <div className="absolute right-0 top-8 z-[450] w-56 rounded-xl border border-border bg-surface p-2.5 shadow-modal">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Straight-Line Distance
                   </p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Geodesic radius around selected pin (not road driving distance).
                   </p>
                   <div className="mt-2 grid grid-cols-3 gap-1.5">
@@ -658,7 +658,7 @@ export function SearchMapView({
                         type="button"
                         onClick={() => handleApplyQuickRadius(km)}
                         className={cn(
-                          "rounded-lg border px-2 py-1 text-[11px] font-semibold transition",
+                          "rounded-lg border px-2 py-1 text-xs font-semibold transition",
                           activeRadius?.radiusKm === km
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-border bg-surface-muted text-foreground hover:border-primary/40 hover:text-primary"
@@ -675,7 +675,7 @@ export function SearchMapView({
                         onClearRadius();
                         setRadiusMenuOpen(false);
                       }}
-                      className="mt-2 w-full rounded-md border border-border py-1 text-[11px] font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                      className="mt-2 w-full rounded-md border border-border py-1 text-xs font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                     >
                       Clear Radius
                     </button>
@@ -691,7 +691,7 @@ export function SearchMapView({
               variant="outline"
               size="sm"
               onClick={handleClearAllSpatial}
-              className="h-7 gap-1 px-2.5 text-[11px]"
+              className="h-7 gap-1 px-2.5 text-xs"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>Clear Area</span>
@@ -703,7 +703,7 @@ export function SearchMapView({
             variant="outline"
             size="sm"
             onClick={() => setFullscreenMobile(true)}
-            className="h-7 gap-1 px-2.5 text-[11px] xl:hidden"
+            className="h-7 gap-1 px-2.5 text-xs xl:hidden"
             aria-label="Open fullscreen map"
           >
             <Maximize2 className="h-3 w-3 text-accent" aria-hidden="true" />
@@ -715,7 +715,7 @@ export function SearchMapView({
             variant="ghost"
             size="sm"
             onClick={onReturnToList}
-            className="h-7 gap-1 px-2.5 text-[11px] font-semibold text-primary hover:bg-section"
+            className="h-7 gap-1 px-2.5 text-xs font-semibold text-primary hover:bg-section"
           >
             <List className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>List View</span>
@@ -772,7 +772,7 @@ export function SearchMapView({
                       transactionType={property.transactionType}
                       size="sm"
                     />
-                    <Badge variant="outline" className="text-[10px] text-slate-blue-700">
+                    <Badge variant="outline" className="text-xs text-slate-blue-700">
                       {property.location.city}
                     </Badge>
                   </div>
@@ -786,7 +786,7 @@ export function SearchMapView({
                     </span>
                   </p>
                   <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/60 pt-2">
-                    <span className="text-[11px] font-medium text-muted-foreground">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {resolveCardSpecifications(property)
                         .slice(0, 2)
                         .map((s) => s.value)

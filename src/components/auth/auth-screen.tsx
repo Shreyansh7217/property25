@@ -135,14 +135,14 @@ export async function AuthScreen({
           <div className="mx-auto flex justify-center">
             <BrandSymbol framed className="h-12 w-12 shadow-subtle" />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
             {BRAND_NAME} Public Marketplace
           </p>
           <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             No Account Required to Browse or Enquire
           </h1>
           <p className="mx-auto max-w-md text-sm leading-6 text-ink-slate">
-            Public visitors can explore verified properties, contact advertisers, request callbacks, and submit property listing requests directly on {BRAND_NAME} without creating an account.
+            Public visitors can explore properties, contact advertisers, request callbacks, and submit property listing requests directly on {BRAND_NAME} without creating an account.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
@@ -184,7 +184,7 @@ export async function AuthScreen({
               ? "Discover. Connect. Move forward."
               : "Your next property opportunity starts here."
           }
-          description={`Structured Indian real estate discovery, verified property disclosures, direct enquiry routing, and role-scoped account controls powered by ${BRAND_NAME}.`}
+          description={`Structured Indian real estate discovery, property disclosures, direct enquiry routing, and role-scoped account controls powered by ${BRAND_NAME}.`}
           callout={onboardingCopy}
         />
       }

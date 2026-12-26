@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     city,
     stateId,
     limit,
+    includeDirectory: searchParams.get("include") === "directory",
   });
 
   if (result.items.length === 0 && result.dbStatus !== "connected") {

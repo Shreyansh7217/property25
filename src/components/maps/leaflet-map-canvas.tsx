@@ -544,7 +544,7 @@ export function LeafletMapCanvas({
               : "bg-[#1E2936] text-white hover:bg-[#6B0F29]"
           } inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/90 px-3 py-1.5 text-xs font-bold shadow-md transition cursor-pointer">
             <span class="tabular-nums">${node.count}</span>
-            <span class="text-[10px] font-medium opacity-90">listings</span>
+            <span class="text-xs font-medium opacity-90">listings</span>
           </button>`,
         });
         const marker = L.marker([node.lat, node.lng], {
@@ -582,11 +582,11 @@ export function LeafletMapCanvas({
             <span>${escapeHtml(pin.priceLabel)}</span>
           </button>`;
         } else if (pin.kind === "poi") {
-          pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 shadow-sm cursor-pointer">
+          pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-900 shadow-sm cursor-pointer">
             <span>${escapeHtml(pin.priceLabel)}</span>
           </button>`;
         } else if (pin.kind === "project") {
-          pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" aria-pressed="${isSelected}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-md transition cursor-pointer ${
+          pillHtml = `<button type="button" data-marker-id="${escapeHtml(pin.id)}" aria-label="${escapeHtml(pin.label)}" aria-pressed="${isSelected}" style="transform:translate(-50%,-50%)" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold shadow-md transition cursor-pointer ${
             isSelected
               ? "border-white bg-[#2F4A64] text-white scale-105"
               : "border-[#2F4A64]/35 bg-[#F8F4EA] text-[#1E2936] hover:bg-[#2F4A64] hover:text-white"
@@ -788,7 +788,7 @@ export function LeafletMapCanvas({
               variant="outline"
               disabled={draftVertices.length === 0}
               onClick={() => setDraftVertices((prev) => prev.slice(0, -1))}
-              className="h-7 gap-1 px-2 text-[11px]"
+              className="h-7 gap-1 px-2 text-xs"
             >
               <Undo2 className="h-3 w-3" aria-hidden="true" />
               <span>Undo</span>
@@ -799,7 +799,7 @@ export function LeafletMapCanvas({
               variant="accent"
               disabled={draftVertices.length < 3}
               onClick={handleApplyDrawnPolygon}
-              className="h-7 gap-1 px-2.5 text-[11px]"
+              className="h-7 gap-1 px-2.5 text-xs"
             >
               <Check className="h-3 w-3" aria-hidden="true" />
               <span>Apply Area</span>
@@ -809,7 +809,7 @@ export function LeafletMapCanvas({
               size="sm"
               variant="ghost"
               onClick={handleCancelDraw}
-              className="h-7 gap-1 px-2 text-[11px]"
+              className="h-7 gap-1 px-2 text-xs"
             >
               <X className="h-3 w-3" aria-hidden="true" />
               <span>Cancel</span>
@@ -866,7 +866,7 @@ export function LeafletMapCanvas({
                 setTileDegraded(false);
                 tileLayerRef.current?.redraw();
               }}
-              className="h-7 gap-1 border-amber-400 bg-white px-2.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100"
+              className="h-7 gap-1 border-amber-400 bg-white px-2.5 text-xs font-semibold text-amber-950 hover:bg-amber-100"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               <span>Retry Tiles</span>

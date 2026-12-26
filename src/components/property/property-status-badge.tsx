@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { CheckCircle2, Clock, FileText, Sparkles } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { ListingStatusValue } from "@/validations/property";
 import type { PossessionStatusValue } from "@/validations/search";
@@ -49,13 +49,13 @@ export function PropertyStatusBadge({
   if (reraRegistrationNo) {
     return (
       <Badge
-        variant="success"
-        title={`RERA Registered: ${reraRegistrationNo}`}
+        variant="info"
+        title={`RERA number disclosed by the advertiser: ${reraRegistrationNo}`}
         className={className}
         {...props}
       >
-        <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span>RERA Registered</span>
+        <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <span>RERA No. Disclosed</span>
       </Badge>
     );
   }

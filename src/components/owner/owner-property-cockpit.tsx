@@ -58,6 +58,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
 import type { OwnerPropertyDetailDto } from "@/modules/owner/service";
+import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
 export interface OwnerPropertyCockpitProps {
   initialDetail: OwnerPropertyDetailDto;
@@ -255,6 +256,8 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
     ? formatAreaSqft(detail.plotAreaSqft)
     : null;
 
+  const rateBasisLabel = resolveRateBasisLabel(detail);
+
   const specRows: Array<{ label: string; value: string }> = [
     ...(detail.bedrooms !== null && !isPlot
       ? [{ label: "Bedrooms", value: `${detail.bedrooms} BHK` }]
@@ -271,7 +274,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
     ...(detail.pricePerSqft
       ? [
           {
-            label: "Price / sq.ft.",
+            label: rateBasisLabel ? `Price / sq.ft. (${rateBasisLabel})` : "Price / sq.ft.",
             value: `₹${detail.pricePerSqft.toLocaleString("en-IN")}`,
           },
         ]

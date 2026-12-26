@@ -205,7 +205,7 @@ export function ProjectDetailClient({
               />
 
               {project.isVerified ? (
-                <Badge variant="success" className="gap-1 text-[11px]">
+                <Badge variant="success" className="gap-1 text-xs">
                   <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                   <span>Verified Project</span>
                 </Badge>
@@ -229,14 +229,14 @@ export function ProjectDetailClient({
           {/* Right Price Range & Quick Actions */}
           <div className="flex shrink-0 flex-col gap-3 rounded-xl border border-border bg-warm/50 p-4 sm:min-w-[290px] lg:items-end lg:text-right">
             <div>
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 Price Range
               </span>
               <p className="mt-0.5 font-display text-2xl font-bold text-foreground sm:text-3xl tabular-nums">
                 {priceDisplay}
               </p>
               {project.reraRegistrationNo ? (
-                <p className="mt-1 font-mono text-[11px] text-slate-blue-700">
+                <p className="mt-1 font-mono text-xs text-slate-blue-700">
                   RERA: {project.reraRegistrationNo}
                 </p>
               ) : null}
@@ -304,7 +304,7 @@ export function ProjectDetailClient({
         videos={videos}
         badges={
           project.isFeatured ? (
-            <Badge className="border-0 bg-primary text-[11px] font-semibold text-white">
+            <Badge className="border-0 bg-primary text-xs font-semibold text-white">
               Featured Development
             </Badge>
           ) : undefined
@@ -492,7 +492,7 @@ export function ProjectDetailClient({
                     <CardTitle className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
                       About the Developer
                     </CardTitle>
-                    <Badge variant="success" className="gap-1 text-[11px]">
+                    <Badge variant="success" className="gap-1 text-xs">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                       <span>Verified Developer</span>
                     </Badge>
@@ -539,7 +539,7 @@ export function ProjectDetailClient({
                             .join(" · ")}
                         </p>
                         {developer.reraRegistrationNo ? (
-                          <p className="font-mono text-[11px] text-slate-blue-700">
+                          <p className="font-mono text-xs text-slate-blue-700">
                             Developer RERA: {developer.reraRegistrationNo}
                           </p>
                         ) : null}
@@ -601,7 +601,7 @@ export function ProjectDetailClient({
                     Published Units in {project.name} ({linkedProperties.length})
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Verified property listings currently open for sale or rent within this development.
+                    Property listings currently open for sale or rent within this development.
                   </p>
                 </div>
               </div>

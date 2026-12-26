@@ -103,7 +103,7 @@ export function PropertyProjectOverview({ property }: PropertyProjectOverviewPro
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-slate-blue-700">
+          <p className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
             Associated Development
           </p>
           <h2
@@ -157,7 +157,7 @@ export function PropertyProjectOverview({ property }: PropertyProjectOverviewPro
                   {project.name}
                 </h3>
                 {project.isVerified ? (
-                  <Badge variant="success" className="gap-1 text-[10.5px]">
+                  <Badge variant="success" className="gap-1 text-xs">
                     <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                     <span>Reviewed Project</span>
                   </Badge>
@@ -190,7 +190,7 @@ export function PropertyProjectOverview({ property }: PropertyProjectOverviewPro
             <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-border/75 pt-3.5 sm:grid-cols-3">
               {projectFacts.map((fact) => (
                 <div key={fact.label} className="min-w-0">
-                  <dt className="text-[11px] font-medium text-slate-blue-700">
+                  <dt className="text-xs font-medium text-slate-blue-700">
                     {fact.label}
                   </dt>
                   <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
@@ -299,13 +299,13 @@ export function PropertyDeveloperInformation({
 
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
+            <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
               Developer
             </p>
             {isVerifiedOrg ? (
               <Badge
                 variant="outline"
-                className="border-border bg-warm/50 text-[10px] font-semibold text-slate-blue-700"
+                className="border-border bg-warm/50 text-xs font-semibold text-slate-blue-700"
               >
                 Registered Builder Organization
               </Badge>

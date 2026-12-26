@@ -468,7 +468,7 @@ export function AuthFlowForm({
       <ContextualAuthPrompt prompt={contextualPrompt} />
 
       <div className="space-y-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/20 bg-primary-subtle px-2.5 py-0.5 text-xs font-bold uppercase tracking-[0.14em] text-primary">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
             {publicLaunchMode
@@ -1097,7 +1097,7 @@ export function AuthFlowForm({
           <div className="space-y-3 pt-0.5">
             <div className="relative flex items-center py-0.5">
               <div className="flex-grow border-t border-border" />
-              <span className="mx-3 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="mx-3 shrink-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Or continue with
               </span>
               <div className="flex-grow border-t border-border" />

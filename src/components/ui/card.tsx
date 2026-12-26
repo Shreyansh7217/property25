@@ -29,6 +29,13 @@ const Card = React.forwardRef<
 ));
 Card.displayName = "Card";
 
+/**
+ * Section padding resolves through one responsive variable rather than `sm:p-*` utilities, so a
+ * caller's `p-4`, `py-3` or `p-0` applies at every breakpoint instead of being undone at `sm`.
+ */
+const cardSectionPadding =
+  "[--card-section-pad:1.25rem] sm:[--card-section-pad:1.5rem] px-[var(--card-section-pad)] pb-[var(--card-section-pad)]";
+
 const mediaRatios = {
   property: "aspect-[4/3]",
   editorial: "aspect-video",
@@ -56,7 +63,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-5 sm:p-6", className)}
+    className={cn("flex flex-col space-y-1.5", cardSectionPadding, "pt-[var(--card-section-pad)]", className)}
     {...props}
   />
 ));
@@ -93,7 +100,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
+  <div ref={ref} className={cn(cardSectionPadding, "pt-0", className)} {...props} />
 ));
 CardContent.displayName = "CardContent";
 
@@ -103,7 +110,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-5 pt-0 sm:p-6 sm:pt-0", className)}
+    className={cn("flex items-center", cardSectionPadding, "pt-0", className)}
     {...props}
   />
 ));

@@ -99,7 +99,7 @@ export function FloatingCompareTray() {
                     <p className="font-display text-xs font-bold text-primary">
                       Compare ({items.length}/{MAX_COMPARE_PROPERTIES})
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {items.length < 2
                         ? "Add 1 more to compare"
                         : "Ready side by side"}
@@ -128,10 +128,10 @@ export function FloatingCompareTray() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold text-primary">
+                        <p className="truncate text-xs font-semibold text-primary">
                           {item.title}
                         </p>
-                        <p className="truncate text-[10px] font-bold text-accent tabular-nums">
+                        <p className="truncate text-xs font-bold text-accent tabular-nums">
                           {formatAskingPriceDisplay(item)}
                         </p>
                       </div>
@@ -194,13 +194,13 @@ export function FloatingCompareTray() {
             {mobileExpanded ? (
               <div className="max-h-56 space-y-2 overflow-y-auto border-b border-border p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Selected ({items.length}/{MAX_COMPARE_PROPERTIES})
                   </span>
                   <button
                     type="button"
                     onClick={clearCompare}
-                    className="text-[11px] font-semibold text-destructive hover:underline"
+                    className="text-xs font-semibold text-destructive hover:underline"
                   >
                     Clear All
                   </button>
@@ -229,7 +229,7 @@ export function FloatingCompareTray() {
                         <p className="truncate text-xs font-semibold text-primary">
                           {item.title}
                         </p>
-                        <p className="text-[11px] font-bold text-accent">
+                        <p className="text-xs font-bold text-accent">
                           {formatAskingPriceDisplay(item)}
                         </p>
                       </div>
@@ -286,7 +286,7 @@ export function FloatingCompareTray() {
                       <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                     )}
                   </p>
-                  <p className="truncate text-[10px] text-muted-foreground">
+                  <p className="truncate text-xs text-muted-foreground">
                     {items.length < 2 ? "Tap another listing" : "Tap to edit or compare"}
                   </p>
                 </div>

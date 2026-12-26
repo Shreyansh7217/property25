@@ -184,7 +184,7 @@ export function PropertyLocationSection({
       >
         {locationCells.map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-slate-blue-700">
+            <dt className="text-xs font-medium uppercase tracking-[0.06em] text-slate-blue-700">
               {cell.label}
             </dt>
             <dd className="mt-1 text-sm font-semibold text-foreground tabular-nums">
@@ -228,7 +228,7 @@ export function PropertyLocationSection({
             </span>
             <Badge
               variant="outline"
-              className="border-border bg-warm/50 text-[10px] font-medium text-slate-blue-700"
+              className="border-border bg-warm/50 text-xs font-medium text-slate-blue-700"
             >
               <Shield className="mr-1 h-3 w-3" aria-hidden="true" />
               Privacy Protected
@@ -242,7 +242,7 @@ export function PropertyLocationSection({
                 : "Exact map coordinates were not provided for this listing. Explore the locality hierarchy and neighborhood context below."}
           </p>
           {hasValidCoords ? (
-            <p className="font-mono text-[11px] font-medium text-slate-blue-700 tabular-nums">
+            <p className="font-mono text-xs font-medium text-slate-blue-700 tabular-nums">
               WGS84: {(location.latitude as number).toFixed(5)},{" "}
               {(location.longitude as number).toFixed(5)}
             </p>
@@ -350,7 +350,7 @@ export function LocalityInformationSection({
       {hasMarketMetrics ? (
         <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-border/70 pt-3.5 sm:grid-cols-4">
           <div>
-            <dt className="text-[11px] font-medium text-slate-blue-700">
+            <dt className="text-xs font-medium text-slate-blue-700">
               Active Listings
             </dt>
             <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
@@ -361,7 +361,7 @@ export function LocalityInformationSection({
 
           {context.projectsCount > 0 ? (
             <div>
-              <dt className="text-[11px] font-medium text-slate-blue-700">
+              <dt className="text-xs font-medium text-slate-blue-700">
                 Active Projects
               </dt>
               <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
@@ -372,14 +372,14 @@ export function LocalityInformationSection({
 
           {showSaleMedian ? (
             <div>
-              <dt className="text-[11px] font-medium text-slate-blue-700">
+              <dt className="text-xs font-medium text-slate-blue-700">
                 Median Asking Rate
                 {context.saleAreaBasisLabel ? ` (${context.saleAreaBasisLabel})` : ""}
               </dt>
               <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
                 {formatPricePerSqft(context.saleMedianPricePerSqft)}
               </dd>
-              <p className="text-[10.5px] text-muted-foreground tabular-nums">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 Based on {context.saleSampleCount} active listings
                 {context.saleConfidenceStatus === "LIMITED_SAMPLE"
                   ? " · Limited sample"
@@ -390,13 +390,13 @@ export function LocalityInformationSection({
 
           {showRentMedian ? (
             <div>
-              <dt className="text-[11px] font-medium text-slate-blue-700">
+              <dt className="text-xs font-medium text-slate-blue-700">
                 Median Asking Rent
               </dt>
               <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
                 {formatIndianPrice(context.rentMedianMonthly as number).compactFormatted} / mo
               </dd>
-              <p className="text-[10.5px] text-muted-foreground tabular-nums">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 Based on {context.rentSampleCount} rental listings
               </p>
             </div>
@@ -404,7 +404,7 @@ export function LocalityInformationSection({
         </dl>
       ) : null}
 
-      <p className="border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+      <p className="border-t border-border/60 pt-2.5 text-xs text-muted-foreground">
         {!showSaleMedian && !showRentMedian
           ? `More active published listings in ${context.localityName} are needed before locality asking-rate medians are calculated. `
           : ""}

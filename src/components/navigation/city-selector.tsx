@@ -54,6 +54,8 @@ export interface CitySelectorProps {
   initialCities?: readonly CitySelectorOption[];
   triggerAriaLabel?: string;
   className?: string;
+  /** Keep the city name visible on narrow screens, e.g. inside the menu drawer. */
+  showLabel?: boolean;
 }
 
 const RECENT_CITIES_STORAGE_KEY = "lsf_recent_cities";
@@ -157,6 +159,7 @@ export function CitySelector({
   initialCities,
   triggerAriaLabel = "Global City Selector",
   className,
+  showLabel = false,
 }: CitySelectorProps) {
   const panelId = React.useId();
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -388,16 +391,27 @@ export function CitySelector({
     [statesList]
   );
 
-  const validRecentCities = React.useMemo(() => {
-    if (searchQuery.trim().length > 0) return [];
-    const supportedNames = new Set(cities.map((c) => c.name.toLowerCase()));
-    return recentCities.filter((name) => supportedNames.has(name.toLowerCase()));
-  }, [recentCities, cities, searchQuery]);
+  const validRecentCities = React.useMemo(
+    () => (searchQuery.trim().length > 0 ? [] : recentCities),
+    [recentCities, searchQuery]
+  );
 
   const orderedSelectable = React.useMemo(
     () => [...popularCities, ...otherCities],
     [popularCities, otherCities]
   );
+
+  const optionId = (index: number) => `${panelId}-option-${index}`;
+  const activeOptionId =
+    highlightedIndex >= 0 && highlightedIndex < orderedSelectable.length
+      ? optionId(highlightedIndex)
+      : undefined;
+
+  React.useEffect(() => {
+    if (activeOptionId) {
+      document.getElementById(activeOptionId)?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [activeOptionId]);
 
   const handleChooseCity = React.useCallback(
     (nextCity: string) => {
@@ -535,6 +549,8 @@ export function CitySelector({
             onKeyDown={handleInputKeyDown}
             placeholder="Search city, town, district or PIN"
             aria-label="Search supported cities"
+            aria-activedescendant={activeOptionId}
+            autoComplete="off"
             className="pl-9 pr-16"
           />
           <div className="absolute right-2.5 flex items-center gap-1">
@@ -566,7 +582,7 @@ export function CitySelector({
           <div className="mt-2.5 flex items-center gap-2">
             <label
               htmlFor={`${panelId}-state-filter`}
-              className="shrink-0 text-[11px] font-semibold text-muted-foreground"
+              className="shrink-0 text-xs font-semibold text-muted-foreground"
             >
               State / UT:
             </label>
@@ -600,7 +616,7 @@ export function CitySelector({
               <button
                 type="button"
                 onClick={() => setSelectedStateId("")}
-                className="shrink-0 text-[11px] font-semibold text-primary hover:underline"
+                className="shrink-0 text-xs font-semibold text-primary hover:underline"
               >
                 Reset
               </button>
@@ -635,7 +651,7 @@ export function CitySelector({
               <button
                 type="button"
                 onClick={() => handleChooseCity("ALL_INDIA")}
-                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-warm hover:text-foreground"
+                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-warm hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span>All India</span>
@@ -666,7 +682,7 @@ export function CitySelector({
         {/* Recent Picks */}
         {validRecentCities.length > 0 ? (
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               <Clock className="h-3 w-3" aria-hidden="true" />
               <span>Recent Selections</span>
             </div>
@@ -717,7 +733,7 @@ export function CitySelector({
                 <span className="block text-sm font-semibold text-foreground">
                   All Supported Markets (All India)
                 </span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-xs text-muted-foreground">
                   Browse listings across all active cities and regions
                 </span>
               </span>
@@ -731,7 +747,7 @@ export function CitySelector({
         {/* Popular Cities Grid */}
         {popularCities.length > 0 ? (
           <div className="space-y-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               Popular Cities &amp; Regions
             </p>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
@@ -744,6 +760,7 @@ export function CitySelector({
                 return (
                   <button
                     key={city.id}
+                    id={optionId(idx)}
                     type="button"
                     aria-pressed={isSelected}
                     onMouseEnter={() => setHighlightedIndex(idx)}
@@ -785,7 +802,7 @@ export function CitySelector({
                     >
                       {city.name}
                     </span>
-                    <span className="line-clamp-1 text-[10px] text-muted-foreground">
+                    <span className="line-clamp-1 text-xs text-muted-foreground">
                       {city.stateName ?? "Search Region"}
                     </span>
                     {isSelected ? (
@@ -803,7 +820,7 @@ export function CitySelector({
         {/* Matching / Other Supported Cities & Towns */}
         {otherCities.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-blue-700">
               {isFilteringRemote
                 ? `Matching Cities & Towns (${otherCities.length})`
                 : "Other Supported Cities"}
@@ -831,6 +848,7 @@ export function CitySelector({
                 return (
                   <button
                     key={city.id}
+                    id={optionId(globalIndex)}
                     type="button"
                     aria-pressed={isSelected}
                     onMouseEnter={() => setHighlightedIndex(globalIndex)}
@@ -853,13 +871,13 @@ export function CitySelector({
                         <span className="block truncate font-medium">
                           {city.name}
                           {city.matchedAlias ? (
-                            <span className="ml-1.5 rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                            <span className="ml-1.5 rounded bg-surface-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
                               {city.matchedAlias}
                             </span>
                           ) : null}
                         </span>
                         {contextParts.length > 0 ? (
-                          <span className="block truncate text-[11px] font-normal text-muted-foreground">
+                          <span className="block truncate text-xs font-normal text-muted-foreground">
                             {contextParts.join(", ")}
                           </span>
                         ) : null}
@@ -867,7 +885,7 @@ export function CitySelector({
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       {city.settlementTypeLabel && isFilteringRemote ? (
-                        <span className="hidden rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline">
+                        <span className="hidden rounded border border-border bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline">
                           {city.settlementTypeLabel}
                         </span>
                       ) : null}
@@ -883,7 +901,11 @@ export function CitySelector({
         ) : null}
 
         {/* No Results State */}
-        {filteredCities.length === 0 ? (
+        {filteredCities.length === 0 && isLoadingCities ? (
+          <p role="status" className="px-4 py-7 text-center text-sm text-muted-foreground">
+            Searching cities and towns…
+          </p>
+        ) : filteredCities.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-warm/50 px-4 py-7 text-center">
             <p className="text-sm font-semibold text-foreground">
               No supported cities match &ldquo;{searchQuery}&rdquo;
@@ -925,6 +947,7 @@ export function CitySelector({
           aria-describedby={`${panelId}-current-city`}
           className={cn(
             "h-10 min-h-0 w-10 shrink-0 gap-1.5 rounded-[10px] border border-border bg-warm/75 px-0 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm min-[420px]:w-auto min-[420px]:max-w-[9rem] min-[420px]:px-3 sm:max-w-[10rem] sm:px-3.5 lg:max-w-[11rem]",
+            showLabel && "w-auto max-w-full px-3",
             open && "border-primary bg-primary-subtle text-primary",
             className,
           )}
@@ -934,11 +957,14 @@ export function CitySelector({
             className="shrink-0 text-primary transition-colors"
             aria-hidden="true"
           />
-          <span className="hidden min-w-0 truncate min-[420px]:inline">{displayLabel}</span>
+          <span className={cn("min-w-0 truncate", !showLabel && "hidden min-[420px]:inline")}>
+            {displayLabel}
+          </span>
           <ChevronDown
             size={13}
             className={cn(
-              "hidden shrink-0 text-slate-blue-700 transition-transform duration-base min-[420px]:inline",
+              "shrink-0 text-slate-blue-700 transition-transform duration-base",
+              !showLabel && "hidden min-[420px]:inline",
               open && "rotate-180 text-primary",
             )}
             aria-hidden="true"

@@ -86,7 +86,7 @@ export function LandAreaQuickConverter({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
             <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Verified Land Measurement Utility</span>
           </p>
@@ -119,7 +119,7 @@ export function LandAreaQuickConverter({
         <div className="sm:col-span-3">
           <label
             htmlFor="quick-area-value"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             Plot Area
           </label>
@@ -138,7 +138,7 @@ export function LandAreaQuickConverter({
         <div className="sm:col-span-4">
           <label
             htmlFor="quick-area-from"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             From Unit
           </label>
@@ -165,7 +165,7 @@ export function LandAreaQuickConverter({
         <div className="sm:col-span-5">
           <label
             htmlFor="quick-area-to"
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             Convert To
           </label>
@@ -198,7 +198,7 @@ export function LandAreaQuickConverter({
         {isValid ? (
           <>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Converted Measurement
               </p>
               <p
@@ -239,7 +239,7 @@ export function LandAreaQuickConverter({
         )}
       </div>
 
-      <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
         <span>
           {hasRegionalUnit

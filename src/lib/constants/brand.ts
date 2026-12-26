@@ -30,7 +30,8 @@ export const BRAND_ASSETS = {
   symbol: "/branding/land-space-finder-symbol.svg",
   symbolWhite: "/branding/land-space-finder-symbol-white.svg",
   symbolMonochrome: "/branding/land-space-finder-symbol-monochrome.svg",
-  symbolImage: "/branding/property25-mark.png",
+  /** Small copy of property25-mark.png for the header, footer and other logo sizes. */
+  symbolImage: "/branding/property25-mark-256.webp",
   faviconSvg: "/icon.svg?v=p25",
   faviconIco: "/favicon.ico?v=p25",
   favicon16: "/branding/favicon-16x16.png",

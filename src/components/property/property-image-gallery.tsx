@@ -282,7 +282,7 @@ export function PropertyImageGallery({
           {/* Multi-Image Counter */}
           <div
             aria-live="polite"
-            className="pointer-events-none absolute bottom-2.5 right-3 z-10 flex items-center gap-1 rounded-md bg-foreground/80 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums backdrop-blur-sm"
+            className="pointer-events-none absolute bottom-2.5 right-3 z-10 flex items-center gap-1 rounded-md bg-foreground/80 px-2 py-0.5 text-xs font-semibold text-white tabular-nums backdrop-blur-sm"
           >
             <ImageIcon className="h-3 w-3" aria-hidden="true" />
             <span>

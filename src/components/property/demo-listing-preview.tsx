@@ -48,7 +48,7 @@ export function DemoListingPreviewPanel({
               <p className="text-sm font-semibold text-foreground">
                 Property Card Layout Preview ({ISOLATED_SAMPLE_PROPERTY_CARDS.length} Asset Classes)
               </p>
-              <Badge variant="warning" className="text-[10px] font-bold uppercase tracking-wider">
+              <Badge variant="warning" className="text-xs font-bold uppercase tracking-wider">
                 Sample / Demo Mode
               </Badge>
             </div>
@@ -128,7 +128,7 @@ export function DemoListingPreviewPanel({
         >
           {ISOLATED_SAMPLE_PROPERTY_CARDS.map((property) => (
             <div key={property.id} className="relative">
-              <div className="mb-2 flex items-center justify-between rounded-lg border border-warning/30 bg-warning/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-warning">
+              <div className="mb-2 flex items-center justify-between rounded-lg border border-warning/30 bg-warning/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-warning">
                 <span>Sample / Demo Preview</span>
                 <span>Illustrative Only · Not Live Inventory</span>
               </div>

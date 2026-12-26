@@ -326,7 +326,7 @@ export function MarketplaceLocationAutocomplete({
             </div>
           ) : (
             <div>
-              <div className="flex items-center gap-1.5 border-b border-border/70 bg-warm px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-blue-700">
+              <div className="flex items-center gap-1.5 border-b border-border/70 bg-warm px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-blue-700">
                 {showingRecents ? <Clock className="size-3.5" aria-hidden="true" /> : null}
                 <span>{showingRecents ? "Recent Searches" : "Matching Locations"}</span>
               </div>
@@ -354,7 +354,7 @@ export function MarketplaceLocationAutocomplete({
                             {option.secondaryContext}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded border border-border bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+                        <span className="shrink-0 rounded border border-border bg-surface-muted px-2 py-0.5 text-xs font-semibold text-slate-blue-700">
                           {getEntityBadge(option.entityType)}
                         </span>
                       </ComboboxOption>

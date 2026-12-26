@@ -9,7 +9,7 @@ export default function ProjectNotFoundPage() {
         <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-warm text-slate-blue-700">
           <Building2 className="h-6 w-6" aria-hidden="true" />
         </div>
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+        <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
           Project Unavailable
         </p>
         <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">

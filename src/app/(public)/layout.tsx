@@ -4,9 +4,10 @@ import { prisma } from "@/lib/db/client";
 import { getAccountDestination } from "@/modules/auth/destination";
 import * as React from "react";
 import type { Metadata, Viewport } from "next";
+import { after } from "next/server";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { LaunchWaitlistGate } from "@/components/auth/launch-waitlist-gate";
+import { EarlyAccessPrompt } from "@/components/auth/early-access-prompt";
 import { PublicReadOnlyProvider } from "@/components/shared/public-read-only-context";
 import { CompareProvider } from "@/components/compare/compare-context";
 import { FloatingCompareTray } from "@/components/compare/floating-compare-tray";
@@ -22,7 +23,9 @@ import {
 } from "@/modules/cms/service";
 import { getCachedPublishedBrandingConfiguration } from "@/modules/media/service";
 import { isFeatureEnabledServer } from "@/modules/features/service";
-import { searchCities } from "@/modules/locations/service";
+import { isHomeLoansModuleEnabled } from "@/modules/home-loans/rollout-gate";
+import { isMarketIntelligenceModuleEnabled } from "@/modules/market-intelligence/rollout-gate";
+import { getCachedDirectoryCities } from "@/modules/locations/cached-directory";
 import {
   getPublishedSeoGlobalConfig,
   isStagingNoindexEnvironment,
@@ -109,30 +112,59 @@ export default async function PublicLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [headerMenu, footerMenu, siteSettings, branding, actor, supportedCities] = await Promise.all([
+  // Reads that depend on the account start as soon as it is known, alongside the shared ones.
+  const accountReads = getCachedCurrentActor().then(async (actor) => {
+    const [account, dashboardHref] = await Promise.all([
+      actor.userId
+        ? prisma.user.findUnique({ where: { id: actor.userId }, select: { fullName: true } })
+        : null,
+      getAccountDestination(actor),
+    ]);
+    return { actor, account, dashboardHref };
+  });
+  const [
+    headerMenu,
+    footerMenu,
+    siteSettings,
+    branding,
+    { actor, account, dashboardHref },
+    supportedCities,
+    earlyAccessCampaign,
+    savedModules,
+  ] = await Promise.all([
     getCachedPublishedNavigation("HEADER"),
     getCachedPublishedNavigation("FOOTER"),
     getCachedPublishedSiteSettings(),
     getCachedPublishedBrandingConfiguration(),
-    getCachedCurrentActor(),
-    searchCities("", { includeRegions: true, limit: 30 }).catch(() => ({
-      items: [],
-      totalCount: 0,
-      dbStatus: "unreachable" as const,
-    })),
+    accountReads,
+    getCachedDirectoryCities({ popularOnly: false, limit: 30 }).catch(() => ({ items: [] })),
+    getEarlyAccessCampaignConfig(),
+    Promise.all([
+      isFeatureEnabledServer("buyer_dashboard"),
+      isFeatureEnabledServer("tenant_dashboard"),
+    ]),
   ]);
-  if(actor.userId)await capturePotentialLead(actor.userId);
-  const account = actor.userId ? await prisma.user.findUnique({where:{id:actor.userId},select:{fullName:true}}) : null;
-  const dashboardHref = await getAccountDestination(actor);
+  const visitorId = actor.userId;
+  if (visitorId) {
+    // Written once the page is on its way; nothing on the page depends on it.
+    after(() =>
+      capturePotentialLead(visitorId).catch(() => {
+        console.error("[leads] The visit could not be recorded.");
+      })
+    );
+  }
   const launchMode = isPublicLaunchMode();
   const isAdmin = isAdminActor(actor);
   const waitlistMode = isPublicWaitlistMode() && !isAdmin;
-  const earlyAccessCampaign = await getEarlyAccessCampaignConfig();
   const canUseSavedProperties = actor.isAuthenticated && !dashboardHref.startsWith("/account/") && (!launchMode || isAdmin);
-  const showSavedProperties = canUseSavedProperties && (isAdmin || (await Promise.all([
-    isFeatureEnabledServer("buyer_dashboard"),
-    isFeatureEnabledServer("tenant_dashboard"),
-  ])).some(Boolean));
+  const savedModuleEnabled = savedModules.some(Boolean);
+  const showSavedProperties = canUseSavedProperties && (isAdmin || savedModuleEnabled);
+  const showSavedSignIn = !actor.isAuthenticated && !launchMode && !waitlistMode && savedModuleEnabled;
+  // Keep switched-off modules out of the menus: their pages return 404.
+  const unavailableHrefs = [
+    ...(isHomeLoansModuleEnabled() ? [] : ["/home-loans"]),
+    ...(isMarketIntelligenceModuleEnabled() ? [] : ["/market-intelligence/trends"]),
+  ];
   const initialCities = supportedCities.items.map((city) => ({
     id: city.id,
     kind: city.kind,
@@ -167,12 +199,14 @@ export default async function PublicLayout({
           publicWaitlistMode={waitlistMode}
           isAdmin={isAdmin}
           showSavedProperties={showSavedProperties}
+          showSavedSignIn={showSavedSignIn}
+          unavailableHrefs={unavailableHrefs}
         />
         <main id="main-content" tabIndex={-1} className="flex-1">
           {children}
         </main>
         <React.Suspense fallback={null}>
-          <LaunchWaitlistGate
+          <EarlyAccessPrompt
             enabled={!isAdmin && earlyAccessCampaign.enabled}
             config={earlyAccessCampaign}
             cityOptions={[...new Set(initialCities.map((city) => city.name))]}

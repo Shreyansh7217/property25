@@ -599,7 +599,7 @@ export function AdvancedFilterPanel({
                         update({ depositMax: next });
                       }}
                       className={cn(
-                        "min-h-8 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        "min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
                         active
                           ? "border-primary/35 bg-primary-subtle font-semibold text-primary"
                           : "border-border bg-surface text-foreground hover:border-slate-blue-300 hover:bg-surface-muted/60"
@@ -675,7 +675,7 @@ export function AdvancedFilterPanel({
             ) : null}
 
             {filters.amenities.length > 0 ? (
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-primary">
                   {filters.amenities.length}{" "}
                   {filters.amenities.length === 1 ? "amenity" : "amenities"} selected
@@ -798,7 +798,7 @@ export function AdvancedFilterPanel({
               </label>
             </div>
             <div className="pt-1">
-              <p className="mb-1.5 text-[11px] font-semibold text-muted-foreground">
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">
                 Published Within
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -814,7 +814,7 @@ export function AdvancedFilterPanel({
                       })
                     }
                     className={cn(
-                      "min-h-8 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                      "min-h-8 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors",
                       filters.recentlyPostedDays === days
                         ? "border-primary/35 bg-primary-subtle text-primary"
                         : "border-border bg-surface text-foreground hover:bg-surface-muted/60"

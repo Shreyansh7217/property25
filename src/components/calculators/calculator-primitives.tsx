@@ -220,13 +220,13 @@ export function CalculatorResultHero({
   return (
     <div className="rounded-xl border border-border bg-warm/65 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
           {eyebrow}
         </p>
         {rightSlot ? (
           <div className="shrink-0">{rightSlot}</div>
         ) : badge ? (
-          <span className="shrink-0 rounded-md border border-border bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-slate-blue-700">
+          <span className="shrink-0 rounded-md border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-slate-blue-700">
             {badge}
           </span>
         ) : null}
@@ -307,7 +307,7 @@ export function CalculatorShell({
           </nav>
 
           <div className="space-y-2">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
               {badgeIcon ?? (
                 <Calculator className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
               )}
@@ -484,7 +484,7 @@ export function NumericFieldWithSlider({
                 key={preset.label}
                 type="button"
                 onClick={() => onRawChange(preset.value)}
-                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`rounded-md border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isSelected
                     ? "border-primary/40 bg-primary/10 text-primary"
                     : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground"
@@ -507,7 +507,7 @@ export function NumericFieldWithSlider({
           <span>{error}</span>
         </p>
       ) : helperText ? (
-        <p id={helpId} className="text-[11.5px] leading-relaxed text-muted-foreground">
+        <p id={helpId} className="text-xs leading-relaxed text-muted-foreground">
           {helperText}
         </p>
       ) : null}
@@ -527,7 +527,7 @@ export function NumericFieldWithSlider({
             thumbLabels={[sliderAriaLabel ?? `${label} Slider`]}
             thumbValueTexts={[badgeText]}
           />
-          <div className="-mt-1 flex justify-between text-[11px] font-medium text-muted-foreground tabular-nums">
+          <div className="-mt-1 flex justify-between text-xs font-medium text-muted-foreground tabular-nums">
             <span>{sliderMinLabel}</span>
             <span>{sliderMaxLabel}</span>
           </div>
@@ -642,7 +642,7 @@ export function CalculatorActionBar({
         </button>
       </div>
       {sharePrivacyNote ? (
-        <p className="text-[11px] text-muted-foreground">{sharePrivacyNote}</p>
+        <p className="text-xs text-muted-foreground">{sharePrivacyNote}</p>
       ) : null}
     </div>
   );
@@ -738,7 +738,7 @@ export function HowThisWorksSection({
       aria-labelledby="how-this-works-heading"
       className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-7"
     >
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
         Calculation Methodology
       </p>
       <h2

@@ -211,7 +211,7 @@ export function PublicListingRequestForm({
                       <span className="block text-xs font-bold text-foreground sm:text-sm">
                         {item.label}
                       </span>
-                      <span className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">
+                      <span className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                         {item.sub}
                       </span>
                     </button>
@@ -384,7 +384,7 @@ export function PublicListingRequestForm({
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 All submissions are reviewed by our moderation desk before going live.
               </p>
               <Button
@@ -431,7 +431,7 @@ export function PublicListingRequestForm({
 
             <ol className="space-y-3 text-xs leading-relaxed text-muted-foreground">
               <li className="flex items-start gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                   1
                 </span>
                 <span>
@@ -439,7 +439,7 @@ export function PublicListingRequestForm({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                   2
                 </span>
                 <span>
@@ -447,7 +447,7 @@ export function PublicListingRequestForm({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                   3
                 </span>
                 <span>

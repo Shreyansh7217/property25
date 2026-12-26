@@ -139,7 +139,7 @@ export function EditorialPageHero({
         >
           <div className={cn("min-w-0", isCentered ? "w-full" : "max-w-3xl")}>
             {badge ? (
-              <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <span className="inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary-subtle px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 {badgeIcon ? (
                   badgeIcon
                 ) : (
@@ -273,12 +273,12 @@ export function EditorialFaqAccordion({
                   {item.category || item.featured ? (
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       {item.category ? (
-                        <span className="rounded-md bg-warm px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-blue-700">
+                        <span className="rounded-md bg-warm px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-slate-blue-700">
                           {item.category}
                         </span>
                       ) : null}
                       {item.featured ? (
-                        <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                        <span className="rounded-md bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
                           Common Question
                         </span>
                       ) : null}
@@ -404,7 +404,7 @@ export function ArticleTableOfContents({
                         : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                     )}
                   >
-                    <span className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
+                    <span className="mt-0.5 text-xs font-semibold text-muted-foreground">
                       {idx + 1}.
                     </span>
                     <span className="leading-snug">{item.label}</span>
@@ -444,7 +444,7 @@ export function ArticleTableOfContents({
                 >
                   <span
                     className={cn(
-                      "mt-0.5 shrink-0 font-mono text-[11px] font-semibold",
+                      "mt-0.5 shrink-0 font-mono text-xs font-semibold",
                       isActive ? "text-primary" : "text-muted-foreground"
                     )}
                   >
@@ -453,7 +453,7 @@ export function ArticleTableOfContents({
                   <span className="min-w-0 leading-snug">
                     <span className="block">{item.label}</span>
                     {item.subtitle ? (
-                      <span className="mt-0.5 block text-[11px] font-normal text-muted-foreground">
+                      <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                         {item.subtitle}
                       </span>
                     ) : null}
@@ -502,7 +502,7 @@ export function EditorialCTASection({
           {eyebrow ? (
             <p
               className={cn(
-                "text-[11px] font-bold uppercase tracking-[0.16em]",
+                "text-xs font-bold uppercase tracking-[0.16em]",
                 isNavy ? "text-warm" : "text-primary"
               )}
             >
@@ -599,7 +599,7 @@ export function ContactInfoCard({
               <Mail className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Email Desk
               </span>
               <span className="block truncate font-semibold text-foreground">{safeEmail}</span>
@@ -616,7 +616,7 @@ export function ContactInfoCard({
               <Phone className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Phone Support
               </span>
               <span className="block truncate font-semibold text-foreground">{safePhone}</span>

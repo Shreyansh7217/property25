@@ -1,9 +1,9 @@
-"use client";
-
 import * as React from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Compass, MapPin } from "lucide-react";
+import { preload } from "react-dom";
+import { ArrowRight } from "lucide-react";
+import { HeroVideo } from "@/components/home/hero-video";
 import { HomeSearchExperience } from "@/components/home/home-search-experience";
 import { Container } from "@/components/layout/primitives";
 import { hrefForCity } from "@/lib/constants/public-navigation";
@@ -25,27 +25,63 @@ export interface HeroSectionProps {
   initialDbStatus: DatabaseConnectionStatus;
   defaultCity: string;
   availableCities: readonly string[];
-  /** Optional authentic platform coverage summary (never fabricated) */
+  /** Size of the location directory. Never a count of listings. */
   locationCoverageNote?: string | null;
 }
 
-const DISCOVERY_SHORTCUTS = [
-  { label: "Apartments & Flats", href: "/search?intent=buy&propertyType=APARTMENT" },
-  { label: "Independent Villas", href: "/search?intent=buy&propertyType=VILLA" },
-  { label: "Residential Plots", href: "/search?intent=plots&propertyType=RESIDENTIAL_PLOT" },
+/** Plain suggestions. Nothing here claims to be popular or trending. */
+const SUGGESTED_SEARCHES = [
+  { label: "2 BHK Apartments", href: "/search?intent=buy&propertyType=APARTMENT&bhk=2" },
+  { label: "Ready-to-Move Homes", href: "/search?intent=buy&status=READY_TO_MOVE" },
+  { label: "Homes for Rent", href: "/search?intent=rent" },
   { label: "Commercial Offices", href: "/search?intent=commercial&propertyType=COMMERCIAL_OFFICE" },
-  { label: "Ready-to-Move", href: "/search?intent=buy&status=READY_TO_MOVE" },
+  { label: "Residential Plots", href: "/search?intent=plots&propertyType=RESIDENTIAL_PLOT" },
   { label: "New Projects", href: "/projects" },
 ] as const;
 
+const DEFAULT_IMAGE = "/images/marketplace-hero.jpg";
+const DEFAULT_IMAGE_PHONE = "/images/hero/courtyard-mobile.jpg";
+const DEFAULT_ALT = "Low-rise apartment building in pale stone, with planted balconies and a shaded garden path";
+const WIDE_MEDIA = "(min-width: 640px)";
+const PHONE_MEDIA = "(max-width: 639px)";
+const WIDE_SIZES = "(min-width: 1024px) 56vw, 100vw";
+
+/** Default photograph, with a closer crop for phones. Only the matching one is preloaded. */
+function DefaultHeroImage({ alt }: { alt: string }) {
+  const wide = getImageProps({ src: DEFAULT_IMAGE, alt, width: 1536, height: 1024, quality: 75, sizes: WIDE_SIZES }).props;
+  const phone = getImageProps({
+    src: DEFAULT_IMAGE_PHONE,
+    alt,
+    width: 1000,
+    height: 600,
+    quality: 75,
+    sizes: "100vw",
+  }).props;
+  // `preload` rather than <link>: React keeps these in <head> and never has to unmount them.
+  preload(DEFAULT_IMAGE, { as: "image", media: WIDE_MEDIA, imageSrcSet: wide.srcSet, imageSizes: WIDE_SIZES, fetchPriority: "high" });
+  preload(DEFAULT_IMAGE_PHONE, { as: "image", media: PHONE_MEDIA, imageSrcSet: phone.srcSet, imageSizes: "100vw", fetchPriority: "high" });
+  return (
+    <picture>
+      <source media={WIDE_MEDIA} srcSet={wide.srcSet} sizes={WIDE_SIZES} />
+      <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes="100vw" />
+      <img
+        src={wide.src}
+        alt={alt}
+        width={1536}
+        height={1024}
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+        className="size-full object-cover object-[50%_40%] lg:object-[60%_46%]"
+      />
+    </picture>
+  );
+}
+
 /**
- * Property25 Signature Production Homepage Hero (Phase 07 — Concept D)
- * - Warm Ivory Creme editorial stage paired with crisp un-darkened Indian residential
- *   courtyard photography (`marketplace-hero.jpg`), breaking free of generic
- *   dark-overlay photo templates.
- * - Elevated Search Omnibox straddles the Ivory-to-White marketplace transition cleanly,
- *   keeping the primary search action immediately above the fold on desktop and mobile.
- * - Fully synced with Homepage CMS (`HERO` section) and global header city state.
+ * Homepage hero. The photograph is cut on the roof slope of the Property25 mark, with a maroon
+ * edge along the cut, and the search panel sits across its lower edge. The cut uses fixed pixel
+ * offsets so the slope is the same at every width.
  */
 export function HeroSection({
   heroCopy,
@@ -54,130 +90,55 @@ export function HeroSection({
   availableCities,
   locationCoverageNote,
 }: HeroSectionProps) {
-  const [videoFailed, setVideoFailed] = React.useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mq.matches);
-    const handler = (event: MediaQueryListEvent) =>
-      setPrefersReducedMotion(event.matches);
-    mq.addEventListener?.("change", handler);
-    return () => mq.removeEventListener?.("change", handler);
-  }, []);
-
-  const customHeading = heroCopy?.heading?.trim();
-  const eyebrow =
-    heroCopy?.eyebrow?.trim() || "India's Property Marketplace";
+  const eyebrow = heroCopy?.eyebrow?.trim();
+  const heading = heroCopy?.heading?.trim();
   const description =
     heroCopy?.description?.trim() ||
-    "Explore residential homes, rentals, commercial spaces, plots, and new developments across India — structured with clear specifications and direct search.";
-  const imageUrl = heroCopy?.imageUrl?.trim() || "/images/marketplace-hero.jpg";
-  const imageAlt =
-    heroCopy?.imageAlt?.trim() ||
-    "Sunlit contemporary Indian residential apartment courtyard with sandstone masonry and landscaped greenery";
-  const videoUrl = heroCopy?.videoUrl?.trim() || null;
-  const isExternalOrApiImage = !imageUrl.startsWith("/images/");
-  const shouldPlayVideo = Boolean(videoUrl && !videoFailed && !prefersReducedMotion);
+    "Search homes, rentals, offices, PGs, plots and new projects across India. Check price, area and possession first, then enquire with the advertiser directly.";
+  const imageUrl = heroCopy?.imageUrl?.trim() || DEFAULT_IMAGE;
+  const imageAlt = heroCopy?.imageAlt?.trim() || DEFAULT_ALT;
+  const videoUrl = heroCopy?.videoUrl?.trim();
 
   return (
-    <section
-      aria-label="Property discovery hero"
-      className="relative isolate overflow-visible border-b border-border/70 bg-warm lg:border-b-0 lg:bg-background"
-    >
-      {/* Warm Ivory Creme Upper Architectural Stage (Desktop straddle only — never cuts text on mobile/tablet) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[404px] border-b border-border/70 bg-warm lg:block"
-      />
+    <section aria-label="Property discovery hero" className="relative isolate bg-background">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-20 h-[21rem] bg-warm sm:h-[26rem] lg:h-[26rem]" />
 
-      <Container width="standard" className="relative pb-5 pt-4 sm:pb-7 sm:pt-6 lg:pb-8 lg:pt-8">
-        {/* Top Asymmetrical Editorial + Architectural Photography Stage */}
-        <div className="grid grid-cols-1 items-center gap-3.5 sm:gap-5 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10">
-          {/* Editorial Copy Column */}
-          <div className="order-2 min-w-0 space-y-2.5 sm:space-y-3.5 lg:order-1 lg:pb-12">
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.13em] text-slate-blue-700 sm:text-xs">
-              <span
-                aria-hidden="true"
-                className="h-[2.5px] w-6 rounded-full bg-primary"
-              />
-              <span>{eyebrow}</span>
-            </p>
-
-            <h1 className="font-display text-[26px] font-extrabold leading-[1.09] tracking-[-0.03em] text-foreground min-[375px]:text-[30px] sm:text-[38px] lg:text-[46px] xl:text-[50px]">
-              {customHeading ? (
-                customHeading
-              ) : (
-                <>
-                  Find the right property for your{" "}
-                  <span className="text-primary">next move.</span>
-                </>
-              )}
-            </h1>
-
-            <p className="line-clamp-2 max-w-xl text-[13.5px] leading-relaxed text-muted-foreground min-[375px]:line-clamp-none min-[375px]:text-sm sm:text-[15.5px]">
-              {description}
-            </p>
-
-            {/* Authentic Pan-India Coverage Pill (Real Database Coverage Only) */}
-            <div className="flex flex-wrap items-center gap-3 pt-0.5 sm:pt-1">
-              <Link
-                href="/cities"
-                className="group inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-slate-blue-700 shadow-subtle transition-colors duration-fast hover:border-border-strong hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-3 sm:text-xs"
-              >
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="min-w-0">{locationCoverageNote || "Explore All Indian Cities & Towns"}</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-fast group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-          </div>
-
-          {/* Crisp Un-Darkened Architectural Photography Showcase */}
-          <div className="order-1 lg:order-2">
-            <div className="relative h-[126px] w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-card min-[375px]:h-[152px] sm:h-[224px] lg:h-[304px]">
-              {isExternalOrApiImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageUrl}
-                  alt={imageAlt}
-                  className="h-full w-full object-cover object-[center_44%]"
-                  fetchPriority="high"
-                />
-              ) : (
-                <Image
-                  src={imageUrl}
-                  alt={imageAlt}
-                  fill
-                  priority
-                  sizes="(max-width: 1023px) 100vw, 48vw"
-                  className="object-cover object-[center_44%]"
-                />
-              )}
-
-              {shouldPlayVideo && videoUrl ? (
-                <video
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  poster={imageUrl}
-                  onError={() => setVideoFailed(true)}
-                  className="hidden h-full w-full object-cover object-[center_44%] md:block"
-                >
-                  <source src={videoUrl} />
-                </video>
-              ) : null}
-            </div>
-          </div>
+      <Container width="standard" className="relative">
+        <div className="flex min-h-[7.5rem] flex-col justify-center py-5 sm:py-8 lg:min-h-[21rem] lg:w-[46%] lg:py-10 lg:pr-8">
+          {eyebrow ? <p className="mb-2 text-sm font-semibold text-slate-blue-700">{eyebrow}</p> : null}
+          <h1 className="font-display text-[1.75rem] font-bold leading-[1.12] tracking-[-0.02em] text-foreground min-[375px]:text-[2rem] sm:text-[2.5rem] lg:text-[2.75rem] xl:text-[3.25rem]">
+            {heading || (
+              <>
+                Your next address, <span className="block text-balance text-primary">with the details up front.</span>
+              </>
+            )}
+          </h1>
+          <p className="mt-3 hidden max-w-xl text-base leading-relaxed text-ink-slate sm:block lg:mt-5">{description}</p>
         </div>
+      </Container>
 
-        {/* Elevated Signature Search Omnibox (straddles the Ivory-to-White boundary cleanly) */}
-        <div className="relative z-20 mt-4 sm:mt-5 lg:-mt-9">
+      {/* Sits in the flow on phones and tablets; fills the right side of the stage from `lg`. */}
+      <div className="relative h-44 min-[375px]:h-52 sm:h-64 lg:absolute lg:inset-y-auto lg:left-[46%] lg:right-0 lg:top-0 lg:-z-10 lg:h-[26rem]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-primary [clip-path:polygon(0_100%,0_52px,84px_0,100%_0,100%_100%)] lg:[clip-path:polygon(0_100%,0_216px,340px_0,100%_0,100%_100%)]"
+        />
+        <div className="absolute inset-0 overflow-hidden bg-surface-muted [clip-path:polygon(0_100%,0_60px,97px_0,100%_0,100%_100%)] lg:[clip-path:polygon(0_100%,0_230px,362px_0,100%_0,100%_100%)]">
+          {imageUrl === DEFAULT_IMAGE ? (
+            <DefaultHeroImage alt={imageAlt} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- CMS images can come from any configured host
+            <img src={imageUrl} alt={imageAlt} fetchPriority="high" className="size-full object-cover" />
+          )}
+          {videoUrl ? <HeroVideo src={videoUrl} poster={imageUrl} /> : null}
+          <p className="absolute right-3 top-3 rounded bg-slate-blue-950/75 px-2 py-0.5 text-xs text-white lg:right-5 lg:top-5">
+            Illustrative image, not a listing
+          </p>
+        </div>
+      </div>
+
+      <Container width="standard" className="relative z-10 pb-6 lg:pb-8">
+        <div className="-mt-20 min-[375px]:-mt-24 sm:-mt-28 lg:-mt-2">
           <HomeSearchExperience
             initialDbStatus={initialDbStatus}
             defaultCity={defaultCity}
@@ -185,38 +146,39 @@ export function HeroSection({
           />
         </div>
 
-        {/* Supporting Neutral Discovery Shortcuts & Quick Jump */}
-        <div className="mt-4 flex flex-col gap-3 sm:mt-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative min-w-0 flex-1">
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 pr-8 lg:pr-0">
-              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.11em] text-slate-blue-700">
-                Explore
-              </span>
-              {DISCOVERY_SHORTCUTS.map((shortcut) => (
+        <nav aria-label="Suggested searches" className="mt-5 flex min-w-0 items-center gap-3">
+          <span className="shrink-0 text-sm font-medium text-muted-foreground">Suggested</span>
+          <ul className="no-scrollbar -mr-4 flex min-w-0 items-center gap-2 overflow-x-auto pr-4 xl:mr-0 xl:pr-0">
+            {SUGGESTED_SEARCHES.map((item) => (
+              <li key={item.href} className="shrink-0">
                 <Link
-                  key={shortcut.href}
-                  href={hrefForCity(shortcut.href, defaultCity)}
+                  href={hrefForCity(item.href, defaultCity)}
                   prefetch={false}
-                  className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors duration-fast hover:border-border-strong hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="p25-hit-area inline-flex h-9 items-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-fast hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {shortcut.label}
+                  {item.label}
                 </Link>
-              ))}
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-warm via-warm/85 to-transparent lg:hidden"
-            />
-          </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
+        <div className="mt-5 flex flex-col gap-x-6 gap-y-2 border-t border-border pt-4 text-sm text-muted-foreground lg:flex-row lg:flex-wrap lg:items-center">
+          <Link
+            href="/cities"
+            className="font-medium text-slate-blue-700 underline decoration-border-strong underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {locationCoverageNote || "Browse the city directory"}
+          </Link>
+          <span>Carpet, built-up and plot area listed separately</span>
+          <span>Enquiries go to the owner, broker or builder</span>
           <Link
             href="#featured-properties"
-            className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-blue-700 underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group inline-flex items-center gap-1.5 font-medium text-slate-blue-700 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:ml-auto"
           >
-            <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Jump to Featured Residences</span>
+            Jump to Featured Residences
             <ArrowRight
-              className="h-3.5 w-3.5 shrink-0 transition-transform duration-fast group-hover:translate-x-0.5"
+              className="size-4 transition-transform duration-fast group-hover:translate-x-0.5 motion-reduce:transform-none"
               aria-hidden="true"
             />
           </Link>

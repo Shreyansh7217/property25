@@ -14,6 +14,7 @@ import {
   type AreaMetricValue,
 } from "@/validations/search-config";
 import type { ResolvedSearchFilterSchema } from "./filter-resolver";
+import { buildPgSharingWhere } from "./pg-filters";
 
 export interface ResolvedSearchLocationScope {
   matchedKind: "REGION" | "CITY" | "LOCALITY" | null;
@@ -216,26 +217,29 @@ export function compileAdvancedPropertyWhere(
 ): Prisma.PropertyWhereInput {
   const clauses: Prisma.PropertyWhereInput[] = [];
 
-  // Purpose & Taxonomy scope (supports normalized listingPurposeCode / legacy transactionType)
+  // Purpose & Taxonomy scope. The legacy transactionType only stands in for records without a
+  // listingPurposeCode: every commercial listing carries COMMERCIAL whether it is sold, let or leased.
+  const legacyOnly = (transactionType: "BUY" | "RENT" | "PG" | "PLOT" | "COMMERCIAL"): Prisma.PropertyWhereInput => ({
+    transactionType,
+    listingPurposeCode: null,
+  });
   if (filters.purpose === "rent") {
-    if (schema.categorySlug === "pg-coliving") {
-      clauses.push({
-        OR: [{ listingPurposeCode: "RENT" }, { transactionType: "PG" }, { transactionType: "RENT" }],
-      });
-    } else {
-      clauses.push({
-        OR: [{ listingPurposeCode: "RENT" }, { transactionType: "RENT" }],
-      });
-    }
+    clauses.push({
+      OR: [
+        { listingPurposeCode: "RENT" },
+        ...(schema.categorySlug === "pg-coliving" ? [legacyOnly("PG")] : []),
+        legacyOnly("RENT"),
+      ],
+    });
   } else if (filters.purpose === "lease") {
     clauses.push({
-      OR: [{ listingPurposeCode: "LEASE" }, { transactionType: "COMMERCIAL" }, { transactionType: "RENT" }],
+      OR: [{ listingPurposeCode: "LEASE" }, legacyOnly("COMMERCIAL"), legacyOnly("RENT")],
     });
   } else if (filters.purpose === "buy") {
     clauses.push({
       OR: [
         { listingPurposeCode: "BUY" },
-        { transactionType: schema.categorySlug === "land-plots" ? "PLOT" : schema.supportsCommercial ? "COMMERCIAL" : "BUY" },
+        legacyOnly(schema.categorySlug === "land-plots" ? "PLOT" : schema.supportsCommercial ? "COMMERCIAL" : "BUY"),
       ],
     });
   }
@@ -307,14 +311,14 @@ export function compileAdvancedPropertyWhere(
   }
 
   if (locationScope.validLocalities.length > 0) {
+    // The search box also offers project names, so homes inside a matching project count too.
     clauses.push({
-      location: {
-        OR: locationScope.validLocalities.flatMap((loc) => [
-          { locality: { contains: loc, mode: "insensitive" as const } },
-          { subLocality: { contains: loc, mode: "insensitive" as const } },
-          { localityRef: { name: { contains: loc, mode: "insensitive" as const } } },
-        ]),
-      },
+      OR: locationScope.validLocalities.flatMap((loc) => [
+        { location: { locality: { contains: loc, mode: "insensitive" as const } } },
+        { location: { subLocality: { contains: loc, mode: "insensitive" as const } } },
+        { location: { localityRef: { name: { contains: loc, mode: "insensitive" as const } } } },
+        { project: { name: { contains: loc, mode: "insensitive" as const } } },
+      ]),
     });
   }
 
@@ -487,9 +491,16 @@ export function compileAdvancedPropertyWhere(
     });
   }
   if (filters.pgGender && filterableKeySet.has("pg_gender")) {
+    // The posting form stores mixed-gender homes as UNISEX; the URL calls them COED.
+    const stored = filters.pgGender === "COED" ? ["UNISEX", "COED"] : [filters.pgGender];
     clauses.push({
-      dynamicAttributes: { path: ["gender_eligibility"], equals: filters.pgGender },
+      OR: stored.map((value) => ({
+        dynamicAttributes: { path: ["gender_eligibility"], equals: value },
+      })),
     });
+  }
+  if (filters.pgSharing.length > 0 && filterableKeySet.has("pg_sharing")) {
+    clauses.push(buildPgSharingWhere(filters.pgSharing));
   }
   if (filters.foodIncluded !== undefined && filterableKeySet.has("pg_food")) {
     clauses.push({

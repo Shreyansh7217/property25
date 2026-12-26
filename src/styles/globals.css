@@ -325,6 +325,71 @@
     .p25-container { --page-gutter: 3rem; }
   }
 
+  /* Property25 Restrained 1.7s Neutral Skeleton Shimmer (Zero Harsh Flash).
+   * Component layer: `absolute`, `rounded-*` and similar utilities must be able to override it. */
+  .p25-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #e6e9ed;
+  }
+
+  .p25-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.52) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: p25-shimmer 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  /* Compact controls keep their visual size but reach a 44px-class target on touch devices. */
+  @media (pointer: coarse) {
+    .p25-hit-area {
+      position: relative;
+    }
+    .p25-hit-area::after {
+      content: "";
+      position: absolute;
+      inset: -5px 0;
+    }
+  }
+
+  /* Opens to its natural height without measuring it. */
+  .p25-expand {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .p25-expand {
+      animation: p25-expand 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    /* Homepage sections rise slightly as they scroll in. No script, and no effect where unsupported. */
+    @supports (animation-timeline: view()) {
+      .p25-rise > section > div {
+        animation: p25-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 220px;
+      }
+    }
+  }
+  @keyframes p25-expand {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  @keyframes p25-rise {
+    from {
+      opacity: 0.35;
+      transform: translateY(18px);
+    }
+  }
+
   .p25-inverse {
     --ring: var(--inverse-foreground);
   }
@@ -383,16 +448,16 @@
 
   .lsf-ui-label,
   .lsf-label {
-    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground;
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground;
   }
 
   .lsf-metadata,
   .lsf-meta {
-    @apply text-[11px] font-medium leading-normal text-muted-foreground;
+    @apply text-xs font-medium leading-normal text-muted-foreground;
   }
 
   .lsf-caption {
-    @apply text-[11px] leading-snug text-muted-foreground;
+    @apply text-xs leading-snug text-muted-foreground;
   }
 
   /* Tabular numerals for INR Crore/Lakh prices, area sq.ft., and admin KPIs */
@@ -406,7 +471,7 @@
 
   /* Signature Architectural Eyebrow Rule */
   .lsf-eyebrow-rule {
-    @apply inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-accent;
+    @apply inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.16em] text-accent;
   }
 
   .lsf-eyebrow-rule::before {
@@ -548,27 +613,6 @@
   .overscroll-contain-safe {
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-  }
-
-  /* Property25 Restrained 1.7s Neutral Skeleton Shimmer (Zero Harsh Flash) */
-  .p25-skeleton {
-    position: relative;
-    overflow: hidden;
-    background-color: #e6e9ed;
-  }
-
-  .p25-skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.52) 50%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    animation: p25-shimmer 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 }
 
