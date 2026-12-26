@@ -1576,6 +1576,7 @@ function EasySectionCard({
                   className="h-9 rounded-lg border border-input bg-surface px-3 text-sm outline-none focus:border-accent"
                 />
                 <Button
+                  aria-label="Remove"
                   type="button"
                   variant="outline"
                   size="sm"
@@ -1635,6 +1636,7 @@ function EasySectionCard({
                   className="h-9 rounded-lg border border-input bg-surface px-3 text-sm outline-none focus:border-accent"
                 />
                 <Button
+                  aria-label="Remove"
                   type="button"
                   variant="outline"
                   size="sm"
@@ -1742,6 +1744,7 @@ function EasySectionCard({
                     className="h-9 flex-1 rounded-lg border border-input bg-surface px-3 text-sm font-medium outline-none focus:border-accent"
                   />
                   <Button
+                    aria-label="Remove"
                     type="button"
                     variant="outline"
                     size="sm"

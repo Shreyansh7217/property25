@@ -201,7 +201,7 @@ export function buildApprovalStages(status: ListingStatusValue): ApprovalStageIt
   if (status === "ACTIVE" || status === "UNDER_OFFER") {
     return [
       { id: "draft", label: "Draft Created", state: "completed", caption: "Details prepared" },
-      { id: "review", label: "Submitted", state: "completed", caption: "Submitted cleanly" },
+      { id: "review", label: "Submitted", state: "completed", caption: "Submitted" },
       { id: "decision", label: "Approved", state: "completed", caption: "Passed moderation" },
       {
         id: "live",

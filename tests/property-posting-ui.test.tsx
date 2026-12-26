@@ -281,8 +281,14 @@ describe("Prompt 09 UI Tests: Posting Wizard, Media Uploader, Seller Inventory, 
     );
     fireEvent.click(screen.getByRole("button", { name: /^Next Step$/i }));
 
-    // Step 3: Location (await localities fetch + enter private address)
+    // Step 3: Location (choose the city, await localities fetch + enter private address)
     expect(screen.getAllByText(/India Location & Private Address/i).length).toBeGreaterThanOrEqual(1);
+    // No city is chosen for the owner, and the step cannot be passed without one.
+    fireEvent.click(screen.getByRole("button", { name: /^Next Step$/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/Select a city\/town/);
+    Element.prototype.scrollIntoView ??= () => {};
+    fireEvent.keyDown(screen.getByRole("combobox", { name: /City \/ Town/ }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: /Bengaluru/ }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringContaining("/api/locations/localities"),
@@ -528,7 +534,7 @@ describe("Prompt 09 UI Tests: Posting Wizard, Media Uploader, Seller Inventory, 
     const { unmount } = render(<AdminPostingSettingsConsole initialSettings={limits} />);
     fireEvent.click(screen.getByRole("button", { name: /Save Operational Settings/i }));
     await waitFor(() =>
-      expect(screen.getByText(/saved cleanly to PostgreSQL/i)).toBeInTheDocument()
+      expect(screen.getByText(/moderation policies saved to the database/i)).toBeInTheDocument()
     );
     unmount();
 

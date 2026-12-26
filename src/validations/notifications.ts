@@ -295,7 +295,7 @@ export const DEFAULT_NOTIFICATIONS_CMS_CONFIG: NotificationsCmsConfigInput = {
   emailBrandHeaderTitle: "property25",
   emailBrandPrimaryColor: "#1e3a8a",
   emailBrandFooterText:
-    "property25 • Verified Indian Real Estate Marketplace. You are receiving this transactional communication based on your account activity.",
+    "property25 • Indian Real Estate Marketplace. You are receiving this transactional communication based on your account activity.",
   emailSupportHref: "/support",
   reminderGuidanceText:
     "Scheduled site visit and lead follow-up reminders are automatically cancelled or updated whenever an appointment is rescheduled or completed.",

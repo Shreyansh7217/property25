@@ -43,7 +43,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     "Compare up to four published properties side by side across asking price, carpet and plot area, configurations, amenities, possession status, and location on property25.";
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `${baseUrl}/compare` },
     robots:

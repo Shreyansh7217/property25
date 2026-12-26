@@ -3,14 +3,14 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Container } from "@/components/layout/primitives";
 import { Button } from "@/components/ui/button";
-import { MarketplaceImage } from "@/components/shared/marketplace-media";
+import { PropertyImageGallery } from "@/components/property/property-image-gallery";
+import { resolveIllustrationKind } from "@/lib/property/listing-media";
 import { LocationDisplay } from "@/components/property/location-display";
 import { PriceDisplay } from "@/components/property/price-display";
 import { PropertySpecifications } from "@/components/property/property-specifications";
 import { POSSESSION_OPTIONS } from "@/lib/constants/marketplace";
 import { resolveCardClassificationLabel } from "@/lib/property/card-specs";
 import { cn } from "@/lib/utils/cn";
-import { isStockImage } from "@/lib/home/homepage-inventory";
 import type { PropertySummary } from "@/types";
 import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
 
@@ -51,7 +51,6 @@ export function FeaturedPropertySpotlight({
   if (!property) return null;
 
   const detailHref = `/property/${property.slug}`;
-  const media = property.media.find((m) => m.isPrimary) ?? property.media[0] ?? null;
   const { purposeLabel, typeLabel } = resolveCardClassificationLabel(property);
 
   return (
@@ -68,19 +67,13 @@ export function FeaturedPropertySpotlight({
               className="absolute inset-0 bg-primary [clip-path:polygon(0_0,calc(100%_-_84px)_0,100%_52px,100%_100%,0_100%)] lg:[clip-path:polygon(0_0,calc(100%_-_252px)_0,100%_160px,100%_100%,0_100%)]"
             />
             <div className="absolute inset-0 [clip-path:polygon(0_0,calc(100%_-_97px)_0,100%_60px,100%_100%,0_100%)] lg:[clip-path:polygon(0_0,calc(100%_-_274px)_0,100%_174px,100%_100%,0_100%)]">
-              <MarketplaceImage
-                src={media?.url}
-                alt={media?.altText || property.title}
-                fallbackVariant="property"
-                fallbackLabel="No photo uploaded yet"
-                aspectClassName="h-full"
-                sizes="(max-width: 1024px) 100vw, 860px"
+              <PropertyImageGallery
+                media={property.media.slice(0, 1)}
+                propertyTitle={property.title}
+                illustration={resolveIllustrationKind(property)}
+                variant="featured"
+                className="aspect-auto h-full rounded-none"
               />
-              {isStockImage(media?.url) ? (
-                <p className="absolute left-3 top-3 rounded bg-slate-blue-950/80 px-2 py-0.5 text-xs text-white">
-                  Representative image
-                </p>
-              ) : null}
             </div>
           </div>
 
@@ -113,6 +106,7 @@ export function FeaturedPropertySpotlight({
                 transactionType={property.transactionType}
                 category={property.category}
                 propertyType={property.propertyType}
+                propertyTypeName={property.propertyTypeName}
                 bedrooms={property.bedrooms}
                 bathrooms={property.bathrooms}
                 carpetAreaSqft={property.carpetAreaSqft}

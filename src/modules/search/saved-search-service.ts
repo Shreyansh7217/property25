@@ -39,6 +39,19 @@ function deriveTransactionType(filters: Partial<AdvancedPropertySearchFilters>):
   return "BUY";
 }
 
+/** Two searches are the same when they find the same listings, whatever their order or layout. */
+function searchIdentity(filters: Partial<AdvancedPropertySearchFilters>): string {
+  return serializeAdvancedSearchUrl({
+    ...filters,
+    localities: filters.localities ? [...filters.localities].sort() : undefined,
+    amenities: filters.amenities ? [...filters.amenities].sort() : undefined,
+    sort: undefined,
+    view: undefined,
+    page: undefined,
+    pageSize: undefined,
+  });
+}
+
 type AuthenticatedActor = AuthorizationActor & { userId: string; isAuthenticated: true };
 
 function requireSignedInUser(actor: AuthorizationActor | null): AuthenticatedActor {
@@ -114,6 +127,12 @@ export async function saveUserSearch(
     ...input.filters,
     page: 1,
   };
+  const identity = searchIdentity(normalizedFilters);
+  const same = (await listUserSavedSearches(actor)).find((row) => searchIdentity(row.filters) === identity);
+  if (same) {
+    throw new SearchConflictError(`You already saved this search as "${same.name}".`);
+  }
+
   const serializedQuery = serializeAdvancedSearchUrl(normalizedFilters);
   const transactionType = deriveTransactionType(normalizedFilters);
   const locationSlug = normalizedFilters.city || normalizedFilters.region || null;

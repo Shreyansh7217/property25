@@ -154,7 +154,7 @@ export function OwnerQuickJump({
         type="button"
         data-testid="owner-quick-jump-trigger"
         onClick={() => setOpen(true)}
-        aria-label="Quick navigation jump (Cmd+K)"
+        aria-label="Jump to section (Command+K)"
         className="hidden h-10 items-center gap-2 rounded-lg border border-border bg-background/70 px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/35 hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex"
       >
         <Search className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />

@@ -2,6 +2,17 @@ import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
 import { resolveSummaryAssetProfile } from "@/lib/marketplace/category-capabilities";
 import type { PropertySummary } from "@/types";
 
+export const LISTER_TYPE_LABELS: Record<PropertySummary["listerType"], string> = {
+  OWNER: "Owner",
+  BROKER: "Broker",
+  BUILDER: "Developer",
+};
+
+export function formatFloor(floor: number, totalFloors?: number | null, separator = " of "): string {
+  const name = floor < 0 ? "Basement" : floor === 0 ? "Ground Floor" : `Floor ${floor}`;
+  return totalFloors && floor > 0 ? `${name}${separator}${totalFloors}` : name;
+}
+
 export interface CardSpecificationChip {
   key: string;
   label: string;
@@ -73,6 +84,18 @@ export function resolveListingKind(
   };
 }
 
+/** Readable property type, whichever of the current definition or the older code a listing carries. */
+export function propertyTypeLabelOf(
+  property: Pick<PropertySummary, "propertyTypeName" | "categoryName"> & { propertyType: string | null }
+): string {
+  return (
+    property.propertyTypeName ||
+    (property.propertyType ? TYPE_LABEL_MAP[property.propertyType as PropertySummary["propertyType"]] : null) ||
+    property.categoryName ||
+    "Property"
+  );
+}
+
 export function resolveCardClassificationLabel(
   property: Pick<
     PropertySummary,
@@ -97,11 +120,7 @@ export function resolveCardClassificationLabel(
         ? "For Rent"
         : "For Sale";
 
-  const typeLabel =
-    property.propertyTypeName ||
-    TYPE_LABEL_MAP[property.propertyType] ||
-    property.categoryName ||
-    "Property";
+  const typeLabel = propertyTypeLabelOf(property);
 
   return { purposeLabel, typeLabel };
 }
@@ -138,7 +157,7 @@ export function resolveCardSpecifications(
     specs.push({
       key: "bhk",
       label: "Configuration",
-      value: property.bedrooms === 0 ? "1 RK" : `${property.bedrooms} BHK`,
+      value: property.bedrooms === 0 ? "Studio / 1 RK" : `${property.bedrooms} BHK`,
     });
   }
 
@@ -213,7 +232,7 @@ export function resolveCardSpecifications(
       specs.push({
         key: "available",
         label: "Available",
-        value: `From ${property.availableFrom}`,
+        value: `From ${formatCardListingDate(property.availableFrom) ?? property.availableFrom}`,
       });
     }
     return specs.slice(0, 6);
@@ -259,11 +278,7 @@ export function resolveCardSpecifications(
         key: "floor",
         label: "Level",
         value:
-          property.floorNumber === 0
-            ? "Ground Level"
-            : property.totalFloors
-              ? `Floor ${property.floorNumber}/${property.totalFloors}`
-              : `Floor ${property.floorNumber}`,
+          formatFloor(property.floorNumber, property.totalFloors, "/"),
       });
     }
     if (pub?.ownershipType) {
@@ -307,11 +322,7 @@ export function resolveCardSpecifications(
         key: "floor",
         label: "Floor",
         value:
-          property.floorNumber === 0
-            ? "Ground Floor"
-            : property.totalFloors
-              ? `Floor ${property.floorNumber}/${property.totalFloors}`
-              : `Floor ${property.floorNumber}`,
+          formatFloor(property.floorNumber, property.totalFloors, "/"),
       });
     }
     if (pub?.roadWidthFt) {
@@ -377,9 +388,7 @@ export function resolveCardSpecifications(
       specs.push({
         key: "floor",
         label: "Floor",
-        value: property.totalFloors
-          ? `Floor ${property.floorNumber}/${property.totalFloors}`
-          : `Floor ${property.floorNumber}`,
+        value: formatFloor(property.floorNumber, property.totalFloors, "/"),
       });
     }
     if (property.furnishingStatus) {
@@ -428,9 +437,7 @@ export function resolveCardSpecifications(
     specs.push({
       key: "floor",
       label: "Floor",
-      value: property.totalFloors
-        ? `Floor ${property.floorNumber}/${property.totalFloors}`
-        : `Floor ${property.floorNumber}`,
+      value: formatFloor(property.floorNumber, property.totalFloors, "/"),
     });
   }
 
@@ -472,4 +479,14 @@ export function formatCardListingDate(isoDate?: string | null): string | null {
     month: "short",
     year: "numeric",
   }).format(dt);
+}
+
+/** "Posted today", "Posted 3 days ago", then the date once "days ago" stops helping. */
+export function formatPostedDate(isoDate?: string | null, now: Date = new Date()): string | null {
+  const date = formatCardListingDate(isoDate);
+  if (!date) return null;
+  const days = Math.floor((now.getTime() - new Date(isoDate!).getTime()) / 86_400_000);
+  if (days < 0 || days > 14) return `Posted ${date}`;
+  if (days === 0) return "Posted today";
+  return days === 1 ? "Posted yesterday" : `Posted ${days} days ago`;
 }

@@ -576,7 +576,7 @@ export function HomeLoanApplicationTracker({
           { cache: "no-store" }
         );
         if (refreshed.ok) setDetail(await refreshed.json());
-        setNotice("Partner sharing consent withdrawn cleanly.");
+        setNotice("Partner sharing consent withdrawn.");
       }
     } finally {
       setBusy(false);

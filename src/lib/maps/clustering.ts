@@ -19,6 +19,8 @@ export interface ClusterablePin {
   categoryTag?: string;
   badgeText?: string;
   indexNumber?: number;
+  /** How many listings this pin stands for; clusters add these up. Defaults to 1. */
+  weight?: number;
 }
 
 export interface ClusterNode {
@@ -56,10 +58,14 @@ export function computeSuperclusters(
 ): MapClusterOutput[] {
   if (pins.length === 0) return [];
 
-  const index = new Supercluster<ClusterablePin>({
+  const index = new Supercluster<ClusterablePin, { weight: number }>({
     radius: options.radiusPx ?? 52,
     maxZoom: options.maxZoom ?? 15,
     minPoints: options.minPoints ?? 2,
+    map: (pin) => ({ weight: pin.weight ?? 1 }),
+    reduce: (total, next) => {
+      total.weight += next.weight;
+    },
   });
 
   index.load(
@@ -91,7 +97,7 @@ export function computeSuperclusters(
     if (typeof lat !== "number" || typeof lng !== "number") continue;
     const props = feature.properties as
       | (ClusterablePin & { cluster?: false })
-      | { cluster: true; cluster_id: number; point_count: number };
+      | { cluster: true; cluster_id: number; point_count: number; weight: number };
 
     if ("cluster" in props && props.cluster) {
       const leaves = index.getLeaves(props.cluster_id, 50);
@@ -105,7 +111,7 @@ export function computeSuperclusters(
         clusterId: props.cluster_id,
         lat,
         lng,
-        count: props.point_count,
+        count: props.weight,
         expansionZoom,
         leafIds: leaves.map((leaf) => leaf.properties.id),
       });

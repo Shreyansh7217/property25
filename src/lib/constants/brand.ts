@@ -39,9 +39,16 @@ export const BRAND_ASSETS = {
   appleTouchIcon: "/apple-icon.png?v=p25",
   icon192: "/branding/icon-192x192.png",
   icon512: "/branding/icon-512x512.png",
-  ogImage: "/branding/land-space-finder-og.png",
+  ogImage: "/branding/property25-og.jpg",
   defaultPropertyCover: "/images/categories/residential-apartments.jpg",
 } as const;
+
+/** Saved settings can still name an earlier built-in sharing picture; the current one replaces it. */
+export function resolveShareImage(...candidates: Array<string | null | undefined>): string {
+  return (
+    candidates.find((url) => url && !/bhumisetu|\/branding\/land-space-finder-og\.png/i.test(url)) ?? BRAND_ASSETS.ogImage
+  );
+}
 
 export function isOfficialBuiltInBrandAsset(url: string | null | undefined): boolean {
   if (!url) return true;

@@ -14,7 +14,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { MediaFallbackSurface } from "@/components/shared/marketplace-media";
+import { illustrationUrl } from "@/lib/property/listing-media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ProjectGalleryItemDto } from "@/modules/discovery/service";
@@ -149,11 +149,18 @@ export function ProjectGalleryLightbox({
 
   if (images.length === 0) {
     return (
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-warm/40">
-        <MediaFallbackSurface
-          variant="property"
-          label={`${projectName} — Project imagery pending upload`}
+      <div className="relative h-52 w-full overflow-hidden rounded-xl border border-border bg-warm/40 sm:h-72">
+        <Image
+          src={illustrationUrl("apartment")}
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1360px) 100vw, 1296px"
+          className="object-cover object-[center_65%]"
         />
+        <p className="absolute bottom-4 left-4 rounded-lg bg-surface px-3 py-2 text-sm font-medium text-foreground shadow-subtle">
+          The developer has not published images of {projectName} yet
+        </p>
         {badges ? (
           <div className="absolute left-4 top-4 flex flex-wrap gap-2">{badges}</div>
         ) : null}
@@ -228,7 +235,7 @@ export function ProjectGalleryLightbox({
                 alt={activeItem.altText}
                 priority
                 sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-inverse/85 via-inverse/30 to-transparent" />
             </button>
@@ -372,6 +379,7 @@ export function ProjectGalleryLightbox({
         >
           {visibleImages.map((img, idx) => (
             <button
+              aria-label={`Show photo: ${img.altText}`}
               key={img.id}
               type="button"
               role="tab"

@@ -3,10 +3,19 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, ImageOff, LockKeyhole } from "lucide-react";
+import { useSettledImage } from "@/components/ui/use-settled-image";
+import { isStockImage } from "@/lib/home/homepage-inventory";
 import { cn } from "@/lib/utils/cn";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MediaFallbackSurface } from "@/components/shared/marketplace-media";
+import { usePropertyMediaAccess } from "@/components/property/property-media-access";
+import {
+  illustrationAlt,
+  illustrationUrl,
+  protectedPhotoUrl,
+  resolveCardMedia,
+  type IllustrationKind,
+} from "@/lib/property/listing-media";
 import type { PropertyMediaSummary } from "@/types";
 
 export interface PropertyImageGalleryProps
@@ -16,6 +25,8 @@ export interface PropertyImageGalleryProps
   href?: string;
   priority?: boolean;
   variant?: "grid" | "list" | "featured" | "compact";
+  /** Drawing shown when there is no photo this visitor may see. */
+  illustration?: IllustrationKind;
 }
 
 function isNextOptimizableLocalAsset(url: string): boolean {
@@ -31,23 +42,63 @@ function isNextOptimizableLocalAsset(url: string): boolean {
   return true;
 }
 
+/** The drawing of the property type, with a plain statement of why there is no photograph. */
+function IllustrationSurface({
+  kind,
+  priority,
+  icon: Icon,
+  note,
+}: {
+  kind: IllustrationKind;
+  priority: boolean;
+  icon: typeof Camera;
+  note: string;
+}) {
+  return (
+    <div className="relative h-full w-full">
+      {/* Already the right size and format, so it skips the image optimiser. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={illustrationUrl(kind)}
+        alt={illustrationAlt(kind)}
+        width={960}
+        height={600}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <span className="absolute bottom-2.5 left-2.5 z-10 inline-flex max-w-[calc(100%-1.25rem)] items-center gap-1.5 rounded-md bg-foreground/85 px-2 py-1 text-xs font-medium text-white">
+        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">{note}</span>
+      </span>
+    </div>
+  );
+}
+
 /**
- * Accessible, responsive property media gallery with clickable photography,
- * keyboard (ArrowLeft/ArrowRight) and horizontal touch swipe support,
- * multi-image dots/counter (hidden on single-image cards), and clean fallback.
+ * Card photographs: one image at a time, moved by arrows, swipe or arrow keys. Only the photo on
+ * screen is requested; the next one starts loading when the visitor shows interest in the card.
  */
 export function PropertyImageGallery({
-  media,
+  media: listedMedia,
   propertyTitle,
   href,
   priority = false,
   variant = "grid",
+  illustration = "apartment",
   className,
   ...props
 }: PropertyImageGalleryProps) {
+  const access = usePropertyMediaAccess();
+  const { photos: media, lockedCount } = React.useMemo(
+    () => resolveCardMedia(listedMedia, access),
+    [listedMedia, access]
+  );
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [isLoaded, setIsLoaded] = React.useState(false);
   const [hasError, setHasError] = React.useState(false);
+  const [preloadNext, setPreloadNext] = React.useState(false);
   const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
 
   const safeIndex =
@@ -59,10 +110,15 @@ export function PropertyImageGallery({
     setIsLoaded(false);
     setHasError(false);
   }, [safeIndex, currentMedia?.url]);
+  // Must stay below the reset above, or the reset would undo it.
+  const imageRef = useSettledImage(currentMedia && `${safeIndex}:${currentMedia.url || currentMedia.id}`, {
+    onLoad: () => setIsLoaded(true),
+    onError: () => setHasError(true),
+  });
 
   const frameClass =
     variant === "list"
-      ? "aspect-[16/10] w-full overflow-hidden md:aspect-auto md:h-full md:min-h-[224px]"
+      ? "aspect-[16/10] w-full overflow-hidden md:aspect-auto md:h-full md:min-h-[236px]"
       : variant === "compact"
         ? "aspect-[16/9] w-full overflow-hidden"
         : "aspect-[16/10] w-full overflow-hidden";
@@ -132,10 +188,16 @@ export function PropertyImageGallery({
   };
 
   if (media.length === 0) {
+    const emptyNote =
+      lockedCount > 0
+        ? `${lockedCount} ${lockedCount === 1 ? "photo" : "photos"} · ${access === "phone" ? "Add your mobile number to view" : "Sign in to view"}`
+        : "No photos added yet";
     const emptySurface = (
-      <MediaFallbackSurface
-        variant="property"
-        label="Architectural media pending upload"
+      <IllustrationSurface
+        kind={illustration}
+        priority={priority}
+        icon={lockedCount > 0 ? LockKeyhole : Camera}
+        note={emptyNote}
       />
     );
 
@@ -144,7 +206,7 @@ export function PropertyImageGallery({
         {href ? (
           <Link
             href={href}
-            aria-label={`View ${propertyTitle}`}
+            aria-label={`View ${propertyTitle}. ${emptyNote}`}
             className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             {emptySurface}
@@ -162,7 +224,11 @@ export function PropertyImageGallery({
       : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
   const imageAlt = currentMedia?.altText?.trim() || propertyTitle;
-  const mediaUrl = currentMedia?.url?.trim() || "";
+  const cardWidth = variant === "list" || variant === "compact" ? 480 : 800;
+  const urlFor = (item?: PropertyMediaSummary) =>
+    item?.isIllustration ? protectedPhotoUrl(item.id, cardWidth) : item?.url?.trim() || "";
+  const mediaUrl = urlFor(currentMedia);
+  const nextUrl = hasMultiple ? urlFor(media[(safeIndex + 1) % media.length]) : "";
   const showFallback = hasError || !mediaUrl;
   const canUseNextImage = mediaUrl.length > 0 && isNextOptimizableLocalAsset(mediaUrl);
 
@@ -177,7 +243,7 @@ export function PropertyImageGallery({
             priority={priority}
             loading={priority ? undefined : "lazy"}
             sizes={sizes}
-            className="object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+            className="object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
             onLoad={() => setIsLoaded(true)}
             onError={() => setHasError(true)}
           />
@@ -185,11 +251,13 @@ export function PropertyImageGallery({
           // Standard img for protected /api/property-media or external URLs
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            ref={imageRef}
             src={mediaUrl}
             alt={imageAlt}
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
             onLoad={() => setIsLoaded(true)}
             onError={() => setHasError(true)}
           />
@@ -204,11 +272,9 @@ export function PropertyImageGallery({
       ) : null}
 
       {showFallback ? (
-        <MediaFallbackSurface
-          variant="property"
-          label="Property image unavailable"
-          className="absolute inset-0"
-        />
+        <div className="absolute inset-0">
+          <IllustrationSurface kind={illustration} priority={false} icon={ImageOff} note="Photo could not be loaded" />
+        </div>
       ) : null}
     </div>
   );
@@ -230,6 +296,8 @@ export function PropertyImageGallery({
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onPointerEnter={hasMultiple ? () => setPreloadNext(true) : undefined}
+      onFocus={hasMultiple ? () => setPreloadNext(true) : undefined}
       {...props}
     >
       {href ? (
@@ -244,6 +312,12 @@ export function PropertyImageGallery({
         mediaVisual
       )}
 
+      {!showFallback && isStockImage(currentMedia?.url) ? (
+        <p className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-slate-blue-950/80 px-2 py-0.5 text-xs text-white">
+          Representative image
+        </p>
+      ) : null}
+
       {hasMultiple ? (
         <>
           <div
@@ -251,11 +325,16 @@ export function PropertyImageGallery({
             className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-foreground/60 via-foreground/20 to-transparent"
           />
 
+          {preloadNext && nextUrl && nextUrl !== mediaUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={nextUrl} alt="" aria-hidden="true" className="hidden" />
+          ) : null}
+
           {/* Compact Slide Dots */}
           <div
-            className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5"
-            role="tablist"
-            aria-label={`Photo slides for ${propertyTitle}`}
+            className="absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2 items-center"
+            role="group"
+            aria-label={`Photos of ${propertyTitle}`}
           >
             {Array.from({ length: dotCount }).map((_, offset) => {
               const slideIdx = dotWindowStart + offset;
@@ -264,17 +343,18 @@ export function PropertyImageGallery({
                 <button
                   key={slideIdx}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-current={isActive || undefined}
                   aria-label={`Show photo ${slideIdx + 1} of ${media.length}`}
                   onClick={(event) => handleDotClick(event, slideIdx)}
-                  className={cn(
-                    "h-1.5 rounded-full transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
-                    isActive
-                      ? "w-4 bg-white shadow-subtle"
-                      : "w-1.5 bg-white/65 hover:bg-white/90"
-                  )}
-                />
+                  className="group/dot flex h-6 min-w-4 items-center justify-center px-1 focus-visible:outline-none"
+                >
+                  <span
+                    className={cn(
+                      "h-1.5 rounded-full transition-[width,background-color] duration-fast group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-white motion-reduce:transition-none",
+                      isActive ? "w-4 bg-white" : "w-1.5 bg-white/65 group-hover/dot:bg-white"
+                    )}
+                  />
+                </button>
               );
             })}
           </div>
@@ -284,7 +364,7 @@ export function PropertyImageGallery({
             aria-live="polite"
             className="pointer-events-none absolute bottom-2.5 right-3 z-10 flex items-center gap-1 rounded-md bg-foreground/80 px-2 py-0.5 text-xs font-semibold text-white tabular-nums backdrop-blur-sm"
           >
-            <ImageIcon className="h-3 w-3" aria-hidden="true" />
+            <Camera className="h-3 w-3" aria-hidden="true" />
             <span>
               {safeIndex + 1} / {media.length}
             </span>
@@ -295,7 +375,7 @@ export function PropertyImageGallery({
             type="button"
             onClick={handlePrevious}
             aria-label="Previous property photo"
-            className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-surface/95 text-foreground shadow-subtle transition-all duration-fast hover:bg-surface hover:text-primary focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:group-focus-within/gallery:opacity-100"
+            className="absolute left-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-surface/95 text-foreground shadow-subtle transition-all duration-fast hover:bg-surface hover:text-primary focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:group-focus-within/gallery:opacity-100"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -303,7 +383,7 @@ export function PropertyImageGallery({
             type="button"
             onClick={handleNext}
             aria-label="Next property photo"
-            className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-surface/95 text-foreground shadow-subtle transition-all duration-fast hover:bg-surface hover:text-primary focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:group-focus-within/gallery:opacity-100"
+            className="absolute right-2.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/70 bg-surface/95 text-foreground shadow-subtle transition-all duration-fast hover:bg-surface hover:text-primary focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:group-focus-within/gallery:opacity-100"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>

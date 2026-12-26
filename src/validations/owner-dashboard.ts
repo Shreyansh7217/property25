@@ -175,7 +175,7 @@ export const DEFAULT_OWNER_DASHBOARD_CMS_CONFIG: OwnerDashboardConfigPayload = {
     {
       id: "view-enquiries",
       label: "Check Buyer Enquiries",
-      description: "Inspect incoming enquiries sent through verified property25 property records",
+      description: "Inspect incoming enquiries sent from your property25 listings",
       href: "/dashboard/owner/enquiries",
     },
     {

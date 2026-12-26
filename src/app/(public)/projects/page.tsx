@@ -148,7 +148,7 @@ export default async function ProjectsDirectoryPage({
   const metaPill =
     data.totalCount > 0
       ? `${data.totalCount} Published ${data.totalCount === 1 ? "Project" : "Projects"} · ${data.developers.length} Verified ${data.developers.length === 1 ? "Developer" : "Developers"}`
-      : "Verified Developer Catalog · Transparent RERA Disclosures & Unit Schedules";
+      : "Projects appear here once a verified developer publishes them";
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -197,7 +197,7 @@ export default async function ProjectsDirectoryPage({
         metaPill={metaPill}
         heroImageSrc="/images/categories/residential-apartments.jpg"
         heroImageAlt="Modern residential apartment developments in India"
-        heroCaption="Verified Builder Developments & RERA-Disclosed Projects"
+        heroCaption="Representative image"
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "New Projects", href: city ? "/projects" : undefined },

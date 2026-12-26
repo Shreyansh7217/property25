@@ -37,7 +37,10 @@ export function getPropertyMediaStorageStatus(): MediaStorageStatus {
     available: unified.available,
     provider: unified.provider,
     modeLabel: unified.modeLabel,
-    reason: unified.reason,
+    // Advertisers see this text, so it must not name server settings. Admin > Media shows the cause.
+    reason: unified.available
+      ? unified.reason
+      : "Photo uploads are not available right now. Your other details can still be saved, so please add photos later.",
   };
 }
 

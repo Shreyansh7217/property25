@@ -827,6 +827,7 @@ export function TaxonomyCategoriesConsole() {
                                   {cat.status === "ACTIVE" ? "Disable" : "Enable"}
                                 </Button>
                                 <Button
+                                  aria-label="Archive"
                                   type="button"
                                   variant="ghost"
                                   size="sm"
@@ -893,6 +894,7 @@ export function TaxonomyCategoriesConsole() {
                             <td className="px-4 py-3.5">
                               <div className="flex items-center gap-1">
                                 <Button
+                                  aria-label="Move up"
                                   type="button"
                                   variant="ghost"
                                   size="icon"
@@ -903,6 +905,7 @@ export function TaxonomyCategoriesConsole() {
                                   <ArrowUp className="h-3.5 w-3.5" />
                                 </Button>
                                 <Button
+                                  aria-label="Move down"
                                   type="button"
                                   variant="ghost"
                                   size="icon"
@@ -994,6 +997,7 @@ export function TaxonomyCategoriesConsole() {
                                   {pt.status === "ACTIVE" ? "Disable" : "Enable"}
                                 </Button>
                                 <Button
+                                  aria-label="Archive"
                                   type="button"
                                   variant="ghost"
                                   size="sm"
@@ -1073,8 +1077,8 @@ export function TaxonomyCategoriesConsole() {
           <form onSubmit={submitCategory} className="mt-6 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Category Name</label>
-                <Input
+                <label htmlFor="taxonomy-categories-console-category-name" className="text-xs font-semibold text-foreground">Category Name</label>
+                <Input id="taxonomy-categories-console-category-name"
                   required
                   value={catForm.name}
                   onChange={(e) => {
@@ -1091,8 +1095,8 @@ export function TaxonomyCategoriesConsole() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Canonical Code</label>
-                <Input
+                <label htmlFor="taxonomy-categories-console-canonical-code" className="text-xs font-semibold text-foreground">Canonical Code</label>
+                <Input id="taxonomy-categories-console-canonical-code"
                   required
                   disabled={Boolean(editingCat)}
                   value={catForm.code}
@@ -1106,8 +1110,8 @@ export function TaxonomyCategoriesConsole() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">SEO Slug</label>
-              <Input
+              <label htmlFor="taxonomy-categories-console-seo-slug" className="text-xs font-semibold text-foreground">SEO Slug</label>
+              <Input id="taxonomy-categories-console-seo-slug"
                 required
                 value={catForm.slug}
                 onChange={(e) =>
@@ -1119,8 +1123,8 @@ export function TaxonomyCategoriesConsole() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Description</label>
-              <textarea
+              <label htmlFor="taxonomy-categories-console-description" className="text-xs font-semibold text-foreground">Description</label>
+              <textarea id="taxonomy-categories-console-description"
                 rows={3}
                 value={catForm.description}
                 onChange={(e) =>
@@ -1137,7 +1141,7 @@ export function TaxonomyCategoriesConsole() {
                   value={catForm.icon}
                   onValueChange={(v) => setCatForm((prev) => ({ ...prev, icon: v }))}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Icon">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1157,7 +1161,7 @@ export function TaxonomyCategoriesConsole() {
                     setCatForm((prev) => ({ ...prev, status: v as TaxonomyStatusValue }))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1170,10 +1174,10 @@ export function TaxonomyCategoriesConsole() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
+              <label htmlFor="taxonomy-categories-console-optional-image-url-https-or-images" className="text-xs font-semibold text-foreground">
                 Optional Image URL (HTTPS or /images/...)
               </label>
-              <Input
+              <Input id="taxonomy-categories-console-optional-image-url-https-or-images"
                 value={catForm.imageUrl}
                 onChange={(e) =>
                   setCatForm((prev) => ({ ...prev, imageUrl: e.target.value }))
@@ -1274,7 +1278,7 @@ export function TaxonomyCategoriesConsole() {
                   }))
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Primary Category">
                   <SelectValue placeholder="Select Primary Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1289,8 +1293,8 @@ export function TaxonomyCategoriesConsole() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Subtype Name</label>
-                <Input
+                <label htmlFor="taxonomy-categories-console-subtype-name" className="text-xs font-semibold text-foreground">Subtype Name</label>
+                <Input id="taxonomy-categories-console-subtype-name"
                   required
                   value={typeForm.name}
                   onChange={(e) => {
@@ -1307,8 +1311,8 @@ export function TaxonomyCategoriesConsole() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Canonical Code</label>
-                <Input
+                <label htmlFor="taxonomy-categories-console-canonical-code-2" className="text-xs font-semibold text-foreground">Canonical Code</label>
+                <Input id="taxonomy-categories-console-canonical-code-2"
                   required
                   disabled={Boolean(editingType)}
                   value={typeForm.code}
@@ -1322,8 +1326,8 @@ export function TaxonomyCategoriesConsole() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">SEO Slug</label>
-              <Input
+              <label htmlFor="taxonomy-categories-console-seo-slug-2" className="text-xs font-semibold text-foreground">SEO Slug</label>
+              <Input id="taxonomy-categories-console-seo-slug-2"
                 required
                 value={typeForm.slug}
                 onChange={(e) =>
@@ -1335,8 +1339,8 @@ export function TaxonomyCategoriesConsole() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Description</label>
-              <textarea
+              <label htmlFor="taxonomy-categories-console-description-2" className="text-xs font-semibold text-foreground">Description</label>
+              <textarea id="taxonomy-categories-console-description-2"
                 rows={3}
                 value={typeForm.description}
                 onChange={(e) =>
@@ -1412,7 +1416,7 @@ export function TaxonomyCategoriesConsole() {
                   value={typeForm.icon}
                   onValueChange={(v) => setTypeForm((prev) => ({ ...prev, icon: v }))}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Icon">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1432,7 +1436,7 @@ export function TaxonomyCategoriesConsole() {
                     setTypeForm((prev) => ({ ...prev, status: v as TaxonomyStatusValue }))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

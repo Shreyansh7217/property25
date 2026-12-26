@@ -126,7 +126,7 @@ export function AgencyProfileManager({
         description={
           agency
             ? `Role: ${agency.callerMembership.roleLabel} · ${agency.memberCount} members · ${agency.propertyCount} properties`
-            : "Operating as an agency allows you to invite licensed agents, share inventory safely, and assign properties cleanly."
+            : "Operating as an agency allows you to invite licensed agents, share inventory safely, and assign properties."
         }
         badges={
           agency ? (
@@ -168,7 +168,7 @@ export function AgencyProfileManager({
       />
 
       {agency && agency.status === "VERIFIED" ? (
-        <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4 text-sm text-success">
+        <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/5 p-4 text-sm text-success">
           <ShieldCheck className="h-5 w-5 shrink-0" />
           <span>
             Verified Real Estate Agency on Property25. Your agency may post and manage shared inventory.
@@ -192,28 +192,28 @@ export function AgencyProfileManager({
           </CardHeader>
           <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-agency-display-name" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Agency Display Name *
               </label>
-              <Input required minLength={3} disabled={readOnly} value={name} onChange={(e) => setName(e.target.value)} />
+              <Input id="agency-profile-manager-agency-display-name" required minLength={3} disabled={readOnly} value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-registered-legal-entity-name" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Registered Legal Entity Name
               </label>
-              <Input disabled={readOnly} value={legalName} onChange={(e) => setLegalName(e.target.value)} />
+              <Input id="agency-profile-manager-registered-legal-entity-name" disabled={readOnly} value={legalName} onChange={(e) => setLegalName(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-headquarters-city" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Headquarters City *
               </label>
-              <Input required minLength={2} disabled={readOnly} value={headquartersCity} onChange={(e) => setHeadquartersCity(e.target.value)} />
+              <Input id="agency-profile-manager-headquarters-city" required minLength={2} disabled={readOnly} value={headquartersCity} onChange={(e) => setHeadquartersCity(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-public-handle-agency-handle" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Public Handle (<span className="font-mono text-primary">/agency/handle</span>)
               </label>
-              <Input
+              <Input id="agency-profile-manager-public-handle-agency-handle"
                 disabled={readOnly}
                 value={publicIdentifier}
                 onChange={(e) => setPublicIdentifier(e.target.value.toLowerCase())}
@@ -221,22 +221,22 @@ export function AgencyProfileManager({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-business-email" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Business Email *
               </label>
-              <Input type="email" required disabled={readOnly} value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+              <Input id="agency-profile-manager-business-email" type="email" required disabled={readOnly} value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-business-phone" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Business Phone *
               </label>
-              <Input required disabled={readOnly} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="+9198XXXXXXXX" />
+              <Input id="agency-profile-manager-business-phone" required disabled={readOnly} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="+9198XXXXXXXX" />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-agency-rera-registration-no" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Agency RERA Registration No.
               </label>
-              <Input disabled={readOnly} value={reraRegistrationNo} onChange={(e) => setReraRegistrationNo(e.target.value)} />
+              <Input id="agency-profile-manager-agency-rera-registration-no" disabled={readOnly} value={reraRegistrationNo} onChange={(e) => setReraRegistrationNo(e.target.value)} />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-foreground">
@@ -257,10 +257,10 @@ export function AgencyProfileManager({
               </div>
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label htmlFor="agency-profile-manager-agency-description" className="mb-1.5 block text-xs font-semibold text-foreground">
                 Agency Description
               </label>
-              <textarea
+              <textarea id="agency-profile-manager-agency-description"
                 rows={3}
                 disabled={readOnly}
                 value={description}

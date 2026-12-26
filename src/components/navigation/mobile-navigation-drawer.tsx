@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, Heart, LockKeyhole, Menu, Plus, Search } from "lucide-react";
+import { ChevronDown, LockKeyhole, Menu, Plus, Search } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
 import { CitySelector, type CitySelectorOption } from "@/components/navigation/city-selector";
 import { MarketplaceMenu } from "@/components/navigation/mega-menu";
@@ -11,7 +11,7 @@ import {
   PublicAccountLinks,
   type PublicAccountNavigation,
 } from "@/components/navigation/public-account-navigation";
-import { SavedPropertiesControl } from "@/components/navigation/saved-properties-control";
+import { GuestSavedLink, SavedPropertiesControl } from "@/components/navigation/saved-properties-control";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -253,15 +253,7 @@ export function MobileNavigationDrawer({
               {showSavedProperties ? (
                 <SavedPropertiesControl labeled showCount onNavigate={close} />
               ) : savedSignInHref ? (
-                <Link
-                  href={savedSignInHref}
-                  prefetch={false}
-                  onClick={close}
-                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-warm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <Heart size={16} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
-                  <span>Saved Properties</span>
-                </Link>
+                <GuestSavedLink labeled signInHref={savedSignInHref} onNavigate={close} />
               ) : null}
               <PublicAccountLinks account={account} onNavigate={close} />
             </section>

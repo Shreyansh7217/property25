@@ -530,7 +530,7 @@ export function AdminSeoWorkspace({
           <div className="flex items-center justify-center rounded-2xl border border-border bg-surface py-16">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent" aria-hidden="true" />
             <span className="text-sm text-muted-foreground">
-              Auditing PostgreSQL SEO metadata, redirects, and structured data...
+              Auditing SEO metadata, redirects, and structured data...
             </span>
           </div>
         ) : null}
@@ -910,7 +910,7 @@ export function AdminSeoWorkspace({
                       Dynamic Property, Category, City & Locality SEO Templates
                     </CardTitle>
                     <CardDescription className="text-xs">
-                      Controlled variable interpolation — operational values (price, BHK, locality, city) are resolved strictly from PostgreSQL.
+                      Controlled variable interpolation — operational values (price, BHK, locality, city) are resolved strictly from the database.
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">

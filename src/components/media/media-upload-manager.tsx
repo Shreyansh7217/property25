@@ -483,7 +483,7 @@ export function MediaUploadManager({
                             {t.status === "waiting"
                               ? "Waiting in queue..."
                               : t.status === "processing"
-                                ? "Finalizing metadata in PostgreSQL..."
+                                ? "Finalizing metadata in the database..."
                                 : `Uploading ${t.progressPct}%`}
                           </span>
                         </p>

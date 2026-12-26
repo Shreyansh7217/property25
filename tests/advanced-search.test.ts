@@ -439,6 +439,7 @@ describe("Prompt 06 Tests A–G: Advanced Search, Dynamic Filters, Security & Sa
     // Signed-in buyer saves search
     mockedGetCurrentActor.mockResolvedValue(buyerActor);
     mockedPrisma.savedSearch.count.mockResolvedValue(0);
+    mockedPrisma.savedSearch.findMany.mockResolvedValue([]);
     const now = new Date();
     mockedPrisma.$transaction.mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) =>
       cb({

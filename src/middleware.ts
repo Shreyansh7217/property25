@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
+  // A layout cannot see which page was asked for; the dashboard needs it to send buyers to their own page.
+  if (request.nextUrl.pathname.startsWith("/dashboard/buyer/")) {
+    const headers = new Headers(request.headers);
+    headers.set("x-property25-path", request.nextUrl.pathname);
+    return NextResponse.next({ request: { headers } });
+  }
   if (request.nextUrl.pathname.startsWith("/images/properties/")) {
     const target = request.nextUrl.clone();
     target.pathname = "/api/protected-property-file";
@@ -20,5 +26,5 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 export const config = {
-  matcher: ["/images/properties/:path*", "/_next/image"],
+  matcher: ["/images/properties/:path*", "/_next/image", "/dashboard/buyer/:path+"],
 };

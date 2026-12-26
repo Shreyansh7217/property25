@@ -1114,6 +1114,7 @@ export function LocationsConsole({
                                 {row.isActive ? "Disable" : "Enable"}
                               </Button>
                               <Button
+                                aria-label="Remove"
                                 type="button"
                                 variant="ghost"
                                 size="sm"
@@ -1209,7 +1210,7 @@ export function LocationsConsole({
                           }));
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Target Location Level">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -1229,7 +1230,7 @@ export function LocationsConsole({
                           setFormState((prev) => ({ ...prev, aliasTargetId: v }))
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Canonical Target">
                           <SelectValue placeholder="Select canonical record" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1253,8 +1254,8 @@ export function LocationsConsole({
                   </>
                 ) : null}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Search Alias</label>
-                  <Input
+                  <label htmlFor="locations-console-search-alias" className="text-xs font-semibold">Search Alias</label>
+                  <Input id="locations-console-search-alias"
                     required
                     value={formState.aliasText}
                     onChange={(e) =>
@@ -1285,7 +1286,7 @@ export function LocationsConsole({
                         setFormState((prev) => ({ ...prev, parentId: v }))
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Parent">
                         <SelectValue placeholder="Select parent location" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1308,8 +1309,8 @@ export function LocationsConsole({
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold">Canonical Name</label>
-                    <Input
+                    <label htmlFor="locations-console-canonical-name" className="text-xs font-semibold">Canonical Name</label>
+                    <Input id="locations-console-canonical-name"
                       required
                       value={formState.name}
                       onChange={(e) => {
@@ -1323,8 +1324,8 @@ export function LocationsConsole({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold">SEO Slug</label>
-                    <Input
+                    <label htmlFor="locations-console-seo-slug" className="text-xs font-semibold">SEO Slug</label>
+                    <Input id="locations-console-seo-slug"
                       required
                       value={formState.slug}
                       onChange={(e) =>
@@ -1338,8 +1339,8 @@ export function LocationsConsole({
                 {level === "COUNTRY" || level === "STATE" || level === "SEARCH_REGION" ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold">Code</label>
-                      <Input
+                      <label htmlFor="locations-console-code" className="text-xs font-semibold">Code</label>
+                      <Input id="locations-console-code"
                         required
                         value={formState.code}
                         onChange={(e) =>
@@ -1364,7 +1365,7 @@ export function LocationsConsole({
                             }))
                           }
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Type">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1380,10 +1381,10 @@ export function LocationsConsole({
                 {level === "CITY" || level === "LOCALITY" ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold">
+                      <label htmlFor="locations-console-administrative-district-optional" className="text-xs font-semibold">
                         Administrative District (Optional)
                       </label>
-                      <Input
+                      <Input id="locations-console-administrative-district-optional"
                         value={formState.district}
                         onChange={(e) =>
                           setFormState((prev) => ({ ...prev, district: e.target.value }))
@@ -1393,10 +1394,10 @@ export function LocationsConsole({
                     </div>
                     {level === "LOCALITY" ? (
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold">
+                        <label htmlFor="locations-console-verified-pincode-optional" className="text-xs font-semibold">
                           Verified Pincode (Optional)
                         </label>
-                        <Input
+                        <Input id="locations-console-verified-pincode-optional"
                           value={formState.pincode}
                           onChange={(e) =>
                             setFormState((prev) => ({ ...prev, pincode: e.target.value }))
@@ -1422,7 +1423,7 @@ export function LocationsConsole({
                           }))
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Sub-locality Type">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -1436,10 +1437,10 @@ export function LocationsConsole({
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold">
+                      <label htmlFor="locations-console-verified-pincode-optional-2" className="text-xs font-semibold">
                         Verified Pincode (Optional)
                       </label>
-                      <Input
+                      <Input id="locations-console-verified-pincode-optional-2"
                         value={formState.pincode}
                         onChange={(e) =>
                           setFormState((prev) => ({ ...prev, pincode: e.target.value }))
@@ -1454,8 +1455,8 @@ export function LocationsConsole({
                 {level === "CITY" || level === "LOCALITY" || level === "SUB_LOCALITY" ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold">Latitude (Optional)</label>
-                      <Input
+                      <label htmlFor="locations-console-latitude-optional" className="text-xs font-semibold">Latitude (Optional)</label>
+                      <Input id="locations-console-latitude-optional"
                         value={formState.latitude}
                         onChange={(e) =>
                           setFormState((prev) => ({ ...prev, latitude: e.target.value }))
@@ -1465,8 +1466,8 @@ export function LocationsConsole({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold">Longitude (Optional)</label>
-                      <Input
+                      <label htmlFor="locations-console-longitude-optional" className="text-xs font-semibold">Longitude (Optional)</label>
+                      <Input id="locations-console-longitude-optional"
                         value={formState.longitude}
                         onChange={(e) =>
                           setFormState((prev) => ({ ...prev, longitude: e.target.value }))
@@ -1481,8 +1482,8 @@ export function LocationsConsole({
                 {level === "SEARCH_REGION" ? (
                   <>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold">Region Description</label>
-                      <textarea
+                      <label htmlFor="locations-console-region-description" className="text-xs font-semibold">Region Description</label>
+                      <textarea id="locations-console-region-description"
                         rows={2}
                         value={formState.description}
                         onChange={(e) =>

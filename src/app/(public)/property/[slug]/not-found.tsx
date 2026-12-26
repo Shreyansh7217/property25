@@ -18,7 +18,7 @@ export default function PropertyNotFoundPage() {
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
           This listing may have been sold, rented, unpublished by the advertiser, or moved to a
-          new address. Explore verified active listings across India instead.
+          new address. Explore active listings across India instead.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

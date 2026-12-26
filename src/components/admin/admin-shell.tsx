@@ -1296,7 +1296,7 @@ export function AdminShell({
                     type="button"
                     aria-haspopup="menu"
                     aria-expanded={profileMenuOpen}
-                    aria-label="Admin profile menu"
+                    aria-label={`${adminProfile.fullName}: Admin profile menu`}
                     data-testid="admin-profile-menu-trigger"
                     onClick={() => setProfileMenuOpen((open) => !open)}
                     className="inline-flex h-9 items-center gap-2 rounded-lg border border-p25-neutral-200 bg-surface px-2.5 text-xs font-semibold text-p25-neutral-900 transition-colors hover:border-burgundy-300 hover:bg-ivory-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

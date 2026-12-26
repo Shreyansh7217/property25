@@ -142,7 +142,7 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
         type: "success",
         text:
           body.revokedAssignments > 0
-            ? `Membership updated cleanly and ${body.revokedAssignments} active assignment(s) were revoked.`
+            ? `Membership updated and ${body.revokedAssignments} active assignment(s) were revoked.`
             : "Team member role or status updated.",
       });
       await refresh();

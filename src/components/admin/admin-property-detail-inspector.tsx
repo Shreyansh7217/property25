@@ -145,7 +145,7 @@ export function AdminPropertyDetailInspector({
       await refreshInspector();
       setFeedback({
         type: "success",
-        text: "Permitted property metadata updated cleanly and logged in Audit Trail.",
+        text: "Permitted property metadata updated and logged in Audit Trail.",
       });
     } catch {
       setFeedback({
@@ -512,7 +512,7 @@ export function AdminPropertyDetailInspector({
                     id="admin-meta-reason"
                     value={metaReason}
                     onChange={(e) => setMetaReason(e.target.value)}
-                    placeholder="Reason logged cleanly in AuditLog..."
+                    placeholder="Reason logged in AuditLog..."
                   />
                 </div>
               </CardContent>

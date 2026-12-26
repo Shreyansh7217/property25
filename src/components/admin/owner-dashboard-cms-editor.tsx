@@ -368,29 +368,29 @@ export function OwnerDashboardCmsEditor() {
               <CardContent className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="owner-dashboard-cms-editor-welcome-eyebrow" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Welcome Eyebrow
                     </label>
-                    <Input
+                    <Input id="owner-dashboard-cms-editor-welcome-eyebrow"
                       value={config.welcomeEyebrow}
                       onChange={(e) => setConfig((c) => ({ ...c, welcomeEyebrow: e.target.value }))}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="owner-dashboard-cms-editor-welcome-heading" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Welcome Heading
                     </label>
-                    <Input
+                    <Input id="owner-dashboard-cms-editor-welcome-heading"
                       value={config.welcomeHeading}
                       onChange={(e) => setConfig((c) => ({ ...c, welcomeHeading: e.target.value }))}
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="owner-dashboard-cms-editor-welcome-subtitle" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Welcome Subtitle
                   </label>
-                  <textarea
+                  <textarea id="owner-dashboard-cms-editor-welcome-subtitle"
                     rows={2}
                     value={config.welcomeSubtitle}
                     onChange={(e) => setConfig((c) => ({ ...c, welcomeSubtitle: e.target.value }))}
@@ -399,29 +399,29 @@ export function OwnerDashboardCmsEditor() {
                 </div>
                 <div className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="owner-dashboard-cms-editor-empty-state-onboarding-heading" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Empty-State Onboarding Heading
                     </label>
-                    <Input
+                    <Input id="owner-dashboard-cms-editor-empty-state-onboarding-heading"
                       value={config.onboardingTitle}
                       onChange={(e) => setConfig((c) => ({ ...c, onboardingTitle: e.target.value }))}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="owner-dashboard-cms-editor-empty-state-cta-button" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Empty-State CTA Button
                     </label>
-                    <Input
+                    <Input id="owner-dashboard-cms-editor-empty-state-cta-button"
                       value={config.onboardingCtaLabel}
                       onChange={(e) => setConfig((c) => ({ ...c, onboardingCtaLabel: e.target.value }))}
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="owner-dashboard-cms-editor-empty-state-onboarding-copy" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Empty-State Onboarding Copy
                   </label>
-                  <textarea
+                  <textarea id="owner-dashboard-cms-editor-empty-state-onboarding-copy"
                     rows={2}
                     value={config.onboardingDescription}
                     onChange={(e) => setConfig((c) => ({ ...c, onboardingDescription: e.target.value }))}
@@ -430,10 +430,10 @@ export function OwnerDashboardCmsEditor() {
                 </div>
                 <div className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="owner-dashboard-cms-editor-analytics-disclaimer" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Analytics Disclaimer
                     </label>
-                    <textarea
+                    <textarea id="owner-dashboard-cms-editor-analytics-disclaimer"
                       rows={2}
                       value={config.analyticsDisclaimer}
                       onChange={(e) => setConfig((c) => ({ ...c, analyticsDisclaimer: e.target.value }))}
@@ -441,10 +441,10 @@ export function OwnerDashboardCmsEditor() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="owner-dashboard-cms-editor-enquiries-feature-notice" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Enquiries Feature Notice
                     </label>
-                    <textarea
+                    <textarea id="owner-dashboard-cms-editor-enquiries-feature-notice"
                       rows={2}
                       value={config.enquiryFeatureNotice}
                       onChange={(e) => setConfig((c) => ({ ...c, enquiryFeatureNotice: e.target.value }))}
@@ -513,6 +513,7 @@ export function OwnerDashboardCmsEditor() {
                         }}
                       />
                       <Button
+                        aria-label="Remove"
                         type="button"
                         size="sm"
                         variant="ghost"
@@ -568,6 +569,7 @@ export function OwnerDashboardCmsEditor() {
                         }
                       />
                       <Button
+                        aria-label="Remove"
                         type="button"
                         size="sm"
                         variant="ghost"

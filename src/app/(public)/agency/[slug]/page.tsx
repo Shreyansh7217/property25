@@ -12,15 +12,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const agency = await getPublicAgencyProfile(slug);
   if (!agency) {
     return {
-      title: "Agency Profile Unavailable | property25",
+      title: { absolute: "Agency Profile Unavailable | property25" },
       robots: { index: false, follow: false },
     };
   }
   return {
-    title: `${agency.name} — Verified Real Estate Agency | property25`,
+    title: { absolute: `${agency.name} — Verified Real Estate Agency | property25` },
     description:
       agency.description ??
-      `Explore verified residential and commercial listings represented by ${agency.name} on property25.`,
+      `Explore residential and commercial listings represented by ${agency.name} on property25.`,
   };
 }
 

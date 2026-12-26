@@ -10,6 +10,10 @@ export type ToasterToast = ToastProps & {
   title?: React.ReactNode;
   description?: React.ReactNode;
   action?: ToastActionElement;
+  /** A link shown as the toast's button, for callers that should not load the toast library. */
+  link?: { href: string; label: string };
+  /** Shows an Undo button that runs this. */
+  undo?: () => void;
 };
 
 interface State {

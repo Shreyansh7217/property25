@@ -297,7 +297,7 @@ describe("Phase 11 — Search Results Architecture, Horizontal Listing Cards & S
     // Commercial & Plot listings render domain-specific specs & honest missing-image fallback
     expect(screen.getByText("48 Seats")).toBeInTheDocument();
     expect(screen.getByText("40 ft Road")).toBeInTheDocument();
-    expect(screen.getAllByText("Architectural media pending upload")).toHaveLength(2);
+    expect(screen.getAllByText("No photos added yet")).toHaveLength(2);
   });
 
   it("renders layout-matched PropertySearchSkeleton with accessible status role", () => {

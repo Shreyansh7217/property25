@@ -1,21 +1,13 @@
 "use client";
 
 import * as React from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Building2,
-  Heart,
   RotateCcw,
-  X,
 } from "lucide-react";
-import { notifySavedPropertiesChanged } from "@/lib/properties/saved-events";
 import { Container } from "@/components/layout/primitives";
 
-const AuthDialog = dynamic(
-  () => import("@/components/auth/auth-dialog").then((m) => m.AuthDialog),
-  { ssr: false }
-);
 import { PropertyCard } from "@/components/property/property-card";
 import { SectionHead } from "@/components/home/sections/section-parts";
 import { SnapRail } from "@/components/home/sections/snap-rail";
@@ -30,8 +22,6 @@ export interface CuratedPropertiesExplorerProps {
   properties: readonly PropertySummary[];
   dbStatus: DatabaseConnectionStatus;
   statusMessage?: string | null;
-  initialSavedIds?: readonly string[];
-  isAuthenticated?: boolean;
   title?: string;
   /** Starts filtered to this city when the row has listings there. */
   defaultCity?: string;
@@ -44,13 +34,6 @@ const TRANSACTION_LABELS: Record<TransactionTypeValue, string> = {
   PLOT: "Plots",
   PG: "PG / Co-living",
 };
-
-interface SaveFeedbackState {
-  kind: "auth" | "error";
-  message: string;
-}
-
-const EMPTY_SAVED_IDS: readonly string[] = [];
 
 function FilterChip({
   pressed,
@@ -82,8 +65,6 @@ export function CuratedPropertiesExplorer({
   properties,
   dbStatus,
   statusMessage,
-  initialSavedIds = EMPTY_SAVED_IDS,
-  isAuthenticated = false,
   title = "Featured Properties",
   defaultCity,
 }: CuratedPropertiesExplorerProps) {
@@ -96,20 +77,6 @@ export function CuratedPropertiesExplorer({
   const [selectedIntent, setSelectedIntent] = React.useState<
     "ALL" | TransactionTypeValue
   >("ALL");
-  const [savedIds, setSavedIds] = React.useState<Set<string>>(
-    () => new Set(initialSavedIds)
-  );
-  const [saveFeedback, setSaveFeedback] =
-    React.useState<SaveFeedbackState | null>(null);
-
-  const [authDialogOpen, setAuthDialogOpen] = React.useState(false);
-
-  const savedIdsSyncKey = initialSavedIds.join(",");
-  React.useEffect(() => {
-    setSavedIds(new Set(initialSavedIds));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [savedIdsSyncKey]);
-
   const cities = React.useMemo(() => {
     const unique = new Set<string>();
     for (const p of properties) {
@@ -163,78 +130,6 @@ export function CuratedPropertiesExplorer({
     setSelectedIntent("ALL");
   };
 
-  const handleToggleSave = React.useCallback(
-    (propertyId: string, nextSaved: boolean) => {
-      if (!isAuthenticated) {
-        setSaveFeedback({
-          kind: "auth",
-          message:
-            "Sign in to save properties to your Property25 shortlist across devices.",
-        });
-        return;
-      }
-
-      setSaveFeedback(null);
-      setSavedIds((prev) => {
-        const next = new Set(prev);
-        if (nextSaved) {
-          next.add(propertyId);
-        } else {
-          next.delete(propertyId);
-        }
-        return next;
-      });
-
-      return (async () => {
-        try {
-          const res = nextSaved
-            ? await fetch("/api/account/saved-properties", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ propertyId }),
-              })
-            : await fetch(
-                `/api/account/saved-properties/${encodeURIComponent(propertyId)}`,
-                { method: "DELETE" }
-              );
-
-          if (res.status === 401) {
-            setSavedIds((prev) => {
-              const next = new Set(prev);
-              if (nextSaved) next.delete(propertyId);
-              else next.add(propertyId);
-              return next;
-            });
-            setSaveFeedback({
-              kind: "auth",
-              message:
-                "Your session expired. Sign in to save properties to your shortlist.",
-            });
-            return;
-          }
-
-          if (!res.ok) {
-            throw new Error("Could not update saved shortlist.");
-          }
-          notifySavedPropertiesChanged();
-        } catch {
-          setSavedIds((prev) => {
-            const next = new Set(prev);
-            if (nextSaved) next.delete(propertyId);
-            else next.add(propertyId);
-            return next;
-          });
-          setSaveFeedback({
-            kind: "error",
-            message:
-              "Unable to update saved properties right now. Please try again.",
-          });
-        }
-      })();
-    },
-    [isAuthenticated]
-  );
-
   const viewAllHref =
     selectedCity !== "ALL"
       ? `/properties?city=${encodeURIComponent(selectedCity.toLowerCase())}`
@@ -251,63 +146,6 @@ export function CuratedPropertiesExplorer({
             label: selectedCity !== "ALL" ? `See all in ${selectedCity}` : "View all properties",
           }}
         />
-
-        {/* Dismissible Auth / Persistence Feedback Banner for Wishlist Actions */}
-        {saveFeedback ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className={cn(
-              "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs sm:text-sm",
-              saveFeedback.kind === "auth"
-                ? "border-primary/25 bg-warm text-foreground"
-                : "border-destructive/30 bg-destructive/10 text-destructive"
-            )}
-          >
-            <div className="flex items-center gap-2.5">
-              <Heart
-                className={cn(
-                  "h-4 w-4 shrink-0",
-                  saveFeedback.kind === "auth"
-                    ? "text-primary"
-                    : "text-destructive"
-                )}
-                aria-hidden="true"
-              />
-              <span className="font-medium">{saveFeedback.message}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              {saveFeedback.kind === "auth" ? (
-                <Button asChild variant="primary" size="sm" className="h-8 px-3 text-xs">
-                  <Link
-                    href="/login?next=/"
-                    onClick={(event) => {
-                      if (
-                        !event.metaKey &&
-                        !event.ctrlKey &&
-                        !event.shiftKey &&
-                        !event.altKey
-                      ) {
-                        event.preventDefault();
-                        setAuthDialogOpen(true);
-                      }
-                    }}
-                  >
-                    Sign In to Save
-                  </Link>
-                </Button>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => setSaveFeedback(null)}
-                aria-label="Dismiss notification"
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ) : null}
 
         {showFilters ? (
           <div className="no-scrollbar relative -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
@@ -374,8 +212,6 @@ export function CuratedPropertiesExplorer({
                 property={property}
                 variant="featured"
                 className="h-full"
-                isSaved={savedIds.has(property.id)}
-                onToggleSave={handleToggleSave}
               />
             ))}
           </SnapRail>
@@ -414,16 +250,6 @@ export function CuratedPropertiesExplorer({
         )}
       </Container>
 
-      {authDialogOpen ? (
-        <AuthDialog
-          open={authDialogOpen}
-          onOpenChange={setAuthDialogOpen}
-          initialMode="login"
-          context="wishlist"
-          redirectTo="/"
-          initialIntent="VIEWER"
-        />
-      ) : null}
     </section>
   );
 }

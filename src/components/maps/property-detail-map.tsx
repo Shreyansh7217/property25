@@ -6,6 +6,8 @@ import { Hand, Lock, Maximize2, Minimize2 } from "lucide-react";
 import { resolvePublicMapLocation } from "@/lib/maps/geo-validation";
 import type { ClusterablePin } from "@/lib/maps/clustering";
 import type { LocalityPoiItemDto } from "@/lib/locality/intelligence-engine";
+import type { LeafletMapCanvasProps } from "@/components/maps/leaflet-map-canvas";
+import type { PropertyDetailDto } from "@/types/property-detail";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function PropertyMapLoadingState() {
@@ -23,13 +25,82 @@ export function PropertyMapLoadingState() {
   );
 }
 
-const LazyLeafletMapCanvas = dynamic(
+const LeafletMap = dynamic(
   () => import("@/components/maps/leaflet-map-canvas").then((m) => m.LeafletMapCanvas),
   {
     ssr: false,
     loading: () => <PropertyMapLoadingState />,
   }
 );
+
+/** Loads the map code and tiles only when the reader gets near the map. */
+function LazyLeafletMapCanvas(props: LeafletMapCanvasProps) {
+  const holder = React.useRef<HTMLDivElement>(null);
+  const [near, setNear] = React.useState(false);
+  React.useEffect(() => {
+    const element = holder.current;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "400px" }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={holder}>{near ? <LeafletMap {...props} /> : <PropertyMapLoadingState />}</div>;
+}
+
+/**
+ * The locality or city as a whole, for listings whose own position is private or was never
+ * given. It is drawn from public place data and says so.
+ */
+export function AreaMap({
+  centre,
+  note,
+}: {
+  centre: NonNullable<PropertyDetailDto["areaCentre"]>;
+  note?: string;
+}) {
+  const place = centre.precision === "LOCALITY" ? "locality" : "city";
+  const pins = React.useMemo<ClusterablePin[]>(
+    () => [
+      {
+        id: "area",
+        lat: centre.lat,
+        lng: centre.lng,
+        label: `Centre of ${centre.label}, not a property`,
+        priceLabel: centre.label,
+        kind: "project",
+      },
+    ],
+    [centre]
+  );
+  return (
+    <figure className="space-y-2" data-testid="property-area-map">
+      <div className="overflow-hidden rounded-xl border border-border">
+        <LazyLeafletMapCanvas
+          pins={pins}
+          center={centre}
+          initialZoom={centre.precision === "LOCALITY" ? 13 : 11}
+          enableClustering={false}
+          scrollWheelZoom={false}
+          heightClassName="h-[240px] sm:h-[320px]"
+          ariaLabel={`Map of ${centre.label}. It does not show where any property is.`}
+        />
+      </div>
+      <figcaption className="text-xs text-muted-foreground">
+        {note ?? `Centre of the ${place}, not the property's position.`}
+      </figcaption>
+    </figure>
+  );
+}
 
 export interface PropertyDetailMapProps {
   propertyId: string;

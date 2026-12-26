@@ -531,8 +531,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-semibold text-primary">Canonical Slug</label>
-                    <Input
+                    <label htmlFor="admin-project-editor-canonical-slug" className="font-semibold text-primary">Canonical Slug</label>
+                    <Input id="admin-project-editor-canonical-slug"
                       value={slug}
                       onChange={(e) => {
                         setSlug(e.target.value);
@@ -550,7 +550,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         setDirty(true);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Developer Organization">
                         <SelectValue placeholder="Select developer..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -571,7 +571,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         setDirty(true);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Project Type">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -594,7 +594,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         void loadLocalitiesForCity(v);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Canonical City">
                         <SelectValue placeholder="Select Indian city..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -615,7 +615,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         setDirty(true);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Canonical Locality">
                         <SelectValue placeholder="Select locality..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -636,7 +636,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         setDirty(true);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Possession Stage">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -655,7 +655,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         setDirty(true);
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Pricing Mode">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -669,8 +669,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                   {pricingMode !== "PRICE_ON_REQUEST" ? (
                     <>
                       <div className="space-y-1">
-                        <label className="font-semibold text-primary">Min Price (INR, &gt; ₹0)</label>
-                        <Input
+                        <label htmlFor="admin-project-editor-min-price-inr-gt-0" className="font-semibold text-primary">Min Price (INR, &gt; ₹0)</label>
+                        <Input id="admin-project-editor-min-price-inr-gt-0"
                           type="number"
                           min={1}
                           value={priceRangeMin}
@@ -681,8 +681,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="font-semibold text-primary">Max Price (INR)</label>
-                        <Input
+                        <label htmlFor="admin-project-editor-max-price-inr" className="font-semibold text-primary">Max Price (INR)</label>
+                        <Input id="admin-project-editor-max-price-inr"
                           type="number"
                           min={1}
                           value={priceRangeMax}
@@ -695,8 +695,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                     </>
                   ) : null}
                   <div className="space-y-1">
-                    <label className="font-semibold text-primary">Total Land Area (Acres)</label>
-                    <Input
+                    <label htmlFor="admin-project-editor-total-land-area-acres" className="font-semibold text-primary">Total Land Area (Acres)</label>
+                    <Input id="admin-project-editor-total-land-area-acres"
                       type="number"
                       step="0.01"
                       value={totalAreaAcres}
@@ -708,8 +708,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                   </div>
                   {supportsTowers ? (
                     <div className="space-y-1">
-                      <label className="font-semibold text-primary">Documented Towers Count</label>
-                      <Input
+                      <label htmlFor="admin-project-editor-documented-towers-count" className="font-semibold text-primary">Documented Towers Count</label>
+                      <Input id="admin-project-editor-documented-towers-count"
                         type="number"
                         min={0}
                         value={totalTowers}
@@ -721,8 +721,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                     </div>
                   ) : null}
                   <div className="space-y-1">
-                    <label className="font-semibold text-primary">Cover Image URL (HTTPS or /images/)</label>
-                    <Input
+                    <label htmlFor="admin-project-editor-cover-image-url-https-or-images" className="font-semibold text-primary">Cover Image URL (HTTPS or /images/)</label>
+                    <Input id="admin-project-editor-cover-image-url-https-or-images"
                       value={coverImageUrl}
                       onChange={(e) => {
                         setCoverImageUrl(e.target.value);
@@ -731,8 +731,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-semibold text-primary">Approved Brochure URL</label>
-                    <Input
+                    <label htmlFor="admin-project-editor-approved-brochure-url" className="font-semibold text-primary">Approved Brochure URL</label>
+                    <Input id="admin-project-editor-approved-brochure-url"
                       value={brochureUrl}
                       onChange={(e) => {
                         setBrochureUrl(e.target.value);
@@ -741,8 +741,8 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="font-semibold text-primary">Project Overview (min 20 chars) *</label>
-                    <textarea
+                    <label htmlFor="admin-project-editor-project-overview-min-20-chars" className="font-semibold text-primary">Project Overview (min 20 chars) *</label>
+                    <textarea id="admin-project-editor-project-overview-min-20-chars"
                       required
                       rows={4}
                       value={description}
@@ -993,7 +993,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                           mediaAuthenticity: mediaAuth,
                           visibility: mediaVis,
                         },
-                        "Media attached cleanly."
+                        "Media attached."
                       );
                       setMediaTitle("");
                       setMediaUrl("");
@@ -1010,6 +1010,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                       <p className="text-muted-foreground">{m.mediaKind} · {m.mediaAuthenticity} · {m.visibility}</p>
                     </div>
                     <Button
+                      aria-label="Remove"
                       type="button"
                       size="sm"
                       variant="ghost"

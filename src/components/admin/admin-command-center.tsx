@@ -493,7 +493,7 @@ export function AdminCommandCenter({
         type="button"
         onClick={() => setOpen(true)}
         data-testid="admin-command-trigger"
-        aria-label="Open Global Command Center (Cmd+K)"
+        aria-label="Search admin (Command+K)"
         className="inline-flex h-9 items-center gap-2 rounded-lg border border-p25-neutral-200 bg-ivory-50/70 px-2.5 text-xs font-medium text-slate-blue-700 transition-colors hover:border-burgundy-300 hover:bg-surface hover:text-p25-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-burgundy-700" aria-hidden="true" />

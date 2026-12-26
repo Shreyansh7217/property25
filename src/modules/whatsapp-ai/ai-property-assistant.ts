@@ -298,7 +298,7 @@ export async function runGroundedAiPropertyAssistant(
       compiledSearchFilters: {},
       matchedProperties: [],
       proposedReplyText:
-        "This property25 assistant is scoped exclusively to helping you explore verified property listings, budgets, and site-visit inquiries on property25 (per WhatsApp Business Platform policies). Please share your preferred city, BHK, or budget.",
+        "This property25 assistant is scoped exclusively to helping you explore property listings, budgets, and site-visit inquiries on property25 (per WhatsApp Business Platform policies). Please share your preferred city, BHK, or budget.",
       shouldHandoffToHuman: false,
       handoffReason: null,
       recommendedAutomationMode: "AUTOMATED",

@@ -1,4 +1,5 @@
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
+import type { Prisma } from "@/lib/db/types";
 import { mapPropertyToSummary, PUBLIC_PROPERTY_INCLUDE } from "@/modules/properties/service";
 import {
   getSearchFilters,
@@ -210,69 +211,41 @@ export async function executeAdvancedPropertySearch(
     const orderBy = compileAdvancedPropertyOrderBy(filters.sort, filters.areaMetric);
     const skip = (filters.page - 1) * filters.pageSize;
 
-    const [totalCount, rows] = await Promise.all([
-      prisma.property.count({ where }),
-      prisma.property.findMany({
-        where,
-        include: PUBLIC_PROPERTY_INCLUDE,
-        orderBy,
-        skip,
-        take: filters.pageSize,
-      }),
-    ]);
-
-    let mappedItems = rows.map(mapPropertyToSummary);
-    if (
-      (filters.sort === "price_asc" || filters.sort === "price_desc") &&
-      mappedItems.some((item) => item.price <= 0)
-    ) {
-      if (totalCount > filters.pageSize && filters.sort === "price_asc") {
-        const pricedWhere = { AND: [where, { price: { gt: 0 } }] };
-        const poaWhere = { AND: [where, { price: { lte: 0 } }] };
-        const pricedCount = await prisma.property.count({ where: pricedWhere });
-        if (skip < pricedCount) {
-          const pricedRows = await prisma.property.findMany({
-            where: pricedWhere,
+    const fetchRows = (rowWhere: Prisma.PropertyWhereInput, rowSkip: number, take: number) =>
+      take > 0
+        ? prisma.property.findMany({
+            where: rowWhere,
             include: PUBLIC_PROPERTY_INCLUDE,
             orderBy,
-            skip,
-            take: filters.pageSize,
-          });
-          const remaining = filters.pageSize - pricedRows.length;
-          const poaRows =
-            remaining > 0
-              ? await prisma.property.findMany({
-                  where: poaWhere,
-                  include: PUBLIC_PROPERTY_INCLUDE,
-                  orderBy: [
-                    { publishedAt: { sort: "desc", nulls: "last" } },
-                    { id: "asc" },
-                  ],
-                  skip: 0,
-                  take: remaining,
-                })
-              : [];
-          mappedItems = [...pricedRows, ...poaRows].map(mapPropertyToSummary);
-        } else {
-          const poaRows = await prisma.property.findMany({
-            where: poaWhere,
-            include: PUBLIC_PROPERTY_INCLUDE,
-            orderBy: [
-              { publishedAt: { sort: "desc", nulls: "last" } },
-              { id: "asc" },
-            ],
-            skip: skip - pricedCount,
-            take: filters.pageSize,
-          });
-          mappedItems = poaRows.map(mapPropertyToSummary);
-        }
-      } else {
-        mappedItems = [
-          ...mappedItems.filter((item) => item.price > 0),
-          ...mappedItems.filter((item) => item.price <= 0),
-        ];
-      }
+            skip: rowSkip,
+            take,
+          })
+        : Promise.resolve([]);
+
+    // "Price on request" is stored as 0, which an ascending sort would list first on every page.
+    // Counting the priced listings first keeps the order and the page boundaries consistent.
+    const pricedWhere: Prisma.PropertyWhereInput = { AND: [where, { price: { gt: 0 } }] };
+    const [totalCount, pricedCount] = await Promise.all([
+      prisma.property.count({ where }),
+      filters.sort === "price_asc" ? prisma.property.count({ where: pricedWhere }) : null,
+    ]);
+
+    let rows;
+    if (pricedCount === null || pricedCount === totalCount) {
+      rows = await fetchRows(where, skip, filters.pageSize);
+    } else {
+      const pricedTake = Math.max(0, Math.min(filters.pageSize, pricedCount - skip));
+      const [priced, onRequest] = await Promise.all([
+        fetchRows(pricedWhere, skip, pricedTake),
+        fetchRows(
+          { AND: [where, { price: { lte: 0 } }] },
+          Math.max(0, skip - pricedCount),
+          filters.pageSize - pricedTake
+        ),
+      ]);
+      rows = [...priced, ...onRequest];
     }
+    const mappedItems = rows.map(mapPropertyToSummary);
 
     return {
       items: mappedItems,

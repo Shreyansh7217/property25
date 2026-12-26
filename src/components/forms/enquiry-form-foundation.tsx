@@ -54,7 +54,7 @@ export function EnquiryFormFoundation({
   onSubmitEnquiry,
   subjectLabel,
   submitLabel = "Send Enquiry",
-  consentLabel = "I agree to be contacted by Property25 and the verified advertiser regarding this property.",
+  consentLabel = "I agree to be contacted by Property25 and the advertiser regarding this property.",
   showPreferredContact = true,
   defaultMessage = "",
   className,

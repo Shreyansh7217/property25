@@ -30,7 +30,7 @@ export function ProjectCardSkeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle",
+        "overflow-hidden rounded-xl border border-border bg-surface shadow-subtle",
         featuredSingle ? "grid grid-cols-1 lg:grid-cols-12" : "flex flex-col",
         className
       )}
@@ -58,7 +58,7 @@ export function ProjectCardSkeleton({
             <Skeleton className="h-6 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
           </div>
-          <div className="space-y-2 rounded-xl border border-border/70 bg-warm/45 px-3.5 py-2.5">
+          <div className="space-y-2 border-t border-border/80 pt-3">
             <div className="flex items-center gap-4">
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-4 w-28" />

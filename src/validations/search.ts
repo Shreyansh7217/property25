@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseKeepingValid } from "./salvage";
 
 export const transactionTypeSchema = z.enum([
   "BUY",
@@ -441,26 +442,24 @@ export function parseSearchUrlParams(
   };
 
   const validated = propertySearchFilterSchema.safeParse(candidate);
-  if (!validated.success) {
-    for (const issue of validated.error.issues) {
-      validationErrors.push(issue.message);
-    }
-    return {
-      filters: propertySearchFilterSchema.parse({
-        ...candidate,
-        minBudget: undefined,
-        maxBudget: undefined,
-      }),
-      intent,
-      isValid: false,
-      validationErrors,
-    };
+  if (validated.success) {
+    return { filters: validated.data, intent, isValid: validationErrors.length === 0, validationErrors };
   }
 
+  // A reversed budget says nothing reliable about either end, so both are dropped.
+  const reversedBudget =
+    minBudget !== undefined && maxBudget !== undefined && maxBudget < minBudget;
+  if (reversedBudget) {
+    validationErrors.push("Maximum budget must be greater than or equal to minimum budget.");
+  }
   return {
-    filters: validated.data,
+    filters: parseKeepingValid(
+      propertySearchFilterSchema,
+      reversedBudget ? { ...candidate, minBudget: undefined, maxBudget: undefined } : candidate,
+      validationErrors
+    ),
     intent,
-    isValid: validationErrors.length === 0,
+    isValid: false,
     validationErrors,
   };
 }

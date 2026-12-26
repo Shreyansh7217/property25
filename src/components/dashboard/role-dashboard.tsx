@@ -596,7 +596,7 @@ export async function RoleDashboard({ role: inputRole }: { role: DashboardRole }
           <CardHeader className="border-b border-border pb-4">
             <CardTitle>Account Governance</CardTitle>
             <p className="text-xs text-muted-foreground">
-              Real-time state from your verified property25 account record.
+              Current status of your property25 account.
             </p>
           </CardHeader>
           <CardContent className="space-y-4 pt-5 text-sm">

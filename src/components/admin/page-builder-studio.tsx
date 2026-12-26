@@ -131,7 +131,7 @@ const SECTION_TEMPLATE_CATALOG: Array<{
         {
           stepNumber: "02",
           title: "Connect & Visit",
-          description: "Submit a verified enquiry and coordinate a property visit.",
+          description: "Submit an enquiry and coordinate a property visit.",
         },
       ],
     },
@@ -198,7 +198,7 @@ const SECTION_TEMPLATE_CATALOG: Array<{
     category: "Conversion",
     defaultHeading: "Ready to Get Started?",
     defaultPayload: {
-      body: "Explore verified listings or publish your property today.",
+      body: "Explore listings or publish your property today.",
       actionLabel: "Explore Listings",
       actionHref: "/search?intent=buy",
     },

@@ -83,10 +83,11 @@ export function PropertySectionNavigation({
   // Keep active link cleanly visible inside horizontal mobile strip
   React.useEffect(() => {
     const activeLink = linkRefs.current[activeId];
-    if (!activeLink || typeof activeLink.scrollIntoView !== "function") return;
-    activeLink.scrollIntoView({
-      inline: "nearest",
-      block: "nearest",
+    const strip = activeLink?.parentElement;
+    if (!activeLink || !strip || typeof strip.scrollTo !== "function") return;
+    // Moves the strip only. scrollIntoView would also scroll the page itself on load.
+    strip.scrollTo({
+      left: activeLink.offsetLeft - (strip.clientWidth - activeLink.offsetWidth) / 2,
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
   }, [activeId]);

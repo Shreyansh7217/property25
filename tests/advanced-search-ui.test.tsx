@@ -221,7 +221,7 @@ describe("Prompt 06 Tests H & I: Interactive Advanced Property Search & Admin UI
       />
     );
 
-    expect(screen.getByRole("heading", { name: "Buy Residential in Gurugram" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Residential Properties for Sale in Gurugram" })).toBeInTheDocument();
     expect(screen.getByText(/Resolved “Gurgaon” → Gurugram/i)).toBeInTheDocument();
     expect(screen.getByText("0 properties found")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove 3 BHK filter" })).toBeInTheDocument();

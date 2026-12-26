@@ -1,9 +1,9 @@
 /**
  * The last few listings opened in this browser. Only listing slugs are kept, in this browser only,
- * so nothing is sent anywhere until the homepage asks for their current public details.
+ * so nothing is sent anywhere until a page asks for their current public details.
  */
 const STORAGE_KEY = "property25_recently_viewed";
-export const RECENTLY_VIEWED_LIMIT = 4;
+export const RECENTLY_VIEWED_LIMIT = 12;
 const SLUG = /^[a-zA-Z0-9_-]{3,140}$/;
 
 export function readRecentlyViewed(): string[] {
@@ -24,6 +24,14 @@ export function recordRecentlyViewed(slug: string) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     // Storage can be blocked; the page works without it.
+  }
+}
+
+export function forgetRecentlyViewed(slug: string) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(readRecentlyViewed().filter((item) => item !== slug)));
+  } catch {
+    // Storage can be blocked; there is then nothing to forget.
   }
 }
 

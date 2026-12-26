@@ -41,13 +41,13 @@ import {
   serializeSafeJsonLd,
 } from "@/modules/seo/structured-data";
 import { getCachedCurrentActor } from "@/lib/auth/session";
-import { getUserSavedPropertyIds } from "@/modules/properties/saved-property-service";
+import { getCachedSavedPropertyIds } from "@/modules/properties/saved-property-service";
 import { getEarlyAccessCampaignConfig } from "@/lib/config/early-access";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { INDIAN_METRO_MARKETS } from "@/lib/constants/marketplace";
 import { planHomepageInventory } from "@/lib/home/homepage-inventory";
-import { BRAND_NAME } from "@/lib/constants/brand";
+import { BRAND_NAME, resolveShareImage } from "@/lib/constants/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +95,7 @@ export async function generateMetadata(): Promise<Metadata> {
     sanitizeTitleCandidate(home?.seoDescription) ??
     sanitizeTitleCandidate(home?.summary) ??
     sanitizeTitleCandidate(globalSeo.defaultMetaDescription) ??
-    "Discover verified residential, commercial, plotted, and new project properties across India on property25.";
+    "Discover residential, commercial, plotted, and new project properties across India on property25.";
 
   const canonical = home?.canonicalUrl?.trim() || baseUrl;
   const noindex =
@@ -117,7 +117,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: safeSiteName,
       locale: "en_IN",
       type: "website",
-      images: [globalSeo.defaultOgImageUrl],
+      images: [resolveShareImage(globalSeo.defaultOgImageUrl)],
     },
   };
 }
@@ -150,7 +150,7 @@ export default async function HomePage({
   ] = await Promise.all([
     getCachedCurrentActor().then(async (actor) => ({
       actor,
-      savedIds: await getUserSavedPropertyIds(actor),
+      savedIds: await getCachedSavedPropertyIds(actor),
     })),
     getFeaturedProperties(9),
     getNewlyListedProperties(16),
@@ -204,7 +204,6 @@ export default async function HomePage({
     cities: item.cities,
     profileHref: item.profileHref ?? `/developers/${encodeURIComponent(item.slug)}`,
   }));
-  const isSignedIn = Boolean(actorAndSaved.actor?.userId);
 
   const homeFaqItems = faqFeed.items.map((item) => ({
     id: item.id,
@@ -248,13 +247,11 @@ export default async function HomePage({
           properties={plan.rail}
           dbStatus={featuredProperties.dbStatus}
           statusMessage={featuredProperties.statusMessage}
-          initialSavedIds={actorAndSaved.savedIds}
-          isAuthenticated={isSignedIn}
           defaultCity={defaultCity}
         />
         <RecentListingsSection properties={plan.recent} />
         <ReturnVisitSection
-          savedHref={actorAndSaved.savedIds.length > 0 ? "/dashboard/buyer/saved-properties" : null}
+          savedHref={actorAndSaved.savedIds.length > 0 ? "/saved" : null}
         />
         {featuredProjects.items.length > 0 ? (
           <NewResidentialProjectsSection dataset={featuredProjects} developers={builders} />

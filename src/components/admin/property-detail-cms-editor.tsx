@@ -508,7 +508,7 @@ export function PropertyDetailCmsEditor() {
                       }))
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Hero and Gallery Placement">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -521,10 +521,10 @@ export function PropertyDetailCmsEditor() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="property-detail-cms-editor-max-initial-gallery-thumbs" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Max Initial Gallery Thumbs
                     </label>
-                    <Input
+                    <Input id="property-detail-cms-editor-max-initial-gallery-thumbs"
                       type="number"
                       min={2}
                       max={12}
@@ -544,10 +544,10 @@ export function PropertyDetailCmsEditor() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="property-detail-cms-editor-max-related-cards" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Max Related Cards
                     </label>
-                    <Input
+                    <Input id="property-detail-cms-editor-max-related-cards"
                       type="number"
                       min={2}
                       max={8}
@@ -717,10 +717,10 @@ export function PropertyDetailCmsEditor() {
                 ))}
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-verified-badge-copy" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Verified Badge Copy
                   </label>
-                  <Input
+                  <Input id="property-detail-cms-editor-verified-badge-copy"
                     value={config.labels.verifiedBadgeText}
                     onChange={(e) =>
                       setConfig((prev) => ({
@@ -732,10 +732,10 @@ export function PropertyDetailCmsEditor() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-primary-contact-cta" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Primary Contact CTA
                   </label>
-                  <Input
+                  <Input id="property-detail-cms-editor-primary-contact-cta"
                     value={config.labels.contactCtaLabel}
                     onChange={(e) =>
                       setConfig((prev) => ({
@@ -747,10 +747,10 @@ export function PropertyDetailCmsEditor() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-site-visit-cta" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Site Visit CTA
                   </label>
-                  <Input
+                  <Input id="property-detail-cms-editor-site-visit-cta"
                     value={config.labels.siteVisitCtaLabel}
                     onChange={(e) =>
                       setConfig((prev) => ({
@@ -771,10 +771,10 @@ export function PropertyDetailCmsEditor() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-seo-title-template-tokens" className="mb-1 block text-xs font-medium text-muted-foreground">
                     SEO Title Template (tokens: {"{title}"}, {"{locality}"}, {"{city}"}, {"{price}"})
                   </label>
-                  <Input
+                  <Input id="property-detail-cms-editor-seo-title-template-tokens"
                     value={config.seoTitleTemplate}
                     onChange={(e) =>
                       setConfig((prev) => ({ ...prev, seoTitleTemplate: e.target.value }))
@@ -783,10 +783,10 @@ export function PropertyDetailCmsEditor() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-seo-description-template" className="mb-1 block text-xs font-medium text-muted-foreground">
                     SEO Description Template
                   </label>
-                  <textarea
+                  <textarea id="property-detail-cms-editor-seo-description-template"
                     rows={2}
                     value={config.seoDescriptionTemplate}
                     onChange={(e) =>
@@ -800,10 +800,10 @@ export function PropertyDetailCmsEditor() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-enquiry-readiness-notice-prompt-13-boundary" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Enquiry Readiness Notice (Prompt 13 Boundary)
                   </label>
-                  <textarea
+                  <textarea id="property-detail-cms-editor-enquiry-readiness-notice-prompt-13-boundary"
                     rows={2}
                     value={config.labels.enquiryPhaseNotice}
                     onChange={(e) =>
@@ -820,10 +820,10 @@ export function PropertyDetailCmsEditor() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-location-and-map-readiness-notice-prompt-14" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Location &amp; Map Readiness Notice (Prompt 14 Boundary)
                   </label>
-                  <textarea
+                  <textarea id="property-detail-cms-editor-location-and-map-readiness-notice-prompt-14"
                     rows={2}
                     value={config.labels.locationMapNotice}
                     onChange={(e) =>
@@ -840,10 +840,10 @@ export function PropertyDetailCmsEditor() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="property-detail-cms-editor-regulatory-compliance-disclaimer" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Regulatory Compliance Disclaimer
                   </label>
-                  <textarea
+                  <textarea id="property-detail-cms-editor-regulatory-compliance-disclaimer"
                     rows={3}
                     value={config.complianceDisclaimer}
                     onChange={(e) =>

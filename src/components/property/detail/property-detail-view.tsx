@@ -19,16 +19,19 @@ import {
 import { PropertyLocationSection } from "@/components/property/detail/property-location-section";
 import { PropertyListingMetadata } from "@/components/property/detail/property-listing-metadata";
 import { PropertyAdvertiserSidebar } from "@/components/property/detail/property-advertiser-sidebar";
+import { toCompareTrayEntry } from "@/lib/compare/tray-entry";
 import { PropertyInteractionProvider } from "@/components/property/detail/property-interaction-context";
 import {
   PropertySectionNavigation,
   type PropertySectionNavItem,
 } from "@/components/property/detail/property-section-nav";
+import { RecentlyViewedProperties } from "@/components/property/recently-viewed-properties";
 import type { ContactViewerPrefill } from "@/components/property/detail/property-contact-modal";
 import {
   PropertyFaqsAndCompliance,
   PropertyRelatedSection,
 } from "@/components/property/detail/property-related-and-faq";
+import { resolveIllustrationKind } from "@/lib/property/listing-media";
 import type { LocalityPoiItemDto } from "@/lib/locality/intelligence-engine";
 import type { PropertySummary } from "@/types";
 import type {
@@ -184,9 +187,10 @@ export function PropertyDetailView({
       requiresPhoneVerification={Boolean(property.requiresPhoneVerification)}
       isViewerAuthenticated={Boolean(viewerPrefill?.isAuthenticated)}
       propertySlug={property.slug}
-      locationSummary={locationSummary}
       reraRegistrationNo={property.reraRegistrationNo}
       isVerified={property.isVerified}
+      lockedMedia={property.lockedMedia}
+      illustration={resolveIllustrationKind(property)}
     />
   ) : null;
 
@@ -200,6 +204,7 @@ export function PropertyDetailView({
       locationLabel={locationSummary}
       initialIsSaved={property.initialIsSaved}
       isDemoPreview={property.isDemoPreview}
+      savedEntry={toCompareTrayEntry(property)}
     >
       <article className="min-h-screen min-h-[100dvh] bg-surface pb-28 pt-4 sm:pt-6 lg:pb-0">
         {/* Main Architectural Marketplace Container (1360px) */}
@@ -292,6 +297,12 @@ export function PropertyDetailView({
             </div>
           </div>
         ) : null}
+        {property.isDemoPreview ? null : (
+          <RecentlyViewedProperties
+            excludeSlug={property.slug}
+            className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8"
+          />
+        )}
       </article>
     </PropertyInteractionProvider>
   );

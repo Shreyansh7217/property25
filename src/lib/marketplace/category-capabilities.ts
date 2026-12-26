@@ -624,7 +624,7 @@ export function resolveCategoryLandingPresentation(
       heroCaption: "Residential Plots, Commercial Land & Industrial Parcels",
       subtypesHeading: "Explore Land & Plot Categories",
       subtypesSubheading:
-        "Browse verified land classifications without mixing incompatible residential apartment filters.",
+        "Browse land classifications without mixing incompatible residential apartment filters.",
       listingsHeading: "Available Plots & Land Parcels",
       listingsSubheading:
         "Published plots with transparent area units, road access, facing, and seller-supplied ownership disclosures.",
@@ -648,7 +648,7 @@ export function resolveCategoryLandingPresentation(
       eyebrow: "PG & Co-living",
       heroTitle: "Managed PG & co-living accommodations",
       heroDescription:
-        "Browse verified paying guest stays, hostels, and co-living suites with transparent monthly tariffs, sharing options, and meal disclosures.",
+        "Browse paying guest stays, hostels, and co-living suites with transparent monthly tariffs, sharing options, and meal disclosures.",
       heroImageSrc: "/images/categories/pg-coliving.jpg",
       heroImageAlt: "Modern managed co-living room interior",
       heroCaption: "Verified PG Stays & Managed Co-living",

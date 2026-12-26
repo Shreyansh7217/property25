@@ -406,7 +406,7 @@ export function DynamicPropertyFieldsStep({
               value={coreSpecs.facing || "NONE"}
               onValueChange={(v) => onCoreSpecChange("facing", v === "NONE" ? "" : v)}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Facing Direction">
                 <SelectValue placeholder="Select orientation" />
               </SelectTrigger>
               <SelectContent>
@@ -448,7 +448,7 @@ export function DynamicPropertyFieldsStep({
       {/* Dynamic Taxonomy-Configured Fields from Prompt 05 Engine */}
       {loadingSchema ? (
         <p className="text-xs text-muted-foreground">
-          Loading subtype-specific taxonomy fields…
+          Loading the fields for this property type…
         </p>
       ) : (
         sections.map(([sectionName, fields]) => (
@@ -554,10 +554,10 @@ export function DynamicPropertyFieldsStep({
                       : {};
                   return (
                     <div key={field.id}>
-                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                      <label htmlFor="dynamic-property-fields-step" className="mb-1.5 block text-xs font-medium text-muted-foreground">
                         {labelText} ({areaObj.unit || field.unitType || "SQFT"})
                       </label>
-                      <Input
+                      <Input id="dynamic-property-fields-step"
                         type="number"
                         min={1}
                         step="any"

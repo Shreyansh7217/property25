@@ -7,6 +7,7 @@ import { FAQAccordion } from "@/components/home/faq-accordion";
 import { PropertyCard } from "@/components/property/property-card";
 import { CardContactAdvertiserModal } from "@/components/search/card-contact-modal";
 import { Button } from "@/components/ui/button";
+import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
 import { cn } from "@/lib/utils/cn";
 import type { PropertySummary } from "@/types";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
@@ -28,19 +29,21 @@ export function PropertyRelatedSection({
     React.useState<PropertySummary | null>(null);
 
   const visibleItems = items.slice(0, config.relatedConfig.maxCards);
-  const targetCity = citySlugOrName.trim().toLowerCase();
-  // The service falls back to other cities when local inventory is thin; do not call those "nearby".
-  const includesOtherCities = visibleItems.some(
-    (item) =>
-      item.location.city.trim().toLowerCase() !== targetCity &&
-      item.location.slug?.toLowerCase() !== targetCity
+  const cityNames = new Set(
+    [citySlugOrName, ...getVerifiedCityAliasVariants(citySlugOrName)].map((name) => name.trim().toLowerCase())
   );
-  const heading = includesOtherCities
-    ? config.headings.relatedHeading.replace(/\s+nearby$/i, "")
+  // Other cities are only offered when this one has nothing comparable, and are labelled as such.
+  const isElsewhere =
+    visibleItems.length > 0 &&
+    visibleItems.every((item) => !cityNames.has(item.location.city.trim().toLowerCase()));
+  const heading = isElsewhere
+    ? "Similar properties in other cities"
     : config.headings.relatedHeading;
-  const subheading = includesOtherCities
-    ? "Comparable listings, including other cities where local inventory is limited."
-    : config.headings.relatedSubheading;
+  const subheading = isElsewhere
+    ? `There is nothing comparable in ${citySlugOrName} right now, so these are elsewhere in India.`
+    : visibleItems.length > 0
+      ? `Closest matches in ${citySlugOrName} by locality, type, size and price.`
+      : null;
   // Prevent single orphan card on row 2 when exactly 4 similar properties are returned
   const gridColsClass =
     visibleItems.length >= 4
@@ -57,9 +60,6 @@ export function PropertyRelatedSection({
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.09em] text-slate-blue-700">
-            Continue Exploring
-          </p>
           <h2
             id="related-heading"
             className="mt-1 font-display text-xl font-bold tracking-[-0.018em] text-foreground sm:text-2xl"

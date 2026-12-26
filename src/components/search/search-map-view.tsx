@@ -1,46 +1,37 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
-  ArrowUpRight,
-  Building2,
+  ArrowLeft,
+  ChevronRight,
   CircleDot,
-  Compass,
   List,
   Loader2,
-  LockKeyhole,
-  Map as MapIcon,
   MapPin,
-  Maximize2,
-  MessageSquare,
-  Minimize2,
   RotateCcw,
   Search,
-  Shield,
-  SlidersHorizontal,
-  X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { PriceDisplay } from "@/components/property/price-display";
 import { LeafletMapCanvas } from "@/components/maps/leaflet-map-canvas";
+import { MapListingCard } from "@/components/search/map-listing-card";
+import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
 import {
-  resolveCardClassificationLabel,
-  resolveCardSpecifications,
-} from "@/lib/property/card-specs";
-import { formatIndianPrice } from "@/lib/utils/format";
-import {
-  isValidLatLng,
-  resolvePublicMapLocation,
-  type LatLngPoint,
-} from "@/lib/maps/geo-validation";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import type { ClusterablePin } from "@/lib/maps/clustering";
-import type { PropertySummary } from "@/types";
+import type { LatLngPoint } from "@/lib/maps/geo-validation";
+import { formatIndianPrice } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
-import {usePropertyLocations,PropertyMapAccessNotice} from "@/components/maps/use-property-locations";
-import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
+import type { SearchMapGroup, SearchMapResult } from "@/modules/search/map-service";
+import type { PropertySummary } from "@/types";
+import {
+  serializeAdvancedSearchUrl,
+  type AdvancedPropertySearchFilters,
+} from "@/validations/search-config";
 
 export interface MapGeoBounds {
   minLat: number;
@@ -49,38 +40,6 @@ export interface MapGeoBounds {
   maxLng: number;
 }
 
-export interface SearchMapViewProps {
-  items: readonly PropertySummary[];
-  activeBounds?: MapGeoBounds;
-  activePolygon?: readonly LatLngPoint[];
-  activeRadius?: { lat: number; lng: number; radiusKm: number } | null;
-  loading?: boolean;
-  onApplyBounds: (bounds: MapGeoBounds) => void;
-  onClearBounds: () => void;
-  onApplyPolygon?: (points: LatLngPoint[]) => void;
-  onClearPolygon?: () => void;
-  onApplyRadius?: (radius: { lat: number; lng: number; radiusKm: number }) => void;
-  onClearRadius?: () => void;
-  onOpenMobileFilters?: () => void;
-  onReturnToList: () => void;
-  onContactAdvertiser?: (property: PropertySummary) => void;
-  comparedIds?: readonly string[];
-  onToggleCompare?: (property: PropertySummary) => void;
-}
-
-interface GeocodedProperty {
-  property: PropertySummary;
-  lat: number;
-  lng: number;
-  precisionLabel: string;
-}
-
-/**
- * Formats an authoritative compact price pill label matching Property Search:
- * - Sale: `₹4.2 Cr`, `₹85 L`
- * - Rent / PG / Commercial Lease: `₹68K/mo`
- * - Missing / ₹0: `Price on Request`
- */
 export function formatMapMarkerPriceLabel(property: PropertySummary): string {
   if (!Number.isFinite(property.price) || property.price <= 0) {
     return "Price on Request";
@@ -95,723 +54,387 @@ export function formatMapMarkerPriceLabel(property: PropertySummary): string {
   return isRental ? `${compact}/mo` : compact;
 }
 
-export interface SearchThisAreaButtonProps {
-  visible: boolean;
-  loading?: boolean;
-  onClick: () => void;
+const listings = (count: number) => `${count} ${count === 1 ? "listing" : "listings"}`;
+
+const priceFrom = (group: SearchMapGroup) =>
+  group.fromPrice === null
+    ? null
+    : `${formatIndianPrice(group.fromPrice).compactFormatted}${group.monthly ? "/mo" : ""}`;
+
+/** Marker text: a price alone would suggest one listing at one spot, so shared areas also show the count. */
+export function mapGroupLabel(group: SearchMapGroup): string {
+  const price = priceFrom(group);
+  if (group.count === 1) return price ?? "1 listing";
+  return price ? `${group.count} from ${price}` : listings(group.count);
 }
 
-export function SearchThisAreaButton({
-  visible,
-  loading = false,
-  onClick,
-}: SearchThisAreaButtonProps) {
-  if (!visible) return null;
-  return (
-    <Button
-      type="button"
-      variant="default"
-      size="sm"
-      disabled={loading}
-      onClick={onClick}
-      data-testid="search-this-area-btn"
-      className="h-9 gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-white shadow-floating hover:bg-primary/95"
-    >
-      {loading ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-      ) : (
-        <Search className="h-3.5 w-3.5" aria-hidden="true" />
-      )}
-      <span>{loading ? "Searching Area…" : "Search This Area"}</span>
-    </Button>
-  );
-}
-
-export interface PropertyMapPreviewProps {
-  property: PropertySummary;
-  clusterPeers?: readonly PropertySummary[];
-  onSelectPeer?: (property: PropertySummary) => void;
-  onClose: () => void;
+export interface SearchMapViewProps {
+  filters: AdvancedPropertySearchFilters;
+  onApplyBounds: (bounds: MapGeoBounds) => void;
+  onApplyPolygon: (points: LatLngPoint[]) => void;
+  onApplyRadius: (radius: { lat: number; lng: number; radiusKm: number }) => void;
+  onClearArea: () => void;
+  onReturnToList: () => void;
   onContactAdvertiser?: (property: PropertySummary) => void;
 }
 
-export function PropertyMapPreview({
-  property,
-  clusterPeers = [],
-  onSelectPeer,
-  onClose,
-  onContactAdvertiser,
-}: PropertyMapPreviewProps) {
-  const publicReadOnly = usePublicReadOnly();
-  const { purposeLabel, typeLabel } = resolveCardClassificationLabel(property);
-  const specs = resolveCardSpecifications(property).slice(0, 3);
-  const cover = property.media[0];
-
-  return (
-    <div
-      role="region"
-      data-testid="property-map-preview"
-      aria-label={`Selected property preview: ${property.title}`}
-      className="w-full max-w-[390px] overflow-hidden rounded-xl border border-border bg-surface shadow-modal"
-    >
-      {clusterPeers.length > 1 && onSelectPeer ? (
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-warm/70 px-3 py-1.5">
-          <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-slate-blue-700">
-            {clusterPeers.length} here:
-          </span>
-          {clusterPeers.map((peer, idx) => (
-            <button
-              key={peer.id}
-              type="button"
-              onClick={() => onSelectPeer(peer)}
-              className={cn(
-                "shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold transition-colors",
-                peer.id === property.id
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-surface text-foreground hover:bg-primary-subtle hover:text-primary"
-              )}
-            >
-              #{idx + 1} · {formatMapMarkerPriceLabel(peer)}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="flex gap-3 p-3">
-        <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-section">
-          {cover ? (
-            <Image
-              src={cover.url}
-              alt={cover.altText || property.title}
-              fill
-              sizes="112px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-              <Building2 className="h-6 w-6 opacity-40" aria-hidden="true" />
-            </div>
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center rounded bg-secondary-subtle px-1.5 py-0.5 text-xs font-semibold text-slate-blue-700">
-              {purposeLabel} · {typeLabel}
-            </span>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close property map preview"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <PriceDisplay
-            amountInr={property.price}
-            transactionType={property.transactionType}
-            size="sm"
-          />
-
-          <p className="line-clamp-1 font-display text-xs font-bold text-foreground">
-            <Link
-              href={`/property/${property.slug}`}
-              className="hover:text-primary hover:underline"
-            >
-              {property.title}
-            </Link>
-          </p>
-
-          <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-            <MapPin className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
-            <span className="truncate">
-              {property.location.locality}, {property.location.city}
-            </span>
-          </p>
-
-          {specs.length > 0 ? (
-            <p className="truncate text-xs font-medium text-muted-foreground">
-              {specs.map((s) => s.value).join(" · ")}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-warm/55 px-3 py-2">
-        {publicReadOnly && property.status === "ACTIVE" ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled
-            title="Contact actions are locked during launch"
-            className="h-7 gap-1 border-border bg-surface-muted px-2.5 text-xs font-semibold text-muted-foreground"
-          >
-            <LockKeyhole className="h-3 w-3" aria-hidden="true" />
-            <span>Locked</span>
-          </Button>
-        ) : onContactAdvertiser && property.status === "ACTIVE" ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onContactAdvertiser(property)}
-            className="h-7 gap-1 border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
-          >
-            <MessageSquare className="h-3 w-3" aria-hidden="true" />
-            <span>Enquire</span>
-          </Button>
-        ) : (
-          <span className="text-xs text-muted-foreground">
-            {property.listerName}
-          </span>
-        )}
-        <Link
-          href={`/property/${property.slug}`}
-          className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-        >
-          <span>View Details</span>
-          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-        </Link>
-      </div>
-    </div>
-  );
+interface GroupListings {
+  key: string;
+  items: PropertySummary[];
+  total: number;
+  page: number;
+  status: "loading" | "ready" | "error";
 }
 
+const RADIUS_OPTIONS = [2, 5, 10];
+
 /**
- * property25 — Signature Real Street Map Property Discovery (`SearchMapView`)
- * (BE-05 Phases 07–21, 35–39, 46).
- * - Renders genuine interactive street map tiles via Leaflet + Supercluster.
- * - Plots ONLY genuine published properties at deterministic privacy-safe public coordinates.
- * - Supports Two-Way Card <-> Marker sync, Search This Area, Draw Polygon search,
- *   Straight-line Radius search, and Mobile Fullscreen Map Mode with bottom preview sheet.
+ * Search results on a map. Markers sit on public locality or city centres, one per place, so
+ * the map never shows or implies where an individual property is. The list beside the map
+ * offers the same places and listings without needing the map at all.
  */
 export function SearchMapView({
-  items: publicItems,
-  activeBounds,
-  activePolygon,
-  activeRadius = null,
-  loading = false,
+  filters,
   onApplyBounds,
-  onClearBounds,
   onApplyPolygon,
-  onClearPolygon,
   onApplyRadius,
-  onClearRadius,
-  onOpenMobileFilters,
+  onClearArea,
   onReturnToList,
   onContactAdvertiser,
 }: SearchMapViewProps) {
-  const {items,access}=usePropertyLocations(publicItems);
-  const geocodedItems = React.useMemo<GeocodedProperty[]>(() => {
-    const out: GeocodedProperty[] = [];
-    for (const property of items) {
-      if (property.status !== "ACTIVE") continue;
-      const lat = property.location.latitude;
-      const lng = property.location.longitude;
-      if (!isValidLatLng(lat, lng)) continue;
-      const safe = resolvePublicMapLocation({
-        entityId: property.id,
-        latitude: lat,
-        longitude: lng,
-        precision: "APPROXIMATE_PUBLIC",
-      });
-      if (!safe) continue;
-      out.push({
-        property,
-        lat: safe.lat,
-        lng: safe.lng,
-        precisionLabel: safe.precisionLabel,
-      });
-    }
-    return out;
-  }, [items]);
+  const query = React.useMemo(
+    () => serializeAdvancedSearchUrl({ ...filters, page: 1, pageSize: 12, view: undefined }, ""),
+    [filters]
+  );
+  const apiUrl = React.useCallback(
+    (extra: Record<string, string> = {}) => {
+      const params = new URLSearchParams(query.slice(1));
+      for (const [key, value] of Object.entries(extra)) params.set(key, value);
+      return `/api/search/map?${params}`;
+    },
+    [query]
+  );
 
+  const [result, setResult] = React.useState<SearchMapResult | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
+  const [attempt, setAttempt] = React.useState(0);
+  const [selected, setSelected] = React.useState<GroupListings | null>(null);
+  const [hoveredKey, setHoveredKey] = React.useState<string | null>(null);
+  const [movedTo, setMovedTo] = React.useState<MapGeoBounds | null>(null);
+  const [isWide, setIsWide] = React.useState(true);
+
+  React.useEffect(() => {
+    const media = window.matchMedia?.("(min-width: 1024px)");
+    if (!media) return;
+    const update = () => setIsWide(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setFailed(false);
+    setMovedTo(null);
+    setSelected(null);
+    fetch(apiUrl(), { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Map request failed");
+        setResult((await response.json()) as SearchMapResult);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setFailed(true);
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [apiUrl, attempt]);
+
+  const listRequest = React.useRef(0);
+  const openGroup = React.useCallback(
+    async (key: string, page = 1) => {
+      const request = ++listRequest.current;
+      setSelected((current) =>
+        page > 1 && current?.key === key
+          ? { ...current, status: "loading" }
+          : { key, items: [], total: 0, page: 1, status: "loading" }
+      );
+      try {
+        const response = await fetch(apiUrl({ group: key, groupPage: String(page) }), { cache: "no-store" });
+        if (!response.ok) throw new Error("Listing request failed");
+        const data = (await response.json()) as { items: PropertySummary[]; totalCount: number };
+        if (request !== listRequest.current) return;
+        setSelected((current) => ({
+          key,
+          items: page > 1 && current ? [...current.items, ...data.items] : data.items,
+          total: data.totalCount,
+          page,
+          status: "ready",
+        }));
+      } catch {
+        if (request !== listRequest.current) return;
+        setSelected((current) => (current ? { ...current, status: "error" } : current));
+      }
+    },
+    [apiUrl]
+  );
+  const closeGroup = () => {
+    listRequest.current += 1;
+    setSelected(null);
+  };
+
+  const groups = React.useMemo(() => result?.groups ?? [], [result]);
   const pins = React.useMemo<ClusterablePin[]>(
     () =>
-      geocodedItems.map(({ property, lat, lng }) => {
-        const priceLabel = formatMapMarkerPriceLabel(property);
-        return {
-          id: property.id,
-          lat,
-          lng,
-          priceLabel,
-          label: `${property.title} — ${priceLabel} in ${property.location.locality}, ${property.location.city}`,
-          kind: "property",
-        };
-      }),
-    [geocodedItems]
+      groups.map((group) => ({
+        id: group.key,
+        lat: group.lat,
+        lng: group.lng,
+        weight: group.count,
+        priceLabel: mapGroupLabel(group),
+        label: `${group.label}: ${mapGroupLabel(group)}. Show listings.`,
+        kind: "property",
+      })),
+    [groups]
   );
 
-  const [selectedPropertyId, setSelectedPropertyId] = React.useState<string | null>(
-    () => geocodedItems[0]?.property.id ?? null
-  );
-  const [hoveredPropertyId, setHoveredPropertyId] = React.useState<string | null>(null);
-  const [activeClusterIds, setActiveClusterIds] = React.useState<string[]>([]);
-  const [pendingBounds, setPendingBounds] = React.useState<MapGeoBounds | null>(null);
-  const [hasMovedViewport, setHasMovedViewport] = React.useState(false);
-  const [fullscreenMobile, setFullscreenMobile] = React.useState(false);
-  const [radiusMenuOpen, setRadiusMenuOpen] = React.useState(false);
+  const selectedGroup = groups.find((group) => group.key === selected?.key) ?? null;
+  const hasArea = Boolean(filters.bounds || filters.polygon?.length || filters.radiusKm);
 
-  // Sync selection cleanly when result list updates externally
-  React.useEffect(() => {
-    setHasMovedViewport(false);
-    setPendingBounds(null);
-    if (
-      selectedPropertyId &&
-      !geocodedItems.some((g) => g.property.id === selectedPropertyId)
-    ) {
-      setSelectedPropertyId(geocodedItems[0]?.property.id ?? null);
-      setActiveClusterIds([]);
-    }
-  }, [geocodedItems, activeBounds, activePolygon, activeRadius, selectedPropertyId]);
-
-  const selectedProperty = React.useMemo(
-    () =>
-      geocodedItems.find((g) => g.property.id === selectedPropertyId)?.property ??
-      null,
-    [geocodedItems, selectedPropertyId]
-  );
-
-  const clusterPeers = React.useMemo(() => {
-    if (activeClusterIds.length <= 1) return [];
-    const idSet = new Set(activeClusterIds);
-    return geocodedItems
-      .filter((g) => idSet.has(g.property.id))
-      .map((g) => g.property);
-  }, [activeClusterIds, geocodedItems]);
-
-  const hasAnySpatialFilter = Boolean(
-    activeBounds || (activePolygon && activePolygon.length >= 3) || activeRadius
-  );
-
-  // Honest fallback when zero properties have valid coordinates and no spatial filter is active
-  if (geocodedItems.length === 0 && (!hasAnySpatialFilter || access!=="allowed")) {
+  if (failed) {
     return (
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-subtle sm:p-8">
-        <div className="mx-auto max-w-lg space-y-3 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary-subtle text-primary">
-            <MapIcon className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h2 className="font-display text-lg font-bold text-foreground">
-            {access==="allowed"?"Interactive Map View Is Currently Unavailable":"Property map access"}
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {access==="allowed"?"These listings do not have recorded coordinates. Explore every listing in List or Grid view.":"Public browsing remains available. Property locations require a verified account."}
-          </p>
-          <PropertyMapAccessNotice access={access}/>
-          <div className="pt-2">
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={onReturnToList}
-            >
-              Return to Property Listings
-            </Button>
-          </div>
+      <div className="space-y-3">
+        <ErrorState
+          title="The map could not be loaded"
+          description="Your search is unchanged. Try again, or use the list instead."
+          onRetry={() => setAttempt((value) => value + 1)}
+          retryLabel="Try again"
+        />
+        <div className="flex justify-center">
+          <Button type="button" variant="outline" size="sm" onClick={onReturnToList}>
+            Show the list
+          </Button>
         </div>
       </div>
     );
   }
 
-  const distinctCities = Array.from(
-    new Set(geocodedItems.map((g) => g.property.location.city))
-  );
-
-  const handleApplyQuickRadius = (radiusKm: number) => {
-    if (!onApplyRadius) return;
-    const anchor =
-      geocodedItems.find((g) => g.property.id === selectedPropertyId) ??
-      geocodedItems[0];
-    if (!anchor && !pendingBounds) return;
-    const lat = anchor
-      ? anchor.lat
-      : ((pendingBounds!.minLat + pendingBounds!.maxLat) / 2);
-    const lng = anchor
-      ? anchor.lng
-      : ((pendingBounds!.minLng + pendingBounds!.maxLng) / 2);
-    onApplyRadius({ lat, lng, radiusKm });
-    setRadiusMenuOpen(false);
-  };
-
-  const handleClearAllSpatial = () => {
-    setHasMovedViewport(false);
-    setPendingBounds(null);
-    if (activeBounds) onClearBounds();
-    if (activePolygon && activePolygon.length >= 3) onClearPolygon?.();
-    if (activeRadius) onClearRadius?.();
-  };
-
-  const mapNode = (
-    <LeafletMapCanvas
-      pins={pins}
-      selectedId={selectedPropertyId}
-      hoveredId={hoveredPropertyId}
-      initialBounds={activeBounds}
-      enableClustering
-      scrollWheelZoom={fullscreenMobile}
-      enableLocateMe
-      enableDrawPolygon={Boolean(onApplyPolygon)}
-      activePolygon={activePolygon}
-      activeRadius={activeRadius}
-      heightClassName={
-        fullscreenMobile
-          ? "h-[calc(100dvh-116px)] rounded-none border-0"
-          : "h-[460px] sm:h-[560px] xl:h-[640px]"
-      }
-      ariaLabel="Interactive street map of published properties. Drag to pan, use zoom or draw controls, and select price markers to preview properties."
-      onSelectPin={(pin) => {
-        setSelectedPropertyId(pin.id);
-        setActiveClusterIds([]);
-      }}
-      onSelectCluster={(leafIds) => {
-        setActiveClusterIds(leafIds);
-        if (leafIds[0]) setSelectedPropertyId(leafIds[0]);
-      }}
-      onViewportChanged={(bounds, _zoom, userInitiated) => {
-        setPendingBounds(bounds);
-        if (userInitiated) {
-          setHasMovedViewport(true);
-        }
-      }}
-      onApplyPolygon={(points) => {
-        setHasMovedViewport(false);
-        onApplyPolygon?.(points);
-      }}
-      onClearPolygon={() => onClearPolygon?.()}
-      onResetView={() => {
-        if (hasAnySpatialFilter) handleClearAllSpatial();
-      }}
-      topOverlay={
-        <>
-          <SearchThisAreaButton
-            visible={hasMovedViewport && Boolean(pendingBounds)}
-            loading={loading}
-            onClick={() => {
-              if (!pendingBounds) return;
-              setHasMovedViewport(false);
-              onApplyBounds(pendingBounds);
-            }}
-          />
-          {hasAnySpatialFilter && !hasMovedViewport ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={handleClearAllSpatial}
-              className="h-8 gap-1 rounded-full border-border bg-surface/95 px-3 text-xs font-semibold text-primary shadow-card backdrop-blur-sm hover:bg-section"
-            >
-              <RotateCcw className="h-3 w-3 text-primary" aria-hidden="true" />
-              <span>
-                {activePolygon?.length
-                  ? "Clear Drawn Area"
-                  : activeRadius
-                    ? `Clear ${activeRadius.radiusKm} km Radius`
-                    : "Clear Map Area"}
-              </span>
-            </Button>
-          ) : null}
-        </>
-      }
-      bottomOverlay={
-        selectedProperty ? (
-          <PropertyMapPreview
-            property={selectedProperty}
-            clusterPeers={clusterPeers}
-            onSelectPeer={(peer) => setSelectedPropertyId(peer.id)}
-            onClose={() => {
-              setSelectedPropertyId(null);
-              setActiveClusterIds([]);
-            }}
-            onContactAdvertiser={onContactAdvertiser}
-          />
-        ) : null
-      }
-    />
-  );
-
-  // Mobile Fullscreen Map Sheet (Phase 35)
-  if (fullscreenMobile) {
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Fullscreen Property Map Explorer"
-        data-testid="mobile-fullscreen-map"
-        className="fixed inset-0 z-50 flex flex-col bg-surface pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/75 px-3.5 py-2.5 shadow-subtle">
-          <div className="min-w-0">
-            <p className="truncate font-display text-sm font-bold text-foreground">
-              {geocodedItems.length}{" "}
-              {geocodedItems.length === 1 ? "Property" : "Properties"} on Map
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              Approximate locality pins · Privacy protected
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {onOpenMobileFilters ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setFullscreenMobile(false);
-                  onOpenMobileFilters();
-                }}
-                className="h-9 gap-1 px-2.5 text-xs"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                <span>Filters</span>
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              size="sm"
-              variant="primary"
-              onClick={() => {
-                setFullscreenMobile(false);
-                onReturnToList();
-              }}
-              className="h-9 gap-1 px-3 text-xs"
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>List</span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              aria-label="Exit fullscreen map"
-              onClick={() => setFullscreenMobile(false)}
-              className="h-9 w-9 p-0"
-            >
-              <Minimize2 className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </div>
+  const listingPanel = selected ? (
+    <div className="space-y-3">
+      {selected.items.map((property) => (
+        <MapListingCard
+          key={property.id}
+          property={property}
+          onContactAdvertiser={onContactAdvertiser}
+        />
+      ))}
+      {selected.status === "loading" ? (
+        <p role="status" className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading listings
+        </p>
+      ) : selected.status === "error" ? (
+        <div role="alert" className="space-y-2 py-4 text-sm text-foreground">
+          <p>These listings could not be loaded.</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => void openGroup(selected.key)}>
+            Try again
+          </Button>
         </div>
+      ) : selected.items.length < selected.total ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => void openGroup(selected.key, selected.page + 1)}
+        >
+          Show more ({selected.total - selected.items.length} left)
+        </Button>
+      ) : null}
+    </div>
+  ) : null;
 
-        <div className="relative flex-1">{mapNode}</div>
-      </div>
-    );
-  }
+  const selectedNote = selectedGroup
+    ? `${listings(selectedGroup.count)}. The marker shows the ${
+        selectedGroup.precision === "LOCALITY" ? "locality" : "city"
+      }, not an address.`
+    : "";
 
   return (
-    <div className="space-y-3" data-testid="search-map-view">
-      {/* Map Status, Straight-Line Radius Control & Privacy Notice Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-warm/65 px-3.5 py-2.5 text-xs shadow-subtle sm:px-4">
+    <section aria-label="Results on a map" data-testid="search-map-view" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p role="status" className="text-foreground">
+          {loading ? (
+            "Loading the map"
+          ) : (
+            <>
+              <strong className="font-semibold tabular-nums">{listings(result?.totalCount ?? 0)}</strong>{" "}
+              in {groups.length} {groups.length === 1 ? "area" : "areas"}
+              <span className="text-muted-foreground"> · Markers show areas, not addresses</span>
+            </>
+          )}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
-          <Compass className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />
-          <span className="font-semibold text-foreground">
-            Showing {geocodedItems.length} geocoded{" "}
-            {geocodedItems.length === 1 ? "listing" : "listings"}
-            {distinctCities.length > 0
-              ? ` across ${distinctCities.slice(0, 3).join(", ")}${distinctCities.length > 3 ? ` +${distinctCities.length - 3}` : ""}`
-              : ""}
-          </span>
-          <Badge
-            variant="outline"
-            className="gap-1 border-border bg-surface text-xs font-medium text-slate-blue-700"
-          >
-            <Shield className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
-            <span>Approximate locality pins · Privacy protected</span>
-          </Badge>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Straight-line Radius Filter Picker (Phase 20) */}
-          {onApplyRadius ? (
-            <div className="relative">
-              <Button
-                type="button"
-                variant={activeRadius ? "primary" : "outline"}
-                size="sm"
-                onClick={() => setRadiusMenuOpen((prev) => !prev)}
-                className={cn(
-                  "h-7 gap-1 px-2.5 text-xs",
-                  !activeRadius &&
-                    "border-border bg-surface text-foreground hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
-                )}
-                aria-expanded={radiusMenuOpen}
-              >
-                <CircleDot className="h-3 w-3" aria-hidden="true" />
-                <span>
-                  {activeRadius ? `${activeRadius.radiusKm} km Radius` : "Radius"}
-                </span>
-              </Button>
-              {radiusMenuOpen ? (
-                <div className="absolute right-0 top-8 z-[450] w-56 rounded-xl border border-border bg-surface p-2.5 shadow-modal">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Straight-Line Distance
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Geodesic radius around selected pin (not road driving distance).
-                  </p>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
-                    {[2, 5, 10].map((km) => (
-                      <button
-                        key={km}
-                        type="button"
-                        onClick={() => handleApplyQuickRadius(km)}
-                        className={cn(
-                          "rounded-lg border px-2 py-1 text-xs font-semibold transition",
-                          activeRadius?.radiusKm === km
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-surface-muted text-foreground hover:border-primary/40 hover:text-primary"
-                        )}
-                      >
-                        {km} km
-                      </button>
-                    ))}
-                  </div>
-                  {activeRadius && onClearRadius ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClearRadius();
-                        setRadiusMenuOpen(false);
-                      }}
-                      className="mt-2 w-full rounded-md border border-border py-1 text-xs font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-                    >
-                      Clear Radius
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
+          {selectedGroup ? (
+            <div role="group" aria-label={`Distance from ${selectedGroup.label}`} className="flex items-center gap-1">
+              <CircleDot className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              {RADIUS_OPTIONS.map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  onClick={() => onApplyRadius({ lat: selectedGroup.lat, lng: selectedGroup.lng, radiusKm: km })}
+                  className="h-8 rounded-md border border-border bg-surface px-2 text-xs font-semibold text-foreground hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Within {km} km
+                </button>
+              ))}
             </div>
           ) : null}
-
-          {hasAnySpatialFilter ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleClearAllSpatial}
-              className="h-7 gap-1 px-2.5 text-xs"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Clear Area</span>
+          {hasArea ? (
+            <Button type="button" variant="outline" size="sm" onClick={onClearArea}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear area
             </Button>
           ) : null}
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setFullscreenMobile(true)}
-            className="h-7 gap-1 px-2.5 text-xs xl:hidden"
-            aria-label="Open fullscreen map"
-          >
-            <Maximize2 className="h-3 w-3 text-accent" aria-hidden="true" />
-            <span>Fullscreen</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onReturnToList}
-            className="h-7 gap-1 px-2.5 text-xs font-semibold text-primary hover:bg-section"
-          >
-            <List className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            <span>List View</span>
+          <Button type="button" variant="ghost" size="sm" className="max-lg:hidden" onClick={onReturnToList}>
+            <List className="h-3.5 w-3.5" aria-hidden="true" />
+            List view
           </Button>
         </div>
       </div>
 
-      {/* Desktop Split Layout (Left: Synchronized Compact Feed, Right: Real Street Map) */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* Synchronized Results Rail (Desktop XL+) */}
-        <div className="hidden max-h-[640px] space-y-2.5 overflow-y-auto pr-1 xl:col-span-5 xl:block">
-          {geocodedItems.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border bg-surface p-6 text-center text-xs text-muted-foreground">
-              <p className="font-semibold text-primary">
-                No published listings fall inside this geographic area
-              </p>
-              <p className="mt-1">
-                Zoom out, clear the drawn polygon/bounds, or relax active property filters.
-              </p>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)]">
+        <LeafletMapCanvas
+          pins={pins}
+          selectedId={selected?.key ?? null}
+          hoveredId={hoveredKey}
+          initialBounds={filters.bounds}
+          initialZoom={5}
+          enableClustering
+          scrollWheelZoom={false}
+          enableLocateMe
+          enableDrawPolygon
+          activePolygon={filters.polygon}
+          activeRadius={
+            filters.lat !== undefined && filters.lng !== undefined && filters.radiusKm !== undefined
+              ? { lat: filters.lat, lng: filters.lng, radiusKm: filters.radiusKm }
+              : null
+          }
+          heightClassName="h-[62dvh] min-h-[340px] lg:h-[640px]"
+          ariaLabel="Map of areas with matching properties. The same areas are listed next to the map."
+          onSelectPin={(pin) => void openGroup(pin.id)}
+          onViewportChanged={(bounds, _zoom, userInitiated) => {
+            if (userInitiated) setMovedTo(bounds);
+          }}
+          onApplyPolygon={onApplyPolygon}
+          onClearPolygon={onClearArea}
+          topOverlay={
+            movedTo ? (
               <Button
                 type="button"
-                variant="outline"
+                variant="primary"
                 size="sm"
-                onClick={handleClearAllSpatial}
-                className="mt-3 h-7 text-xs"
+                disabled={loading}
+                onClick={() => {
+                  onApplyBounds(movedTo);
+                  setMovedTo(null);
+                }}
+                className="rounded-full shadow-floating"
               >
-                Clear Geographic Filter
+                <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                Search this area
               </Button>
-            </div>
+            ) : null
+          }
+          bottomOverlay={
+            loading ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground shadow-card">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Finding listings
+              </span>
+            ) : null
+          }
+        />
+
+        <div className="space-y-3 lg:max-h-[640px] lg:overflow-y-auto lg:pr-1">
+          {isWide && selected && selectedGroup ? (
+            <>
+              <button
+                type="button"
+                onClick={closeGroup}
+                className="inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All areas
+              </button>
+              <div>
+                <h2 className="font-display text-base font-bold text-foreground">{selectedGroup.label}</h2>
+                <p className="text-xs text-muted-foreground">{selectedNote}</p>
+              </div>
+              {listingPanel}
+            </>
           ) : (
-            geocodedItems.map(({ property }) => {
-              const isSelected = property.id === selectedPropertyId;
-              return (
-                <div
-                  key={property.id}
-                  onMouseEnter={() => setHoveredPropertyId(property.id)}
-                  onMouseLeave={() =>
-                    setHoveredPropertyId((curr) => (curr === property.id ? null : curr))
-                  }
-                  onClick={() => {
-                    setSelectedPropertyId(property.id);
-                    setActiveClusterIds([]);
-                  }}
-                  className={cn(
-                    "cursor-pointer rounded-xl border bg-surface p-3.5 transition-all duration-fast",
-                    isSelected
-                      ? "border-primary bg-primary-subtle/50 shadow-card ring-1 ring-primary/25"
-                      : "border-border shadow-subtle hover:border-slate-blue-300"
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <PriceDisplay
-                      amountInr={property.price}
-                      transactionType={property.transactionType}
-                      size="sm"
-                    />
-                    <Badge variant="outline" className="text-xs text-slate-blue-700">
-                      {property.location.city}
-                    </Badge>
-                  </div>
-                  <p className="mt-1.5 line-clamp-1 font-display text-sm font-bold text-foreground">
-                    {property.title}
-                  </p>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                    <MapPin className="h-3 w-3 shrink-0 text-slate-blue-700" aria-hidden="true" />
-                    <span className="truncate">
-                      {property.location.locality}, {property.location.city}
-                    </span>
-                  </p>
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/60 pt-2">
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {resolveCardSpecifications(property)
-                        .slice(0, 2)
-                        .map((s) => s.value)
-                        .join(" · ") || property.propertyType.replaceAll("_", " ")}
-                    </span>
-                    <Link
-                      href={`/property/${property.slug}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            <>
+              <h2 className="font-display text-base font-bold text-foreground">Areas</h2>
+              {!loading && groups.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {hasArea
+                    ? "No listings in this area. Clear the area or zoom out and search again."
+                    : "None of the matching listings are in an area we can place on the map yet. The list shows them all."}
+                </p>
+              ) : null}
+              <ul className="divide-y divide-border rounded-xl border border-border bg-surface empty:hidden">
+                {groups.map((group) => (
+                  <li key={group.key}>
+                    <button
+                      type="button"
+                      onClick={() => void openGroup(group.key)}
+                      onMouseEnter={() => setHoveredKey(group.key)}
+                      onMouseLeave={() => setHoveredKey(null)}
+                      onFocus={() => setHoveredKey(group.key)}
+                      onBlur={() => setHoveredKey(null)}
+                      className={cn(
+                        "flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        selected?.key === group.key && "bg-primary-subtle"
+                      )}
                     >
-                      <span>Details</span>
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })
+                      <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-foreground">{group.label}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {listings(group.count)}
+                          {priceFrom(group) ? `, from ${priceFrom(group)}` : ""}
+                        </span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {result && result.unmappedCount > 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {listings(result.unmappedCount)} not on the map, because we have no position for that place.{" "}
+                  <button type="button" onClick={onReturnToList} className="font-semibold text-primary underline">
+                    See them in the list
+                  </button>
+                </p>
+              ) : null}
+            </>
           )}
         </div>
-
-        {/* Real Interactive Street Map Column */}
-        <div className="xl:col-span-7">{mapNode}</div>
       </div>
-    </div>
+
+      {/* On phones and tablets a tapped marker opens its listings over the map. */}
+      <Sheet open={!isWide && Boolean(selectedGroup)} onOpenChange={(open) => !open && closeGroup()}>
+        <SheetContent side="bottom" className="flex max-h-[72dvh] flex-col rounded-t-2xl bg-surface p-0">
+          <SheetHeader className="border-b border-border px-4 py-3 pr-12 text-left">
+            <SheetTitle className="font-display text-base font-bold">{selectedGroup?.label}</SheetTitle>
+            <SheetDescription className="text-xs">{selectedNote}</SheetDescription>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1rem,var(--safe-bottom))] pt-3">
+            {isWide ? null : listingPanel}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </section>
   );
 }
-
-export { SearchMapView as MobileMapMode };

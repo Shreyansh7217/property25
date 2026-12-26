@@ -760,7 +760,7 @@ export function BrokerLeadDetailDrawer({
       if (!res.ok) {
         setFeedback({
           type: "error",
-          text: json?.error ?? json?.message ?? "Unable to update lead.",
+          text: json?.message ?? json?.error ?? "Unable to update lead.",
         });
         return;
       }
@@ -786,7 +786,7 @@ export function BrokerLeadDetailDrawer({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to save internal note." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to save internal note." });
         return false;
       }
       await loadLead(detail.id, true);
@@ -814,7 +814,7 @@ export function BrokerLeadDetailDrawer({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to update note." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to update note." });
         return false;
       }
       await loadLead(detail.id, true);
@@ -847,7 +847,7 @@ export function BrokerLeadDetailDrawer({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to schedule follow-up." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to schedule follow-up." });
         return;
       }
       setFuNote("");
@@ -879,7 +879,7 @@ export function BrokerLeadDetailDrawer({
       );
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to update follow-up." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to update follow-up." });
         return;
       }
       await loadLead(detail.id, true);
@@ -916,7 +916,7 @@ export function BrokerLeadDetailDrawer({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to update site visit." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to update site visit." });
         return;
       }
       await loadLead(detail.id, true);

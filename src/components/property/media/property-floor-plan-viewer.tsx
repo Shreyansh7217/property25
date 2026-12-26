@@ -16,6 +16,7 @@ import { GalleryZoomStage } from "@/components/property/media/gallery-zoom-stage
 import { isSafeExternalMediaUrl } from "@/lib/media/media-utils";
 import { cn } from "@/lib/utils/cn";
 import type { PropertyDetailMediaItem } from "@/types/property-detail";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 
 export interface PropertyFloorPlanViewerProps {
   open: boolean;
@@ -40,6 +41,7 @@ export function PropertyFloorPlanViewer({
 }: PropertyFloorPlanViewerProps) {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [zoom, setZoom] = React.useState(1);
+  const returnFocus = useReturnFocus();
 
   React.useEffect(() => {
     if (!open) return;
@@ -101,6 +103,7 @@ export function PropertyFloorPlanViewer({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[var(--z-lightbox,60)] bg-foreground/75 backdrop-blur-sm" />
         <DialogPrimitive.Content
+          {...returnFocus}
           data-testid="property-floor-plan-viewer"
           aria-label={`${title} Floor Plan Viewer`}
           className="fixed inset-0 z-[var(--z-lightbox,60)] flex h-[100dvh] w-screen flex-col overflow-hidden bg-surface text-foreground outline-none"

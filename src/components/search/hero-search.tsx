@@ -348,12 +348,12 @@ export function HeroSearch({
             <SheetTrigger
               type="button"
               data-testid="mobile-search-sheet-trigger"
-              aria-label={`Choose location. Current: ${[state.locality || regionLabel, cityLabel].filter(Boolean).join(", ")}`}
+              aria-label={`${cityLabel} ${state.locality || regionLabel || "City, locality or project"}. Choose location`}
               className="col-span-2 flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg border border-input bg-surface px-3.5 text-left transition-colors duration-fast hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
             >
               <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0">
-                <span className="block text-xs font-medium text-muted-foreground">{cityLabel}</span>
+                <span className="block text-xs font-medium text-muted-foreground">{cityLabel}</span>{" "}
                 <span className="block truncate text-base font-semibold leading-6">
                   {state.locality || regionLabel || "City, locality or project"}
                 </span>

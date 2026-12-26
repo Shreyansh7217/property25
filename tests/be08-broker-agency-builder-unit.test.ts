@@ -329,6 +329,25 @@ describe("BE-08 Unit Tests — Broker, Agency, Multi-Agent CRM & Tenancy", () =>
     expect(profile?.reraRegistrationNo).toBeNull();
   });
 
+  it("1b. A broker record with no review date at all is not shown as verified", async () => {
+    mockedPrisma.brokerProfile.findFirst.mockResolvedValue({
+      publicIdentifier: "auto-approved",
+      displayName: "Auto Approved",
+      agencyName: null,
+      city: "Pune",
+      bio: null,
+      operatingAreas: [],
+      reraRegistrationNo: "RERA-TYPED",
+      publicContactPreference: "ENQUIRY_ONLY",
+      user: { id: "u_auto", fullName: "Auto Approved", roles: ["BROKER"] },
+    });
+    mockedPrisma.property.findMany.mockResolvedValue([]);
+
+    const profile = await getPublicBrokerProfile("auto-approved");
+    expect(profile?.isVerifiedBroker).toBe(false);
+    expect(profile?.reraRegistrationNo).toBeNull();
+  });
+
   it("2. Broker Property Detail masks private legal owner identity from assigned non-owner agents", async () => {
     mockUserWithMembership("user_agent_a1", AGENCY_A_ID, "BROKER_AGENCY", "AGENT");
     mockedPrisma.property.findFirst.mockResolvedValue({

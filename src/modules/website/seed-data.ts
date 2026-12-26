@@ -141,7 +141,7 @@ export const SEED_CONTENT_CATEGORIES: readonly SeedCategoryDef[] = [
     contentType: "HELP",
     name: "Searching & Shortlisting",
     slug: "searching-shortlisting",
-    description: "Using dynamic taxonomy filters, map boundaries, saved properties, and search alerts.",
+    description: "Using filters, map boundaries, saved properties, and search alerts.",
     icon: "Search",
     displayOrder: 3,
   },
@@ -306,7 +306,7 @@ export const SEED_EDITORIAL_ARTICLES: readonly SeedArticleDef[] = [
           "Verify whether the property is marked Ready to Move or Under Construction.",
           "Review the RERA registration number disclosed on project or builder listings and cross-verify on your state RERA portal.",
           "Inspect primary photos, floor plans, and site plans in the interactive gallery.",
-          "Submit a verified enquiry or site visit request through the Contact Advertiser drawer.",
+          "Submit an enquiry or site visit request through the Contact Advertiser drawer.",
         ],
       },
       {
@@ -319,7 +319,7 @@ export const SEED_EDITORIAL_ARTICLES: readonly SeedArticleDef[] = [
       {
         id: "b2-cta",
         type: "cta",
-        heading: "Browse Verified Active Properties",
+        heading: "Browse Active Properties",
         description: "Filter residential apartments, villas, and builder floors by possession status and city.",
         buttonLabel: "Explore Properties",
         buttonHref: "/search?intent=buy",
@@ -676,7 +676,7 @@ export const SEED_EDITORIAL_ARTICLES: readonly SeedArticleDef[] = [
         items: [
           "Select Listing Purpose (Buy, Rent, PG/Co-living) and Property Category.",
           "Choose the specific Property Type to unlock tailored dynamic specification fields.",
-          "Pinpoint City, Locality, and Pincode from the verified Indian location hierarchy.",
+          "Pinpoint City, Locality, and Pincode from the list of Indian locations.",
           "Enter transparent INR pricing, maintenance charges, and area measurements.",
           "Upload high-resolution photos, floor plans, and brochures.",
           "Choose your contact preference (Platform Messaging, Callback, or Verified Business Desk Phone) and submit for moderation.",
@@ -911,7 +911,7 @@ export const SEED_EDITORIAL_ARTICLES: readonly SeedArticleDef[] = [
     slug: "posting-property-9-step-wizard",
     title: "How to Post a Property Using the 9-Step Wizard",
     excerpt: "Step-by-step instructions for owners, brokers, and builders creating and submitting listings.",
-    summary: "Completing taxonomy, location, pricing, dynamic specs, media uploads, and submission.",
+    summary: "Completing category, location, price, specifications, photos and submission.",
     categorySlug: "posting-moderation",
     tagSlugs: ["property-posting"],
     coverImageUrl: "/images/categories/independent-villas.jpg",
@@ -1158,7 +1158,7 @@ export const SEED_FAQ_CATEGORIES: readonly SeedFaqCategoryDef[] = [
   {
     slug: "property-posting",
     name: "Property Posting & Media",
-    description: "Using the 9-step wizard, dynamic taxonomy fields, media uploads, and moderation.",
+    description: "Using the 9-step wizard, fields for your property type, media uploads, and moderation.",
     displayOrder: 6,
   },
   {
@@ -1195,7 +1195,7 @@ export const SEED_FAQ_ITEMS: readonly SeedFaqItemDef[] = [
     categorySlug: "general",
     question: "Does property25 display fabricated listing counts or fake inventory?",
     answer:
-      "No. Public search results and city counts reflect only active, moderation-approved PostgreSQL listings. Illustrative sample cards are strictly isolated behind explicit Demo Preview labels with enquiries disabled.",
+      "No. Public search results and city counts reflect only active, moderation-approved listings. Illustrative sample cards are strictly isolated behind explicit Demo Preview labels with enquiries disabled.",
     displayOrder: 2,
     isFeatured: true,
     pageScopes: ["faq", "about"],
@@ -1267,7 +1267,7 @@ export const SEED_FAQ_ITEMS: readonly SeedFaqItemDef[] = [
     categorySlug: "brokers-agencies",
     question: "Does assigning a listing to an agent change the legal owner of the property?",
     answer:
-      "No. Operational property assignments (PropertyAssignment) route day-to-day enquiries and CRM tasks to the assigned agent while preserving the canonical Property.ownerId and listedById records.",
+      "No. Assigning a listing sends its enquiries and follow-ups to that agent. The owner and the person who listed it stay the same.",
     displayOrder: 2,
     isFeatured: false,
     pageScopes: ["faq", "for-brokers"],
@@ -1348,7 +1348,7 @@ export const SEED_FAQ_ITEMS: readonly SeedFaqItemDef[] = [
     categorySlug: "calculators-tools",
     question: "Do the financial calculators store my income or loan inputs on the server?",
     answer:
-      "No. All calculations run directly in your browser without persisting personal income or financial figures to PostgreSQL.",
+      "No. All calculations run directly in your browser and your income or loan figures are not stored.",
     displayOrder: 3,
     isFeatured: false,
     pageScopes: ["faq", "calculators"],
@@ -1357,7 +1357,7 @@ export const SEED_FAQ_ITEMS: readonly SeedFaqItemDef[] = [
     categorySlug: "privacy-safety",
     question: "How do I report inaccurate listing information or request platform support?",
     answer:
-      "Use the Contact & Support form at /contact or /report-listing to submit a ticket with the listing reference code. Every submission generates a unique PostgreSQL support ticket reference.",
+      "Use the Contact & Support form at /contact or /report-listing to submit a ticket with the listing reference code. Every submission gets its own ticket reference.",
     displayOrder: 1,
     isFeatured: true,
     pageScopes: ["faq", "help"],
@@ -1388,7 +1388,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
           eyebrow: "property25",
           heading: "Structured Real Estate Discovery & Workflows Across India",
           description:
-            "property25 brings clarity to Indian property discovery, listing management, and buyer-advertiser connectivity—combining taxonomy-driven search with privacy-first enquiry and CRM workflows.",
+            "property25 brings clarity to Indian property discovery, listing management, and buyer-advertiser connectivity—combining detailed search with privacy-first enquiry and CRM workflows.",
           primaryButtonLabel: "Explore Properties",
           primaryButtonHref: "/search?intent=buy",
           secondaryButtonLabel: "Post a Property",
@@ -1412,7 +1412,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
         assetId: null,
         payload: {
           eyebrow: "Section 02 · Platform Overview",
-          body: "Real estate decisions require accurate area disclosures, clear location hierarchies, and reliable communication between home seekers and property representatives.\n\nproperty25 is engineered around structured property data—separating RERA carpet area, built-up area, and super built-up area, organizing cities and localities hierarchically, and routing enquiries directly to verified owners and authorized agency representatives without exposing personal phone numbers publicly.",
+          body: "Real estate decisions require accurate area disclosures, clear location hierarchies, and reliable communication between home seekers and property representatives.\n\nproperty25 is engineered around structured property data—separating RERA carpet area, built-up area, and super built-up area, organizing cities and localities hierarchically, and routing enquiries directly to owners and authorized agency representatives without exposing personal phone numbers publicly.",
           bulletPoints: [
             "Dedicated discovery flows for Buy, Rent, New Projects, Commercial, PG / Co-living, and Plots / Land.",
             "Consent-gated advertiser communication with IST site visit coordination.",
@@ -1463,7 +1463,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
         payload: {
           eyebrow: "Section 04 · Multi-Role Architecture",
           description:
-            "Every participant in the property lifecycle receives a tailored workspace connected to the same canonical PostgreSQL inventory.",
+            "Every participant in the property lifecycle receives a tailored workspace connected to the same listings.",
           roles: [
             {
               roleKey: "BUYER",
@@ -1504,7 +1504,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
               subtitle: "Team Inventory & Kanban Lead CRM",
               description:
                 "Operate independently or manage a multi-agent agency with team invitations, property assignments, Kanban lead pipelines, and follow-up queues.",
-              highlights: ["Multi-Agent RBAC", "Kanban Lead Pipeline", "Follow-Up Reminders"],
+              highlights: ["Team roles", "Kanban Lead Pipeline", "Follow-Up Reminders"],
               imageUrl: "/images/categories/commercial-offices.jpg",
               ctaLabel: "For Brokers",
               ctaHref: "/for-brokers",
@@ -1540,7 +1540,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             {
               title: "9-Step Guided Property Posting",
               description:
-                "Draft persistence, server-side magic-byte media validation, cover photo selection, and structured moderation review.",
+                "Saved drafts, checked photo uploads, cover photo selection and a review before publishing.",
             },
             {
               title: "Privacy-First Advertiser Connectivity",
@@ -1550,7 +1550,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             {
               title: "Multi-Agent Brokerage & CRM",
               description:
-                "Expiring HMAC-SHA256 agency invitations, property assignments, Table & Kanban lead views, internal notes, and IST follow-ups.",
+                "Secure expiring team invitations, property assignments, Table & Kanban lead views, internal notes, and IST follow-ups.",
             },
             {
               title: "Financial & Area Calculators",
@@ -1704,7 +1704,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             {
               stepNumber: 5,
               title: "Contact the Advertiser Privately",
-              description: "Send a verified enquiry or callback request with explicit consent protection.",
+              description: "Send an enquiry or callback request with explicit consent protection.",
               badgeLabel: "Outreach",
             },
             {
@@ -1843,7 +1843,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
     slug: "for-buyers",
     title: "property25 for Home Buyers & Tenants",
     summary:
-      "Discover verified residential, commercial, PG, and plotted properties with structured area disclosures, interactive calculators, and IST site visit tracking.",
+      "Discover residential, commercial, PG, and plotted properties with structured area disclosures, interactive calculators, and IST site visit tracking.",
     seoTitle: "For Buyers & Tenants | property25 Property Discovery",
     seoDescription:
       "Search properties across Indian cities with dynamic filters, carpet area breakdowns, EMI calculators, and tracked site visit requests.",
@@ -1989,7 +1989,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             },
             {
               title: "Opt-In Public Owner Profile",
-              description: "Keep your owner profile private by default or optionally publish a sanitized portfolio page.",
+              description: "Keep your owner profile private by default or publish a page without your contact details.",
             },
           ],
         },
@@ -2015,7 +2015,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
     slug: "for-brokers",
     title: "property25 for Real Estate Brokers & Agencies",
     summary:
-      "Operate as an Independent Broker or scale a Multi-Agent Real Estate Agency with shared inventory, RBAC team invitations, and a Kanban Lead CRM.",
+      "Operate as an Independent Broker or scale a Multi-Agent Real Estate Agency with shared inventory, team roles, and a lead board.",
     seoTitle: "For Brokers & Real Estate Agencies | property25 CRM & Inventory",
     seoDescription:
       "Manage brokerage listings, invite agency team members, assign properties, and convert buyer leads with property25 Broker CRM.",
@@ -2041,7 +2041,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
           imageUrl: "/images/categories/commercial-offices.jpg",
           imageAlt: "Modern corporate brokerage workspace",
           imagePosition: "right",
-          badges: ["Multi-Agent RBAC", "Kanban CRM", "Agent Analytics"],
+          badges: ["Team roles", "Kanban CRM", "Agent Analytics"],
         },
       },
       {
@@ -2055,11 +2055,11 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
           items: [
             {
               title: "Dual Independent & Agency Modes",
-              description: "Work solo as an Independent Broker or establish a verifiedBROKER_AGENCY organization with your team.",
+              description: "Work solo as an Independent Broker or set up a verified agency with your team.",
             },
             {
               title: "Role-Based Team Invitations",
-              description: "Invite Admins, Managers, Agents, and read-only Staff using single-use expiring HMAC-SHA256 links.",
+              description: "Invite Admins, Managers, Agents, and read-only Staff using secure links that work once and expire.",
             },
             {
               title: "Operational Property Assignments",
@@ -2071,7 +2071,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             },
             {
               title: "Internal Notes & IST Follow-Ups",
-              description: "Record private qualification notes and schedule UTC-persisted follow-ups formatted in Asia/Kolkata.",
+              description: "Record private qualification notes and schedule follow-ups in India time.",
             },
             {
               title: "Portfolio & Agent Conversion Analytics",
@@ -2269,7 +2269,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             {
               id: "clause-4",
               title: "4. Privacy-Safe Analytics & Calculators",
-              body: "Property view deduplication hashes visitor identifiers with HMAC-SHA256 rather than storing raw IP addresses in analytics tables. Financial calculators (/resources/*) execute in your browser without storing personal income or loan figures.",
+              body: "When we count listing views, visitor identifiers are hashed; raw IP addresses are not kept in analytics. Financial calculators (/resources/*) execute in your browser without storing personal income or loan figures.",
             },
             {
               id: "clause-5",
@@ -2499,7 +2499,7 @@ export const SEED_CORPORATE_AND_POLICY_CMS_PAGES: readonly CmsPageInput[] = [
             {
               id: "gr-1",
               title: "1. Submitting a Tracked Grievance or Support Ticket",
-              body: "Users can submit complaints regarding inaccurate listings, account access, privacy requests, or technical issues through /contact, /support, or /report-listing. Every submission is persisted in PostgreSQL with a unique ticket reference (e.g., BHM-SUP-...).",
+              body: "Users can submit complaints regarding inaccurate listings, account access, privacy requests, or technical issues through /contact, /support, or /report-listing. Every submission gets its own ticket reference (e.g., BHM-SUP-...).",
             },
             {
               id: "gr-2",

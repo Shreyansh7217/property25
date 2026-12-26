@@ -287,7 +287,7 @@ export function AdminCrmWorkspace({
       });
       const json = await res.json();
       if (!res.ok) {
-        setErrorMsg(json?.error ?? json?.message ?? "Unable to reveal contact.");
+        setErrorMsg(json?.message ?? json?.error ?? "Unable to reveal contact.");
         return;
       }
       setRevealedContacts((prev) => ({ ...prev, [enquiryId]: json }));
@@ -326,7 +326,7 @@ export function AdminCrmWorkspace({
         return;
       }
       if (closeDrawerOnSuccess) setSelectedEnquiryId(null);
-      setFeedback(`Enquiry updated cleanly (Status: ${String(json.status).replaceAll("_", " ")}).`);
+      setFeedback(`Enquiry updated (Status: ${String(json.status).replaceAll("_", " ")}).`);
       await reload();
     } catch {
       setErrorMsg("Network error while updating lead stage.");
@@ -383,7 +383,7 @@ export function AdminCrmWorkspace({
       });
       const json = await res.json();
       if (!res.ok) {
-        setErrorMsg(json?.error ?? "Retry failed.");
+        setErrorMsg(json?.message ?? json?.error ?? "Retry failed.");
         return;
       }
       setFeedback(
@@ -411,7 +411,7 @@ export function AdminCrmWorkspace({
       const json = await res.json();
       if (!res.ok) {
         setErrorMsg(
-          json?.error ?? json?.message ?? "Could not create draft property from listing request."
+          json?.message ?? json?.error ?? "Could not create draft property from listing request."
         );
         return;
       }

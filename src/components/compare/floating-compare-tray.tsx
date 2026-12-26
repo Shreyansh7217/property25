@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils/cn";
  * Global Floating Comparison Tray (UI-13 Sections 7 & 8)
  * - Desktop: restrained architectural white bar near the bottom with thumbnails, prices, remove, Clear All & Compare Now.
  * - Mobile: dedicated compact collapsible tray positioned safely above detail sticky CTA bars.
- * - Automatically defers on `/compare`, `/properties`, and `/search` (where search renders its integrated CompareTray).
+ * - The only compare tray on the site; hidden on `/compare` itself.
  */
 export function FloatingCompareTray() {
   const pathname = usePathname();
@@ -35,10 +35,8 @@ export function FloatingCompareTray() {
 
   if (!ctx) return null;
 
-  // Avoid duplicate trays on `/compare` and search pages that mount their own synced tray
-  const isCompareRoute = pathname === "/compare";
-  const isSearchRoute = pathname === "/properties" || pathname === "/search";
-  if (isCompareRoute || isSearchRoute) return null;
+  // The comparison page shows the same properties itself.
+  if (pathname === "/compare") return null;
 
   const {
     items,

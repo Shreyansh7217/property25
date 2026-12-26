@@ -57,8 +57,13 @@ let initialized: Promise<void> | undefined;
 export async function initializeListingPayments() {
   await connectToMongoDB();
   initialized ??= (async () => {
-    for (const model of [...listingModels, ...ownerEntitlementModels])
-      await model.init();
+    // Not model.init(): Mongoose starts that by itself when the model is defined and keeps its result.
+    // On a cold start the definition can run while the connection is still opening, and the stored
+    // failure would then break every payment page until the server restarts.
+    for (const model of [...listingModels, ...ownerEntitlementModels]) {
+      await model.createCollection();
+      await model.ensureIndexes();
+    }
   })().catch((error) => {
     initialized = undefined;
     throw error;

@@ -74,7 +74,7 @@ export default async function AdminGlobalSettingsPage({
     {
       id: "postgresql",
       category: "Primary Database",
-      name: "PostgreSQL (Prisma ORM)",
+      name: "MongoDB",
       status: dbConfigured ? "CONFIGURED" : "NOT_CONFIGURED",
       environment: runtimeEnv,
       details: dbConfigured

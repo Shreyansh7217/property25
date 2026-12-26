@@ -444,7 +444,7 @@ export function CustomerBillingPanel({
       setSubs((prev) =>
         prev.map((s) => (s.id === subscriptionId ? data.subscription : s))
       );
-      setNotice("Subscription cancellation recorded cleanly.");
+      setNotice("Subscription cancellation recorded.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Cancellation failed.");
     } finally {

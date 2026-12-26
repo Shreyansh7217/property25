@@ -71,7 +71,7 @@ export function BuilderProfileConsole({
         type: "success",
         text: json.complianceReReviewTriggered
           ? "Profile saved. Because legal or RERA credentials changed, platform verification re-review has been triggered."
-          : "Developer profile updated cleanly.",
+          : "Developer profile updated.",
       });
       router.refresh();
     } finally {
@@ -124,8 +124,8 @@ export function BuilderProfileConsole({
         <CardContent className="p-5">
           <form onSubmit={saveProfile} className="grid gap-4 text-xs sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold">Developer Display Name</label>
-              <input
+              <label htmlFor="builder-profile-console-developer-display-name" className="mb-1 block font-semibold">Developer Display Name</label>
+              <input id="builder-profile-console-developer-display-name"
                 required
                 disabled={!canEdit}
                 value={companyName}
@@ -134,8 +134,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Legal Registered Entity</label>
-              <input
+              <label htmlFor="builder-profile-console-legal-registered-entity" className="mb-1 block font-semibold">Legal Registered Entity</label>
+              <input id="builder-profile-console-legal-registered-entity"
                 disabled={!canEdit}
                 value={legalName}
                 onChange={(e) => setLegalName(e.target.value)}
@@ -143,8 +143,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Authorized Representative</label>
-              <input
+              <label htmlFor="builder-profile-console-authorized-representative" className="mb-1 block font-semibold">Authorized Representative</label>
+              <input id="builder-profile-console-authorized-representative"
                 required
                 disabled={!canEdit}
                 value={authorizedRep}
@@ -153,8 +153,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Corporate RERA Number</label>
-              <input
+              <label htmlFor="builder-profile-console-corporate-rera-number" className="mb-1 block font-semibold">Corporate RERA Number</label>
+              <input id="builder-profile-console-corporate-rera-number"
                 disabled={!canEdit}
                 value={reraNo}
                 onChange={(e) => setReraNo(e.target.value)}
@@ -162,8 +162,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Official Contact Email</label>
-              <input
+              <label htmlFor="builder-profile-console-official-contact-email" className="mb-1 block font-semibold">Official Contact Email</label>
+              <input id="builder-profile-console-official-contact-email"
                 type="email"
                 required
                 disabled={!canEdit}
@@ -173,8 +173,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Official Contact Phone</label>
-              <input
+              <label htmlFor="builder-profile-console-official-contact-phone" className="mb-1 block font-semibold">Official Contact Phone</label>
+              <input id="builder-profile-console-official-contact-phone"
                 required
                 disabled={!canEdit}
                 value={contactPhone}
@@ -183,8 +183,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Headquarters City</label>
-              <input
+              <label htmlFor="builder-profile-console-headquarters-city" className="mb-1 block font-semibold">Headquarters City</label>
+              <input id="builder-profile-console-headquarters-city"
                 disabled={!canEdit}
                 value={hqCity}
                 onChange={(e) => setHqCity(e.target.value)}
@@ -192,8 +192,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">Official Website (HTTPS)</label>
-              <input
+              <label htmlFor="builder-profile-console-official-website-https" className="mb-1 block font-semibold">Official Website (HTTPS)</label>
+              <input id="builder-profile-console-official-website-https"
                 disabled={!canEdit}
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
@@ -201,8 +201,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block font-semibold">Registered Office Address</label>
-              <input
+              <label htmlFor="builder-profile-console-registered-office-address" className="mb-1 block font-semibold">Registered Office Address</label>
+              <input id="builder-profile-console-registered-office-address"
                 disabled={!canEdit}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -210,8 +210,8 @@ export function BuilderProfileConsole({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block font-semibold">Developer Profile Overview</label>
-              <textarea
+              <label htmlFor="builder-profile-console-developer-profile-overview" className="mb-1 block font-semibold">Developer Profile Overview</label>
+              <textarea id="builder-profile-console-developer-profile-overview"
                 rows={3}
                 disabled={!canEdit}
                 value={description}

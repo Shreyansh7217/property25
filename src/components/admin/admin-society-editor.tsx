@@ -109,7 +109,7 @@ export function AdminSocietyEditor({
 
       setSuccess(
         isEdit
-          ? "Draft society updated cleanly."
+          ? "Draft society updated."
           : "Draft society created. Review details and preview before publication."
       );
       if (!isEdit && body.society?.id) {

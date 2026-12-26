@@ -5,6 +5,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "./button";
 import { dialogOverlayClasses, dialogSurfaceClasses } from "./dialog";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 
 export const AlertDialog = AlertDialogPrimitive.Root;
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
@@ -14,12 +15,15 @@ export const AlertDialogCancel = AlertDialogPrimitive.Cancel;
 export const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Portal>
-    <AlertDialogPrimitive.Overlay className={dialogOverlayClasses} />
-    <AlertDialogPrimitive.Content ref={ref} className={cn(dialogSurfaceClasses, className)} {...props} />
-  </AlertDialogPrimitive.Portal>
-));
+>(({ className, ...props }, ref) => {
+  const returnFocus = useReturnFocus(props);
+  return (
+    <AlertDialogPrimitive.Portal>
+      <AlertDialogPrimitive.Overlay className={dialogOverlayClasses} />
+      <AlertDialogPrimitive.Content ref={ref} className={cn(dialogSurfaceClasses, className)} {...props} {...returnFocus} />
+    </AlertDialogPrimitive.Portal>
+  );
+});
 AlertDialogContent.displayName = "AlertDialogContent";
 
 export const AlertDialogTitle = React.forwardRef<

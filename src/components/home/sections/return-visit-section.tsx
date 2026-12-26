@@ -20,7 +20,7 @@ export function ReturnVisitSection({ savedHref }: { savedHref?: string | null })
 
   React.useEffect(() => {
     setSearches(readRecentSearches().slice(0, 4));
-    const slugs = readRecentlyViewed();
+    const slugs = readRecentlyViewed().slice(0, 4);
     if (slugs.length === 0) return;
     const controller = new AbortController();
     fetch(`/api/properties/compare?ids=${slugs.map(encodeURIComponent).join(",")}`, { signal: controller.signal })

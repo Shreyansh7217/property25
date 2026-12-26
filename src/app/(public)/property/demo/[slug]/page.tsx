@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     notFound();
   }
   return {
-    title: `${demo.title} | Demo Detail Preview | property25`,
+    title: { absolute: `${demo.title} | Demo Detail Preview | property25` },
     description: demo.description,
     robots: { index: false, follow: false },
   };

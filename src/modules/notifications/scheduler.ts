@@ -1,6 +1,8 @@
 import type { Prisma } from "@/lib/db/types";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { dispatchNotificationEvent } from "@/modules/notifications/service";
+import { executeAdvancedPropertySearch } from "@/modules/search/service";
+import { parseAdvancedSearchUrl } from "@/validations/search-config";
 
 /**
  * Cancels all pending scheduled reminders for a given entity (e.g., when a SiteVisit is cancelled or rescheduled,
@@ -335,10 +337,14 @@ export async function processDueScheduledReminders(limit = 30): Promise<{
   return { checked: dueRows.length, dispatched, skippedObsolete };
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** Room for a daily run that starts a little earlier than last week's. */
+const WEEKLY_SLACK_MS = 6 * 60 * 60 * 1000;
+
 /**
- * Evaluates active SavedSearch criteria against newly published ACTIVE properties.
- * Uses SavedSearchAlertMatch unique constraint to guarantee the same user is never notified twice
- * for the same unchanged property.
+ * Finds listings published since each search was saved that match all of its filters, and tells the
+ * person about them once. It runs the site's own search, so an alert and the page it links to agree.
+ * A run covers `limit` searches; with more than that, successive days take successive groups.
  */
 export async function evaluateSavedSearchAlerts(limit = 20): Promise<{
   evaluatedSearches: number;
@@ -353,49 +359,45 @@ export async function evaluateSavedSearchAlerts(limit = 20): Promise<{
     return { evaluatedSearches: 0, alertsSent: 0, newMatchesRecorded: 0 };
   }
 
+  const alertable = { isActive: true, alertFrequency: { not: "OFF" } };
+  const now = Date.now();
+  const groups = Math.max(1, Math.ceil((await prisma.savedSearch.count({ where: alertable })) / limit));
   const activeSearches = await prisma.savedSearch.findMany({
-    where: {
-      isActive: true,
-      alertFrequency: { not: "OFF" },
-    },
+    where: alertable,
+    orderBy: [{ createdAt: "asc" }],
+    skip: (Math.floor(now / 86_400_000) % groups) * limit,
     take: limit,
-    orderBy: [{ updatedAt: "desc" }],
   });
 
   let alertsSent = 0;
   let newMatchesRecorded = 0;
 
   for (const search of activeSearches) {
+    if (
+      search.alertFrequency === "WEEKLY" &&
+      search.lastNotifiedAt &&
+      now - search.lastNotifiedAt.getTime() < WEEK_MS - WEEKLY_SLACK_MS
+    ) {
+      continue;
+    }
+
+    const saved = new URL(search.serializedQuery || "/properties", "https://property25.local");
+    const { filters, hasFatalError } = parseAdvancedSearchUrl(Object.fromEntries(saved.searchParams));
+    if (hasFatalError) continue;
+    const result = await executeAdvancedPropertySearch(
+      { ...filters, sort: "newest", page: 1, pageSize: 24 },
+      { strictValidation: true }
+    );
+    const savedAt = search.createdAt.toISOString();
+    const fresh = result.items.filter((item) => (item.publishedAt ?? "") > savedAt);
+    if (fresh.length === 0) continue;
+
     const alreadyMatched = await prisma.savedSearchAlertMatch.findMany({
-      where: { savedSearchId: search.id },
+      where: { savedSearchId: search.id, propertyId: { in: fresh.map((item) => item.id) } },
       select: { propertyId: true },
     });
-    const excludedIds = alreadyMatched.map((m) => m.propertyId);
-
-    const whereProp: Prisma.PropertyWhereInput = {
-      status: "ACTIVE",
-      deletedAt: null,
-      transactionType: search.transactionType,
-      ...(excludedIds.length > 0 ? { id: { notIn: excludedIds } } : {}),
-      ...(search.locationSlug
-        ? {
-            location: {
-              OR: [
-                { city: { contains: search.locationSlug, mode: "insensitive" } },
-                { slug: { contains: search.locationSlug, mode: "insensitive" } },
-              ],
-            },
-          }
-        : {}),
-    };
-
-    const matchingProps = await prisma.property.findMany({
-      where: whereProp,
-      select: { id: true, title: true, price: true },
-      take: 10,
-      orderBy: [{ publishedAt: "desc" }],
-    });
-
+    const told = new Set(alreadyMatched.map((match) => match.propertyId));
+    const matchingProps = fresh.filter((item) => !told.has(item.id)).slice(0, 10);
     if (matchingProps.length === 0) continue;
 
     for (const prop of matchingProps) {

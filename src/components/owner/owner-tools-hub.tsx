@@ -122,7 +122,7 @@ export function OwnerToolsHub({ properties }: OwnerToolsHubProps) {
       <OwnerPageHeader
         eyebrow="Property Owner Utilities"
         title="Property tools"
-        description="Use Property25's verified Indian real estate calculators with optional one-click prefill from your listed properties."
+        description="Use Property25's real estate calculators with optional one-click prefill from your listed properties."
         badges={
           <Badge variant="outline" className="border-border bg-surface text-[11px] font-semibold">
             {OWNER_TOOLS.length} verified calculators

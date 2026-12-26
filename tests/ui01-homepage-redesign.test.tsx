@@ -57,7 +57,7 @@ describe("UI-01 Homepage & Design System Components", () => {
     );
 
     const trigger = screen.getByRole("button", {
-      name: "Global City Selector",
+      name: /change city$/i,
     });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 

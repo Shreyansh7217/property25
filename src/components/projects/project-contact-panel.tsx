@@ -26,7 +26,9 @@ import {
   openLaunchRegistration,
   usePublicReadOnly,
 } from "@/components/shared/public-read-only-context";
+import { indiaTimeToIso, isVisitTimeOpen, toIndiaTimeField } from "@/lib/property/visit-time";
 import { cn } from "@/lib/utils/cn";
+import { DEFAULT_CRM_PLATFORM_SETTINGS } from "@/validations/crm";
 
 export type ProjectContactTab = "enquiry" | "callback" | "visit" | "brochure";
 
@@ -90,6 +92,8 @@ const TAB_CONFIG: Array<{
   },
 ];
 
+const VISIT_LEAD_HOURS = DEFAULT_CRM_PLATFORM_SETTINGS.siteVisitMinLeadHours;
+
 interface FieldErrors {
   fullName?: string;
   phone?: string;
@@ -98,21 +102,9 @@ interface FieldErrors {
   consent?: string;
 }
 
-function formatDateTimeLocalIst(date: Date): string {
-  const istMs = date.getTime() + 5.5 * 60 * 60 * 1000;
-  const ist = new Date(istMs);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${ist.getUTCFullYear()}-${pad(ist.getUTCMonth() + 1)}-${pad(ist.getUTCDate())}T${pad(ist.getUTCHours())}:${pad(ist.getUTCMinutes())}`;
-}
-
+/** Tomorrow at 11 AM in India. */
 function getDefaultVisitDateTime(): string {
-  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  d.setMinutes(0, 0, 0);
-  const istOffsetMs = 5.5 * 60 * 60 * 1000;
-  const istDate = new Date(d.getTime() + istOffsetMs);
-  istDate.setUTCHours(11, 0, 0, 0);
-  const utcEquivalent = new Date(istDate.getTime() - istOffsetMs);
-  return formatDateTimeLocalIst(utcEquivalent);
+  return `${toIndiaTimeField(new Date(Date.now() + 86_400_000)).slice(0, 10)}T11:00`;
 }
 
 interface QuickVisitSlot {
@@ -240,6 +232,7 @@ export function ProjectContactPanel({
   } | null>(null);
 
   const submitLockRef = React.useRef(false);
+  const attemptRef = React.useRef<{ attempt: string; key: string } | null>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const quickSlots = React.useMemo(() => buildQuickVisitSlots(), []);
 
@@ -268,7 +261,12 @@ export function ProjectContactPanel({
     setResult(null);
     setErrorMessage(null);
     setFieldErrors({});
-    setMessage(buildDefaultMessage(next, projectName, selectedConfig));
+    // Only the suggested text changes with the tab; words the visitor typed stay.
+    setMessage((current) =>
+      current === buildDefaultMessage(activeTab, projectName, selectedConfig)
+        ? buildDefaultMessage(next, projectName, selectedConfig)
+        : current
+    );
   };
 
   const validateFields = (): FieldErrors => {
@@ -285,6 +283,8 @@ export function ProjectContactPanel({
     }
     if (activeTab === "visit" && !preferredVisitAt.trim()) {
       errors.visitDateTime = "Select a preferred visit date and time.";
+    } else if (activeTab === "visit" && !isVisitTimeOpen(preferredVisitAt, VISIT_LEAD_HOURS)) {
+      errors.visitDateTime = `Choose a time at least ${VISIT_LEAD_HOURS} hours from now.`;
     }
     if (!consentAccepted) {
       errors.consent = "Please confirm consent before submitting your enquiry.";
@@ -306,10 +306,12 @@ export function ProjectContactPanel({
     submitLockRef.current = true;
     setSubmitting(true);
     try {
-      const isoVisit =
-        activeTab === "visit" && preferredVisitAt
-          ? new Date(preferredVisitAt).toISOString()
-          : undefined;
+      const isoVisit = activeTab === "visit" ? (indiaTimeToIso(preferredVisitAt) ?? undefined) : undefined;
+      // A retry after a lost reply carries the same key, so the developer gets one enquiry.
+      const attempt = JSON.stringify([currentTabConfig.intent, isoVisit, fullName, phone, email, message]);
+      if (attemptRef.current?.attempt !== attempt) {
+        attemptRef.current = { attempt, key: generateIdempotencyKey(projectId, currentTabConfig.intent) };
+      }
 
       const payload = {
         projectId,
@@ -321,7 +323,7 @@ export function ProjectContactPanel({
         timelineNote: selectedConfig ? `Config: ${selectedConfig}` : undefined,
         preferredVisitAt: isoVisit,
         consentAccepted: true,
-        idempotencyKey: generateIdempotencyKey(projectId, currentTabConfig.intent),
+        idempotencyKey: attemptRef.current.key,
       };
 
       const res = await fetch("/api/enquiries", {
@@ -333,7 +335,8 @@ export function ProjectContactPanel({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrorMessage(
-          data.error ||
+          data.message ||
+            data.error ||
             "Unable to record your enquiry right now. Please verify your details and retry."
         );
         return;
@@ -432,7 +435,7 @@ export function ProjectContactPanel({
               variant="outline"
               className="border-[#18794E]/35 bg-surface font-mono text-foreground"
             >
-              Ref: {result.enquiryId.slice(0, 12)}
+              Reference {result.enquiryId.slice(-8).toUpperCase()}
             </Badge>
             {isVisit ? (
               <Badge
@@ -708,6 +711,7 @@ export function ProjectContactPanel({
               <input
                 id={`${idPrefix}-visit`}
                 type="datetime-local"
+                min={toIndiaTimeField(new Date(Date.now() + VISIT_LEAD_HOURS * 3_600_000))}
                 value={preferredVisitAt}
                 onChange={(e) => {
                   setPreferredVisitAt(e.target.value);
@@ -823,7 +827,7 @@ export function ProjectContactPanel({
 
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
-          <span>Direct developer enquiry · Zero spam calls or unverified brokers</span>
+          <span>Your details go to {builderName} for this enquiry.</span>
         </p>
       </div>
     );
@@ -842,7 +846,7 @@ export function ProjectContactPanel({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-blue-700">
-                  Direct Developer Desk
+                  Contact the developer
                 </p>
                 <CardTitle className="mt-1 truncate font-display text-lg font-bold text-foreground">
                   {builderSlug ? (

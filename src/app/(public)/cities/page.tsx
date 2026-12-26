@@ -113,7 +113,7 @@ export default async function ExploreCitiesPage() {
         ]}
         metaPill={
           data.totalCitiesCount > 0
-            ? `${data.totalStatesAndUtsCount} States & UTs · ${data.totalDistrictsCount.toLocaleString("en-IN")} Districts · ${data.totalCitiesCount.toLocaleString("en-IN")} Cities & Towns${data.totalActiveListings > 0 ? ` · ${data.totalActiveListings} Active ${data.totalActiveListings === 1 ? "Listing" : "Listings"}` : ""}`
+            ? `${data.totalStatesAndUtsCount} States & UTs · ${data.totalDistrictsCount > 0 ? `${data.totalDistrictsCount.toLocaleString("en-IN")} Districts · ` : ""}${data.totalCitiesCount.toLocaleString("en-IN")} Cities & Towns${data.totalActiveListings > 0 ? ` · ${data.totalActiveListings} Active ${data.totalActiveListings === 1 ? "Listing" : "Listings"}` : ""}`
             : null
         }
         actions={

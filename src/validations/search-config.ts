@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseKeepingValid } from "./salvage";
 import { safeOptionalPlainText, safePlainText } from "./taxonomy";
 import {
   parsePolygonParam,
@@ -588,7 +589,7 @@ export function parseAdvancedSearchUrl(
       ? rawView
       : undefined;
 
-  const parsed = advancedPropertySearchSchema.parse({
+  const parsed = parseKeepingValid(advancedPropertySearchSchema, {
     purpose,
     category,
     type,
@@ -642,7 +643,7 @@ export function parseAdvancedSearchUrl(
     sort,
     page,
     pageSize,
-  });
+  }, warnings);
 
   return { filters: parsed, warnings, hasFatalError };
 }

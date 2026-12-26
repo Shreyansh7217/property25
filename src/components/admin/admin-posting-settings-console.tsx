@@ -52,7 +52,7 @@ export function AdminPostingSettingsConsole({
       setSettings(body);
       setFeedback({
         type: "success",
-        text: "Operational posting limits and moderation policies saved cleanly to PostgreSQL.",
+        text: "Operational posting limits and moderation policies saved to the database.",
       });
     } catch {
       setFeedback({
@@ -89,10 +89,10 @@ export function AdminPostingSettingsConsole({
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-photos-1-30" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Photos (1–30)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-photos-1-30"
                 type="number"
                 min={1}
                 max={30}
@@ -107,10 +107,10 @@ export function AdminPostingSettingsConsole({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-floor-plans-0-10" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Floor Plans (0–10)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-floor-plans-0-10"
                 type="number"
                 min={0}
                 max={10}
@@ -125,10 +125,10 @@ export function AdminPostingSettingsConsole({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-videos-0-5" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Videos (0–5)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-videos-0-5"
                 type="number"
                 min={0}
                 max={5}
@@ -143,10 +143,10 @@ export function AdminPostingSettingsConsole({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-brochure-pdfs-0-5" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Brochure PDFs (0–5)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-brochure-pdfs-0-5"
                 type="number"
                 min={0}
                 max={5}
@@ -161,10 +161,10 @@ export function AdminPostingSettingsConsole({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-image-size-mb-1-10" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Image Size MB (1–10)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-image-size-mb-1-10"
                 type="number"
                 min={1}
                 max={10}
@@ -179,10 +179,10 @@ export function AdminPostingSettingsConsole({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-video-size-mb-5-50" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Video Size MB (5–50)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-video-size-mb-5-50"
                 type="number"
                 min={5}
                 max={50}
@@ -197,10 +197,10 @@ export function AdminPostingSettingsConsole({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-posting-settings-console-max-document-pdf-size-mb-1-10" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Max Document / PDF Size MB (1–10)
               </label>
-              <Input
+              <Input id="admin-posting-settings-console-max-document-pdf-size-mb-1-10"
                 type="number"
                 min={1}
                 max={10}
@@ -332,10 +332,10 @@ export function AdminPostingSettingsConsole({
 
             <div className="grid grid-cols-2 gap-3 border-t border-border pt-3 sm:grid-cols-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="admin-posting-settings-console-max-active-owner-listings" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Max Active Owner Listings
                 </label>
-                <Input
+                <Input id="admin-posting-settings-console-max-active-owner-listings"
                   type="number"
                   min={1}
                   max={500}
@@ -349,10 +349,10 @@ export function AdminPostingSettingsConsole({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="admin-posting-settings-console-max-draft-owner-listings" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Max Draft Owner Listings
                 </label>
-                <Input
+                <Input id="admin-posting-settings-console-max-draft-owner-listings"
                   type="number"
                   min={1}
                   max={500}
@@ -366,10 +366,10 @@ export function AdminPostingSettingsConsole({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="admin-posting-settings-console-agency-invite-expiry-days" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Agency Invite Expiry (Days)
                 </label>
-                <Input
+                <Input id="admin-posting-settings-console-agency-invite-expiry-days"
                   type="number"
                   min={1}
                   max={30}
@@ -383,10 +383,10 @@ export function AdminPostingSettingsConsole({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="admin-posting-settings-console-max-agency-team-members" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Max Agency Team Members
                 </label>
-                <Input
+                <Input id="admin-posting-settings-console-max-agency-team-members"
                   type="number"
                   min={1}
                   max={500}

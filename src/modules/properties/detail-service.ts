@@ -1,3 +1,6 @@
+import { isReviewedVerification } from "@/modules/auth/broker-access";
+import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
+import { resolvePlaceCentre } from "@/lib/maps/place-centre";
 import { restrictPropertyDetail } from "@/modules/property-access/service";
 import type { Prisma } from "@/lib/db/types";
 import { hasPermission } from "@/lib/auth/rbac";
@@ -104,7 +107,7 @@ export const DETAIL_PROPERTY_INCLUDE = {
       deletedAt: true,
       businessVerification: {
         where: { status: "VERIFIED" },
-        select: { type: true, status: true },
+        select: { type: true, status: true, decisionReason: true },
       },
     },
   },
@@ -115,7 +118,7 @@ export const DETAIL_PROPERTY_INCLUDE = {
       roles: true,
       businessVerification: {
         where: { status: "VERIFIED" },
-        select: { type: true, status: true },
+        select: { type: true, status: true, decisionReason: true },
       },
     },
   },
@@ -380,8 +383,8 @@ export async function getPublicPropertyDetailBySlug(
   const latitude = resolveNumericCoordinate(row.location.latitude);
   const longitude = resolveNumericCoordinate(row.location.longitude);
 
-  const listerVerified = (row.listedBy?.businessVerification.length ?? 0) > 0;
-  const ownerVerified = row.owner.businessVerification.length > 0;
+  const listerVerified = row.listedBy?.businessVerification.some(isReviewedVerification) ?? false;
+  const ownerVerified = row.owner.businessVerification.some(isReviewedVerification);
 
   const advertiser = sanitizePublicAdvertiser({
     listerFullName: row.listedBy?.fullName,
@@ -523,55 +526,93 @@ export async function getPublicPropertyDetailBySlug(
     advertiser,
     breadcrumbs,
     initialIsSaved: Boolean(savedRecord),
+    areaCentre: publicAreaCentre(row.location),
   };
   return restrictPropertyDetail(detail, options?.actor, row.privateAddress);
 }
 
+function publicAreaCentre(location: { city: string; locality: string | null }): PropertyDetailDto["areaCentre"] {
+  const centre = resolvePlaceCentre({ city: location.city, locality: location.locality });
+  return centre && { lat: centre.lat, lng: centre.lng, label: centre.label, precision: centre.precision };
+}
+
+export interface SimilarityTarget {
+  id: string;
+  category?: string;
+  transactionType: string;
+  listingPurposeCode: string | null;
+  propertyType: string;
+  propertyTypeName: string | null;
+  bedrooms: number | null;
+  price: number;
+  city: string;
+  locality: string | null;
+}
+
+const sameText = (a: string | null | undefined, b: string | null | undefined) =>
+  Boolean(a && b) && a!.trim().toLowerCase() === b!.trim().toLowerCase();
+
+/** Higher is closer. Place counts most, then the kind of property, then size and price. */
+export function similarityScore(target: SimilarityTarget, item: PropertySummary): number {
+  let score = 0;
+  if (sameText(target.locality, item.location.locality)) score += 40;
+  if (
+    target.propertyTypeName && item.propertyTypeName
+      ? sameText(target.propertyTypeName, item.propertyTypeName)
+      : target.propertyType === item.propertyType
+  ) {
+    score += 25;
+  }
+  if (target.bedrooms && item.bedrooms) {
+    const gap = Math.abs(target.bedrooms - item.bedrooms);
+    score += gap === 0 ? 15 : gap === 1 ? 6 : 0;
+  }
+  if (target.price > 0 && item.price > 0) {
+    // 20 points at the same price, none once one is double the other.
+    const ratio = Math.max(target.price, item.price) / Math.min(target.price, item.price);
+    score += Math.max(0, 20 * (2 - ratio));
+  }
+  return score;
+}
+
+const SIMILAR_POOL = 120;
+
 async function fetchRelatedPropertiesForDetailUncached(
-  propertyId: string,
-  category: string | undefined,
-  transactionType: string,
-  price: number,
-  city: string,
+  target: SimilarityTarget,
   cappedLimit: number
 ): Promise<PropertySummary[]> {
   if (!isDatabaseConfigured()) return [];
 
-  const minBand = price > 0 ? Math.floor(price * 0.6) : 0;
-  const maxBand = price > 0 ? Math.ceil(price * 1.4) : 0;
-
-  try {
-    const candidates = await prisma.property.findMany({
-      where: buildPublicActivePropertyWhere({
-        id: { not: propertyId },
-        ...(category ? { category: category as PropertyCategoryValue } : {}),
-        transactionType: transactionType as TransactionTypeValue,
-      }),
+  const comparable: Prisma.PropertyWhereInput = {
+    id: { not: target.id },
+    ...(target.category ? { category: target.category as PropertyCategoryValue } : {}),
+    transactionType: target.transactionType as TransactionTypeValue,
+    // Every commercial listing is COMMERCIAL whether sold or let, so the purpose has to match too.
+    ...(target.listingPurposeCode ? { listingPurposeCode: target.listingPurposeCode } : {}),
+  };
+  const newestFirst = [{ publishedAt: "desc" }, { id: "asc" }] as const;
+  const closest = (rows: Awaited<ReturnType<typeof findPool>>, take: number) =>
+    rows
+      .map(mapPropertyToSummary)
+      .map((item) => ({ item, score: similarityScore(target, item) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, take)
+      .map(({ item }) => item);
+  const findPool = (location: Prisma.LocationWhereInput, take: number) =>
+    prisma.property.findMany({
+      where: buildPublicActivePropertyWhere({ ...comparable, location }),
       include: PUBLIC_PROPERTY_INCLUDE,
-      orderBy: [
-        { isFeatured: "desc" },
-        { isVerified: "desc" },
-        { publishedAt: "desc" },
-        { createdAt: "desc" },
-      ],
-      take: Math.max(cappedLimit * 4, 24),
+      orderBy: [...newestFirst],
+      take,
     });
 
-    const targetCity = city.trim().toLowerCase();
-    const ranked = candidates
-      .map((row, idx) => {
-        const sameCity = row.location.city.trim().toLowerCase() === targetCity;
-        const priceNum = Number(row.price);
-        const inPriceBand =
-          maxBand > 0 && Number.isFinite(priceNum) && priceNum >= minBand && priceNum <= maxBand;
-        const tier = sameCity && inPriceBand ? 0 : sameCity ? 1 : 2;
-        return { row, tier, idx };
-      })
-      .sort((a, b) => (a.tier !== b.tier ? a.tier - b.tier : a.idx - b.idx))
-      .slice(0, cappedLimit)
-      .map((entry) => mapPropertyToSummary(entry.row));
-
-    return ranked;
+  try {
+    const cityNames = [...new Set([target.city, ...getVerifiedCityAliasVariants(target.city)])];
+    const inCity: Prisma.LocationWhereInput = { city: { in: cityNames, mode: "insensitive" } };
+    const local = closest(await findPool(inCity, SIMILAR_POOL), cappedLimit);
+    if (local.length > 0) return local;
+    // Only when this city has nothing comparable; the page labels these as other cities.
+    return closest(await findPool({ NOT: inCity }, 40), cappedLimit);
   } catch {
     return [];
   }
@@ -579,29 +620,44 @@ async function fetchRelatedPropertiesForDetailUncached(
 
 const getCachedRelatedPropertiesForDetail = createPublicCachedLoader(
   fetchRelatedPropertiesForDetailUncached,
-  ["property-related-detail-v1"],
+  ["property-related-detail-v2"],
   {
     tags: [PUBLIC_CACHE_TAGS.PUBLIC_PROPERTIES],
     revalidateSeconds: 60,
   }
 );
 
+/** Comparable listings in the same city, closest first; other cities only when there are none. */
 export async function getRelatedPropertiesForDetail(
   detail: Pick<
     PropertyDetailDto,
-    "id" | "category" | "transactionType" | "propertyType" | "price" | "location"
+    | "id"
+    | "category"
+    | "transactionType"
+    | "listingPurposeCode"
+    | "propertyType"
+    | "propertyTypeName"
+    | "bedrooms"
+    | "price"
+    | "location"
   >,
   limit = 4
 ): Promise<PropertySummary[]> {
   if (!isDatabaseConfigured()) return [];
-  const cappedLimit = Math.max(1, Math.min(limit, 8));
   return getCachedRelatedPropertiesForDetail(
-    detail.id,
-    detail.category,
-    detail.transactionType,
-    detail.price,
-    detail.location.city,
-    cappedLimit
+    {
+      id: detail.id,
+      category: detail.category,
+      transactionType: detail.transactionType,
+      listingPurposeCode: detail.listingPurposeCode ?? null,
+      propertyType: detail.propertyType,
+      propertyTypeName: detail.propertyTypeName ?? null,
+      bedrooms: detail.bedrooms ?? null,
+      price: detail.price,
+      city: detail.location.city,
+      locality: detail.location.locality ?? null,
+    },
+    Math.max(1, Math.min(limit, 8))
   );
 }
 

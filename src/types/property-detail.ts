@@ -161,6 +161,10 @@ export interface PropertyBreadcrumbItem {
 
 export interface PropertyDetailDto extends Omit<PropertySummary, "location"> {
   requiresPhoneVerification?: boolean;
+  /** How much media exists, for a viewer who may not open it yet. */
+  lockedMedia?: { photos: number; floorPlans: number; videos: number };
+  /** Public centre of the locality or city. Never derived from the listing's own position. */
+  areaCentre?: { lat: number; lng: number; label: string; precision: "LOCALITY" | "CITY" } | null;
   description: string;
   status: ListingStatusValue;
   categorySlug?: string | null;

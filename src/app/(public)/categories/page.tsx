@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "Explore residential apartments, independent houses, villas, commercial offices, retail spaces, warehouses, plots, and PG/co-living categories on Property25.";
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `${baseUrl}/categories` },
     openGraph: {

@@ -603,22 +603,7 @@ export function PropertyDetailHero({
                 const inCompare = compareCtx.isCompared(property.id);
                 const limitHit =
                   !inCompare && compareCtx.items.length >= MAX_COMPARE_PROPERTIES;
-                const entry = toCompareTrayEntry({
-                  id: property.id,
-                  slug: property.slug,
-                  title: property.title,
-                  price: property.price,
-                  transactionType: property.transactionType,
-                  listingPurposeCode: property.listingPurposeCode,
-                  location: {
-                    locality: property.location.locality,
-                    city: property.location.city,
-                  },
-                  coverImageUrl: property.categorizedMedia.photos[0]?.url ?? null,
-                  propertyTypeName: property.propertyTypeName,
-                  propertyType: property.propertyType,
-                  bedrooms: property.bedrooms,
-                });
+                const entry = toCompareTrayEntry(property);
 
                 return (
                   <>

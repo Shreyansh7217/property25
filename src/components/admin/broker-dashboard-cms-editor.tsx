@@ -371,28 +371,28 @@ export function BrokerDashboardCmsEditor() {
           </CardHeader>
           <CardContent className="space-y-4 p-5">
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-welcome-eyebrow" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Welcome Eyebrow
               </label>
-              <Input
+              <Input id="broker-dashboard-cms-editor-welcome-eyebrow"
                 value={config.welcomeEyebrow}
                 onChange={(e) => setConfig((p) => ({ ...p, welcomeEyebrow: e.target.value }))}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-welcome-heading" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Welcome Heading
               </label>
-              <Input
+              <Input id="broker-dashboard-cms-editor-welcome-heading"
                 value={config.welcomeHeading}
                 onChange={(e) => setConfig((p) => ({ ...p, welcomeHeading: e.target.value }))}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-welcome-subtitle" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Welcome Subtitle
               </label>
-              <textarea
+              <textarea id="broker-dashboard-cms-editor-welcome-subtitle"
                 rows={2}
                 value={config.welcomeSubtitle}
                 onChange={(e) => setConfig((p) => ({ ...p, welcomeSubtitle: e.target.value }))}
@@ -401,29 +401,29 @@ export function BrokerDashboardCmsEditor() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="broker-dashboard-cms-editor-crm-section-heading" className="mb-1 block text-xs font-medium text-muted-foreground">
                   CRM Section Heading
                 </label>
-                <Input
+                <Input id="broker-dashboard-cms-editor-crm-section-heading"
                   value={config.crmHeading}
                   onChange={(e) => setConfig((p) => ({ ...p, crmHeading: e.target.value }))}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label htmlFor="broker-dashboard-cms-editor-analytics-section-heading" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Analytics Section Heading
                 </label>
-                <Input
+                <Input id="broker-dashboard-cms-editor-analytics-section-heading"
                   value={config.analyticsHeading}
                   onChange={(e) => setConfig((p) => ({ ...p, analyticsHeading: e.target.value }))}
                 />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-invitation-guidance-copy" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Invitation Guidance Copy
               </label>
-              <textarea
+              <textarea id="broker-dashboard-cms-editor-invitation-guidance-copy"
                 rows={2}
                 value={config.invitationGuidance}
                 onChange={(e) => setConfig((p) => ({ ...p, invitationGuidance: e.target.value }))}
@@ -431,10 +431,10 @@ export function BrokerDashboardCmsEditor() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-crm-empty-description" className="mb-1 block text-xs font-medium text-muted-foreground">
                 CRM Empty Description
               </label>
-              <textarea
+              <textarea id="broker-dashboard-cms-editor-crm-empty-description"
                 rows={2}
                 value={config.crmEmptyDescription}
                 onChange={(e) => setConfig((p) => ({ ...p, crmEmptyDescription: e.target.value }))}
@@ -474,10 +474,10 @@ export function BrokerDashboardCmsEditor() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-verification-notice-title" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Verification Notice Title
               </label>
-              <Input
+              <Input id="broker-dashboard-cms-editor-verification-notice-title"
                 value={config.verificationNoticeTitle}
                 onChange={(e) =>
                   setConfig((p) => ({ ...p, verificationNoticeTitle: e.target.value }))
@@ -485,10 +485,10 @@ export function BrokerDashboardCmsEditor() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-verification-notice-body" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Verification Notice Body
               </label>
-              <textarea
+              <textarea id="broker-dashboard-cms-editor-verification-notice-body"
                 rows={2}
                 value={config.verificationNoticeBody}
                 onChange={(e) =>
@@ -498,10 +498,10 @@ export function BrokerDashboardCmsEditor() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="broker-dashboard-cms-editor-profile-compliance-guidance" className="mb-1 block text-xs font-medium text-muted-foreground">
                 Profile Compliance Guidance
               </label>
-              <textarea
+              <textarea id="broker-dashboard-cms-editor-profile-compliance-guidance"
                 rows={2}
                 value={config.profileGuidance}
                 onChange={(e) => setConfig((p) => ({ ...p, profileGuidance: e.target.value }))}
@@ -543,6 +543,7 @@ export function BrokerDashboardCmsEditor() {
                   }
                 />
                 <Button
+                  aria-label="Remove"
                   type="button"
                   size="icon"
                   variant="ghost"

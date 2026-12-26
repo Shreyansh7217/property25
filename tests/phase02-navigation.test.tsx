@@ -1,7 +1,8 @@
 import * as React from "react";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SavedPropertiesProvider } from "@/components/property/saved-properties-context";
 import { SavedPropertiesControl } from "@/components/navigation/saved-properties-control";
 import { getMarketplaceNavigation } from "@/lib/constants/public-navigation";
 import { resolveAccountDestination } from "@/modules/auth/destination";
@@ -95,17 +96,16 @@ describe("Phase 02 navigation", () => {
   });
 
   it("shows the saved count and refreshes it after a save elsewhere", async () => {
-    let totalCount = 2;
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ dbStatus: "connected", totalCount, items: [], unavailableItems: [] }),
-    }));
-    vi.stubGlobal("fetch", fetchMock);
-    render(<SavedPropertiesControl showCount />);
-    await screen.findByText("2");
-    totalCount = 3;
-    notifySavedPropertiesChanged();
-    await screen.findByText("3");
+    render(
+      <SavedPropertiesProvider mode="account" initialIds={["one", "two"]}>
+        <SavedPropertiesControl showCount />
+      </SavedPropertiesProvider>,
+    );
+    expect(screen.getByText("2")).toBeInTheDocument();
+    act(() => notifySavedPropertiesChanged({ propertyId: "three", saved: true }));
+    expect(screen.getByText("3")).toBeInTheDocument();
+    act(() => notifySavedPropertiesChanged({ propertyId: "one", saved: false }));
+    expect(screen.getByText("2")).toBeInTheDocument();
   });
 
   it.each([

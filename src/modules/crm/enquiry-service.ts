@@ -9,6 +9,7 @@ import {
   type OutboxEnqueueInput,
 } from "@/modules/crm/notifications-outbox";
 import { getCrmPlatformSettings } from "@/modules/crm/settings-service";
+import { protectedPhotoUrl } from "@/lib/property/listing-media";
 import { createUserNotification } from "@/modules/notifications/service";
 import {
   PropertyConflictError,
@@ -352,7 +353,7 @@ export async function submitPropertyEnquiry(
                 subject: `New Project ${input.intent.replaceAll("_", " ")} on ${project.name} — property25`,
                 heading: `New Project Enquiry from ${resolvedName}`,
                 body: `Project: ${project.name}\nPreference: ${input.preferredContactMethod}${input.preferredCallbackTime ? ` (${input.preferredCallbackTime})` : ""}\nMessage: ${input.message}`,
-                actionPath: "/admin/enquiries",
+                actionPath: "/dashboard/builder/leads",
                 actionLabel: "View in property25",
               },
             });
@@ -935,8 +936,17 @@ export async function listBuyerEnquiriesAndVisits(actor: AuthorizationActor | nu
             where: { mediaType: { in: ["IMAGE", "SITE_PLAN"] } },
             orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
             take: 1,
-            select: { url: true },
+            select: { id: true },
           },
+        },
+      },
+      project: {
+        select: {
+          slug: true,
+          name: true,
+          status: true,
+          location: { select: { city: true, locality: true } },
+          organization: { select: { name: true } },
         },
       },
       siteVisits: {
@@ -988,8 +998,17 @@ export async function listBuyerEnquiriesAndVisits(actor: AuthorizationActor | nu
               advertiserDisplayName:
                 row.property.organization?.name ??
                 row.property.advertiserDisplayName ??
-                "Verified property25 Advertiser",
-              coverImageUrl: row.property.media[0]?.url ?? null,
+                "Advertiser",
+              coverImageUrl: row.property.media[0] ? protectedPhotoUrl(row.property.media[0].id, 480) : null,
+            }
+          : null,
+        project: row.project
+          ? {
+              slug: row.project.slug,
+              name: row.project.name,
+              isLive: row.project.status === "ACTIVE" || row.project.status === "UPCOMING",
+              place: [row.project.location?.locality, row.project.location?.city].filter(Boolean).join(", "),
+              developerName: row.project.organization?.name ?? null,
             }
           : null,
         siteVisits: row.siteVisits.map((v) => ({

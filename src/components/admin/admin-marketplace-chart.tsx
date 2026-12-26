@@ -219,7 +219,7 @@ export function AdminMarketplaceGrowthChart({
 
           <svg
             viewBox={`0 0 ${width} ${height}`}
-            role="img"
+            role="group"
             aria-label={`Marketplace activity chart showing properties, enquiries${
               showUsersSeries ? ", and user registrations" : ""
             } for ${periodLabel}`}

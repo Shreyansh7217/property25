@@ -454,8 +454,9 @@ export function clearAllSearchFilters(
   filters: AdvancedPropertySearchFilters
 ): AdvancedPropertySearchFilters {
   return createDefaultSearchFilters({
-    purpose: filters.purpose ?? "buy",
-    category: filters.category ?? "residential",
+    // No purpose or category means every kind, and clearing filters must not narrow that.
+    purpose: filters.purpose,
+    category: filters.category,
     type: undefined,
     sort: filters.sort,
   });

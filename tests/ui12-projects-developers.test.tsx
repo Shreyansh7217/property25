@@ -197,7 +197,7 @@ describe("UI-12 Projects, Developers, RERA, Configurations & Enquiries", () => {
 
     it("renders graceful fallback when no project media exists", () => {
       render(<ProjectGalleryLightbox projectName="Empty Media Project" images={[]} />);
-      expect(screen.getByText(/Project imagery pending upload/i)).toBeTruthy();
+      expect(screen.getByText(/has not published images of Empty Media Project yet/i)).toBeTruthy();
     });
   });
 

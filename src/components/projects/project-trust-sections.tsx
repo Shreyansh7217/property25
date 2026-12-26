@@ -220,9 +220,9 @@ export function ProjectOverviewGrid({
           key={item.label}
           className="rounded-xl border border-border/80 bg-warm/45 p-3.5"
         >
-          <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <dt className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
             {item.icon}
-            <span className="truncate">{item.label}</span>
+            <span>{item.label}</span>
           </dt>
           <dd className="mt-1.5 font-display text-sm font-bold text-foreground tabular-nums">
             {item.value}
@@ -520,7 +520,7 @@ export function ProjectReraSection({
               </Badge>
             ) : (
               <Badge variant="outline" className="text-xs font-medium text-muted-foreground">
-                Pending Disclosure
+                No number given
               </Badge>
             )}
           </div>
@@ -617,7 +617,7 @@ export function ProjectReraSection({
           ) : (
             <div className="rounded-xl border border-border/80 bg-warm/45 p-4 text-xs leading-relaxed text-muted-foreground">
               <p className="font-semibold text-foreground">
-                RERA registration details have not yet been published on this page.
+                The developer has not given a RERA number for this project.
               </p>
               <p className="mt-1">
                 Before entering into any booking or financial commitment for{" "}

@@ -206,7 +206,6 @@ export function parseSavedSearchCriteria(
 export function formatAlertFrequencyLabel(freq: string | null | undefined): string {
   switch ((freq ?? "OFF").toUpperCase()) {
     case "INSTANT":
-      return "Instant alerts";
     case "DAILY":
       return "Daily digest";
     case "WEEKLY":

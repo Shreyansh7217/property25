@@ -18,7 +18,7 @@ const badgeVariants = cva(
         outline:
           "border-border bg-surface text-foreground",
         success:
-          "border-success/25 bg-success/10 text-success",
+          "border-success/25 bg-success/5 text-success",
         warning:
           "border-warning/25 bg-warning/10 text-warning",
         info:
@@ -28,7 +28,7 @@ const badgeVariants = cva(
         featured:
           "border-primary/15 bg-accent-subtle text-primary",
         availability:
-          "border-success/25 bg-success/10 text-success",
+          "border-success/25 bg-success/5 text-success",
         category:
           "border-border bg-surface-muted text-foreground",
       },

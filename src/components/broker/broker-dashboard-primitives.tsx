@@ -732,7 +732,7 @@ export function BrokerPortfolioChart({
           <div className="w-full overflow-hidden">
             <svg
               viewBox={`0 0 ${width} ${height}`}
-              role="img"
+              role="group"
               aria-label={`Daily portfolio views and unique visitors over the last ${selectedRange} days`}
               className="h-auto w-full select-none"
               onMouseLeave={() => setActiveIndex(null)}

@@ -157,7 +157,7 @@ export function CitySelector({
   selectedCity,
   onSelectCity,
   initialCities,
-  triggerAriaLabel = "Global City Selector",
+  triggerAriaLabel = "Change city",
   className,
   showLabel = false,
 }: CitySelectorProps) {
@@ -943,10 +943,9 @@ export function CitySelector({
         <Button
           type="button"
           variant="ghost"
-          aria-label={triggerAriaLabel}
-          aria-describedby={`${panelId}-current-city`}
+          aria-label={`${displayLabel}: ${triggerAriaLabel}`}
           className={cn(
-            "h-10 min-h-0 w-10 shrink-0 gap-1.5 rounded-[10px] border border-border bg-warm/75 px-0 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm min-[420px]:w-auto min-[420px]:max-w-[9rem] min-[420px]:px-3 sm:max-w-[10rem] sm:px-3.5 lg:max-w-[11rem]",
+            "h-10 min-h-0 w-10 shrink-0 gap-1.5 rounded-[10px] border border-border bg-warm/75 px-0 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm min-[520px]:w-auto min-[520px]:max-w-[9rem] min-[520px]:px-3 sm:max-w-[10rem] sm:px-3.5 lg:max-w-[11rem]",
             showLabel && "w-auto max-w-full px-3",
             open && "border-primary bg-primary-subtle text-primary",
             className,
@@ -957,21 +956,20 @@ export function CitySelector({
             className="shrink-0 text-primary transition-colors"
             aria-hidden="true"
           />
-          <span className={cn("min-w-0 truncate", !showLabel && "hidden min-[420px]:inline")}>
+          <span className={cn("min-w-0 truncate", !showLabel && "hidden min-[520px]:inline")}>
             {displayLabel}
           </span>
           <ChevronDown
             size={13}
             className={cn(
               "shrink-0 text-slate-blue-700 transition-transform duration-base",
-              !showLabel && "hidden min-[420px]:inline",
+              !showLabel && "hidden min-[520px]:inline",
               open && "rotate-180 text-primary",
             )}
             aria-hidden="true"
           />
         </Button>
       </DialogTrigger>
-      <span id={`${panelId}-current-city`} className="sr-only">Current location {displayLabel}</span>
       <DialogContent
         onOpenAutoFocus={(event) => {
           event.preventDefault();

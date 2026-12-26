@@ -149,7 +149,7 @@ export function AdminQuickActionsMenu({
         data-testid="admin-quick-actions-trigger"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Quick administrative actions"
+        aria-label="Quick Actions menu"
         onClick={() => setOpen((prev) => !prev)}
         className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-burgundy-200/90 bg-ivory-50 px-2.5 text-xs font-semibold text-burgundy-700 transition-colors hover:border-burgundy-300 hover:bg-burgundy-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

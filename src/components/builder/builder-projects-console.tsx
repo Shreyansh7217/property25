@@ -123,7 +123,7 @@ export function BuilderProjectsConsole({
       setShowCreate(false);
       setFeedback({
         type: "success",
-        text: `Draft project created cleanly (${json.slug}). Add phases, towers, and configurations before submitting for publication review.`,
+        text: `Draft project created (${json.slug}). Add phases, towers, and configurations before submitting for publication review.`,
       });
       await refreshList();
       router.refresh();

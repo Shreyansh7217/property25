@@ -173,7 +173,7 @@ export function SavedSearchAction({
         variant="outline"
         size="sm"
         onClick={handleCopyLink}
-        aria-label="Copy shareable search link"
+        aria-label={copied ? "Copied search link" : "Share Search: copy link"}
         className="h-8 gap-1.5 rounded-lg border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-slate-blue-400 hover:bg-surface-muted/60"
       >
         {copied ? (

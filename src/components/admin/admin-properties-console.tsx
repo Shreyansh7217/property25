@@ -432,7 +432,7 @@ export function AdminPropertiesConsole({
       });
       const body = await res.json();
       if (!res.ok) {
-        throw new Error(body.error ?? body.message ?? "Bulk property operation failed.");
+        throw new Error(body.message ?? body.error ?? "Bulk property operation failed.");
       }
       setBulkOutcome({
         action: body.action ?? bulkModalAction,
@@ -1742,7 +1742,7 @@ export function AdminPropertiesConsole({
                     value={nextStatus}
                     onValueChange={(v) => setNextStatus(v as ListingStatusValue)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Next Status">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1777,10 +1777,10 @@ export function AdminPropertiesConsole({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-primary">
+                <label htmlFor="admin-properties-console-moderation-note-status-reason" className="text-xs font-semibold text-primary">
                   Moderation Note / Status Reason
                 </label>
-                <Input
+                <Input id="admin-properties-console-moderation-note-status-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Required when Rejecting or Archiving (min 5 characters)..."
@@ -1889,7 +1889,7 @@ export function AdminPropertiesConsole({
                 </div>
               ) : (
                 <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
-                  All {bulkOutcome.succeededCount} selected records were updated and audit-logged cleanly.
+                  All {bulkOutcome.succeededCount} selected records were updated and audit-logged.
                 </p>
               )}
 

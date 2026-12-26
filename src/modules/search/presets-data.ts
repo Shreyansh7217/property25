@@ -69,7 +69,7 @@ export const DEFAULT_SEARCH_PRESETS: DefaultSearchPresetSeedItem[] = [
   {
     slug: "owner-listed-homes",
     label: "Owner Listed",
-    description: "Properties listed directly by verified individual owners",
+    description: "Properties listed directly by individual owners",
     purposeCode: "BUY",
     categorySlug: "residential",
     propertyTypeSlug: null,

@@ -124,7 +124,7 @@ export function BrokerLeadDetailWorkspace({
       if (!res.ok) {
         setFeedback({
           type: "error",
-          text: json?.error ?? json?.message ?? "Update failed.",
+          text: json?.message ?? json?.error ?? "Update failed.",
         });
         return;
       }
@@ -147,7 +147,7 @@ export function BrokerLeadDetailWorkspace({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to save note." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to save note." });
         return false;
       }
       await reloadDetail("Internal agency note saved.");
@@ -171,10 +171,10 @@ export function BrokerLeadDetailWorkspace({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to update note." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to update note." });
         return false;
       }
-      await reloadDetail("Note edited cleanly.");
+      await reloadDetail("Note edited.");
       return true;
     } catch {
       setFeedback({ type: "error", text: "Network error editing internal note." });
@@ -206,7 +206,7 @@ export function BrokerLeadDetailWorkspace({
       if (!res.ok) {
         setFeedback({
           type: "error",
-          text: json?.error ?? "Unable to schedule follow-up.",
+          text: json?.message ?? json?.error ?? "Unable to schedule follow-up.",
         });
         return;
       }
@@ -236,7 +236,7 @@ export function BrokerLeadDetailWorkspace({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const msg = json?.error ?? "Unable to update follow-up.";
+        const msg = json?.message ?? json?.error ?? "Unable to update follow-up.";
         setFeedback({ type: "error", text: msg });
         if (action === "RESCHEDULE") throw new Error(msg);
         return;
@@ -266,7 +266,7 @@ export function BrokerLeadDetailWorkspace({
       if (!res.ok) {
         setFeedback({
           type: "error",
-          text: json?.error ?? json?.message ?? "Unable to schedule site visit.",
+          text: json?.message ?? json?.error ?? "Unable to schedule site visit.",
         });
         return false;
       }
@@ -304,7 +304,7 @@ export function BrokerLeadDetailWorkspace({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Site visit update failed." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Site visit update failed." });
         return;
       }
       await reloadDetail(`Site visit updated (${action}).`);

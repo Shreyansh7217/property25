@@ -538,7 +538,7 @@ export function LeafletMapCanvas({
           className: "lsf-leaflet-div-icon",
           iconSize: [0, 0],
           iconAnchor: [0, 0],
-          html: `<button type="button" data-cluster-count="${node.count}" aria-label="${node.count} properties in this area. Activate to expand." style="transform:translate(-50%,-50%)" class="lsf-map-cluster ${
+          html: `<button type="button" data-cluster-count="${node.count}" aria-label="${node.count} listings in this area. Activate to expand." style="transform:translate(-50%,-50%)" class="lsf-map-cluster ${
             containsSelected
               ? "bg-[#6B0F29] text-white ring-2 ring-white scale-105"
               : "bg-[#1E2936] text-white hover:bg-[#6B0F29]"
@@ -549,6 +549,8 @@ export function LeafletMapCanvas({
         });
         const marker = L.marker([node.lat, node.lng], {
           icon,
+          // The pill inside is the button; a second, zero-size tab stop around it cannot be seen.
+          keyboard: false,
           zIndexOffset: containsSelected ? 400 : 250,
         });
         marker.on("click", (evt) => {
@@ -615,6 +617,8 @@ export function LeafletMapCanvas({
 
         const marker = L.marker([node.lat, node.lng], {
           icon,
+          // The pill inside is the button; a second, zero-size tab stop around it cannot be seen.
+          keyboard: false,
           zIndexOffset: isSelected ? 600 : isHovered ? 500 : 150,
         });
         marker.on("click", (evt) => {
@@ -629,6 +633,8 @@ export function LeafletMapCanvas({
 
   const handleZoomIn = () => {
     if (mapRef.current) {
+      // A press right after the map settles is still the visitor's own move.
+      programmaticUntilRef.current = 0;
       mapRef.current.zoomIn();
       return;
     }
@@ -650,6 +656,8 @@ export function LeafletMapCanvas({
 
   const handleZoomOut = () => {
     if (mapRef.current) {
+      // A press right after the map settles is still the visitor's own move.
+      programmaticUntilRef.current = 0;
       mapRef.current.zoomOut();
       return;
     }

@@ -6,12 +6,10 @@ import {
   Building2,
   Filter,
   RotateCcw,
-  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { HeroSearch } from "@/components/search/hero-search";
-import { SearchResultsInteractiveList } from "@/components/search/search-results-grid-client";
-import { DemoListingPreviewPanel } from "@/components/property/demo-listing-preview";
+import { PropertySearchPage, runPageSearch } from "@/components/search/property-search-page";
 import { ProjectCard } from "@/components/property/project-card";
 import {
   Breadcrumb,
@@ -31,7 +29,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { searchActiveProperties } from "@/modules/properties/service";
+import { filtersFromSearchUrl } from "@/lib/search/legacy-search-url";
 import { searchActiveProjects } from "@/modules/projects/service";
 import {
   buildSearchQueryString,
@@ -82,8 +80,13 @@ export async function generateMetadata({
     process.env.NEXT_PUBLIC_APP_URL ?? globalSeo.canonicalDomain
   ).replace(/\/+$/, "");
 
+  const isProjects = intent === "projects";
+  const applied = isProjects ? null : filtersFromSearchUrl(resolvedParams).filters;
+  const listings = applied ? await runPageSearch(applied) : null;
   const hasFacetedFilters = Boolean(
     filters.localityQuery ||
+      filters.state ||
+      filters.district ||
       filters.propertyTypes.length > 0 ||
       filters.bedrooms.length > 0 ||
       filters.minBudget !== undefined ||
@@ -95,13 +98,16 @@ export async function generateMetadata({
   );
 
   const indexability = computeSearchRobotsAndCanonical({
-    basePath: "/search",
+    // Property searches are the same page as `/properties`, so that address is the canonical one.
+    basePath: applied ? "/properties" : "/search",
     intent,
+    purpose: applied?.purpose,
+    category: applied?.category,
     city: filters.city,
-    hasFacetedFilters: hasFacetedFilters || intent === "projects",
+    hasFacetedFilters: hasFacetedFilters || isProjects,
     page: filters.page,
     sortBy: filters.sortBy,
-    totalCount: intent === "projects" ? 0 : 1,
+    totalCount: listings?.dbStatus === "connected" ? listings.totalCount : 1,
     minInventoryThreshold: globalSeo.minInventoryForLocationIndex,
     allowSearchIndexing: globalSeo.allowSearchIndexing,
   });
@@ -142,15 +148,6 @@ const INTENT_BREADCRUMB_LABELS: Record<SearchIntentValue, string> = {
   plots: "Plots / Land",
 };
 
-const PROPERTY_SORT_OPTIONS: readonly { value: SortOptionValue; label: string }[] = [
-  { value: "RELEVANCE", label: "Relevance" },
-  { value: "NEWEST", label: "Newest Listings" },
-  { value: "PRICE_ASC", label: "Price: Low to High" },
-  { value: "PRICE_DESC", label: "Price: High to Low" },
-  { value: "AREA_DESC", label: "Area: Largest First" },
-  { value: "AREA_ASC", label: "Area: Smallest First" },
-];
-
 const PROJECT_SORT_OPTIONS: readonly { value: SortOptionValue; label: string }[] = [
   { value: "RELEVANCE", label: "Relevance" },
   { value: "NEWEST", label: "Newest Listings" },
@@ -163,37 +160,31 @@ export default async function SearchResultsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const resolvedParams = await searchParams;
-  const parsed = parseSearchUrlParams(resolvedParams);
-  const { filters, intent, validationErrors } = parsed;
+  const raw = await searchParams;
+  if (parseSearchUrlParams(raw).intent === "projects") {
+    return renderProjectResults(raw);
+  }
+  const { filters, warnings } = filtersFromSearchUrl(raw);
+  return <PropertySearchPage filters={filters} warnings={warnings} />;
+}
 
-  const isProjectsIntent = intent === "projects";
+async function renderProjectResults(raw: Record<string, string | string[] | undefined>) {
+  const { filters, intent, validationErrors } = parseSearchUrlParams(raw);
 
-  const [propertyResults, projectResults] = await Promise.all([
-    isProjectsIntent
-      ? Promise.resolve(null)
-      : searchActiveProperties(filters),
-    isProjectsIntent
-      ? searchActiveProjects({
-          city: filters.city,
-          state: filters.state,
-          localityQuery: filters.localityQuery,
-          possessionStatus: filters.possessionStatus,
-          propertyTypes: filters.propertyTypes,
-          bedrooms: filters.bedrooms,
-          minBudget: filters.minBudget,
-          maxBudget: filters.maxBudget,
-          sortBy: filters.sortBy,
-          page: filters.page,
-          pageSize: filters.pageSize,
-        })
-      : Promise.resolve(null),
-  ]);
-
-  const dbStatus =
-    propertyResults?.dbStatus ?? projectResults?.dbStatus ?? "unconfigured";
-  const totalCount =
-    propertyResults?.totalCount ?? projectResults?.totalCount ?? 0;
+  const results = await searchActiveProjects({
+    city: filters.city,
+    state: filters.state,
+    localityQuery: filters.localityQuery,
+    possessionStatus: filters.possessionStatus,
+    propertyTypes: filters.propertyTypes,
+    bedrooms: filters.bedrooms,
+    minBudget: filters.minBudget,
+    maxBudget: filters.maxBudget,
+    sortBy: filters.sortBy,
+    page: filters.page,
+    pageSize: filters.pageSize,
+  });
+  const { dbStatus, totalCount } = results;
 
   const headingTitle = filters.city
     ? `${INTENT_HEADINGS[intent]} in ${filters.city}`
@@ -319,9 +310,7 @@ export default async function SearchResultsPage({
   }
 
   const totalPages = Math.max(1, Math.ceil(totalCount / filters.pageSize));
-  const currentItemCount = isProjectsIntent
-    ? (projectResults?.items.length ?? 0)
-    : (propertyResults?.items.length ?? 0);
+  const currentItemCount = results.items.length;
   const rangeStart =
     totalCount === 0 || currentItemCount === 0
       ? 0
@@ -340,7 +329,7 @@ export default async function SearchResultsPage({
       <span className="mr-1 text-xs font-semibold text-slate-blue-700">
         Sort by:
       </span>
-      {(isProjectsIntent ? PROJECT_SORT_OPTIONS : PROPERTY_SORT_OPTIONS).map((option) => {
+      {PROJECT_SORT_OPTIONS.map((option) => {
         const isActive = filters.sortBy === option.value;
         return (
           <Link
@@ -420,25 +409,6 @@ export default async function SearchResultsPage({
           </Breadcrumb>
 
           <div className="flex items-center gap-2">
-            {!isProjectsIntent ? (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-lg border-border bg-surface text-xs font-semibold text-foreground hover:border-border-strong"
-              >
-                <Link
-                  href={
-                    filters.city
-                      ? `/properties?city=${encodeURIComponent(filters.city)}`
-                      : "/properties"
-                  }
-                >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                  <span>Advanced Filters</span>
-                </Link>
-              </Button>
-            ) : null}
             <Button
               asChild
               variant="ghost"
@@ -485,13 +455,7 @@ export default async function SearchResultsPage({
             {INTENT_SUBHEADINGS[intent]} ·{" "}
             <strong className="font-bold text-foreground tabular-nums">
               {totalCount}{" "}
-              {isProjectsIntent
-                ? totalCount === 1
-                  ? "project"
-                  : "projects"
-                : totalCount === 1
-                  ? "property"
-                  : "properties"}{" "}
+              {totalCount === 1 ? "project" : "projects"}{" "}
               found
             </strong>
             {totalPages > 1 && rangeStart > 0 ? (
@@ -532,31 +496,28 @@ export default async function SearchResultsPage({
           </div>
         ) : null}
 
-        {/* Compact Sort Control Toolbar (Unified with View Switcher for active Property results) */}
-        {isProjectsIntent || !(propertyResults && propertyResults.items.length > 0) ? (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-subtle">
-            {sortControlsNode}
-          </div>
-        ) : null}
+        {/* Compact Sort Control Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-4 py-2.5 shadow-subtle">
+          {sortControlsNode}
+        </div>
 
         {/* Results Feed OR Honest Empty / Error State */}
-        {isProjectsIntent ? (
-          projectResults && projectResults.items.length > 0 ? (
+        {results.items.length > 0 ? (
             <div className="space-y-8">
               <div
                 className={cn(
                   "grid grid-cols-1 gap-6",
-                  projectResults.items.length === 1
+                  results.items.length === 1
                     ? "lg:grid-cols-1"
                     : "md:grid-cols-2"
                 )}
               >
-                {projectResults.items.map((project, index) => (
+                {results.items.map((project, index) => (
                   <ProjectCard
                     key={project.id}
                     priority={index === 0}
                     project={project}
-                    featuredSingle={projectResults.items.length === 1}
+                    featuredSingle={results.items.length === 1}
                   />
                 ))}
               </div>
@@ -581,11 +542,11 @@ export default async function SearchResultsPage({
                 </Pagination>
               ) : null}
             </div>
-          ) : projectResults?.dbStatus !== "connected" ? (
+          ) : results.dbStatus !== "connected" ? (
             <ErrorState
               title="Project search is temporarily unavailable"
               description={
-                projectResults?.statusMessage ??
+                results.statusMessage ??
                 "Project listings could not be loaded right now. Please try again shortly."
               }
             />
@@ -608,67 +569,7 @@ export default async function SearchResultsPage({
                 </>
               }
             />
-          )
-        ) : propertyResults && propertyResults.items.length > 0 ? (
-          <div className="space-y-6">
-            <SearchResultsInteractiveList
-              items={propertyResults.items}
-              defaultView="list"
-              toolbarLeft={sortControlsNode}
-            />
-
-            {totalPages > 1 ? (
-              <Pagination>
-                <PaginationContent>
-                  {filters.page > 1 ? (
-                    <PaginationItem>
-                      <PaginationPrevious
-                        href={buildFilteredHref({ page: filters.page - 1 })}
-                      />
-                    </PaginationItem>
-                  ) : null}
-                  {filters.page < totalPages ? (
-                    <PaginationItem>
-                      <PaginationNext
-                        href={buildFilteredHref({ page: filters.page + 1 })}
-                      />
-                    </PaginationItem>
-                  ) : null}
-                </PaginationContent>
-              </Pagination>
-            ) : null}
-          </div>
-        ) : propertyResults?.dbStatus !== "connected" ? (
-          <ErrorState
-            title="Property search is temporarily unavailable"
-            description={
-              propertyResults?.statusMessage ??
-              "Property listings could not be loaded right now. Please try again shortly."
-            }
-          />
-        ) : (
-          <div className="space-y-5">
-            <EmptyState
-              icon={Building2}
-              badge="No Matching Results"
-              title="No properties match your current search."
-              description="Try a different budget, location, or property type to explore available listings across India."
-              actions={
-                <>
-                  <Button asChild variant="primary" size="sm">
-                    <Link href={`/search?intent=${intent}`}>
-                      Clear Filters
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="sm">
-                    <Link href="/properties">Explore All Properties</Link>
-                  </Button>
-                </>
-              }
-            />
-            <DemoListingPreviewPanel />
-          </div>
-        )}
+          )}
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getLocalityIntelligenceBySlugs(citySlug, localitySlug);
   if (!data) {
     return {
-      title: `Locality Not Found | ${globalSeo.siteName}`,
+      title: { absolute: `Locality Not Found | ${globalSeo.siteName}` },
       robots: { index: false, follow: false },
     };
   }
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   )}/${encodeURIComponent(data.locality.slug)}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     // Phase 41 SEO Indexing Policy: prevent thin doorway indexing for zero-inventory localities without editorial content
@@ -68,9 +68,9 @@ export default async function LocalityLandingPage({ params }: PageProps) {
   }
 
   const { city, locality, canonicalBaseUrl } = data;
-  const searchLocalityHref = `/search?intent=buy&city=${encodeURIComponent(
-    city.name
-  )}&locality=${encodeURIComponent(locality.name)}`;
+  const searchLocalityHref = `/properties?city=${encodeURIComponent(
+    city.slug
+  )}&localities=${encodeURIComponent(locality.name)}`;
   const compareHref =
     data.nearbyLocalities.length > 0
       ? `/localities/compare?a=${encodeURIComponent(

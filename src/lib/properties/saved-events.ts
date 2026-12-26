@@ -1,6 +1,13 @@
-/** Lets the header refresh its saved count after any save or remove. */
+/** Tells every part of the page that shows saved properties about a save or remove. */
 export const SAVED_PROPERTIES_CHANGED_EVENT = "property25:saved-properties-changed";
 
-export function notifySavedPropertiesChanged() {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(SAVED_PROPERTIES_CHANGED_EVENT));
+export interface SavedPropertiesChange {
+  propertyId: string;
+  saved: boolean;
+}
+
+export function notifySavedPropertiesChanged(change?: SavedPropertiesChange) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(SAVED_PROPERTIES_CHANGED_EVENT, { detail: change ?? null }));
+  }
 }

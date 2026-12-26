@@ -41,7 +41,9 @@ import type { PropertyDetailDto } from "@/types/property-detail";
 import { trackAccountInterest } from "@/components/monitoring/account-interest-tracker";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { isVisitTimeOpen, visitWindowStart } from "@/lib/property/visit-time";
 import { cn } from "@/lib/utils/cn";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 
 export type ContactModalTab = "enquiry" | "callback" | "visit";
 
@@ -196,6 +198,7 @@ export function PropertyContactModal({
   } | null>(null);
 
   const [revealingPhone, setRevealingPhone] = React.useState(false);
+  const returnFocus = useReturnFocus();
   const [revealError, setRevealError] = React.useState<string | null>(null);
   const [revealedDesk, setRevealedDesk] = React.useState<{
     available: boolean;
@@ -252,7 +255,20 @@ export function PropertyContactModal({
     }
   }, [open, initialTab, defaultEnquiryIntent]);
 
-  const quickDateChips = React.useMemo(() => buildQuickVisitDateChips(), []);
+  // Built again on each opening, so a page left open overnight does not offer yesterday.
+  const quickDateChips = React.useMemo(() => (open ? buildQuickVisitDateChips() : []), [open]);
+  const windowIsOpen = (date: string, slot: string) =>
+    isVisitTimeOpen(`${date}T${visitWindowStart(slot)}`, DEFAULT_CRM_PLATFORM_SETTINGS.siteVisitMinLeadHours);
+  const firstOpenWindow = (date: string) => VISIT_TIME_WINDOWS.find((slot) => windowIsOpen(date, slot));
+  /** Moves off a time that has already gone when the date changes. */
+  const chooseVisitDate = (date: string) => {
+    setVisitDateIst(date);
+    if (!windowIsOpen(date, visitTimeWindow)) {
+      const next = firstOpenWindow(date);
+      if (next) setVisitTimeWindow(next);
+    }
+    if (fieldErrors.visitDateIst) setFieldErrors((prev) => ({ ...prev, visitDateIst: undefined }));
+  };
   const minVisitDate = quickDateChips[0]?.iso ?? getIstDateOffsetString(0);
   const roleCopy = React.useMemo(
     () => resolveRoleContactCopy(property.advertiser),
@@ -308,6 +324,8 @@ export function PropertyContactModal({
     if (tab === "visit") {
       if (!visitDateIst || visitDateIst < minVisitDate) {
         errors.visitDateIst = "Select today or an upcoming visit date (IST).";
+      } else if (!windowIsOpen(visitDateIst, visitTimeWindow)) {
+        errors.visitDateIst = "That time has passed or is too soon. Choose a later time or another day.";
       }
     }
     if (!consentAccepted) {
@@ -341,7 +359,7 @@ export function PropertyContactModal({
       if (activePropertyIdRef.current !== requestPropertyId) return;
       if (!response.ok) {
         setRevealError(
-          data?.error ?? data?.message ?? "Unable to reveal advertiser phone desk."
+          data?.message ?? data?.error ?? "Unable to reveal advertiser phone desk."
         );
         return;
       }
@@ -390,11 +408,7 @@ export function PropertyContactModal({
           ? `Requesting a site visit on ${visitDateIst} (${visitTimeWindow}) for "${property.title}".`
           : `I am interested in "${property.title}" (${property.referenceCode}). Please share pricing breakup and availability.`;
 
-    const visitHourIst = visitTimeWindow.includes("Evening")
-      ? "17:00:00"
-      : visitTimeWindow.includes("Afternoon")
-        ? "14:00:00"
-        : "10:30:00";
+    const visitHourIst = `${visitWindowStart(visitTimeWindow)}:00`;
 
     const trimmedMsg = message.trim();
     const normalizedPhone = normalizeIndianPhone(phone.replace(/[\s\-()]/g, ""));
@@ -441,7 +455,7 @@ export function PropertyContactModal({
           setSubmissionState("SERVER_ERROR");
         }
         setErrorMsg(
-          data?.error ?? data?.message ?? contactCms.errorMessageFallback
+          data?.message ?? data?.error ?? contactCms.errorMessageFallback
         );
         return;
       }
@@ -518,6 +532,7 @@ export function PropertyContactModal({
         <DialogPrimitive.Overlay className="fixed inset-0 z-[var(--z-lightbox,60)] bg-ink-slate/60 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none" />
 
         <DialogPrimitive.Content
+          {...returnFocus}
           data-testid="property-contact-dialog"
           aria-describedby="property-contact-modal-description"
           className={cn(
@@ -813,21 +828,16 @@ export function PropertyContactModal({
                           <div className="grid grid-cols-5 gap-1.5">
                             {quickDateChips.map((chip) => {
                               const selected = visitDateIst === chip.iso;
+                              const closed = !firstOpenWindow(chip.iso);
                               return (
                                 <button
                                   key={chip.iso}
                                   type="button"
-                                  onClick={() => {
-                                    setVisitDateIst(chip.iso);
-                                    if (fieldErrors.visitDateIst) {
-                                      setFieldErrors((p) => ({
-                                        ...p,
-                                        visitDateIst: undefined,
-                                      }));
-                                    }
-                                  }}
+                                  disabled={closed}
+                                  aria-pressed={selected}
+                                  onClick={() => chooseVisitDate(chip.iso)}
                                   className={cn(
-                                    "flex min-h-[44px] flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                    "flex min-h-[44px] disabled:cursor-not-allowed disabled:opacity-45 flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                     selected
                                       ? "border-primary bg-primary text-primary-foreground"
                                       : "border-border bg-surface text-foreground hover:bg-warm/60"
@@ -868,12 +878,7 @@ export function PropertyContactModal({
                               aria-describedby={
                                 fieldErrors.visitDateIst ? "crm-visit-date-err" : undefined
                               }
-                              onChange={(e) => {
-                                setVisitDateIst(e.target.value);
-                                if (fieldErrors.visitDateIst) {
-                                  setFieldErrors((p) => ({ ...p, visitDateIst: undefined }));
-                                }
-                              }}
+                              onChange={(e) => chooseVisitDate(e.target.value)}
                               className={inputBaseClass(Boolean(fieldErrors.visitDateIst))}
                             />
                             {fieldErrors.visitDateIst ? (
@@ -900,7 +905,7 @@ export function PropertyContactModal({
                               className={inputBaseClass(false)}
                             >
                               {VISIT_TIME_WINDOWS.map((slot) => (
-                                <option key={slot} value={slot}>
+                                <option key={slot} value={slot} disabled={!windowIsOpen(visitDateIst, slot)}>
                                   {slot}
                                 </option>
                               ))}
@@ -1302,12 +1307,20 @@ export function PropertyContactModal({
                               Status: Requested — Pending Advertiser Confirmation
                             </p>
                           ) : null}
+                          {submittedResult.enquiryId !== "submitted" ? (
+                            <p className="text-xs text-ink-slate">
+                              Reference{" "}
+                              <span className="font-mono font-semibold text-foreground">
+                                {submittedResult.enquiryId.slice(-8).toUpperCase()}
+                              </span>
+                            </p>
+                          ) : null}
                           {submittedResult.deduplicated ? (
                             <Badge
                               variant="outline"
                               className="border-warning/40 bg-surface text-xs font-medium text-foreground"
                             >
-                              Recent enquiry already active — updated thread cleanly
+                              You had already sent this request; it is still open
                             </Badge>
                           ) : null}
                         </div>
@@ -1321,7 +1334,7 @@ export function PropertyContactModal({
                             size="sm"
                             className="border-border bg-surface text-foreground hover:bg-warm/60"
                           >
-                            <Link href="/dashboard/buyer/enquiries">View My Enquiries</Link>
+                            <Link href="/my-enquiries">View My Enquiries</Link>
                           </Button>
                         ) : null}
                         <Button

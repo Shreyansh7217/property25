@@ -187,7 +187,7 @@ export function MobileSortSheet({
       <SheetTrigger asChild>
         <button
           type="button"
-          aria-label="Sort results mobile"
+          aria-label={`Sort results: ${activeLabel}`}
           className="inline-flex h-10 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-3"
         >
           <span className="flex min-w-0 items-center gap-1.5 truncate">
@@ -301,7 +301,7 @@ export function PropertyResultsToolbar({
   return (
     <div
       data-testid="property-results-toolbar"
-      className="flex flex-wrap items-center justify-between gap-2.5 px-0.5 py-0.5 lg:rounded-xl lg:border lg:border-border lg:bg-surface lg:px-4 lg:py-2.5 lg:shadow-subtle"
+      className="flex flex-wrap items-center justify-between gap-2.5 px-0.5 py-0.5 lg:sticky lg:top-[calc(var(--public-header-offset,68px)+0.75rem)] lg:z-20 lg:rounded-xl lg:border lg:border-border lg:bg-surface lg:px-4 lg:py-2.5 lg:shadow-subtle"
     >
       <div
         className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
@@ -323,7 +323,7 @@ export function PropertyResultsToolbar({
             <p className="font-display text-sm font-bold text-foreground tabular-nums">
               {totalCount} {totalCount === 1 ? "property" : "properties"} found
             </p>
-            {totalPages > 1 && rangeStart > 0 ? (
+            {totalPages > 1 && rangeStart > 0 && !showMapView ? (
               <span className="text-xs font-medium text-muted-foreground tabular-nums">
                 · Showing {rangeStart}–{rangeEnd}
               </span>

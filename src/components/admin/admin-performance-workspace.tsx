@@ -142,7 +142,7 @@ export function AdminPerformanceWorkspace() {
   return (
     <AdminShell
       title="System Performance, Core Web Vitals & Observability"
-      description="Live PostgreSQL query latency, browser Core Web Vitals field telemetry, background queue health, and sanitized error monitoring."
+      description="Live database query latency, browser Core Web Vitals field telemetry, background queue health, and sanitized error monitoring."
       actions={
         <div className="flex items-center gap-2">
           <Button
@@ -186,7 +186,7 @@ export function AdminPerformanceWorkspace() {
           <div className="flex items-center justify-center rounded-2xl border border-border bg-surface py-16">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent" aria-hidden="true" />
             <span className="text-sm text-muted-foreground">
-              Collecting live PostgreSQL and telemetry diagnostics...
+              Collecting live database and telemetry diagnostics...
             </span>
           </div>
         ) : null}
@@ -199,7 +199,7 @@ export function AdminPerformanceWorkspace() {
                 <CardHeader className="pb-2">
                   <CardDescription className="flex items-center gap-1.5 text-xs">
                     <Database className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                    <span>PostgreSQL Ping Latency</span>
+                    <span>Database Ping Latency</span>
                   </CardDescription>
                   <CardTitle className="text-2xl font-bold">
                     {data.health.database.pingMs} ms
@@ -385,7 +385,7 @@ export function AdminPerformanceWorkspace() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <Card className="lg:col-span-5">
                 <CardHeader>
-                  <CardTitle className="text-base">PostgreSQL Table Counts</CardTitle>
+                  <CardTitle className="text-base">Database Record Counts</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3 text-xs">
                   <div className="rounded-lg border border-border p-3">

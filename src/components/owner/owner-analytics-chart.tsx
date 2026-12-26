@@ -296,7 +296,7 @@ export function OwnerAnalyticsChart({
             viewBox={`0 0 ${width} ${height}`}
             className="block h-[215px] w-full sm:h-[260px]"
             preserveAspectRatio="xMidYMid meet"
-            role="img"
+            role="group"
             aria-label="Daily property views and unique visitor trend chart"
             onMouseLeave={() => setActiveIndex(null)}
           >

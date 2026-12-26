@@ -416,7 +416,7 @@ export type CrmPortalsConfigPayload = Extract<
 export const DEFAULT_CONTACT_ADVERTISER_CMS_CONFIG: ContactAdvertiserConfigPayload = {
   modalHeading: "Contact Property Advertiser",
   modalDescription:
-    "Send a verified enquiry directly to the authorized property owner, broker, or developer representative.",
+    "Send an enquiry directly to the authorized property owner, broker, or developer representative.",
   callbackHeading: "Request a Verified Callback",
   visitHeading: "Request an In-Person Site Visit",
   inputHelpText:
@@ -433,17 +433,17 @@ export const DEFAULT_CONTACT_ADVERTISER_CMS_CONFIG: ContactAdvertiserConfigPaylo
   revealPhoneCtaLabel: "View Authorized Phone Desk",
   successHeading: "Enquiry Delivered to Advertiser",
   successBody:
-    "Your enquiry has been persisted cleanly and routed to the verified property representative. Signed-in home seekers can track status updates in Buyer Enquiries.",
+    "Your enquiry has been saved and sent to the advertiser of this property. Signed-in home seekers can follow its status in My Enquiries.",
   visitSuccessHeading: "Site Visit Request Recorded",
   visitSuccessBody:
     "Your preferred date and time window have been sent to the advertiser. Please note a request awaits explicit advertiser confirmation before becoming a scheduled appointment.",
   errorMessageFallback:
     "We could not submit your enquiry right now. Please verify your contact details and try again.",
   editorialImageUrl: "/images/hero/luxury-living-interior.jpg",
-  editorialImageAlt: "Verified Indian residential consultation interior",
+  editorialImageAlt: "Living room interior",
   seoTitle: "Contact Property Advertiser | property25",
   seoDescription:
-    "Connect securely with verified Indian property owners, brokers, and builders for enquiries and site visits.",
+    "Contact property owners, brokers and builders in India to ask a question or request a site visit.",
 };
 
 export const DEFAULT_CRM_PORTALS_CMS_CONFIG: CrmPortalsConfigPayload = {
@@ -452,12 +452,12 @@ export const DEFAULT_CRM_PORTALS_CMS_CONFIG: CrmPortalsConfigPayload = {
     "Track your submitted enquiries, advertiser response stages, and site visit requests across property25 listings.",
   buyerEmptyTitle: "No Property Enquiries Submitted Yet",
   buyerEmptyDescription:
-    "When you contact a verified owner, broker, or developer on any published property page, your enquiry and visit status appear here.",
+    "When you contact an owner, broker or developer from a property page, your enquiry and visit status appear here.",
   buyerStatusHelpCopy:
     "Statuses reflect genuine advertiser updates. A requested site visit becomes confirmed only once approved by the advertiser.",
   ownerHeading: "Owner Property Enquiries & Visits",
   ownerIntro:
-    "Respond cleanly to genuine home-seeker enquiries, callback requests, and scheduled property visit requests.",
+    "Reply to enquiries, callback requests and site visit requests.",
   ownerEmptyTitle: "No Enquiries Received Yet",
   ownerEmptyDescription:
     "Submitted buyer or tenant enquiries on your published properties appear here automatically with contact preferences.",
@@ -467,7 +467,7 @@ export const DEFAULT_CRM_PORTALS_CMS_CONFIG: CrmPortalsConfigPayload = {
   brokerEmptyDescription:
     "Genuine enquiries linked to your brokerage or assigned properties appear automatically. Switch filters or share live listings to receive leads.",
   followUpGuidance:
-    "All follow-ups use consistent UTC persistence formatted in Asia/Kolkata (IST) for your team.",
+    "All follow-up times are shown in Indian Standard Time (IST).",
   siteVisitHeading: "Site Visit Requests & Coordination",
   siteVisitInstructions:
     "Confirm, propose an alternative time, complete, or record no-shows honestly. Only confirmed visits appear confirmed to buyers.",

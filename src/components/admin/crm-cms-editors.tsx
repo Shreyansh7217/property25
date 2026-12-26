@@ -451,6 +451,7 @@ function ContactAdvertiserCmsForm() {
                 className="rounded-lg border border-border bg-background px-2.5 py-1.5"
               />
               <Button
+                aria-label="Remove"
                 type="button"
                 size="sm"
                 variant="ghost"

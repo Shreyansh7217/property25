@@ -192,7 +192,7 @@ export const DEFAULT_SEO_GLOBAL_CONFIG: SeoGlobalConfigInput = {
   defaultMetaDescription:
     "Discover residential and commercial properties with property25. Explore property listings, compare options and connect with advertisers.",
   canonicalDomain: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  defaultOgImageUrl: "/branding/land-space-finder-og.png",
+  defaultOgImageUrl: "/branding/property25-og.jpg",
   twitterHandle: null,
   organizationLegalName: "property25",
   organizationLogoUrl: "/branding/icon-192x192.png",

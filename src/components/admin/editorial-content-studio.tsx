@@ -969,8 +969,8 @@ export function EditorialContentStudio({
               Create or Update Category
             </h2>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Content Type</label>
-              <select
+              <label htmlFor="editorial-content-studio-content-type" className="block text-xs font-bold text-slate-700">Content Type</label>
+              <select id="editorial-content-studio-content-type"
                 value={catType}
                 onChange={(e) => setCatType(e.target.value as EditorialContentTypeValue)}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
@@ -981,8 +981,8 @@ export function EditorialContentStudio({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Category Name *</label>
-              <input
+              <label htmlFor="editorial-content-studio-category-name" className="block text-xs font-bold text-slate-700">Category Name *</label>
+              <input id="editorial-content-studio-category-name"
                 type="text"
                 required
                 value={catName}
@@ -992,8 +992,8 @@ export function EditorialContentStudio({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Category Slug *</label>
-              <input
+              <label htmlFor="editorial-content-studio-category-slug" className="block text-xs font-bold text-slate-700">Category Slug *</label>
+              <input id="editorial-content-studio-category-slug"
                 type="text"
                 required
                 value={catSlug}
@@ -1003,8 +1003,8 @@ export function EditorialContentStudio({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Description</label>
-              <textarea
+              <label htmlFor="editorial-content-studio-description" className="block text-xs font-bold text-slate-700">Description</label>
+              <textarea id="editorial-content-studio-description"
                 rows={2}
                 value={catDesc}
                 onChange={(e) => setCatDesc(e.target.value)}
@@ -1047,8 +1047,8 @@ export function EditorialContentStudio({
           >
             <h2 className="font-heading text-lg font-bold text-slate-900">Create or Update Tag</h2>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tag Name *</label>
-              <input
+              <label htmlFor="editorial-content-studio-tag-name" className="block text-xs font-bold text-slate-700">Tag Name *</label>
+              <input id="editorial-content-studio-tag-name"
                 type="text"
                 required
                 value={tagName}
@@ -1058,8 +1058,8 @@ export function EditorialContentStudio({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tag Slug *</label>
-              <input
+              <label htmlFor="editorial-content-studio-tag-slug" className="block text-xs font-bold text-slate-700">Tag Slug *</label>
+              <input id="editorial-content-studio-tag-slug"
                 type="text"
                 required
                 value={tagSlug}
@@ -1103,8 +1103,8 @@ export function EditorialContentStudio({
               Publish New Shared FAQ Entry
             </h2>
             <div>
-              <label className="block text-xs font-bold text-slate-700">FAQ Category</label>
-              <select
+              <label htmlFor="editorial-content-studio-faq-category" className="block text-xs font-bold text-slate-700">FAQ Category</label>
+              <select id="editorial-content-studio-faq-category"
                 value={newFaqCatId}
                 onChange={(e) => setNewFaqCatId(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
@@ -1117,8 +1117,8 @@ export function EditorialContentStudio({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Question *</label>
-              <input
+              <label htmlFor="editorial-content-studio-question" className="block text-xs font-bold text-slate-700">Question *</label>
+              <input id="editorial-content-studio-question"
                 type="text"
                 required
                 value={newFaqQuestion}
@@ -1128,8 +1128,8 @@ export function EditorialContentStudio({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Answer *</label>
-              <textarea
+              <label htmlFor="editorial-content-studio-answer" className="block text-xs font-bold text-slate-700">Answer *</label>
+              <textarea id="editorial-content-studio-answer"
                 rows={4}
                 required
                 value={newFaqAnswer}

@@ -5,6 +5,8 @@ import { PropertyCard } from "@/components/property/property-card";
 import { PropertyImageGallery } from "@/components/property/property-image-gallery";
 import { ProjectCard } from "@/components/property/project-card";
 import { FeaturedPropertySpotlight } from "@/components/home/featured-property-spotlight";
+import { CompareProvider } from "@/components/compare/compare-context";
+import { SavedPropertiesProvider } from "@/components/property/saved-properties-context";
 import { CuratedPropertiesExplorer } from "@/components/home/curated-properties-explorer";
 import {
   ProjectCardSkeleton,
@@ -195,7 +197,7 @@ describe("Phase 08 — Production Property Cards, Carousel, Projects & Discovery
     rerender(<PropertyCard property={PLOT_PROPERTY} />);
     expect(screen.getByText("2,400 sq.ft. Plot Area")).toBeInTheDocument();
     expect(screen.getByText("40 ft Road")).toBeInTheDocument();
-    expect(screen.getByText("Architectural media pending upload")).toBeInTheDocument();
+    expect(screen.getByText("No photos added yet")).toBeInTheDocument();
     expect(screen.queryByText(/BHK/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Furnished/i)).not.toBeInTheDocument();
   });
@@ -226,47 +228,35 @@ describe("Phase 08 — Production Property Cards, Carousel, Projects & Discovery
     );
   });
 
-  it("prompts unauthenticated guests to sign in on wishlist click and persists saves for authenticated users via /api/account/saved-properties", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ saved: true }), { status: 200 })
+  it("saves on the device for guests and on the account for signed-in visitors", async () => {
+    window.localStorage.clear();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response(JSON.stringify({ saved: true }), { status: 200 })
     );
+    const explorer = (
+      <CuratedPropertiesExplorer properties={[MULTI_IMAGE_PROPERTY, COMMERCIAL_PROPERTY]} dbStatus="connected" />
+    );
+    const saveName = /Save 3 BHK Corner Residence in Indiranagar/i;
 
-    const { rerender } = render(
-      <CuratedPropertiesExplorer
-        properties={[MULTI_IMAGE_PROPERTY, COMMERCIAL_PROPERTY]}
-        dbStatus="connected"
-        isAuthenticated={false}
-      />
+    const guest = render(
+      <CompareProvider>
+        <SavedPropertiesProvider mode="guest">{explorer}</SavedPropertiesProvider>
+      </CompareProvider>
     );
-
-    // Guest click shows sign-in prompt and does NOT fake saved state
-    const guestSaveBtn = screen.getByRole("button", {
-      name: /Save 3 BHK Corner Residence in Indiranagar/i,
-    });
-    fireEvent.click(guestSaveBtn);
-    expect(screen.getByText(/Sign in to save properties/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Sign In to Save/i })).toHaveAttribute(
-      "href",
-      "/login?next=/"
-    );
-    expect(guestSaveBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(screen.getByRole("button", { name: saveName }));
+    expect(
+      screen.getByRole("button", { name: /Remove 3 BHK Corner Residence in Indiranagar from saved/i })
+    ).toHaveAttribute("aria-pressed", "true");
     expect(fetchSpy).not.toHaveBeenCalled();
+    guest.unmount();
+    window.localStorage.clear();
 
-    // Authenticated click calls POST /api/account/saved-properties
-    rerender(
-      <CuratedPropertiesExplorer
-        properties={[MULTI_IMAGE_PROPERTY, COMMERCIAL_PROPERTY]}
-        dbStatus="connected"
-        isAuthenticated={true}
-        initialSavedIds={[]}
-      />
+    render(
+      <CompareProvider>
+        <SavedPropertiesProvider mode="account">{explorer}</SavedPropertiesProvider>
+      </CompareProvider>
     );
-
-    const authSaveBtn = screen.getByRole("button", {
-      name: /Save 3 BHK Corner Residence in Indiranagar/i,
-    });
-    fireEvent.click(authSaveBtn);
-
+    fireEvent.click(screen.getByRole("button", { name: saveName }));
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
         "/api/account/saved-properties",

@@ -280,7 +280,7 @@ const DEFAULT_SEO_LOCATION_ENTRIES: ReadonlyArray<SeoLocationMetadataInput> = [
     targetLabel: "Residential Properties",
     seoTitle: "Residential Apartments, Villas & Builder Floors in India | property25",
     metaDescription:
-      "Search verified residential apartments, independent houses, villas, penthouses, and studio homes for sale and rent across major Indian cities on property25.",
+      "Search residential apartments, independent houses, villas, penthouses, and studio homes for sale and rent across major Indian cities on property25.",
     h1Heading: "Residential Properties Across India",
     introContent:
       "Compare residential homes by RERA carpet area, BHK configuration, furnishing status, floor level, and possession timeline.",
@@ -502,8 +502,9 @@ export function computeSearchRobotsAndCanonical(params: {
       canonicalSearch.set("city", params.city.trim());
     }
   } else {
-    const cleanPurpose = (params.purpose || "buy").toLowerCase();
-    canonicalSearch.set("purpose", cleanPurpose);
+    if (params.purpose) {
+      canonicalSearch.set("purpose", params.purpose.toLowerCase());
+    }
     if (params.category) {
       canonicalSearch.set("category", params.category.toLowerCase());
     }
@@ -739,12 +740,20 @@ export async function resolveAdvancedSearchSeoMetadata(params: {
       filters.bhk.length > 0 ||
       filters.minArea !== undefined ||
       filters.maxArea !== undefined ||
-      filters.furnishing ||
-      filters.possession ||
+      filters.furnishing.length > 0 ||
+      filters.possession.length > 0 ||
+      filters.types.length > 0 ||
       filters.verifiedOnly ||
       filters.featuredOnly ||
-      filters.facing ||
-      filters.postedBy ||
+      filters.facing.length > 0 ||
+      filters.postedBy.length > 0 ||
+      filters.age.length > 0 ||
+      filters.floor.length > 0 ||
+      filters.pgGender ||
+      filters.pgSharing.length > 0 ||
+      filters.bounds ||
+      filters.polygon ||
+      filters.radiusKm !== undefined ||
       filters.amenities.length > 0 ||
       Object.keys(filters.dynamic).length > 0
   );
@@ -774,7 +783,9 @@ export async function resolveAdvancedSearchSeoMetadata(params: {
       ? "Rent"
       : filters.purpose === "lease"
         ? "Commercial Lease"
-        : "Sale";
+        : filters.purpose
+          ? "Sale"
+          : "Sale & Rent";
   const typeLabel =
     filters.type?.replaceAll("-", " ") ||
     categorySeo?.targetLabel ||
@@ -806,9 +817,10 @@ export async function resolveAdvancedSearchSeoMetadata(params: {
     title = interpolateSeoTemplateSafe(globalSeo.localityTitleTemplate, vars);
     description = interpolateSeoTemplateSafe(globalSeo.localityDescriptionTemplate, vars);
   } else if (citySeo && !filters.type && (!filters.category || filters.category === "residential")) {
-    title =
-      citySeo.seoTitle ||
-      interpolateSeoTemplateSafe(globalSeo.cityTitleTemplate, vars);
+    // The stored city title covers every purpose, so a rent or sale search needs its own.
+    title = filters.purpose
+      ? `Properties for ${purposeLabel} in ${cityLabel} | ${globalSeo.siteName}`
+      : citySeo.seoTitle || interpolateSeoTemplateSafe(globalSeo.cityTitleTemplate, vars);
     description =
       citySeo.metaDescription ||
       interpolateSeoTemplateSafe(globalSeo.cityDescriptionTemplate, vars);

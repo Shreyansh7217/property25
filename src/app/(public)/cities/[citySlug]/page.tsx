@@ -4,19 +4,9 @@ import { serializeSafeJsonLd } from "@/modules/seo/structured-data";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
-  Briefcase,
-  Building2,
   HelpCircle,
-  Home,
-  House,
-  Info,
-  KeyRound,
-  LandPlot,
-  Layers,
   MapPin,
-  Store,
 } from "lucide-react";
 import {
   DiscoveryEmptyState,
@@ -32,16 +22,17 @@ import {
 } from "@/components/discovery/category-and-browse-ui";
 import {
   DiscoveryPropertyGrid,
-  LocationExplorer,
   RelatedLocations,
 } from "@/components/discovery/location-explorer";
 import { ProjectListCard } from "@/components/discovery/project-and-developer-ui";
 import { FAQAccordion } from "@/components/home/faq-accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PlaceMapSection } from "@/components/discovery/place-map-section";
+import { resolvePlaceCentre } from "@/lib/maps/place-centre";
 import { resolveCityImage } from "@/lib/constants/media-assets";
 import { formatIndianPrice, formatPricePerSqft } from "@/lib/utils/format";
-import { getCityLandingData } from "@/modules/discovery/service";
+import { getCityLandingData, MIN_CITY_PRICE_SAMPLE } from "@/modules/discovery/service";
 import { getPublishedSeoGlobalConfig } from "@/modules/seo/service";
 
 export const dynamic = "force-dynamic";
@@ -50,64 +41,17 @@ type PageProps = {
   params: Promise<{ citySlug: string }>;
 };
 
-const CITY_CATEGORY_TILES = [
-  {
-    key: "APARTMENT",
-    label: "Apartments",
-    subtitle: "Flats & high-rise homes",
-    intent: "buy",
-    icon: Building2,
-  },
-  {
-    key: "INDEPENDENT_HOUSE",
-    label: "Independent Houses",
-    subtitle: "Standalone residences",
-    intent: "buy",
-    icon: House,
-  },
-  {
-    key: "BUILDER_FLOOR",
-    label: "Builder Floors",
-    subtitle: "Low-rise independent floors",
-    intent: "buy",
-    icon: Layers,
-  },
-  {
-    key: "VILLA",
-    label: "Villas",
-    subtitle: "Gated & garden villas",
-    intent: "buy",
-    icon: Home,
-  },
-  {
-    key: "RESIDENTIAL_PLOT",
-    label: "Plots & Land",
-    subtitle: "Residential & freehold plots",
-    intent: "plots",
-    icon: LandPlot,
-  },
-  {
-    key: "COMMERCIAL_OFFICE",
-    label: "Commercial Offices",
-    subtitle: "Workspaces & floorplates",
-    intent: "commercial",
-    icon: Briefcase,
-  },
-  {
-    key: "COMMERCIAL_SHOP",
-    label: "Shops & Retail",
-    subtitle: "High-street & showrooms",
-    intent: "commercial",
-    icon: Store,
-  },
-  {
-    key: "PG_ACCOMMODATION",
-    label: "PG & Co-living",
-    subtitle: "Shared & serviced stays",
-    intent: "pg",
-    icon: KeyRound,
-  },
+const FALLBACK_TILES = [
+  { label: "Homes for sale", query: "purpose=buy&category=RESIDENTIAL" },
+  { label: "Homes for rent", query: "purpose=rent&category=RESIDENTIAL" },
+  { label: "Plots and land", query: "category=PLOT_LAND" },
+  { label: "Commercial spaces", query: "category=COMMERCIAL" },
 ] as const;
+
+const priceRange = (range: { min: number; max: number }) =>
+  range.min === range.max
+    ? formatIndianPrice(range.min).compactFormatted
+    : `${formatIndianPrice(range.min).compactFormatted} to ${formatIndianPrice(range.max).compactFormatted}`;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const [{ citySlug }, globalSeo] = await Promise.all([
@@ -174,13 +118,29 @@ export default async function CityLandingPage({ params }: PageProps) {
     ""
   );
   const canonicalUrl = `${baseUrl}/cities/${encodeURIComponent(city.slug)}`;
-  const searchCityHref = `/search?intent=buy&city=${encodeURIComponent(city.name)}`;
+  const searchCityHref = `/properties?city=${encodeURIComponent(city.slug)}`;
   const cityHeroImage = resolveCityImage(city.slug || city.name, city.imageUrl ?? null);
 
-  const countByPropertyType = new Map<string, number>();
-  for (const item of data.propertyTypeBreakdown) {
-    countByPropertyType.set(item.propertyType, item.count);
-  }
+
+  const cityCentre = resolvePlaceCentre({ city: city.name, locality: null });
+  const snapshot = data.marketSnapshot;
+  const priceFacts = [
+    snapshot?.homeSale && {
+      label: "Middle asking price, homes for sale",
+      value: formatIndianPrice(snapshot.homeSale.median).compactFormatted,
+      note: `${priceRange(snapshot.homeSale)}, ${snapshot.homeSale.sampleCount} homes`,
+    },
+    snapshot?.homeRent && {
+      label: "Middle monthly rent, homes",
+      value: formatIndianPrice(snapshot.homeRent.median).compactFormatted,
+      note: `${priceRange(snapshot.homeRent)}, ${snapshot.homeRent.sampleCount} homes`,
+    },
+    snapshot?.carpetRate && {
+      label: "Middle rate on carpet area, homes for sale",
+      value: formatPricePerSqft(snapshot.carpetRate.median),
+      note: `${snapshot.carpetRate.sampleCount} homes with a stated carpet area`,
+    },
+  ].filter((fact) => fact !== null && fact !== undefined);
 
   const metaSegments: string[] = [];
   if (city.administrativeDistrict && city.administrativeDistrict.toLowerCase() !== city.name.toLowerCase()) {
@@ -242,7 +202,7 @@ export default async function CityLandingPage({ params }: PageProps) {
         title={`Properties in ${city.name}`}
         description={
           city.editorialIntro ??
-          `Explore residential homes, commercial spaces, and verified localities in ${city.name}${city.stateName ? `, ${city.stateName}` : ""}.`
+          `Homes, commercial spaces, plots and localities in ${city.name}${city.stateName ? `, ${city.stateName}` : ""}.`
         }
         breadcrumbs={[
           { label: "Home", href: "/" },
@@ -270,62 +230,38 @@ export default async function CityLandingPage({ params }: PageProps) {
       </DiscoveryPageHeader>
 
       <div className="mx-auto max-w-[1360px] space-y-12 px-4 pt-8 sm:px-6 lg:space-y-14 lg:px-8">
-        {/* 1. City Property Category Discovery */}
+        {/* 1. What is listed here, counted over every active listing in the city */}
         <section aria-labelledby="city-categories-heading" className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
-                Property Categories
-              </p>
-              <h2
-                id="city-categories-heading"
-                className="mt-1 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
-              >
-                Explore Property Types in {city.name}
-              </h2>
-            </div>
-            <Link
-              href={searchCityHref}
-              className="text-xs font-semibold text-primary hover:underline"
-            >
-              All filters in {city.name} →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {CITY_CATEGORY_TILES.map((cat) => {
-              const Icon = cat.icon;
-              const liveCount = countByPropertyType.get(cat.key) ?? 0;
-              const href = `/search?intent=${cat.intent}&city=${encodeURIComponent(
-                city.name
-              )}&propertyType=${encodeURIComponent(cat.key)}`;
-              return (
+          <h2
+            id="city-categories-heading"
+            className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+          >
+            {data.propertyTypeBreakdown.length > 0
+              ? `What is listed in ${city.name}`
+              : `Search ${city.name} by type`}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {(data.propertyTypeBreakdown.length > 0
+              ? data.propertyTypeBreakdown.slice(0, 10)
+              : FALLBACK_TILES.map((tile) => ({
+                  label: tile.label,
+                  count: 0,
+                  href: `${searchCityHref}&${tile.query}`,
+                }))
+            ).map((type) => (
+              <li key={type.label}>
                 <Link
-                  key={cat.key}
-                  href={href}
-                  className="group flex items-start justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-subtle transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  href={type.href}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-fast hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/80 bg-warm/80 text-slate-blue-700 transition-colors group-hover:border-primary/30 group-hover:bg-primary-subtle group-hover:text-primary">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <p className="pt-1 font-display text-sm font-bold text-foreground group-hover:text-primary">
-                      {cat.label}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {liveCount > 0
-                        ? `${liveCount} active ${liveCount === 1 ? "listing" : "listings"}`
-                        : cat.subtitle}
-                    </p>
-                  </div>
-                  <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                    aria-hidden="true"
-                  />
+                  {type.label}
+                  {type.count > 0 ? (
+                    <span className="font-medium text-muted-foreground tabular-nums">{type.count}</span>
+                  ) : null}
                 </Link>
-              );
-            })}
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* 2. Active Properties in this City */}
@@ -370,91 +306,44 @@ export default async function CityLandingPage({ params }: PageProps) {
           )}
         </section>
 
-        {/* 3. Truthful City Asking Price Snapshot (rendered ONLY when real active listings exist) */}
-        {data.marketSnapshot ? (
+        {/* 3. Asking prices, only where enough listings support them */}
+        {snapshot ? (
           <section
             aria-labelledby="city-market-snapshot-heading"
-            className="rounded-2xl border border-border bg-warm/60 p-5 shadow-subtle sm:p-6"
+            className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
           >
-            <div className="flex flex-col justify-between gap-3 border-b border-border/80 pb-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-blue-700">
-                  Observed Asking Price Snapshot
-                </p>
-                <h2
-                  id="city-market-snapshot-heading"
-                  className="mt-1 font-display text-lg font-bold tracking-tight text-foreground sm:text-xl"
-                >
-                  Current Asking Prices in {city.name}
-                </h2>
-              </div>
-              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Info className="h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
-                <span>
-                  Derived strictly from {data.marketSnapshot.sampleCount} active asking{" "}
-                  {data.marketSnapshot.sampleCount === 1 ? "listing" : "listings"} on Property25
-                </span>
+            <h2
+              id="city-market-snapshot-heading"
+              className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+            >
+              Asking prices in {city.name}
+            </h2>
+            {priceFacts.length > 0 ? (
+              <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+                {priceFacts.map((fact) => (
+                  <div key={fact.label} className="border-l-2 border-primary/30 pl-4">
+                    <dt className="text-sm text-muted-foreground">{fact.label}</dt>
+                    <dd className="mt-0.5 font-display text-2xl font-bold text-foreground tabular-nums">
+                      {fact.value}
+                    </dd>
+                    <dd className="mt-0.5 text-xs text-muted-foreground tabular-nums">{fact.note}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="text-sm text-foreground">
+                There are too few priced homes in {city.name} to give a typical price. We show one
+                once at least {MIN_CITY_PRICE_SAMPLE} similar homes are listed.
               </p>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-border/80 bg-surface p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
-                  Active Listings
-                </p>
-                <p className="mt-1.5 font-display text-2xl font-bold text-foreground tabular-nums">
-                  {data.totalActiveProperties}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {data.marketSnapshot.forSaleCount} for sale · {data.marketSnapshot.forRentCount} for rent
-                </p>
-              </div>
-
-              {data.marketSnapshot.minSalePrice !== null ? (
-                <div className="rounded-xl border border-border/80 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
-                    Asking Range (Sale)
-                  </p>
-                  <p className="mt-1.5 font-display text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                    {data.marketSnapshot.minSalePrice === data.marketSnapshot.maxSalePrice
-                      ? formatIndianPrice(data.marketSnapshot.minSalePrice).compactFormatted
-                      : `${formatIndianPrice(data.marketSnapshot.minSalePrice).compactFormatted} – ${
-                          formatIndianPrice(data.marketSnapshot.maxSalePrice!).compactFormatted
-                        }`}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Listed asking price, not registered deal value
-                  </p>
-                </div>
-              ) : null}
-
-              {data.marketSnapshot.medianPricePerSqft !== null ? (
-                <div className="rounded-xl border border-border/80 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
-                    Median Asking Rate
-                  </p>
-                  <p className="mt-1.5 font-display text-xl font-bold text-foreground tabular-nums">
-                    {formatPricePerSqft(data.marketSnapshot.medianPricePerSqft)}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Listed rates; area basis varies by listing
-                  </p>
-                </div>
-              ) : null}
-
-              <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-blue-700">
-                  Estimate Financing
-                </p>
-                <Link
-                  href="/resources/emi-calculator"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                >
-                  <span>Open EMI Calculator</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+            )}
+            <p className="max-w-[75ch] text-xs leading-relaxed text-muted-foreground">
+              Worked out from homes listed on property25 today ({snapshot.forSaleCount} listings for
+              sale and {snapshot.forRentCount} for rent of all types). These are asking prices, not
+              registered sale values.{" "}
+              <Link href="/resources/emi-calculator" className="font-semibold text-primary underline-offset-4 hover:underline">
+                Estimate an EMI
+              </Link>
+            </p>
           </section>
         ) : null}
 
@@ -515,14 +404,16 @@ export default async function CityLandingPage({ params }: PageProps) {
           <BrowseByBudget cityName={city.name} />
         </div>
 
-        {/* 7. Privacy-Safe Geographic Context */}
-        <LocationExplorer
-          cityName={city.name}
-          stateName={city.stateName}
-          latitude={city.latitude}
-          longitude={city.longitude}
-          searchHref={searchCityHref}
-        />
+        {/* 7. Map of the city itself */}
+        {cityCentre ? (
+          <PlaceMapSection
+            id="city-map"
+            heading={`${city.name} on the map`}
+            centre={cityCentre}
+            listingCount={data.totalActiveProperties}
+            mapHref={`${searchCityHref}&view=map`}
+          />
+        ) : null}
 
         {/* 8. Other Cities in the Same State (Truthfully Labeled — Never Faked as "Nearby") */}
         {data.sameStateCities.length > 0 && city.stateName ? (

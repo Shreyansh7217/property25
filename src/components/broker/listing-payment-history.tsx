@@ -388,7 +388,7 @@ export function ListingPaymentHistory({
                       <p className="leading-relaxed text-muted-foreground">
                         Paid featured boosts, spotlight packages, and platform
                         wallet credits are currently not enabled for individual
-                        owner accounts. All approved listings appear cleanly in
+                        owner accounts. All approved listings appear in
                         organic marketplace search.
                       </p>
                     </div>

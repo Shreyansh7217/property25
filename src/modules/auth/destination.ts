@@ -32,7 +32,7 @@ export function resolveAccountDestination(
     return "/account/access-review";
   const next = safeRedirectPath(returnTo, "");
   const canBrowse = isPropertyViewerContext(state) ? Boolean(state.phoneProvided ?? state.phoneVerified) : Boolean(state.phoneVerified);
-  if (/^\/(property\/|properties(?:\?|$)|search(?:\?|$))/.test(next))
+  if (/^\/(property\/|properties(?:\?|$)|search(?:\?|$)|saved(?:\?|$)|my-enquiries(?:\?|$))/.test(next))
     return canBrowse
       ? next
       : `/complete-profile?next=${encodeURIComponent(next)}`;

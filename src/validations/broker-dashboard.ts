@@ -253,7 +253,7 @@ export const DEFAULT_BROKER_DASHBOARD_CMS_CONFIG: BrokerDashboardConfigPayload =
     "Oversee active and pending residential or commercial inventory, coordinate multi-agent property assignments, track verified views, and prepare your CRM pipeline.",
   onboardingTitle: "Launch Your Brokerage Portfolio on property25",
   onboardingDescription:
-    "Operate independently as a verified Channel Partner or establish a multi-agent Real Estate Agency with shared inventory, role-scoped permissions, and property assignments.",
+    "Operate independently as a Channel Partner or establish a multi-agent Real Estate Agency with shared inventory, role-scoped permissions, and property assignments.",
   onboardingCtaLabel: "Post Your First Listing",
   bannerImageUrl: "/images/categories/commercial-offices.jpg",
   bannerImageAlt: "Contemporary metropolitan brokerage tower and commercial portfolio",
@@ -265,7 +265,7 @@ export const DEFAULT_BROKER_DASHBOARD_CMS_CONFIG: BrokerDashboardConfigPayload =
     "Post a new listing or ask your agency manager to assign properties to your agent profile.",
   agencyTitle: "Real Estate Agency Management",
   agencyOnboardingDescription:
-    "Create your agency organization to invite licensed agents, assign listings cleanly, and collaborate across shared inventory once verified.",
+    "Create your agency organization to invite licensed agents, assign listings, and collaborate across shared inventory once verified.",
   teamHeading: "Agency Team & Role Permissions",
   invitationGuidance:
     "Invitations generate single-use expiring cryptographic links sent via your configured email provider. Invitees must sign in and explicitly accept before access activates.",

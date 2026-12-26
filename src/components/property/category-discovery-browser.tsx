@@ -306,7 +306,7 @@ export function CategoryDiscoveryBrowser({
                     {cmsConfig?.categoryDescriptions?.[activeCategory?.code ?? ""] ??
                       activeCategory?.description ??
                       cmsConfig?.introText ??
-                      "Select a listing purpose, property category, subtype, and verified Indian location."}
+                      "Select a listing purpose, property category, subtype and location."}
                   </p>
                 </div>
 
@@ -715,7 +715,7 @@ export function CategoryDiscoveryBrowser({
                   <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                     {dbStatus === "connected"
                       ? "No custom field configuration is currently mapped to this property type."
-                      : "Connect PostgreSQL and run seed to view live configured property fields."}
+                      : "Connect the database and run seed to view live configured property fields."}
                   </div>
                 )}
               </CardContent>

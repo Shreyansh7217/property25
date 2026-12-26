@@ -310,7 +310,7 @@ export function AdminPaymentsConsole({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to save accounting config.");
-      setNotice("Accounting & tax configuration saved cleanly (live gateway remains unchanged).");
+      setNotice("Accounting & tax configuration saved (live gateway remains unchanged).");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save settings.");
     } finally {

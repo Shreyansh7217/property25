@@ -1,3 +1,4 @@
+import { illustrationUrl, resolveIllustrationKind } from "@/lib/property/listing-media";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
 import type {
@@ -77,6 +78,7 @@ export const PUBLIC_PROPERTY_INCLUDE = {
   organization: {
     select: {
       name: true,
+      slug: true,
       type: true,
       status: true,
     },
@@ -177,6 +179,12 @@ export function mapPropertyToSummary(row: PublicPropertyRow): PropertySummary {
           row.owner.roles.includes("BROKER")
         ? "BROKER"
         : "OWNER";
+  const illustrationKind = resolveIllustrationKind({
+    transactionType: row.transactionType,
+    category: row.category,
+    propertyType: row.propertyType,
+    propertyTypeName: row.propertyTypeDefinition?.name,
+  });
 
   return {
     id: row.id,
@@ -235,10 +243,12 @@ export function mapPropertyToSummary(row: PublicPropertyRow): PropertySummary {
     },
     media: row.media.map((item) => ({
       id: item.id,
-      url: "/images/categories/residential-apartments.jpg",
-      altText: item.altText ?? row.title,
+      // The stored address is never published; `id` lets a verified viewer ask for the photo itself.
+      url: illustrationUrl(illustrationKind),
+      altText: item.altText?.trim() || `Photo of ${row.title}`,
       caption: item.caption,
       isPrimary: item.isPrimary,
+      isIllustration: true,
     })),
     amenities: row.amenities.map((a) => ({ code: a.code, name: a.name })),
     publicSpecs: extractPublicSpecs(row.dynamicAttributes),
@@ -251,7 +261,28 @@ export function mapPropertyToSummary(row: PublicPropertyRow): PropertySummary {
           : "Property Builder"),
     listerType,
     organizationName: row.organization?.name ?? null,
+    organizationSlug: row.organization?.slug ?? null,
   };
+}
+
+/** Public summaries in the order asked for, or null when the listings cannot be read. */
+export async function getPublicPropertySummariesByIds(
+  ids: readonly string[],
+  key: "id" | "slug" = "id"
+): Promise<PropertySummary[] | null> {
+  if (ids.length === 0) return [];
+  if (!isDatabaseConfigured()) return null;
+  try {
+    const rows = await prisma.property.findMany({
+      where: buildPublicActivePropertyWhere({ [key]: { in: [...ids] } }),
+      include: PUBLIC_PROPERTY_INCLUDE,
+      take: ids.length,
+    });
+    const byId = new Map(rows.map((row) => [row[key], mapPropertyToSummary(row)]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
+  } catch {
+    return null;
+  }
 }
 
 /**

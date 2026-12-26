@@ -16,7 +16,7 @@ export default function ProjectNotFoundPage() {
           Project not found
         </h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          This residential development is not currently published or the link may have moved. Browse verified active projects or search available properties across India.
+          This residential development is not currently published or the link may have moved. Browse active projects or search available properties across India.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button

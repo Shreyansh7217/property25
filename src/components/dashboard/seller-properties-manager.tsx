@@ -289,7 +289,7 @@ export function SellerPropertiesManager({
                 void fetchInventory(1, { status: nextVal });
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by status">
                 <SelectValue placeholder="All Statuses" />
               </SelectTrigger>
               <SelectContent>
@@ -313,7 +313,7 @@ export function SellerPropertiesManager({
                 void fetchInventory(1, { category: nextVal });
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by category">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>

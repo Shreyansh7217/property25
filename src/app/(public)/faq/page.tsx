@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQ)",
   description:
-    "Explore verified answers to common questions about buying, renting, posting property, broker agency teams, enquiries, and calculators on property25.",
+    "Answers to common questions about buying, renting, posting property, broker agency teams, enquiries, and calculators on property25.",
   alternates: { canonical: "/faq" },
 };
 

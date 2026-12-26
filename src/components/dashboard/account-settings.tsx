@@ -492,7 +492,7 @@ export function AccountSettings({
         id="password"
         eyebrow="Account Security"
         title="Change password"
-        description="Changing your password immediately signs out all active sessions across devices so you can sign in cleanly."
+        description="Changing your password immediately signs out all active sessions across devices so you can sign in."
         action={
           <Link
             href="/forgot-password"

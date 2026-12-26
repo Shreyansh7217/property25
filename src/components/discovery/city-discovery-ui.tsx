@@ -614,7 +614,7 @@ export function CityCard({
           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
             {city.description ||
               (city.localityCount > 0
-                ? `Explore ${city.localityCount} ${city.localityCount === 1 ? "verified locality" : "verified localities"} across ${city.name}.`
+                ? `${city.localityCount} ${city.localityCount === 1 ? "locality" : "localities"} to browse`
                 : `Browse residential, commercial, and plotted properties in ${city.name}.`)}
           </p>
           {city.activeProjectCount > 0 ? (

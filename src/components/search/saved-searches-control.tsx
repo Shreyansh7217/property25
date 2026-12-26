@@ -47,7 +47,7 @@ export function SavedSearchesControl({
   const [saveOpen, setSaveOpen] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [name, setName] = React.useState("");
-  const [alertFrequency, setAlertFrequency] = React.useState<"OFF" | "INSTANT" | "DAILY" | "WEEKLY">("DAILY");
+  const [alertFrequency, setAlertFrequency] = React.useState<"OFF" | "DAILY" | "WEEKLY">("DAILY");
   const [items, setItems] = React.useState<SavedSearchDto[]>([]);
   const [loadingList, setLoadingList] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -194,16 +194,15 @@ export function SavedSearchesControl({
               <Select
                 value={alertFrequency}
                 onValueChange={(v) =>
-                  setAlertFrequency(v as "OFF" | "INSTANT" | "DAILY" | "WEEKLY")
+                  setAlertFrequency(v as "OFF" | "DAILY" | "WEEKLY")
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Alert Preference">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DAILY">Daily Digest</SelectItem>
                   <SelectItem value="WEEKLY">Weekly Summary</SelectItem>
-                  <SelectItem value="INSTANT">Instant Updates</SelectItem>
                   <SelectItem value="OFF">Save Without Alerts</SelectItem>
                 </SelectContent>
               </Select>

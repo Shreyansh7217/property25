@@ -77,7 +77,7 @@ export function PublicSocietyRolloutLockedScreen() {
           Housing Society Directory Is Not Yet Publicly Enabled
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Explore verified published properties, new residential projects, and locality intelligence
+          Explore published properties, new residential projects, and locality intelligence
           across India while community profiles await official data onboarding and rollout approval.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">

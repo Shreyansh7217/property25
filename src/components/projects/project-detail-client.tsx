@@ -43,6 +43,9 @@ import {
 } from "@/components/projects/project-contact-panel";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { AreaMap } from "@/components/maps/property-detail-map";
+import { localityHref } from "@/lib/home/homepage-inventory";
+import { resolvePlaceCentre } from "@/lib/maps/place-centre";
 import type { PublicProjectDetailDto } from "@/modules/discovery/service";
 
 function formatProjectPriceRange(
@@ -120,6 +123,8 @@ export function ProjectDetailClient({
   );
   const localityCity = `${project.location.locality}, ${project.location.city}`;
   const brochureDoc = documents.find((d) => d.typeLabel === "Project Brochure") ?? documents[0];
+
+  const areaCentre = resolvePlaceCentre(project.location);
 
   const triggerContact = (tab: ProjectContactTab, config: string | null = null) => {
     setContactTrigger((prev) => ({ tab, config, signal: prev.signal + 1 }));
@@ -220,7 +225,7 @@ export function ProjectDetailClient({
               <LocationDisplay location={project.location} />
               {bhkSummary ? (
                 <span className="text-xs font-semibold text-foreground">
-                  · {bhkSummary} Residences
+                  {bhkSummary} Residences
                 </span>
               ) : null}
             </div>
@@ -260,9 +265,9 @@ export function ProjectDetailClient({
                 className="h-9 gap-1.5 rounded-[10px] border-border bg-surface text-xs font-semibold text-foreground"
               >
                 <Calendar className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                <span>Book Visit</span>
+                <span>Request visit</span>
               </Button>
-              <Button
+              {brochureDoc ? <Button
                 type="button"
                 variant="outline"
                 size="sm"
@@ -271,7 +276,7 @@ export function ProjectDetailClient({
               >
                 <FileText className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
                 <span>Brochure</span>
-              </Button>
+              </Button> : null}
               <Button
                 type="button"
                 variant="outline"
@@ -467,7 +472,7 @@ export function ProjectDetailClient({
                       className="gap-1 rounded-[8px] text-xs font-semibold"
                     >
                       <Link
-                        href={`/search?intent=buy&city=${encodeURIComponent(project.location.city)}&locality=${encodeURIComponent(project.location.locality)}`}
+                        href={localityHref(project.location)}
                         onClick={() => startNavigationProgress()}
                       >
                         <span>Properties in {project.location.locality}</span>
@@ -476,8 +481,14 @@ export function ProjectDetailClient({
                     </Button>
                   </div>
                 </div>
+                {areaCentre ? (
+                  <AreaMap
+                    centre={areaCentre}
+                    note={`Centre of ${areaCentre.label}. Ask the developer for the exact site.`}
+                  />
+                ) : null}
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Location data reflects canonical locality records for {project.name}. Confirm exact site access, approach roads, and municipal utilities during your physical site visit.
+                  Check access roads, water and power at the site before you book.
                 </p>
               </CardContent>
             </Card>
@@ -647,7 +658,7 @@ export function ProjectDetailClient({
                 More Published Projects in {project.location.city}
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Verified residential developments currently active in {project.location.city}.
+                Other projects published in {project.location.city}.
               </p>
             </div>
             <Link

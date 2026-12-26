@@ -15,7 +15,6 @@ import {
   Layers,
   LayoutGrid,
   Lock,
-  MapPin,
   ShieldCheck,
 } from "lucide-react";
 import { MediaFallbackSurface } from "@/components/shared/marketplace-media";
@@ -39,7 +38,8 @@ import {
   shouldUseUnoptimizedImage,
 } from "@/lib/media/media-utils";
 import { cn } from "@/lib/utils/cn";
-import type { CategorizedPropertyMedia } from "@/types/property-detail";
+import { illustrationAlt, illustrationUrl, type IllustrationKind } from "@/lib/property/listing-media";
+import type { CategorizedPropertyMedia, PropertyDetailDto } from "@/types/property-detail";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
 
 export interface PropertyMediaShowcaseProps {
@@ -50,9 +50,11 @@ export interface PropertyMediaShowcaseProps {
   requiresPhoneVerification?: boolean;
   isViewerAuthenticated?: boolean;
   propertySlug?: string;
-  locationSummary?: string;
   reraRegistrationNo?: string | null;
   isVerified?: boolean;
+  /** Counts of media this viewer may not open yet. */
+  lockedMedia?: PropertyDetailDto["lockedMedia"];
+  illustration?: IllustrationKind;
 }
 
 type ActiveStream = "photos" | "floorPlans" | "videos" | "virtualTours";
@@ -64,9 +66,10 @@ export function PropertyMediaShowcase({
   requiresPhoneVerification = false,
   isViewerAuthenticated = false,
   propertySlug,
-  locationSummary,
   reraRegistrationNo,
   isVerified = false,
+  lockedMedia,
+  illustration = "apartment",
 }: PropertyMediaShowcaseProps) {
   const interaction = usePropertyInteractionOptional();
 
@@ -147,6 +150,20 @@ export function PropertyMediaShowcase({
     stream === "photos" &&
     mediaPolicy.enableCategoryTabs &&
     categorizedMedia.photoCategories.length > 1;
+
+  const lockedParts = [
+    [lockedMedia?.photos ?? 0, "photo"] as const,
+    [lockedMedia?.floorPlans ?? 0, "floor plan"] as const,
+    [lockedMedia?.videos ?? 0, "video"] as const,
+  ]
+    .filter(([count]) => count > 0)
+    .map(([count, noun]) => `${count} ${noun}${count === 1 ? "" : "s"}`);
+  const lockedSummary =
+    lockedParts.length > 0
+      ? `${lockedParts.join(", ")} for members`
+      : lockedMedia
+        ? "No photos uploaded yet"
+        : "Photos and address for members";
 
   const returnPath = propertySlug ? `/property/${propertySlug}` : "/properties";
 
@@ -344,13 +361,10 @@ export function PropertyMediaShowcase({
                 {reraRegistrationNo || isVerified ? (
                   <div className="pointer-events-none absolute left-3.5 top-3.5 z-10 hidden sm:flex">
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/95 px-2.5 py-1 text-xs font-semibold text-foreground shadow-subtle backdrop-blur-sm">
-                      <ShieldCheck
-                        className="h-3.5 w-3.5 text-success"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {reraRegistrationNo ? "RERA Recorded" : "Verified Listing"}
-                      </span>
+                      {isVerified ? (
+                        <ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                      ) : null}
+                      <span>{isVerified ? "Verified Listing" : "RERA No. Disclosed"}</span>
                     </span>
                   </div>
                 ) : null}
@@ -507,132 +521,98 @@ export function PropertyMediaShowcase({
             ) : null}
           </div>
         ) : requiresPhoneVerification ? (
-          /* Dignified Privacy-Protected Guest Media & Exact Location Gate (Zero Unauthorized Photos Exposed) */
           <div
             data-testid="property-media-privacy-gate"
-            className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:grid-cols-12"
+            className="relative overflow-hidden rounded-2xl border border-border bg-section"
           >
-            <div className="flex flex-col justify-between gap-4 bg-slate-blue-700 p-4 text-white sm:p-6 lg:col-span-7 lg:p-7">
-              <div className="space-y-2 sm:space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold tracking-wide text-white">
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Privacy-Protected Gallery &amp; Exact Location</span>
-                </div>
-                <h2 className="font-display text-lg font-bold leading-snug tracking-[-0.015em] text-white sm:text-xl lg:text-2xl">
-                  Explore the complete property gallery &amp; street location
-                </h2>
-                <p className="max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
-                  Sign in and add your mobile number to view property photographs,
-                  floor plans, and exact street location. Property Viewers do not need an OTP.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="relative h-52 sm:h-72 lg:h-[364px]">
+              <Image
+                src={illustrationUrl(illustration)}
+                alt={illustrationAlt(illustration)}
+                fill
+                priority
+                sizes="(max-width: 1360px) 100vw, 1296px"
+                className="object-cover object-[center_65%]"
+              />
+            </div>
+            <div className="border-t border-border bg-surface p-4 sm:p-5 lg:absolute lg:bottom-5 lg:left-5 lg:max-w-md lg:rounded-xl lg:border lg:shadow-card">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
+                <Lock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {lockedSummary}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {isViewerAuthenticated
+                  ? "Add your mobile number to open them and see the exact address. No OTP is needed."
+                  : "Sign in and add your mobile number to open them and see the exact address. No OTP is needed."}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {isViewerAuthenticated ? (
+                <Button
+                  asChild
+                  size="sm"
+                  className="h-10 bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover"
+                >
+                  <Link
+                    href={`/complete-profile?next=${encodeURIComponent(returnPath)}`}
+                    prefetch={false}
+                  >
+                    Complete Mobile Details
+                  </Link>
+                </Button>
+              ) : (
+                <>
                   <Button
                     asChild
                     size="sm"
                     className="h-10 bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover"
                   >
                     <Link
-                      href={`/complete-profile?next=${encodeURIComponent(returnPath)}`}
+                      href={`/login?redirectTo=${encodeURIComponent(returnPath)}`}
                       prefetch={false}
+                      onClick={(event) => {
+                        if (
+                          !event.metaKey &&
+                          !event.ctrlKey &&
+                          !event.shiftKey &&
+                          !event.altKey
+                        ) {
+                          event.preventDefault();
+                          setAuthDialogMode("login");
+                          setAuthDialogOpen(true);
+                        }
+                      }}
                     >
-                      Complete Mobile Details
+                      Sign In to View Photos
                     </Link>
                   </Button>
-                ) : (
-                  <>
-                    <Button
-                      asChild
-                      size="sm"
-                      className="h-10 bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover"
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="h-10 px-4 font-semibold"
+                  >
+                    <Link
+                      href={`/register?redirectTo=${encodeURIComponent(returnPath)}`}
+                      prefetch={false}
+                      onClick={(event) => {
+                        if (
+                          !event.metaKey &&
+                          !event.ctrlKey &&
+                          !event.shiftKey &&
+                          !event.altKey
+                        ) {
+                          event.preventDefault();
+                          setAuthDialogMode("register");
+                          setAuthDialogOpen(true);
+                        }
+                      }}
                     >
-                      <Link
-                        href={`/login?redirectTo=${encodeURIComponent(returnPath)}`}
-                        prefetch={false}
-                        onClick={(event) => {
-                          if (
-                            !event.metaKey &&
-                            !event.ctrlKey &&
-                            !event.shiftKey &&
-                            !event.altKey
-                          ) {
-                            event.preventDefault();
-                            setAuthDialogMode("login");
-                            setAuthDialogOpen(true);
-                          }
-                        }}
-                      >
-                        Sign In to View Photos
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      size="sm"
-                      variant="outline"
-                      className="h-10 border-white/30 bg-white/10 px-4 font-semibold text-white hover:bg-white/20 hover:text-white"
-                    >
-                      <Link
-                        href={`/register?redirectTo=${encodeURIComponent(returnPath)}`}
-                        prefetch={false}
-                        onClick={(event) => {
-                          if (
-                            !event.metaKey &&
-                            !event.ctrlKey &&
-                            !event.shiftKey &&
-                            !event.altKey
-                          ) {
-                            event.preventDefault();
-                            setAuthDialogMode("register");
-                            setAuthDialogOpen(true);
-                          }
-                        }}
-                      >
-                        Create Free Account
-                      </Link>
-                    </Button>
-                  </>
-                )}
+                      Create Free Account
+                    </Link>
+                  </Button>
+                </>
+              )}
               </div>
-            </div>
-
-            <div className="hidden flex-col justify-between gap-4 border-l border-border/80 bg-warm/65 p-7 lg:col-span-5 lg:flex">
-              <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-blue-700">
-                  Included Once Signed In
-                </p>
-                <ul className="space-y-2.5 text-sm text-foreground">
-                  <li className="flex items-start gap-2.5">
-                    <Camera
-                      className="mt-0.5 h-4 w-4 shrink-0 text-slate-blue-700"
-                      aria-hidden="true"
-                    />
-                    <span>Full-resolution property photographs &amp; interior views</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <MapPin
-                      className="mt-0.5 h-4 w-4 shrink-0 text-slate-blue-700"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      Exact tower/street address &amp; map pin
-                      {locationSummary ? ` in ${locationSummary}` : ""}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <ShieldCheck
-                      className="mt-0.5 h-4 w-4 shrink-0 text-slate-blue-700"
-                      aria-hidden="true"
-                    />
-                    <span>Direct advertiser enquiry &amp; shortlist sync across devices</span>
-                  </li>
-                </ul>
-              </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Property specifications, asking price, area conversions, and advertiser
-                enquiry controls remain fully accessible below.
-              </p>
             </div>
           </div>
         ) : (

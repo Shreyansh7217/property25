@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Building2, ImageIcon, MapPin, ShieldCheck } from "lucide-react";
+import { useSettledImage } from "@/components/ui/use-settled-image";
 import { cn } from "@/lib/utils/cn";
 
 export interface MediaFallbackSurfaceProps {
@@ -91,6 +92,7 @@ export function MarketplaceImage({
   }, [src]);
 
   const cleanSrc = src?.trim() || "";
+  const imageRef = useSettledImage(cleanSrc, { onError: () => setErrored(true) });
   const isLocalImage =
     (cleanSrc.startsWith("/images/") || cleanSrc.startsWith("/api/media/file/")) &&
     !cleanSrc.startsWith("//") &&
@@ -113,7 +115,7 @@ export function MarketplaceImage({
             sizes={sizes}
             priority={priority}
             className={cn(
-              "object-cover transition-transform duration-500 ease-out",
+              "object-cover transition-transform duration-300 ease-out",
               hoverZoom && "group-hover:scale-[1.04]"
             )}
             onError={() => setErrored(true)}
@@ -122,11 +124,12 @@ export function MarketplaceImage({
           // Use standard img element for arbitrary HTTPS CMS URLs beyond next.config remotePatterns
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            ref={imageRef}
             src={cleanSrc}
             alt={alt}
             loading={priority ? "eager" : "lazy"}
             className={cn(
-              "h-full w-full object-cover transition-transform duration-500 ease-out",
+              "h-full w-full object-cover transition-transform duration-300 ease-out",
               hoverZoom && "group-hover:scale-[1.04]"
             )}
             onError={() => setErrored(true)}

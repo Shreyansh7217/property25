@@ -218,7 +218,7 @@ describe("Phase 39 — Owner Analytics Chart, Workspace & Tools Hub", () => {
   it("renders interactive OwnerAnalyticsChart with series toggles and accessible numeric Table view", () => {
     render(<OwnerAnalyticsChart series={SAMPLE_OVERVIEW.series} rangeDays={30} />);
 
-    expect(screen.getByRole("img")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Daily property views and unique visitor trend chart" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Table" }));
     expect(screen.getByRole("table")).toBeTruthy();
     expect(screen.getByText(/15 Dec, 2026/)).toBeTruthy();

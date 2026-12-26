@@ -13,6 +13,7 @@ import {
   Users,
   Utensils,
 } from "lucide-react";
+import { formatFloor } from "@/lib/property/card-specs";
 import { formatAreaSqft } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import type { PublicPropertySpecs } from "@/types";
@@ -25,10 +26,12 @@ import type {
 } from "@/validations/search";
 
 export interface PropertySpecificationsProps
-  extends React.HTMLAttributes<HTMLDListElement> {
+  extends React.HTMLAttributes<HTMLElement> {
   transactionType?: TransactionTypeValue;
   category?: PropertyCategoryValue;
   propertyType?: PropertyTypeValue;
+  /** The recorded type name; more exact than the enum it was mapped onto. */
+  propertyTypeName?: string | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
   carpetAreaSqft?: number | null;
@@ -105,6 +108,7 @@ export function PropertySpecifications({
   transactionType,
   category,
   propertyType,
+  propertyTypeName,
   bedrooms,
   bathrooms,
   carpetAreaSqft,
@@ -161,21 +165,19 @@ export function PropertySpecifications({
 
   const floorLabel =
     !isPlot && floorNumber !== null && floorNumber !== undefined
-      ? totalFloors
-        ? `Floor ${floorNumber} of ${totalFloors}`
-        : `Floor ${floorNumber}`
+      ? formatFloor(floorNumber, totalFloors)
       : null;
 
-  const typeLabel = propertyType ? PROPERTY_TYPE_LABELS[propertyType] : null;
+  const typeLabel = propertyTypeName || (propertyType ? PROPERTY_TYPE_LABELS[propertyType] : null);
 
   const primarySpecs: SpecItem[] = [];
   const secondarySpecs: SpecItem[] = [];
 
-  if (isResidential && bedrooms && bedrooms > 0) {
+  if (isResidential && bedrooms !== null && bedrooms !== undefined) {
     primarySpecs.push({
       key: "bhk",
       label: "Configuration",
-      value: `${bedrooms} BHK`,
+      value: bedrooms > 0 ? `${bedrooms} BHK` : "Studio / 1 RK",
       icon: BedDouble,
       emphasize: true,
     });
@@ -297,14 +299,14 @@ export function PropertySpecifications({
     const trailingSpecs = [...primarySpecs, ...secondarySpecs].slice(4, 7);
 
     return (
-      <dl
+      <div
         className={cn(
-          "rounded-lg border border-border/80 bg-warm/65 px-3 py-2.5 tabular-nums sm:px-3.5",
+          "border-t border-border/80 pt-3 tabular-nums",
           className
         )}
         {...props}
       >
-        <div
+        <dl
           className={cn(
             "grid gap-x-3 gap-y-2",
             listCells.length <= 2
@@ -318,23 +320,23 @@ export function PropertySpecifications({
             const Icon = item.icon;
             return (
               <div key={item.key} className="min-w-0">
-                <dt className="flex items-center gap-1 text-xs font-semibold text-slate-blue-700">
+                <dt className="flex items-center gap-1 text-xs text-slate-blue-700">
                   <Icon
                     className="h-3 w-3 shrink-0 opacity-85"
                     aria-hidden={true}
                   />
                   <span className="truncate">{item.label}</span>
                 </dt>
-                <dd className="mt-0.5 truncate text-xs font-semibold text-foreground">
+                <dd className="mt-0.5 truncate text-sm font-semibold text-foreground">
                   {item.value}
                 </dd>
               </div>
             );
           })}
-        </div>
+        </dl>
 
         {trailingSpecs.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border/65 pt-1.5 text-xs font-medium text-slate-blue-700">
+          <dl className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-medium text-slate-blue-700">
             {trailingSpecs.map((item) => {
               const Icon = item.icon;
               return (
@@ -351,9 +353,9 @@ export function PropertySpecifications({
                 </div>
               );
             })}
-          </div>
+          </dl>
         ) : null}
-      </dl>
+      </div>
     );
   }
 
@@ -364,15 +366,14 @@ export function PropertySpecifications({
       layout === "compact" ? [] : secondarySpecs.slice(0, 3);
 
     return (
-      <dl
+      <div
         className={cn(
-          "rounded-xl border border-border/80 bg-warm/65 tabular-nums",
-          layout === "compact" ? "px-2.5 py-2" : "px-3 py-2.5",
+          "border-t border-border/80 pt-3 tabular-nums",
           className
         )}
         {...props}
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
           {primaryDisplay.map((item) => {
             const Icon = item.icon;
             return (
@@ -397,10 +398,10 @@ export function PropertySpecifications({
               </div>
             );
           })}
-        </div>
+        </dl>
 
         {secondaryDisplay.length > 0 ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/65 pt-1.5 text-xs font-medium text-slate-blue-700">
+          <dl className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-blue-700">
             {secondaryDisplay.map((item) => {
               const Icon = item.icon;
               return (
@@ -417,9 +418,9 @@ export function PropertySpecifications({
                 </div>
               );
             })}
-          </div>
+          </dl>
         ) : null}
-      </dl>
+      </div>
     );
   }
 

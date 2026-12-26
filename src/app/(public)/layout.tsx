@@ -9,13 +9,19 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { EarlyAccessPrompt } from "@/components/auth/early-access-prompt";
 import { PublicReadOnlyProvider } from "@/components/shared/public-read-only-context";
+import { PropertyMediaAccessProvider } from "@/components/property/property-media-access";
+import { canReadRestrictedProperty } from "@/modules/accounts/phone";
+import { SavedPropertiesProvider, type SaveMode } from "@/components/property/saved-properties-context";
+import { LazyToaster } from "@/components/ui/lazy-toaster";
+import { getCachedSavedPropertyIds } from "@/modules/properties/saved-property-service";
 import { CompareProvider } from "@/components/compare/compare-context";
 import { FloatingCompareTray } from "@/components/compare/floating-compare-tray";
 import { WebVitalsReporter } from "@/components/monitoring/web-vitals-reporter";
 import { getCachedCurrentActor } from "@/lib/auth/session";
+import type { PropertyMediaAccess } from "@/lib/property/listing-media";
 import { isAdminActor, isPublicLaunchMode, isPublicWaitlistMode } from "@/lib/config/launch-mode";
 import { getEarlyAccessCampaignConfig } from "@/lib/config/early-access";
-import { BRAND_ASSETS, BRAND_NAME } from "@/lib/constants/brand";
+import { BRAND_ASSETS, resolveShareImage, BRAND_NAME } from "@/lib/constants/brand";
 import { BRAND_PALETTE } from "@/lib/constants/design-tokens";
 import {
   getCachedPublishedNavigation,
@@ -68,15 +74,14 @@ export async function generateMetadata(): Promise<Metadata> {
     branding?.appleTouchIconUrl && !/bhumisetu/i.test(branding.appleTouchIconUrl)
       ? branding.appleTouchIconUrl
       : BRAND_ASSETS.appleTouchIcon;
-  const ogImageUrl =
-    branding?.ogShareImageUrl && !/bhumisetu/i.test(branding.ogShareImageUrl)
-      ? branding.ogShareImageUrl
-      : settings?.ogImageUrl && !/bhumisetu/i.test(settings.ogImageUrl)
-        ? settings.ogImageUrl
-        : globalSeo.defaultOgImageUrl || BRAND_ASSETS.ogImage;
+  const ogImageUrl = resolveShareImage(
+    branding?.ogShareImageUrl,
+    settings?.ogImageUrl,
+    globalSeo.defaultOgImageUrl
+  );
 
   return {
-    title: { default: defaultTitle, template: `%s | ${siteName}` },
+    title: { absolute: defaultTitle, template: `%s | ${siteName}` },
     description: defaultDesc,
     robots: noindex
       ? { index: false, follow: false }
@@ -114,20 +119,23 @@ export default async function PublicLayout({
 }>) {
   // Reads that depend on the account start as soon as it is known, alongside the shared ones.
   const accountReads = getCachedCurrentActor().then(async (actor) => {
-    const [account, dashboardHref] = await Promise.all([
+    const [account, dashboardHref, canSeePhotos, savedIds] = await Promise.all([
       actor.userId
         ? prisma.user.findUnique({ where: { id: actor.userId }, select: { fullName: true } })
         : null,
       getAccountDestination(actor),
+      canReadRestrictedProperty(actor),
+      getCachedSavedPropertyIds(actor),
     ]);
-    return { actor, account, dashboardHref };
+    const mediaAccess: PropertyMediaAccess = canSeePhotos ? "full" : actor.isAuthenticated ? "phone" : "login";
+    return { actor, account, dashboardHref, mediaAccess, savedIds };
   });
   const [
     headerMenu,
     footerMenu,
     siteSettings,
     branding,
-    { actor, account, dashboardHref },
+    { actor, account, dashboardHref, mediaAccess, savedIds },
     supportedCities,
     earlyAccessCampaign,
     savedModules,
@@ -160,6 +168,12 @@ export default async function PublicLayout({
   const savedModuleEnabled = savedModules.some(Boolean);
   const showSavedProperties = canUseSavedProperties && (isAdmin || savedModuleEnabled);
   const showSavedSignIn = !actor.isAuthenticated && !launchMode && !waitlistMode && savedModuleEnabled;
+  const saveMode: SaveMode =
+    waitlistMode || (launchMode && !isAdmin) || !(savedModuleEnabled || isAdmin)
+      ? "off"
+      : actor.isAuthenticated
+        ? "account"
+        : "guest";
   // Keep switched-off modules out of the menus: their pages return 404.
   const unavailableHrefs = [
     ...(isHomeLoansModuleEnabled() ? [] : ["/home-loans"]),
@@ -176,6 +190,8 @@ export default async function PublicLayout({
   }));
   return (
     <CompareProvider>
+      <PropertyMediaAccessProvider access={mediaAccess}>
+      <SavedPropertiesProvider mode={saveMode} initialIds={savedIds}>
       <PublicReadOnlyProvider enabled={waitlistMode}>
       <div className="property25-theme flex min-h-screen flex-col bg-background text-foreground">
         <a
@@ -213,6 +229,7 @@ export default async function PublicLayout({
           />
         </React.Suspense>
         <FloatingCompareTray />
+        <LazyToaster viewportClassName="sm:bottom-24" />
         <SiteFooter
           footerColumns={footerMenu?.placement === "FOOTER" ? footerMenu.columns : undefined}
           siteName={siteSettings?.siteName}
@@ -226,6 +243,8 @@ export default async function PublicLayout({
         />
       </div>
       </PublicReadOnlyProvider>
+      </SavedPropertiesProvider>
+      </PropertyMediaAccessProvider>
     </CompareProvider>
   );
 }

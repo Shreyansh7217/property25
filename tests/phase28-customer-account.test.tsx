@@ -211,14 +211,14 @@ describe("Phase 28 — Property25 Customer Account Experience", () => {
   });
 
   it("supports category/city filtering, price sorting, confirmed remove + undo restore, and unavailable items in SavedPropertiesView", async () => {
-    const fetchMock = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ removed: true }), { status: 200 })
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ propertyId: "prop-buy-1" }), { status: 201 })
-      );
+    // Reads (suggestions) are answered too; the remove and the restore are what this test follows.
+    const fetchMock = vi.fn<typeof fetch>(async (_url, init) => {
+      if (init?.method === "DELETE") return new Response(JSON.stringify({ removed: true }), { status: 200 });
+      if (init?.method === "POST") {
+        return new Response(JSON.stringify({ propertyId: "prop-buy-1" }), { status: 201 });
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     render(

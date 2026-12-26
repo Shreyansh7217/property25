@@ -371,19 +371,20 @@ describe("P0: Property Cache Revalidation & Immediate Draft Preview UX", () => {
       />
     );
 
-    // Wait for locality choices to load; the user explicitly enters their area.
+    fireEvent.click(screen.getByRole("button", {name:"Next Step"}));
+    fireEvent.click(screen.getByRole("button", {name:"Residential"}));
+    fireEvent.click(screen.getByRole("button", {name:"Apartment"}));
+    fireEvent.click(screen.getByRole("button", {name:"Next Step"}));
+    // No city is chosen for the user; they pick it, then the locality choices load.
+    Element.prototype.scrollIntoView ??= () => {};
+    fireEvent.keyDown(screen.getByRole("combobox", { name: /City \/ Town/ }), { key: "ArrowDown" });
+    fireEvent.click((await screen.findAllByRole("option"))[0]!);
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledWith(
         expect.stringContaining("/api/locations/localities"),
         expect.any(Object)
       );
     });
-    await new Promise((resolve) => setTimeout(resolve, 25));
-
-    fireEvent.click(screen.getByRole("button", {name:"Next Step"}));
-    fireEvent.click(screen.getByRole("button", {name:"Residential"}));
-    fireEvent.click(screen.getByRole("button", {name:"Apartment"}));
-    fireEvent.click(screen.getByRole("button", {name:"Next Step"}));
     fireEvent.change(await screen.findByLabelText(/Locality \/ Area \/ Neighbourhood Name/i), {target:{value:"Test locality"}});
     // Click Save Draft on brand-new property
     const saveDraftButtons = screen.getAllByRole("button", { name: /Save Draft/i });

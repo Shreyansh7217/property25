@@ -48,7 +48,8 @@ export function SavedSearchesManager({
   function startEdit(item: SavedSearchCardItem) {
     setEditingId(item.id);
     setEditName(item.name);
-    setEditFreq(item.alertFrequency || "OFF");
+    // "Instant" was offered before; alerts have only ever gone out once a day.
+    setEditFreq(item.alertFrequency === "INSTANT" ? "DAILY" : item.alertFrequency || "OFF");
     setError("");
     setStatusMessage("");
   }
@@ -200,7 +201,6 @@ export function SavedSearchesManager({
                         className="h-9 appearance-none rounded-lg border border-input bg-surface pl-3 pr-8 text-xs font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
                       >
                         <option value="OFF">Alerts: Off</option>
-                        <option value="INSTANT">Alerts: Instant</option>
                         <option value="DAILY">Alerts: Daily digest</option>
                         <option value="WEEKLY">Alerts: Weekly digest</option>
                       </select>

@@ -2,71 +2,13 @@
 
 import * as React from "react";
 import { MAX_COMPARE_PROPERTIES } from "@/lib/compare/comparison-engine";
-import type { PropertySummary } from "@/types";
-import type { TransactionTypeValue } from "@/validations/search";
+import { toCompareTrayEntry, type CompareTrayEntry } from "@/lib/compare/tray-entry";
+
+export { toCompareTrayEntry, type CompareTrayEntry };
 
 const COMPARE_STORAGE_KEY = "lsf_compare_selection_v1";
 const SHORTLIST_STORAGE_KEY = "lsf_browser_shortlist_v1";
 const MAX_BROWSER_SHORTLIST = 12;
-
-export interface CompareTrayEntry {
-  id: string;
-  slug: string;
-  title: string;
-  price: number;
-  transactionType: TransactionTypeValue;
-  listingPurposeCode?: string | null;
-  locality: string;
-  city: string;
-  coverImageUrl: string | null;
-  propertyTypeLabel?: string | null;
-  bedrooms?: number | null;
-}
-
-export function toCompareTrayEntry(
-  input:
-    | PropertySummary
-    | {
-        id: string;
-        slug: string;
-        title: string;
-        price: number;
-        transactionType: TransactionTypeValue;
-        listingPurposeCode?: string | null;
-        location: { locality: string; city: string };
-        coverImageUrl?: string | null;
-        media?: Array<{ url: string; isPrimary?: boolean }>;
-        propertyTypeName?: string | null;
-        propertyType?: string;
-        bedrooms?: number | null;
-      }
-): CompareTrayEntry {
-  const coverFromMedia =
-    "media" in input && Array.isArray(input.media)
-      ? (input.media.find((m) => m.isPrimary)?.url ?? input.media[0]?.url ?? null)
-      : null;
-
-  return {
-    id: input.id,
-    slug: input.slug,
-    title: input.title,
-    price: input.price,
-    transactionType: input.transactionType,
-    listingPurposeCode: input.listingPurposeCode ?? null,
-    locality: input.location.locality,
-    city: input.location.city,
-    coverImageUrl:
-      "coverImageUrl" in input && input.coverImageUrl
-        ? input.coverImageUrl
-        : coverFromMedia,
-    propertyTypeLabel:
-      input.propertyTypeName ??
-      (input.propertyType
-        ? input.propertyType.replaceAll("_", " ")
-        : null),
-    bedrooms: input.bedrooms ?? null,
-  };
-}
 
 function safeReadStorage(key: string, maxItems: number): CompareTrayEntry[] {
   if (typeof window === "undefined") return [];
@@ -124,6 +66,7 @@ function safeWriteStorage(key: string, entries: readonly CompareTrayEntry[]) {
 export interface CompareContextValue {
   items: readonly CompareTrayEntry[];
   shortlist: readonly CompareTrayEntry[];
+  shortlistLimit: number;
   limitMessage: string | null;
   clearLimitMessage: () => void;
   isCompared: (id: string) => boolean;
@@ -314,6 +257,7 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
     () => ({
       items,
       shortlist,
+      shortlistLimit: MAX_BROWSER_SHORTLIST,
       limitMessage,
       clearLimitMessage: () => setLimitMessage(null),
       isCompared,
@@ -355,4 +299,17 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
 
 export function useCompareOptional(): CompareContextValue | null {
   return React.useContext(CompareContext);
+}
+
+/** Compare state and action for one property, or null where comparing is not available. */
+export function usePropertyCompare(propertyId: string) {
+  const compare = useCompareOptional();
+  if (!compare) return null;
+  const isCompared = compare.isCompared(propertyId);
+  return {
+    isCompared,
+    isFull: !isCompared && compare.items.length >= MAX_COMPARE_PROPERTIES,
+    toggle: (property: Parameters<typeof toCompareTrayEntry>[0]) =>
+      compare.toggleCompare(toCompareTrayEntry(property)),
+  };
 }

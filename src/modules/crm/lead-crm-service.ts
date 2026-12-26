@@ -383,7 +383,8 @@ export async function listBrokerCrmLeads(
   }
 
   return {
-    items: rows.map((row) => ({
+    // A lead whose enquiry record is gone has nothing to show; it must not take the whole list down.
+    items: rows.filter((row) => row.enquiry).map((row) => ({
       id: row.id,
       enquiryId: row.enquiryId,
       contactName: row.enquiry.guestName,

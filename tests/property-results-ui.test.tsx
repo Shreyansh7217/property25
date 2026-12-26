@@ -2,6 +2,7 @@ import * as React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AdvancedSearchWorkspace } from "@/components/search/advanced-search-workspace";
+import { SavedPropertiesProvider } from "@/components/property/saved-properties-context";
 import { PropertyCard } from "@/components/property/property-card";
 import { SavedPropertiesView } from "@/components/dashboard/saved-properties-view";
 import { AdminPropertiesConsole } from "@/components/admin/admin-properties-console";
@@ -157,6 +158,7 @@ describe("Prompt 07 Tests B, C, E & G: Results Grid/List, Pagination, CMS Overri
     }).filters;
 
     render(
+      <SavedPropertiesProvider mode="account" initialIds={["prop-live-1"]}>
       <AdvancedSearchWorkspace
         initialResult={{
           items: [sampleActiveProperty],
@@ -199,8 +201,8 @@ describe("Prompt 07 Tests B, C, E & G: Results Grid/List, Pagination, CMS Overri
           },
         }}
         isAuthenticated={true}
-        initialSavedIds={["prop-live-1"]}
       />
+      </SavedPropertiesProvider>
     );
 
     // CMS Location Heading Override renders cleanly

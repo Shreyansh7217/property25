@@ -288,7 +288,7 @@ export function AdminSecurityCenterConsole({
                     title: "Opaque Database Sessions",
                     status: "ENFORCED",
                     detail:
-                      "Session cookies store random opaque tokens; PostgreSQL validates keyed token hashes, ACTIVE status, and verified email on every request.",
+                      "Session cookies store random opaque tokens; the database validates keyed token hashes, ACTIVE status, and verified email on every request.",
                   },
                   {
                     title: "Last Super Admin Lock",

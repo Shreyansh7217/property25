@@ -392,10 +392,10 @@ export function PostPropertyCmsEditor() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="post-property-cms-editor-hero-eyebrow" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Hero Eyebrow
                   </label>
-                  <Input
+                  <Input id="post-property-cms-editor-hero-eyebrow"
                     value={config.pageEyebrow}
                     onChange={(e) =>
                       setConfig((prev) => ({ ...prev, pageEyebrow: e.target.value }))
@@ -403,10 +403,10 @@ export function PostPropertyCmsEditor() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="post-property-cms-editor-page-main-heading" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Page Main Heading
                   </label>
-                  <Input
+                  <Input id="post-property-cms-editor-page-main-heading"
                     value={config.pageTitle}
                     onChange={(e) =>
                       setConfig((prev) => ({ ...prev, pageTitle: e.target.value }))
@@ -414,10 +414,10 @@ export function PostPropertyCmsEditor() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="post-property-cms-editor-hero-subtitle" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Hero Subtitle
                   </label>
-                  <textarea
+                  <textarea id="post-property-cms-editor-hero-subtitle"
                     rows={2}
                     value={config.pageSubtitle}
                     onChange={(e) =>
@@ -427,10 +427,10 @@ export function PostPropertyCmsEditor() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="post-property-cms-editor-upload-guidance-body" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Upload Guidance Body
                   </label>
-                  <textarea
+                  <textarea id="post-property-cms-editor-upload-guidance-body"
                     rows={2}
                     value={config.uploadGuidanceBody}
                     onChange={(e) =>
@@ -441,10 +441,10 @@ export function PostPropertyCmsEditor() {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="post-property-cms-editor-submit-button-copy" className="mb-1 block text-xs font-medium text-muted-foreground">
                       Submit Button Copy
                     </label>
-                    <Input
+                    <Input id="post-property-cms-editor-submit-button-copy"
                       value={config.ctaButtonLabel}
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, ctaButtonLabel: e.target.value }))
@@ -452,10 +452,10 @@ export function PostPropertyCmsEditor() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <label htmlFor="post-property-cms-editor-seo-title" className="mb-1 block text-xs font-medium text-muted-foreground">
                       SEO Title
                     </label>
-                    <Input
+                    <Input id="post-property-cms-editor-seo-title"
                       value={config.seoTitle}
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, seoTitle: e.target.value }))
@@ -581,6 +581,7 @@ export function PostPropertyCmsEditor() {
                         }
                       />
                       <Button
+                        aria-label="Remove"
                         type="button"
                         variant="ghost"
                         size="sm"

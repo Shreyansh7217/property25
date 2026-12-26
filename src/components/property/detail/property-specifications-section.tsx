@@ -34,6 +34,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import type { PropertyAmenityItem, PropertyDetailDto } from "@/types/property-detail";
 import type { PropertyDetailConfigPayload } from "@/validations/property-detail";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 
 const FURNISHING_TEXT: Record<string, string> = {
   UNFURNISHED: "Unfurnished",
@@ -579,12 +580,14 @@ export function AllAmenitiesDialog({
   amenities,
 }: AllAmenitiesDialogProps) {
   const groups = React.useMemo(() => groupAmenitiesByCategory(amenities), [amenities]);
+  const returnFocus = useReturnFocus();
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[var(--z-drawer-modal,50)] bg-ink-slate/55 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
+          {...returnFocus}
           data-testid="all-amenities-dialog"
           className="fixed inset-x-0 bottom-0 z-[var(--z-drawer-modal,50)] flex max-h-[85dvh] flex-col rounded-t-2xl border border-border bg-surface shadow-modal focus:outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[92vw] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
         >

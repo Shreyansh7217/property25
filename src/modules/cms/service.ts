@@ -1002,11 +1002,11 @@ export async function getPublishedSearchPageConfig() {
       helpBody: browseFallback.config.helpBody,
       emptyStateTitle: "No live published listings match these exact filters yet",
       emptyStateBody:
-        "Adjust budget, BHK, location, or category criteria—or preview illustrative sample cards to explore how verified property results appear.",
+        "Adjust budget, BHK, location, or category criteria—or preview illustrative sample cards to explore how property results appear.",
       ctaTitle: browseFallback.config.editorialBannerTitle ?? "List Your Property Directly on property25",
       ctaBody:
         browseFallback.config.editorialBannerBody ??
-        "Explore verified developments or connect with owners, brokers, and RERA-registered builders.",
+        "Explore developments or connect with owners, brokers, and RERA-registered builders.",
       ctaButtonLabel: browseFallback.config.editorialBannerCtaLabel ?? "Explore New Projects",
       ctaButtonHref: browseFallback.config.editorialBannerHref ?? "/search?intent=projects",
       seoTitleTemplate: "{purpose} {type} in {location} | property25",

@@ -403,7 +403,7 @@ export const BROKER_FUTURE_FEATURE_REGISTRY: readonly BrokerFeatureDefinition[] 
     proposedStage: 2,
     plannedCapabilities: [
       "Manage consent-based WhatsApp conversations directly alongside CRM lead records.",
-      "Send approved message templates and share live property links cleanly.",
+      "Send approved message templates and share live property links.",
       "Track supported delivery statuses and chronological conversation history.",
       "Respect customer opt-out preferences and compliance guardrails automatically.",
     ],
@@ -655,7 +655,7 @@ export const BROKER_FUTURE_FEATURE_REGISTRY: readonly BrokerFeatureDefinition[] 
       "Generate print-ready, branded PDF brochures directly from live listing photography and specs.",
       "Include accurate pricing, configuration tables, locality highlights, and broker branding.",
       "Choose from clean architectural brochure layouts tailored for residential and commercial stock.",
-      "Download or share brochures cleanly with authorized contact details.",
+      "Download or share brochures with authorized contact details.",
     ],
     requiredPermission: "broker:manage_properties",
     displayOrder: 170,
@@ -826,7 +826,7 @@ export const BROKER_FUTURE_FEATURE_REGISTRY: readonly BrokerFeatureDefinition[] 
     availability: "COMING_SOON",
     proposedStage: 3,
     plannedCapabilities: [
-      "Discover verified brokers and agencies operating across target cities and micro-markets.",
+      "Discover brokers and agencies operating across target cities and micro-markets.",
       "Send and manage professional connection requests with clear privacy boundaries.",
       "Share authorized property mandates or buyer requirements selectively with trusted partners.",
       "Maintain a curated directory of preferred brokerage collaborators.",

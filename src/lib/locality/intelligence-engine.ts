@@ -3,6 +3,7 @@ import {
   formatPricePerSqft,
 } from "@/lib/utils/format";
 import type { PropertySummary } from "@/types";
+import { propertyTypeLabelOf } from "@/lib/property/card-specs";
 import { resolveRateForArea } from "@/lib/property/rate-basis";
 
 export type MarketDataConfidenceStatus =
@@ -148,7 +149,7 @@ function classifyCategory(prop: PropertySummary): {
   }
   if (
     prop.category === "COMMERCIAL" ||
-    prop.propertyType.startsWith("COMMERCIAL_") ||
+    prop.propertyType?.startsWith("COMMERCIAL_") ||
     prop.propertyType === "RETAIL_SHOP" ||
     prop.propertyType === "WAREHOUSE" ||
     prop.propertyType === "CO_WORKING"
@@ -232,7 +233,8 @@ export function buildLocalityMarketIntelligence(
   let commercialCount = 0;
   let pgColivingCount = 0;
 
-  const typeCounts = new Map<string, number>();
+  // The older type code can be missing; such listings are described by their category instead.
+  const typeCounts = new Map<string | null, { label: string; count: number }>();
   const saleBuckets = new Map<LocalityCategoryKey, { label: string; items: PropertySummary[] }>();
   const rentBuckets = new Map<LocalityCategoryKey, { label: string; items: PropertySummary[] }>();
 
@@ -260,11 +262,13 @@ export function buildLocalityMarketIntelligence(
       plotsAndLandCount += 1;
     } else if (prop.propertyType === "PG_ACCOMMODATION") {
       pgColivingCount += 1;
-    } else {
+    } else if (classifyCategory(prop).key === "COMMERCIAL") {
       commercialCount += 1;
     }
 
-    typeCounts.set(prop.propertyType, (typeCounts.get(prop.propertyType) ?? 0) + 1);
+    const type = typeCounts.get(prop.propertyType) ?? { label: propertyTypeLabelOf(prop), count: 0 };
+    type.count += 1;
+    typeCounts.set(prop.propertyType, type);
 
     const ts = prop.publishedAt ?? prop.createdAt ?? null;
     if (ts && (!latestIso || ts > latestIso)) {
@@ -281,11 +285,9 @@ export function buildLocalityMarketIntelligence(
   }
 
   const propertyTypeBreakdown = Array.from(typeCounts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([pt, count]) => {
-      const label = pt
-        .replaceAll("_", " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    .flatMap(([pt, { label, count }]) => (pt ? [{ pt, label, count }] : []))
+    .sort((a, b) => b.count - a.count)
+    .map(({ pt, label, count }) => {
       const intent: LocalityInventorySnapshotDto["propertyTypeBreakdown"][number]["intent"] =
         pt === "RESIDENTIAL_PLOT"
           ? "plots"
@@ -337,11 +339,7 @@ export function buildLocalityMarketIntelligence(
       if (item.bedrooms && item.bedrooms > 0) {
         configs.add(`${item.bedrooms} BHK`);
       } else {
-        configs.add(
-          item.propertyType
-            .replaceAll("_", " ")
-            .replace(/\b\w/g, (c) => c.toUpperCase())
-        );
+        configs.add(propertyTypeLabelOf(item));
       }
       const ts = item.publishedAt ?? item.createdAt ?? null;
       if (ts && (!bucketLatest || ts > bucketLatest)) bucketLatest = ts;
@@ -397,11 +395,7 @@ export function buildLocalityMarketIntelligence(
       if (item.bedrooms && item.bedrooms > 0) {
         configs.add(`${item.bedrooms} BHK`);
       } else {
-        configs.add(
-          item.propertyType
-            .replaceAll("_", " ")
-            .replace(/\b\w/g, (c) => c.toUpperCase())
-        );
+        configs.add(propertyTypeLabelOf(item));
       }
       const ts = item.publishedAt ?? item.createdAt ?? null;
       if (ts && (!bucketLatest || ts > bucketLatest)) bucketLatest = ts;

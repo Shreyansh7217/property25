@@ -14,7 +14,20 @@ import {
   type AreaMetricValue,
 } from "@/validations/search-config";
 import type { ResolvedSearchFilterSchema } from "./filter-resolver";
+import { SEED_PROPERTY_TYPES } from "@/modules/taxonomy/seed-data";
+import type { PropertyTypeValue } from "@/validations/search";
 import { buildPgSharingWhere } from "./pg-filters";
+
+/** Legacy types that map to exactly one of the requested slugs (a "duplex" is not every apartment). */
+function legacyTypesForSlugs(slugs: readonly string[]): PropertyTypeValue[] {
+  const primary = new Map<PropertyTypeValue, string>();
+  for (const type of SEED_PROPERTY_TYPES) {
+    if (type.legacyPropertyType && !primary.has(type.legacyPropertyType)) {
+      primary.set(type.legacyPropertyType, type.slug);
+    }
+  }
+  return [...primary].filter(([, slug]) => slugs.includes(slug)).map(([legacy]) => legacy);
+}
 
 export interface ResolvedSearchLocationScope {
   matchedKind: "REGION" | "CITY" | "LOCALITY" | null;
@@ -261,9 +274,18 @@ export function compileAdvancedPropertyWhere(
     ...filters.types,
   ];
   if (requestedTypeSlugs.length > 0) {
-    clauses.push({
-      propertyTypeDefinition: { slug: { in: requestedTypeSlugs } },
-    });
+    // Older listings only carry the legacy type, so it stands in where no definition is linked.
+    const legacyTypes = legacyTypesForSlugs(requestedTypeSlugs);
+    clauses.push(
+      legacyTypes.length > 0
+        ? {
+            OR: [
+              { propertyTypeDefinition: { slug: { in: requestedTypeSlugs } } },
+              { propertyTypeDefinitionId: null, propertyType: { in: legacyTypes } },
+            ],
+          }
+        : { propertyTypeDefinition: { slug: { in: requestedTypeSlugs } } }
+    );
   }
 
   // Location & Alias-Resolved City / Region / Localities
@@ -292,6 +314,16 @@ export function compileAdvancedPropertyWhere(
         ],
       },
     });
+  } else if (filters.region || filters.city) {
+    // A place we could not resolve must not widen the search to all of India.
+    clauses.push({
+      location: {
+        city: {
+          equals: filters.city ?? filters.region!.replaceAll("-", " "),
+          mode: "insensitive",
+        },
+      },
+    });
   } else if (filters.state || filters.district) {
     clauses.push({
       location: {
@@ -311,6 +343,8 @@ export function compileAdvancedPropertyWhere(
   }
 
   if (locationScope.validLocalities.length > 0) {
+    // Without a chosen city, the typed place may itself be a city, state or PIN code.
+    const anyPlace = !filters.city && !filters.region;
     // The search box also offers project names, so homes inside a matching project count too.
     clauses.push({
       OR: locationScope.validLocalities.flatMap((loc) => [
@@ -318,6 +352,13 @@ export function compileAdvancedPropertyWhere(
         { location: { subLocality: { contains: loc, mode: "insensitive" as const } } },
         { location: { localityRef: { name: { contains: loc, mode: "insensitive" as const } } } },
         { project: { name: { contains: loc, mode: "insensitive" as const } } },
+        ...(/^\d{6}$/.test(loc) ? [{ location: { pincode: loc } }] : []),
+        ...(anyPlace
+          ? [
+              { location: { city: { contains: loc, mode: "insensitive" as const } } },
+              { location: { state: { contains: loc, mode: "insensitive" as const } } },
+            ]
+          : []),
       ]),
     });
   }

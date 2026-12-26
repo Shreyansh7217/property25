@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, GitCompareArrows, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatIndianPrice } from "@/lib/utils/format";
-import { SAVED_PROPERTIES_CHANGED_EVENT } from "@/lib/properties/saved-events";
+import { useSavedPropertiesOptional } from "@/components/property/saved-properties-context";
 import {
   Dialog,
   DialogContent,
@@ -34,27 +34,8 @@ export function SavedPropertiesControl({
   const [result, setResult] = React.useState<SavedPropertiesListResult | "error" | null>(null);
   const [attempt, retry] = React.useReducer((count: number) => count + 1, 0);
 
-  const [count, setCount] = React.useState<number | null>(null);
-
-  React.useEffect(() => {
-    if (!showCount) return;
-    let active = true;
-    async function refresh() {
-      try {
-        const response = await fetch("/api/account/saved-properties", { cache: "no-store" });
-        const data: SavedPropertiesListResult = await response.json();
-        if (active && response.ok && data.dbStatus === "connected") setCount(data.totalCount);
-      } catch {
-        // No badge is better than a wrong number.
-      }
-    }
-    void refresh();
-    window.addEventListener(SAVED_PROPERTIES_CHANGED_EVENT, refresh);
-    return () => {
-      active = false;
-      window.removeEventListener(SAVED_PROPERTIES_CHANGED_EVENT, refresh);
-    };
-  }, [showCount]);
+  const saved = useSavedPropertiesOptional();
+  const count = showCount && saved?.mode === "account" ? saved.count : null;
 
   React.useEffect(() => {
     if (!open) return;
@@ -195,7 +176,7 @@ export function SavedPropertiesControl({
               </ul>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                 <Link
-                  href="/dashboard/buyer/saved-properties"
+                  href="/saved"
                   onClick={navigate}
                   className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
                 >
@@ -215,5 +196,54 @@ export function SavedPropertiesControl({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The guest's heart: opens what this device holds, or sign-in while there is nothing to show. */
+export function GuestSavedLink({
+  signInHref,
+  labeled = false,
+  className,
+  onNavigate,
+}: {
+  signInHref: string;
+  labeled?: boolean;
+  className?: string;
+  onNavigate?: () => void;
+}) {
+  const saved = useSavedPropertiesOptional();
+  const count = saved?.mode === "guest" ? saved.count : 0;
+  return (
+    <Button
+      asChild
+      variant={labeled ? "ghost" : "icon"}
+      className={cn(
+        "relative rounded-[10px] hover:bg-warm",
+        labeled ? "min-h-10 w-full justify-start gap-2.5 px-3 text-sm font-medium text-foreground" : "h-10 min-h-0 w-10",
+        className
+      )}
+    >
+      <Link
+        href={count > 0 ? "/saved" : signInHref}
+        prefetch={false}
+        onClick={onNavigate}
+        aria-label={count > 0 ? `Saved properties, ${count} on this device` : labeled ? undefined : "Saved properties — log in to view"}
+        title={labeled ? undefined : "Saved properties"}
+      >
+        <Heart size={17} className="shrink-0 text-slate-blue-700" aria-hidden="true" />
+        {labeled ? <span>Saved Properties</span> : null}
+        {count > 0 ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground tabular-nums",
+              labeled ? "ml-auto" : "absolute -right-1 -top-1"
+            )}
+          >
+            {count}
+          </span>
+        ) : null}
+      </Link>
+    </Button>
   );
 }

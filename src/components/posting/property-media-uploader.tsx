@@ -209,7 +209,10 @@ export function PropertyMediaUploader({
         height: uploaded.height ?? null,
       };
 
-      onChange([...latest, newItem]);
+      // Two uploads can finish before the next render; the second must see the first.
+      const next = [...latest, newItem];
+      mediaRef.current = next;
+      onChange(next);
       setUploadQueue((prev) => prev.filter((item) => item.localId !== localId));
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Upload failed.";

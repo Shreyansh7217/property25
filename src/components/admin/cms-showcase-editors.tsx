@@ -309,7 +309,7 @@ export function HomepageCategoryCmsEditor() {
               <span>Homepage Category Showcase</span>
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              Every card links to a canonical PropertyCategory or PropertyType record in PostgreSQL. Disabled taxonomy items are automatically hidden from the public site.
+              Every card links to a canonical PropertyCategory or PropertyType record in the database. Disabled taxonomy items are automatically hidden from the public site.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -348,15 +348,15 @@ export function HomepageCategoryCmsEditor() {
         <CardContent className="space-y-6 pt-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Section Heading</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-section-heading" className="text-xs font-semibold">Section Heading</label>
+              <Input id="cms-showcase-editors-section-heading"
                 value={section.heading ?? ""}
                 onChange={(e) => setSection((p) => ({ ...p, heading: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Eyebrow Label</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-eyebrow-label" className="text-xs font-semibold">Eyebrow Label</label>
+              <Input id="cms-showcase-editors-eyebrow-label"
                 value={section.payload.eyebrow ?? ""}
                 onChange={(e) =>
                   setSection((p) => ({
@@ -367,8 +367,8 @@ export function HomepageCategoryCmsEditor() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Section Description</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-section-description" className="text-xs font-semibold">Section Description</label>
+              <Input id="cms-showcase-editors-section-description"
                 value={section.payload.description ?? ""}
                 onChange={(e) =>
                   setSection((p) => ({
@@ -450,6 +450,7 @@ export function HomepageCategoryCmsEditor() {
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
+                        aria-label="Move up"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -460,6 +461,7 @@ export function HomepageCategoryCmsEditor() {
                         <ArrowUp className="h-3.5 w-3.5" />
                       </Button>
                       <Button
+                        aria-label="Move down"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -470,6 +472,7 @@ export function HomepageCategoryCmsEditor() {
                         <ArrowDown className="h-3.5 w-3.5" />
                       </Button>
                       <Button
+                        aria-label="Remove"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -491,8 +494,8 @@ export function HomepageCategoryCmsEditor() {
 
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">Title Override</label>
-                      <Input
+                      <label htmlFor="cms-showcase-editors-title-override" className="text-[11px] font-semibold">Title Override</label>
+                      <Input id="cms-showcase-editors-title-override"
                         value={card.titleOverride ?? ""}
                         onChange={(e) => {
                           const cards = [...section.payload.cards];
@@ -502,8 +505,8 @@ export function HomepageCategoryCmsEditor() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">Card Subtitle</label>
-                      <Input
+                      <label htmlFor="cms-showcase-editors-card-subtitle" className="text-[11px] font-semibold">Card Subtitle</label>
+                      <Input id="cms-showcase-editors-card-subtitle"
                         value={card.subtitleOverride ?? ""}
                         onChange={(e) => {
                           const cards = [...section.payload.cards];
@@ -513,8 +516,8 @@ export function HomepageCategoryCmsEditor() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">Image URL (Optional)</label>
-                      <Input
+                      <label htmlFor="cms-showcase-editors-image-url-optional" className="text-[11px] font-semibold">Image URL (Optional)</label>
+                      <Input id="cms-showcase-editors-image-url-optional"
                         value={card.imageUrl ?? ""}
                         placeholder="/images/... or https://..."
                         onChange={(e) => {
@@ -543,8 +546,8 @@ export function HomepageCategoryCmsEditor() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">CTA Destination & Preview</label>
-                      <Input
+                      <label htmlFor="cms-showcase-editors-cta-destination-preview" className="text-[11px] font-semibold">CTA Destination & Preview</label>
+                      <Input id="cms-showcase-editors-cta-destination-preview"
                         value={card.ctaHref ?? ""}
                         onChange={(e) => {
                           const cards = [...section.payload.cards];
@@ -854,15 +857,15 @@ export function HomepageLocationCmsEditor() {
         <CardContent className="space-y-6 pt-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Section Heading</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-section-heading-2" className="text-xs font-semibold">Section Heading</label>
+              <Input id="cms-showcase-editors-section-heading-2"
                 value={section.heading ?? ""}
                 onChange={(e) => setSection((p) => ({ ...p, heading: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Eyebrow Label</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-eyebrow-label-2" className="text-xs font-semibold">Eyebrow Label</label>
+              <Input id="cms-showcase-editors-eyebrow-label-2"
                 value={section.payload.eyebrow ?? ""}
                 onChange={(e) =>
                   setSection((p) => ({
@@ -873,8 +876,8 @@ export function HomepageLocationCmsEditor() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Section Description</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-section-description-2" className="text-xs font-semibold">Section Description</label>
+              <Input id="cms-showcase-editors-section-description-2"
                 value={section.payload.description ?? ""}
                 onChange={(e) =>
                   setSection((p) => ({
@@ -960,6 +963,7 @@ export function HomepageLocationCmsEditor() {
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
+                        aria-label="Move up"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -970,6 +974,7 @@ export function HomepageLocationCmsEditor() {
                         <ArrowUp className="h-3.5 w-3.5" />
                       </Button>
                       <Button
+                        aria-label="Move down"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -980,6 +985,7 @@ export function HomepageLocationCmsEditor() {
                         <ArrowDown className="h-3.5 w-3.5" />
                       </Button>
                       <Button
+                        aria-label="Remove"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -1001,10 +1007,10 @@ export function HomepageLocationCmsEditor() {
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">
+                      <label htmlFor="cms-showcase-editors-editorial-title-override-optional" className="text-[11px] font-semibold">
                         Editorial Title Override (Optional)
                       </label>
-                      <Input
+                      <Input id="cms-showcase-editors-editorial-title-override-optional"
                         value={card.titleOverride ?? ""}
                         placeholder={linked?.name ?? card.targetSlug}
                         onChange={(e) => {
@@ -1015,8 +1021,8 @@ export function HomepageLocationCmsEditor() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">Supporting Copy</label>
-                      <Input
+                      <label htmlFor="cms-showcase-editors-supporting-copy" className="text-[11px] font-semibold">Supporting Copy</label>
+                      <Input id="cms-showcase-editors-supporting-copy"
                         value={card.supportingText ?? ""}
                         onChange={(e) => {
                           const cards = [...section.payload.cards];
@@ -1026,8 +1032,8 @@ export function HomepageLocationCmsEditor() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold">City Image URL (Optional)</label>
-                      <Input
+                      <label htmlFor="cms-showcase-editors-city-image-url-optional" className="text-[11px] font-semibold">City Image URL (Optional)</label>
+                      <Input id="cms-showcase-editors-city-image-url-optional"
                         value={card.imageUrl ?? ""}
                         placeholder="/images/... or https://..."
                         onChange={(e) => {
@@ -1302,10 +1308,10 @@ export function CategoryBrowseCmsEditor() {
         <CardContent className="space-y-5 pt-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">
+              <label htmlFor="cms-showcase-editors-heading-template-supports" className="text-xs font-semibold">
                 Heading Template (supports {"{purpose}"}, {"{category}"}, {"{type}"}, {"{location}"})
               </label>
-              <Input
+              <Input id="cms-showcase-editors-heading-template-supports"
                 value={config.headingTemplate}
                 onChange={(e) =>
                   setConfig((p) => ({ ...p, headingTemplate: e.target.value }))
@@ -1313,12 +1319,12 @@ export function CategoryBrowseCmsEditor() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">SEO Title</label>
-              <Input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} />
+              <label htmlFor="cms-showcase-editors-seo-title" className="text-xs font-semibold">SEO Title</label>
+              <Input id="cms-showcase-editors-seo-title" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Introductory Copy</label>
-              <textarea
+              <label htmlFor="cms-showcase-editors-introductory-copy" className="text-xs font-semibold">Introductory Copy</label>
+              <textarea id="cms-showcase-editors-introductory-copy"
                 rows={2}
                 value={config.introText}
                 onChange={(e) => setConfig((p) => ({ ...p, introText: e.target.value }))}
@@ -1326,8 +1332,8 @@ export function CategoryBrowseCmsEditor() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">SEO Description</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-seo-description" className="text-xs font-semibold">SEO Description</label>
+              <Input id="cms-showcase-editors-seo-description"
                 value={seoDescription}
                 onChange={(e) => setSeoDescription(e.target.value)}
               />
@@ -1336,8 +1342,8 @@ export function CategoryBrowseCmsEditor() {
 
           <div className="grid gap-4 rounded-xl border border-border bg-surface-muted/30 p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Editorial Banner Title</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-editorial-banner-title" className="text-xs font-semibold">Editorial Banner Title</label>
+              <Input id="cms-showcase-editors-editorial-banner-title"
                 value={config.editorialBannerTitle ?? ""}
                 onChange={(e) =>
                   setConfig((p) => ({ ...p, editorialBannerTitle: e.target.value }))
@@ -1345,8 +1351,8 @@ export function CategoryBrowseCmsEditor() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Banner CTA Destination</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-banner-cta-destination" className="text-xs font-semibold">Banner CTA Destination</label>
+              <Input id="cms-showcase-editors-banner-cta-destination"
                 value={config.editorialBannerHref ?? "/search?intent=projects"}
                 onChange={(e) =>
                   setConfig((p) => ({ ...p, editorialBannerHref: e.target.value || null }))
@@ -1354,8 +1360,8 @@ export function CategoryBrowseCmsEditor() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Editorial Banner Copy</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-editorial-banner-copy" className="text-xs font-semibold">Editorial Banner Copy</label>
+              <Input id="cms-showcase-editors-editorial-banner-copy"
                 value={config.editorialBannerBody ?? ""}
                 onChange={(e) =>
                   setConfig((p) => ({ ...p, editorialBannerBody: e.target.value }))
@@ -1366,15 +1372,15 @@ export function CategoryBrowseCmsEditor() {
 
           <div className="grid gap-4 rounded-xl border border-border bg-surface-muted/30 p-4 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Help Section Title</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-help-section-title" className="text-xs font-semibold">Help Section Title</label>
+              <Input id="cms-showcase-editors-help-section-title"
                 value={config.helpTitle ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, helpTitle: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Help Body Text</label>
-              <textarea
+              <label htmlFor="cms-showcase-editors-help-body-text" className="text-xs font-semibold">Help Body Text</label>
+              <textarea id="cms-showcase-editors-help-body-text"
                 rows={3}
                 value={config.helpBody ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, helpBody: e.target.value }))}
@@ -1465,12 +1471,12 @@ export function SearchPageCmsEditor() {
     {
       question: "Why do filter options change when I switch between Apartments, PG, and Plots?",
       answer:
-        "Each property classification defines relevant attributes in PostgreSQL so non-applicable filters never clutter or distort search queries.",
+        "Each property classification defines relevant attributes in the database so non-applicable filters never clutter or distort search queries.",
     },
     {
       question: "How are property budgets and areas compared fairly across units?",
       answer:
-        "Users can enter area thresholds in Sq. Ft., Sq. Yd., Sq. Meter, or Acres, and the backend normalizes all comparisons cleanly.",
+        "Users can enter area thresholds in Sq. Ft., Sq. Yd., Sq. Meter, or Acres, and the backend normalizes all comparisons.",
     },
   ]);
   const [otherSections, setOtherSections] = React.useState<CmsPageInput["sections"]>([]);
@@ -1708,24 +1714,24 @@ export function SearchPageCmsEditor() {
         <CardContent className="space-y-6 pt-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">
+              <label htmlFor="cms-showcase-editors-heading-template" className="text-xs font-semibold">
                 Heading Template ({"{purpose}"}, {"{category}"}, {"{type}"}, {"{location}"})
               </label>
-              <Input
+              <Input id="cms-showcase-editors-heading-template"
                 value={config.headingTemplate}
                 onChange={(e) => setConfig((p) => ({ ...p, headingTemplate: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">SEO Title Template</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-seo-title-template" className="text-xs font-semibold">SEO Title Template</label>
+              <Input id="cms-showcase-editors-seo-title-template"
                 value={config.seoTitleTemplate ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, seoTitleTemplate: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Search Introduction Copy</label>
-              <textarea
+              <label htmlFor="cms-showcase-editors-search-introduction-copy" className="text-xs font-semibold">Search Introduction Copy</label>
+              <textarea id="cms-showcase-editors-search-introduction-copy"
                 rows={2}
                 value={config.introText}
                 onChange={(e) => setConfig((p) => ({ ...p, introText: e.target.value }))}
@@ -1733,8 +1739,8 @@ export function SearchPageCmsEditor() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">SEO Description Template</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-seo-description-template" className="text-xs font-semibold">SEO Description Template</label>
+              <Input id="cms-showcase-editors-seo-description-template"
                 value={config.seoDescriptionTemplate ?? ""}
                 onChange={(e) =>
                   setConfig((p) => ({ ...p, seoDescriptionTemplate: e.target.value }))
@@ -1752,7 +1758,7 @@ export function SearchPageCmsEditor() {
                   setConfig((p) => ({ ...p, bannerImageUrl: v === "__none" ? null : v }))
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Header Banner Image">
                   <SelectValue placeholder="Choose curated real estate image" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1765,8 +1771,8 @@ export function SearchPageCmsEditor() {
                 </SelectContent>
               </Select>
               <div className="space-y-1">
-                <label className="text-xs font-semibold">Banner Image Alt Text</label>
-                <Input
+                <label htmlFor="cms-showcase-editors-banner-image-alt-text" className="text-xs font-semibold">Banner Image Alt Text</label>
+                <Input id="cms-showcase-editors-banner-image-alt-text"
                   value={config.bannerImageAlt ?? ""}
                   onChange={(e) => setConfig((p) => ({ ...p, bannerImageAlt: e.target.value }))}
                 />
@@ -1779,7 +1785,7 @@ export function SearchPageCmsEditor() {
                     setConfig((p) => ({ ...p, ogImageUrl: v === "__none" ? null : v }))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="OG Share Image">
                     <SelectValue placeholder="Choose curated OG share image" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1809,43 +1815,43 @@ export function SearchPageCmsEditor() {
 
           <div className="grid gap-4 rounded-xl border border-border bg-surface-muted/30 p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Empty-State Title</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-empty-state-title" className="text-xs font-semibold">Empty-State Title</label>
+              <Input id="cms-showcase-editors-empty-state-title"
                 value={config.emptyStateTitle ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, emptyStateTitle: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">CTA Button Label</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-cta-button-label" className="text-xs font-semibold">CTA Button Label</label>
+              <Input id="cms-showcase-editors-cta-button-label"
                 value={config.ctaButtonLabel ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, ctaButtonLabel: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Empty-State Guidance Copy</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-empty-state-guidance-copy" className="text-xs font-semibold">Empty-State Guidance Copy</label>
+              <Input id="cms-showcase-editors-empty-state-guidance-copy"
                 value={config.emptyStateBody ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, emptyStateBody: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">Editorial CTA Heading</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-editorial-cta-heading" className="text-xs font-semibold">Editorial CTA Heading</label>
+              <Input id="cms-showcase-editors-editorial-cta-heading"
                 value={config.ctaTitle ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, ctaTitle: e.target.value }))}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold">CTA Link Destination</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-cta-link-destination" className="text-xs font-semibold">CTA Link Destination</label>
+              <Input id="cms-showcase-editors-cta-link-destination"
                 value={config.ctaButtonHref ?? "/search?intent=projects"}
                 onChange={(e) => setConfig((p) => ({ ...p, ctaButtonHref: e.target.value || null }))}
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold">Editorial CTA Body Copy</label>
-              <Input
+              <label htmlFor="cms-showcase-editors-editorial-cta-body-copy" className="text-xs font-semibold">Editorial CTA Body Copy</label>
+              <Input id="cms-showcase-editors-editorial-cta-body-copy"
                 value={config.ctaBody ?? ""}
                 onChange={(e) => setConfig((p) => ({ ...p, ctaBody: e.target.value }))}
               />
@@ -1891,6 +1897,7 @@ export function SearchPageCmsEditor() {
                     }}
                   />
                   <Button
+                    aria-label="Remove"
                     type="button"
                     size="icon"
                     variant="ghost"
@@ -1971,6 +1978,7 @@ export function SearchPageCmsEditor() {
                   <Badge variant="outline" className="font-mono">{slug}</Badge>
                   <span className="min-w-0 flex-1 truncate font-medium">{val.heading}</span>
                   <Button
+                    aria-label="Remove"
                     type="button"
                     size="icon"
                     variant="ghost"
@@ -1999,6 +2007,7 @@ export function SearchPageCmsEditor() {
                   onChange={(e) => setNewLocHeading(e.target.value)}
                 />
                 <Button
+                  aria-label="Add"
                   type="button"
                   size="sm"
                   variant="outline"

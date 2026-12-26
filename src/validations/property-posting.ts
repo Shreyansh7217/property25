@@ -248,7 +248,7 @@ export const DEFAULT_POST_PROPERTY_CMS_CONFIG: PostPropertyConfigPayload = {
   pageEyebrow: "List Your Property on property25",
   pageTitle: "Post Your Residential, Commercial, PG or Land Listing",
   pageSubtitle:
-    "Follow the guided step-by-step wizard to add verified property details, INR pricing, photos, and floor plans for moderation approval.",
+    "Follow the guided step-by-step wizard to add property details, INR pricing, photos, and floor plans for moderation approval.",
   bannerImageUrl: "/images/hero/luxury-living-interior.jpg",
   bannerImageAlt: "Contemporary sunlit residential interior in India",
   stepGuidance: {
@@ -259,7 +259,7 @@ export const DEFAULT_POST_PROPERTY_CMS_CONFIG: PostPropertyConfigPayload = {
     },
     categoryType: {
       title: "Property Category & Subtype",
-      subtitle: "Pick the exact property classification from our India taxonomy so specifications adapt automatically.",
+      subtitle: "Pick the exact property type so the next steps ask only what matters for it.",
       helperTip: "Changing subtype checks field compatibility before discarding unrelated answers.",
     },
     location: {
@@ -269,7 +269,7 @@ export const DEFAULT_POST_PROPERTY_CMS_CONFIG: PostPropertyConfigPayload = {
     },
     specifications: {
       title: "Dynamic Specifications & Layout",
-      subtitle: "Complete tailored dimensions and subtype fields powered by taxonomy rules.",
+      subtitle: "Add the size and details for this property type.",
       helperTip: "Carpet area reflects RERA net usable space inside walls.",
     },
     pricing: {

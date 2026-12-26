@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getCategoryLandingData(categorySlug);
   if (!data) {
     return {
-      title: `Category Not Found | ${globalSeo.siteName}`,
+      title: { absolute: `Category Not Found | ${globalSeo.siteName}` },
       robots: { index: false, follow: false },
     };
   }
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonical = `${baseUrl}/categories/${encodeURIComponent(data.category.slug)}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     openGraph: {

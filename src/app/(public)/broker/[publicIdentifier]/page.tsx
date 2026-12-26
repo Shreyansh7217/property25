@@ -12,15 +12,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const profile = await getPublicBrokerProfile(publicIdentifier);
   if (!profile) {
     return {
-      title: "Broker Profile Unavailable | property25",
+      title: { absolute: "Broker Profile Unavailable | property25" },
       robots: { index: false, follow: false },
     };
   }
   return {
-    title: `${profile.displayName} — Real Estate Broker | property25`,
+    title: { absolute: `${profile.displayName} — Real Estate Broker | property25` },
     description:
       profile.bio ??
-      `Inspect verified residential and commercial listings curated by ${profile.displayName} on property25.`,
+      `Residential and commercial listings by ${profile.displayName} on property25.`,
   };
 }
 

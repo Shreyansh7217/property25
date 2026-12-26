@@ -70,7 +70,7 @@ export function AdminAgencyDetailInspector({
       setReason("");
       setFeedback({
         type: "success",
-        text: `Agency status updated cleanly (${decision}).`,
+        text: `Agency status updated (${decision}).`,
       });
       router.refresh();
     } finally {
@@ -291,10 +291,10 @@ export function AdminAgencyDetailInspector({
             ) : null}
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              <label htmlFor="admin-agency-detail-inspector-moderation-compliance-reason-required-fo" className="mb-1.5 block text-xs font-medium text-muted-foreground">
                 Moderation / Compliance Reason (Required for Rejection or Suspension)
               </label>
-              <Input
+              <Input id="admin-agency-detail-inspector-moderation-compliance-reason-required-fo"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Enter verification outcome notes or RERA/KYC audit feedback..."

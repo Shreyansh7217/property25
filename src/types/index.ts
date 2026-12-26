@@ -42,6 +42,8 @@ export interface PropertyMediaSummary {
   altText: string;
   caption?: string | null;
   isPrimary: boolean;
+  /** `url` is a drawing of the property type standing in for a photo that needs a verified account. */
+  isIllustration?: boolean;
 }
 
 export interface LocationSummary {
@@ -142,6 +144,7 @@ export interface PropertySummary {
   listerName: string;
   listerType: "OWNER" | "BROKER" | "BUILDER";
   organizationName?: string | null;
+  organizationSlug?: string | null;
 }
 
 export interface ProjectSummary {

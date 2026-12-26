@@ -138,10 +138,14 @@ function getUtmValues() {
   };
 }
 
-/** True while someone is typing, choosing from a menu, or already has a dialog or drawer open. */
+/**
+ * True while someone is typing, choosing from a menu, already has a dialog or drawer open, or is
+ * part-way through posting a property.
+ */
 function isVisitorBusy() {
   const active = document.activeElement;
   return (
+    document.querySelector("[data-posting-form]") !== null ||
     (active instanceof HTMLElement && active.matches("input, textarea, select, [contenteditable=true], [role=combobox]")) ||
     document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]') !== null
   );

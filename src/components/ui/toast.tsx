@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import * as ToastPrimitives from "@radix-ui/react-toast";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { useToast } from "@/hooks/use-toast";
+import { dismissToast, useToast } from "@/hooks/use-toast";
 
 const ToastProvider = ToastPrimitives.Provider;
 
@@ -119,22 +120,40 @@ ToastDescription.displayName = ToastPrimitives.Description.displayName;
 type ToastProps = React.ComponentPropsWithoutRef<typeof Toast>;
 type ToastActionElement = React.ReactElement<typeof ToastAction>;
 
-export function Toaster() {
+export function Toaster({ viewportClassName }: { viewportClassName?: string } = {}) {
   const { toasts } = useToast();
 
   return (
     <ToastProvider>
-      {toasts.map(({ id, title, description, action, ...props }) => (
+      {toasts.map(({ id, title, description, action, link, undo, ...props }) => (
         <Toast key={id} {...props}>
           <div className="min-w-0 space-y-1">
             {title && <ToastTitle>{title}</ToastTitle>}
             {description && <ToastDescription>{description}</ToastDescription>}
           </div>
           {action}
+          {undo ? (
+            <ToastAction
+              altText="Undo"
+              onClick={() => {
+                dismissToast(id);
+                undo();
+              }}
+            >
+              Undo
+            </ToastAction>
+          ) : null}
+          {link ? (
+            <ToastAction altText={link.label} asChild>
+              <Link href={link.href} prefetch={false} onClick={() => dismissToast(id)}>
+                {link.label}
+              </Link>
+            </ToastAction>
+          ) : null}
           <ToastClose />
         </Toast>
       ))}
-      <ToastViewport />
+      <ToastViewport className={viewportClassName} />
     </ToastProvider>
   );
 }

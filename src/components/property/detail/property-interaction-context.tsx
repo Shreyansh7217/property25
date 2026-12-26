@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import type { CompareTrayEntry } from "@/components/compare/compare-context";
+import { useSavedPropertiesOptional } from "@/components/property/saved-properties-context";
 import { notifySavedPropertiesChanged } from "@/lib/properties/saved-events";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
 import { isPublicLaunchMode } from "@/lib/config/launch-mode";
@@ -27,6 +29,8 @@ export interface PropertyInteractionProviderProps {
   locationLabel: string;
   initialIsSaved: boolean;
   isDemoPreview: boolean;
+  /** Listing summary used when the visitor saves without an account. */
+  savedEntry?: CompareTrayEntry;
   children: React.ReactNode;
 }
 
@@ -42,12 +46,17 @@ export function PropertyInteractionProvider({
   locationLabel,
   initialIsSaved,
   isDemoPreview,
+  savedEntry,
   children,
 }: PropertyInteractionProviderProps) {
   const router = useRouter();
   const publicReadOnly = usePublicReadOnly();
-  const [isSaved, setIsSaved] = React.useState(initialIsSaved);
-  const [saving, setSaving] = React.useState(false);
+  const shared = useSavedPropertiesOptional();
+  const useShared = shared !== null && savedEntry !== undefined && !isDemoPreview;
+  const [localSaved, setIsSaved] = React.useState(initialIsSaved);
+  const [localSaving, setSaving] = React.useState(false);
+  const isSaved = useShared ? shared.isSaved(propertyId) : localSaved;
+  const saving = useShared ? shared.isPending(propertyId) : localSaving;
   const [saveNotice, setSaveNotice] = React.useState<string | null>(null);
   const [copiedShare, setCopiedShare] = React.useState(false);
   const [shareNotice, setShareNotice] = React.useState<string | null>(null);
@@ -56,12 +65,17 @@ export function PropertyInteractionProvider({
     setIsSaved(initialIsSaved);
   }, [initialIsSaved, propertyId]);
 
-  const canSave = !publicReadOnly && !isPublicLaunchMode();
+  const canSave = useShared ? shared.mode !== "off" : !publicReadOnly && !isPublicLaunchMode();
 
   const handleToggleSave = React.useCallback(async () => {
     if (publicReadOnly) return;
     if (isDemoPreview) {
       setSaveNotice("Sample preview listings cannot be saved.");
+      return;
+    }
+
+    if (useShared) {
+      await shared.toggle(savedEntry, !isSaved);
       return;
     }
 
@@ -101,7 +115,7 @@ export function PropertyInteractionProvider({
     } finally {
       setSaving(false);
     }
-  }, [publicReadOnly, isDemoPreview, isSaved, propertyId, propertySlug, router]);
+  }, [publicReadOnly, isDemoPreview, isSaved, propertyId, propertySlug, router, shared, useShared, savedEntry]);
 
   const handleShare = React.useCallback(async () => {
     setShareNotice(null);

@@ -794,8 +794,8 @@ export function FieldConfigurationsConsole({
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold">Custom Label Override</label>
-                        <Input
+                        <label htmlFor="field-configurations-console-custom-label-override" className="text-xs font-semibold">Custom Label Override</label>
+                        <Input id="field-configurations-console-custom-label-override"
                           value={activeMapping.labelOverride}
                           onChange={(e) =>
                             updateActiveMapping({ labelOverride: e.target.value })
@@ -806,8 +806,8 @@ export function FieldConfigurationsConsole({
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-semibold">Section Group Override</label>
-                        <Input
+                        <label htmlFor="field-configurations-console-section-group-override" className="text-xs font-semibold">Section Group Override</label>
+                        <Input id="field-configurations-console-section-group-override"
                           value={activeMapping.sectionName}
                           onChange={(e) =>
                             updateActiveMapping({ sectionName: e.target.value })
@@ -1361,8 +1361,8 @@ export function FieldConfigurationsConsole({
           <form onSubmit={handleCreateFieldDefinition} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="text-xs font-semibold">Field Label</label>
-                <Input
+                <label htmlFor="field-configurations-console-field-label" className="text-xs font-semibold">Field Label</label>
+                <Input id="field-configurations-console-field-label"
                   required
                   value={newDefForm.label}
                   onChange={(e) => {
@@ -1381,8 +1381,8 @@ export function FieldConfigurationsConsole({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-semibold">Field Key (snake_case)</label>
-                <Input
+                <label htmlFor="field-configurations-console-field-key-snake-case" className="text-xs font-semibold">Field Key (snake_case)</label>
+                <Input id="field-configurations-console-field-key-snake-case"
                   required
                   value={newDefForm.key}
                   onChange={(e) =>
@@ -1408,7 +1408,7 @@ export function FieldConfigurationsConsole({
                     }));
                   }}
                 >
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger aria-label="Data Type" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1433,7 +1433,7 @@ export function FieldConfigurationsConsole({
                     }))
                   }
                 >
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger aria-label="Control Type" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1458,7 +1458,7 @@ export function FieldConfigurationsConsole({
                     }))
                   }
                 >
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger aria-label="Group" className="text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1475,10 +1475,10 @@ export function FieldConfigurationsConsole({
             {newDefForm.dataType === "ENUM" ||
             newDefForm.dataType === "ENUM_ARRAY" ? (
               <div className="space-y-1">
-                <label className="text-xs font-semibold">
+                <label htmlFor="field-configurations-console-options-one-per-line-value-label-or-just-" className="text-xs font-semibold">
                   Options (one per line: VALUE|Label or just Label)
                 </label>
-                <textarea
+                <textarea id="field-configurations-console-options-one-per-line-value-label-or-just-"
                   required
                   rows={4}
                   value={newDefForm.optionsText}

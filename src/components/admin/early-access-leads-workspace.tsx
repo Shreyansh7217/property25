@@ -324,7 +324,7 @@ export function EarlyAccessLeadsWorkspace({
         }
       >
         <div className="flex flex-col gap-2.5 border-b border-p25-neutral-200 bg-ivory-50/40 p-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <label className="relative min-w-0 flex-1 sm:min-w-[220px]">
+          <label htmlFor="early-access-leads-workspace-placeholder-search-name-phone-or-city-ari" className="relative min-w-0 flex-1 sm:min-w-[220px]">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-blue-600"
               aria-hidden="true"
@@ -340,7 +340,7 @@ export function EarlyAccessLeadsWorkspace({
               className="h-9 border-p25-neutral-200 bg-surface pl-9 text-xs"
             />
           </label>
-          <select
+          <select id="early-access-leads-workspace-placeholder-search-name-phone-or-city-ari"
             value={status}
             onChange={(event) => {
               setPage(1);

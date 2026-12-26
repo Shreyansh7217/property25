@@ -731,7 +731,7 @@ export function OwnerSettingsConsole({
             <div className="space-y-6">
               <OwnerSectionCard
                 title="Change Account Password"
-                description="Updating your password invalidates active sessions so you sign back in cleanly."
+                description="Updating your password invalidates active sessions so you sign back in."
                 icon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
               >
                 <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-4">

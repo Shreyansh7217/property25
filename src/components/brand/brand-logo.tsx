@@ -157,7 +157,7 @@ export function BrandWordmark({
         ) : (
           displayName
         )}
-      </span>
+      </span>{" "}
       {subtitle ? (
         <span
           className={cn(
@@ -341,7 +341,7 @@ export function BrandIdentity({
     <Link
       href={href}
       onClick={onClick}
-      aria-label={`${logoProps.siteName ?? BRAND_NAME} — Home`}
+      aria-label={`${[logoProps.siteName ?? BRAND_NAME, logoProps.subtitle].filter(Boolean).join(" ")} — Home`}
       className={cn(
         "group inline-flex min-w-0 shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className

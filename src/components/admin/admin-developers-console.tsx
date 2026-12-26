@@ -440,8 +440,8 @@ export function AdminDevelopersConsole({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Public Display Name *</label>
-                <Input
+                <label htmlFor="admin-developers-console-public-display-name" className="font-semibold text-primary">Public Display Name *</label>
+                <Input id="admin-developers-console-public-display-name"
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -449,16 +449,16 @@ export function AdminDevelopersConsole({
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Registered Legal Name</label>
-                <Input
+                <label htmlFor="admin-developers-console-registered-legal-name" className="font-semibold text-primary">Registered Legal Name</label>
+                <Input id="admin-developers-console-registered-legal-name"
                   value={form.legalName}
                   onChange={(e) => setForm({ ...form, legalName: e.target.value })}
                   placeholder="e.g. Skyline Infrastructure Pvt. Ltd."
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Approved URL Slug</label>
-                <Input
+                <label htmlFor="admin-developers-console-approved-url-slug" className="font-semibold text-primary">Approved URL Slug</label>
+                <Input id="admin-developers-console-approved-url-slug"
                   value={form.slug}
                   onChange={(e) => setForm({ ...form, slug: e.target.value })}
                   placeholder="auto-generated-from-name"
@@ -472,7 +472,7 @@ export function AdminDevelopersConsole({
                     setForm({ ...form, status: v as DeveloperFormState["status"] })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Verification Status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -484,16 +484,16 @@ export function AdminDevelopersConsole({
                 </Select>
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Headquarters City</label>
-                <Input
+                <label htmlFor="admin-developers-console-headquarters-city" className="font-semibold text-primary">Headquarters City</label>
+                <Input id="admin-developers-console-headquarters-city"
                   value={form.headquartersCity}
                   onChange={(e) => setForm({ ...form, headquartersCity: e.target.value })}
                   placeholder="e.g. Bengaluru"
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Established Year (Verified)</label>
-                <Input
+                <label htmlFor="admin-developers-console-established-year-verified" className="font-semibold text-primary">Established Year (Verified)</label>
+                <Input id="admin-developers-console-established-year-verified"
                   type="number"
                   value={form.establishedYear}
                   onChange={(e) => setForm({ ...form, establishedYear: e.target.value })}
@@ -501,31 +501,31 @@ export function AdminDevelopersConsole({
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Official Website (HTTPS)</label>
-                <Input
+                <label htmlFor="admin-developers-console-official-website-https" className="font-semibold text-primary">Official Website (HTTPS)</label>
+                <Input id="admin-developers-console-official-website-https"
                   value={form.websiteUrl}
                   onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
                   placeholder="https://example.in"
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Developer RERA Reference</label>
-                <Input
+                <label htmlFor="admin-developers-console-developer-rera-reference" className="font-semibold text-primary">Developer RERA Reference</label>
+                <Input id="admin-developers-console-developer-rera-reference"
                   value={form.reraRegistrationNo}
                   onChange={(e) => setForm({ ...form, reraRegistrationNo: e.target.value })}
                   placeholder="Optional RERA promoter reference"
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Logo URL (HTTPS or /uploads/)</label>
-                <Input
+                <label htmlFor="admin-developers-console-logo-url-https-or-uploads" className="font-semibold text-primary">Logo URL (HTTPS or /uploads/)</label>
+                <Input id="admin-developers-console-logo-url-https-or-uploads"
                   value={form.logoUrl}
                   onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <label className="font-semibold text-primary">Operating Cities (comma separated)</label>
-                <Input
+                <label htmlFor="admin-developers-console-operating-cities-comma-separated" className="font-semibold text-primary">Operating Cities (comma separated)</label>
+                <Input id="admin-developers-console-operating-cities-comma-separated"
                   value={form.operatingCitiesCsv}
                   onChange={(e) => setForm({ ...form, operatingCitiesCsv: e.target.value })}
                   placeholder="Bengaluru, Pune, Hyderabad"
@@ -534,8 +534,8 @@ export function AdminDevelopersConsole({
             </div>
 
             <div className="space-y-1">
-              <label className="font-semibold text-primary">Description</label>
-              <textarea
+              <label htmlFor="admin-developers-console-description" className="font-semibold text-primary">Description</label>
+              <textarea id="admin-developers-console-description"
                 rows={3}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}

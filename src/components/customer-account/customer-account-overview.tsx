@@ -15,7 +15,6 @@ import {
   SettingsSection,
 } from "@/components/account/account-settings-primitives";
 import {
-  ContinueBrowserSearchCard,
   CustomerAccountLayout,
   CustomerActivitySummary,
   type ActivitySummaryTile,
@@ -26,6 +25,7 @@ import {
   type SavedSearchCardItem,
 } from "@/components/dashboard/saved-searches-manager";
 import { PropertyCard } from "@/components/property/property-card";
+import { ContinueBrowserSearchCard } from "@/components/search/recent-searches-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatIndianPrice } from "@/lib/utils/format";

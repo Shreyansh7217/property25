@@ -5,16 +5,12 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Building2,
-  Calendar,
-  Check,
   CheckCircle2,
   Eye,
   FileText,
-  Heart,
   Loader2,
   LockKeyhole,
   MessageSquare,
-  Share2,
 } from "lucide-react";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import { useSmartRoutePrefetch } from "@/lib/navigation/smart-prefetch";
@@ -33,12 +29,15 @@ import { LocationDisplay } from "./location-display";
 import { PropertySpecifications } from "./property-specifications";
 import { PropertyStatusBadge } from "./property-status-badge";
 import { PropertyImageGallery } from "./property-image-gallery";
-import { ComparePropertyAction } from "@/components/search/property-compare";
+import { CompareAction, SaveAction, ShareAction } from "@/components/property/property-card-actions";
 import {
-  formatCardListingDate,
+  formatPostedDate,
+  LISTER_TYPE_LABELS,
   resolveCardClassificationLabel,
   resolveCardSpecifications,
+  resolveListingKind,
 } from "@/lib/property/card-specs";
+import { resolveIllustrationKind } from "@/lib/property/listing-media";
 import type { PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
 import { usePublicReadOnly } from "@/components/shared/public-read-only-context";
@@ -49,21 +48,12 @@ export interface PropertyCardProps
   property: PropertySummary;
   variant?: "grid" | "list" | "featured" | "compact";
   isSaved?: boolean;
-  isCompared?: boolean;
-  compareDisabled?: boolean;
   onSelectProperty?: (property: PropertySummary) => void;
   onContactAdvertiser?: (property: PropertySummary) => void;
   onToggleSave?: (propertyId: string, saved: boolean) => void | Promise<void>;
-  onToggleCompare?: (property: PropertySummary) => void;
   isDemoPreview?: boolean;
   priorityImage?: boolean;
 }
-
-const LISTER_TYPE_LABELS: Record<PropertySummary["listerType"], string> = {
-  OWNER: "Direct Owner",
-  BROKER: "Channel Partner",
-  BUILDER: "Builder Direct",
-};
 
 function getAvailabilityOverlay(status: PropertySummary["status"]): {
   isUnavailable: boolean;
@@ -82,23 +72,17 @@ function getAvailabilityOverlay(status: PropertySummary["status"]): {
 }
 
 /**
- * Property25 Signature Marketplace PropertyCard (Phase 08 — Concept D)
- * - Intentional visual rhythm: Clickable Photography -> Single-Row Category/Possession ->
- *   Deep Slate INR Price -> Manrope Title -> Locality -> Ivory Structured Spec Box ->
- *   Warm Ivory Footer with Lister + Quiet Secondary + Single Burgundy Prime CTA.
- * - Supports Grid, List, Featured & Compact variants plus Residential, Rental, Commercial, Plot & PG specs.
- * - Never fabricates Featured, Verified, or RERA badges.
+ * The one property card: price, title, place, the facts that matter for this kind of property,
+ * who listed it, and what the visitor can do next. Saving and comparing use the site-wide state;
+ * a page passes `onToggleSave` only when it keeps its own list.
  */
 export function PropertyCard({
   property,
   variant = "grid",
   isSaved: controlledSaved,
-  isCompared = false,
-  compareDisabled = false,
   onSelectProperty,
   onContactAdvertiser,
   onToggleSave,
-  onToggleCompare,
   isDemoPreview = false,
   priorityImage = false,
   className,
@@ -106,10 +90,7 @@ export function PropertyCard({
 }: PropertyCardProps) {
   const publicReadOnly = usePublicReadOnly();
   const prefetchRoute = useSmartRoutePrefetch();
-  const [localSaved, setLocalSaved] = React.useState(Boolean(controlledSaved));
-  const [isSaving, setIsSaving] = React.useState(false);
   const [isNavigating, setIsNavigating] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
   const [quickViewOpen, setQuickViewOpen] = React.useState(false);
   const navResetTimerRef = React.useRef<number | null>(null);
 
@@ -120,34 +101,6 @@ export function PropertyCard({
       }
     };
   }, []);
-
-  React.useEffect(() => {
-    if (controlledSaved !== undefined) {
-      setLocalSaved(controlledSaved);
-    }
-  }, [controlledSaved]);
-
-  const effectiveSaved =
-    controlledSaved !== undefined ? controlledSaved : localSaved;
-
-  const handleSaveClick = (event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (isSaving) return;
-    const nextState = !effectiveSaved;
-    if (controlledSaved === undefined) {
-      setLocalSaved(nextState);
-    }
-    const maybePromise = onToggleSave?.(property.id, nextState) as
-      | PromiseLike<unknown>
-      | void;
-    if (maybePromise && typeof maybePromise.then === "function") {
-      setIsSaving(true);
-      Promise.resolve(maybePromise).finally(() => {
-        setIsSaving(false);
-      });
-    }
-  };
 
   const detailHref = isDemoPreview
     ? `/property/demo/${property.slug}`
@@ -192,29 +145,13 @@ export function PropertyCard({
     [isNavigating]
   );
 
-  const handleShareClick = async (event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const shareUrl =
-      typeof window !== "undefined"
-        ? `${window.location.origin}${detailHref}`
-        : detailHref;
-    try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      }
-    } catch {
-      // Ignore clipboard failures in restricted browser sandboxes
-    }
-  };
-
   const { purposeLabel, typeLabel } = resolveCardClassificationLabel(property);
-  const publishedDateLabel = formatCardListingDate(property.publishedAt);
+  const postedLabel = formatPostedDate(property.publishedAt);
   const detailedSpecs = resolveCardSpecifications(property);
   const availability = getAvailabilityOverlay(property.status);
 
+  // "Ready to move" says nothing useful about a plot, a PG bed or a lease.
+  const showPossession = !resolveListingKind(property).isPlot && !resolveListingKind(property).isPg;
   const isList = variant === "list";
   const isFeatured = variant === "featured";
   const isCompact = variant === "compact";
@@ -235,7 +172,7 @@ export function PropertyCard({
             ? "border-primary/20 shadow-architectural"
             : "border-border shadow-subtle",
           isList
-            ? "flex-col md:grid md:grid-cols-[248px_minmax(0,1fr)] lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]"
+            ? "flex-col md:grid md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]"
             : "flex-col",
           availability.isUnavailable && "opacity-90",
           className
@@ -250,15 +187,16 @@ export function PropertyCard({
             href={detailHref}
             priority={priorityImage}
             variant={variant}
+            illustration={resolveIllustrationKind(property)}
             className={availability.isUnavailable ? "grayscale-[35%]" : undefined}
           />
 
           {/* Top-left Priority Badge (Max 1 badge on photo, strictly real record flags) */}
-          <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-6.5rem)] items-center">
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-9rem)] items-center">
             {availability.label ? (
               <Badge
                 variant="destructive"
-                className="bg-destructive text-xs font-bold uppercase tracking-wider text-destructive-foreground shadow-subtle"
+                className="bg-destructive text-xs font-semibold text-destructive-foreground shadow-subtle"
               >
                 {availability.label}
               </Badge>
@@ -289,65 +227,13 @@ export function PropertyCard({
             ) : null}
           </div>
 
-          {/* Top-right Action Pills: Share & Wishlist */}
-          <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
-            {!isDemoPreview ? (
-              <button
-                type="button"
-                onClick={handleShareClick}
-                aria-label={`Share ${property.title}`}
-                title={copied ? "Link copied" : "Copy listing link"}
-                className="p25-hit-area flex h-9 w-9 items-center justify-center rounded-full border border-border/75 bg-surface/95 text-foreground shadow-subtle backdrop-blur-sm transition-colors duration-fast hover:bg-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {copied ? (
-                  <Check className="h-4 w-4 text-success" aria-hidden="true" />
-                ) : (
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            ) : null}
-
-            {(onToggleSave || publicReadOnly) && !isDemoPreview ? (
-              <button
-                type="button"
-                onClick={publicReadOnly ? undefined : handleSaveClick}
-                disabled={publicReadOnly || isSaving}
-                aria-busy={isSaving || undefined}
-                aria-label={
-                  publicReadOnly
-                    ? `Saving ${property.title} is locked during launch`
-                    : effectiveSaved
-                      ? `Remove ${property.title} from saved properties`
-                      : `Save ${property.title}`
-                }
-                aria-pressed={effectiveSaved}
-                title={
-                  publicReadOnly
-                    ? "Saving properties is locked during launch"
-                    : effectiveSaved
-                      ? "Remove from saved properties"
-                      : "Save property"
-                }
-                className={cn(
-                  "p25-hit-area flex h-9 w-9 items-center justify-center rounded-full border shadow-subtle backdrop-blur-sm transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait",
-                  effectiveSaved
-                    ? "border-primary/35 bg-surface text-primary"
-                    : "border-border/75 bg-surface/95 text-foreground hover:bg-surface hover:text-primary"
-                )}
-              >
-                {publicReadOnly ? (
-                  <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-                ) : isSaving ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
-                ) : (
-                  <Heart
-                    className={cn("h-4 w-4", effectiveSaved && "fill-current")}
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            ) : null}
-          </div>
+          {!isDemoPreview ? (
+            <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+              <ShareAction title={property.title} href={detailHref} />
+              {availability.isUnavailable ? null : <CompareAction property={property} />}
+              <SaveAction property={property} controlledSaved={controlledSaved} onToggleSave={onToggleSave} />
+            </div>
+          ) : null}
         </div>
 
         {/* Body & Warm Ivory Footer */}
@@ -367,19 +253,15 @@ export function PropertyCard({
                 {/* Single-Row Category Classification & Possession Indicator */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="inline-flex min-w-0 max-w-full items-center truncate rounded-md border border-border/80 bg-secondary-subtle px-2 py-0.5 text-xs font-semibold text-slate-blue-700">
+                    <span className="min-w-0 truncate text-xs font-semibold text-slate-blue-700">
                       {purposeLabel} · {typeLabel}
                     </span>
-                    <PropertyStatusBadge
-                      possessionStatus={property.possessionStatus}
-                      className="text-xs"
-                    />
+                    {showPossession ? (
+                      <PropertyStatusBadge possessionStatus={property.possessionStatus} className="text-xs" />
+                    ) : null}
                   </div>
-                  {publishedDateLabel ? (
-                    <span className="hidden items-center gap-1 text-xs text-muted-foreground tabular-nums md:inline-flex">
-                      <Calendar className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
-                      <span>{publishedDateLabel}</span>
-                    </span>
+                  {postedLabel ? (
+                    <span className="hidden text-xs text-muted-foreground tabular-nums md:inline">{postedLabel}</span>
                   ) : null}
                 </div>
 
@@ -429,16 +311,16 @@ export function PropertyCard({
               <div className={cn(isCompact ? "space-y-2" : "space-y-2.5")}>
                 {/* Single-Row Category Classification & Possession Indicator */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex min-w-0 max-w-full items-center truncate rounded-md border border-border/80 bg-secondary-subtle px-2 py-0.5 text-xs font-semibold text-slate-blue-700">
+                  <span className="min-w-0 truncate text-xs font-semibold text-slate-blue-700">
                     {purposeLabel} · {typeLabel}
                   </span>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  {showPossession ? (
                     <PropertyStatusBadge
                       possessionStatus={property.possessionStatus}
-                      className="text-xs"
+                      className="shrink-0 text-xs"
                     />
-                  </div>
+                  ) : null}
                 </div>
 
                 {/* Price Hierarchy — pure, unobstructed numeric anchor */}
@@ -493,6 +375,7 @@ export function PropertyCard({
                 transactionType={property.transactionType}
                 category={property.category}
                 propertyType={property.propertyType}
+                propertyTypeName={property.propertyTypeName}
                 bedrooms={property.bedrooms}
                 bathrooms={property.bathrooms}
                 carpetAreaSqft={property.carpetAreaSqft}
@@ -512,8 +395,7 @@ export function PropertyCard({
 
               {!isCompact &&
               ((property.amenities && property.amenities.length > 0) ||
-                (!isList && publishedDateLabel) ||
-                (isList && publishedDateLabel) ||
+                postedLabel ||
                 (property.isFeatured === true &&
                   (property.reraRegistrationNo ||
                     property.isVerified === true))) ? (
@@ -526,7 +408,8 @@ export function PropertyCard({
                         title={
                           property.reraRegistrationNo
                             ? `RERA number disclosed by the advertiser: ${property.reraRegistrationNo}`
-                            : "Verified Listing"
+                            
+                            : "Property25 reviewed this listing. This is not a legal or title check."
                         }
                         className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-blue-700"
                       >
@@ -570,15 +453,9 @@ export function PropertyCard({
                     ) : null}
                   </div>
 
-                  {publishedDateLabel ? (
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums",
-                        isList && "md:hidden"
-                      )}
-                    >
-                      <Calendar className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
-                      <span>{publishedDateLabel}</span>
+                  {postedLabel ? (
+                    <span className={cn("text-xs text-muted-foreground tabular-nums", isList && "md:hidden")}>
+                      {postedLabel}
                     </span>
                   ) : null}
                 </div>
@@ -589,18 +466,11 @@ export function PropertyCard({
           {/* Warm Ivory Creme Advertiser & Conversion Footer */}
           <CardFooter
             className={cn(
-              "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border/80 bg-warm/75 px-4 sm:px-5",
+              "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border/80 bg-warm/60 px-4 sm:px-5",
               isList ? "py-2.5" : "py-3"
             )}
           >
-            <div className="min-w-[118px] flex-1">
-              <p className="truncate text-xs font-semibold text-foreground">
-                {property.listerName}
-              </p>
-              <p className="truncate text-xs font-medium text-slate-blue-700">
-                {LISTER_TYPE_LABELS[property.listerType]}
-              </p>
-            </div>
+            <CardAdvertiser property={property} />
 
             {isDemoPreview ? (
               <div className="flex shrink-0 items-center gap-1.5">
@@ -633,14 +503,6 @@ export function PropertyCard({
               </button>
             ) : (
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                {onToggleCompare && !isDemoPreview ? (
-                  <ComparePropertyAction
-                    property={property}
-                    isCompared={isCompared}
-                    disabled={compareDisabled}
-                    onToggle={onToggleCompare}
-                  />
-                ) : null}
                 {publicReadOnly && !availability.isUnavailable ? (
                   <Button
                     type="button"
@@ -648,7 +510,7 @@ export function PropertyCard({
                     size="sm"
                     disabled
                     title="Contact actions are locked during launch"
-                    className="h-8 gap-1.5 border-border bg-surface px-2.5 text-xs font-semibold text-muted-foreground"
+                    className="h-9 gap-1.5 border-border bg-surface px-2.5 text-xs font-semibold text-muted-foreground"
                   >
                     <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Locked</span>
@@ -659,8 +521,8 @@ export function PropertyCard({
                     variant="outline"
                     size="sm"
                     onClick={() => onContactAdvertiser(property)}
-                    aria-label={isList ? undefined : "Contact Advertiser"}
-                    className="h-8 gap-1.5 border-slate-blue-200 bg-surface px-2.5 text-xs font-semibold text-slate-blue-800 hover:border-slate-blue-400 hover:bg-secondary-subtle hover:text-foreground"
+                    aria-label={isList ? undefined : `Enquire: contact advertiser about ${property.title}`}
+                    className="h-9 gap-1.5 border-slate-blue-200 bg-surface px-2.5 text-xs font-semibold text-slate-blue-800 hover:border-slate-blue-400 hover:bg-secondary-subtle hover:text-foreground"
                   >
                     <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{isList ? "Contact Advertiser" : "Enquire"}</span>
@@ -671,7 +533,7 @@ export function PropertyCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => setQuickViewOpen(true)}
-                    className="h-8 px-2 text-xs font-semibold text-slate-blue-700 hover:bg-surface hover:text-foreground"
+                    className="h-9 px-2 text-xs font-semibold text-slate-blue-700 hover:bg-surface hover:text-foreground"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Quick Specs</span>
@@ -682,7 +544,7 @@ export function PropertyCard({
                   prefetch={false}
                   aria-busy={isNavigating || undefined}
                   className={cn(
-                    "p25-hit-area inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "p25-hit-area inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     availability.isUnavailable
                       ? "border border-border bg-surface text-muted-foreground hover:bg-surface-muted"
                       : "bg-primary text-primary-foreground shadow-subtle hover:bg-primary-hover",
@@ -791,5 +653,35 @@ export function PropertyCard({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** Who listed the property. Listings without a business name say so once, not twice. */
+function CardAdvertiser({ property }: { property: PropertySummary }) {
+  const typeLabel = LISTER_TYPE_LABELS[property.listerType];
+  if (!property.organizationName) {
+    return (
+      <p className="min-w-[96px] flex-1 truncate text-xs font-medium text-ink-slate">
+        Listed by {typeLabel.toLowerCase()}
+      </p>
+    );
+  }
+  return (
+    <div className="min-w-[118px] flex-1">
+      <p className="truncate text-xs font-semibold text-foreground">
+        {property.listerType === "BUILDER" && property.organizationSlug ? (
+          <Link
+            href={`/developers/${encodeURIComponent(property.organizationSlug)}`}
+            prefetch={false}
+            className="hover:text-primary hover:underline focus-visible:outline-none focus-visible:underline"
+          >
+            {property.organizationName}
+          </Link>
+        ) : (
+          property.organizationName
+        )}
+      </p>
+      <p className="truncate text-xs text-slate-blue-700">{typeLabel}</p>
+    </div>
   );
 }

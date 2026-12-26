@@ -243,8 +243,8 @@ export function BuilderProjectWorkspace({
                 className="space-y-4 text-xs"
               >
                 <div>
-                  <label className="mb-1 block font-semibold">Project Name</label>
-                  <input
+                  <label htmlFor="builder-project-workspace-project-name" className="mb-1 block font-semibold">Project Name</label>
+                  <input id="builder-project-workspace-project-name"
                     value={editName}
                     disabled={!detail.permissions.canEditProject}
                     onChange={(e) => setEditName(e.target.value)}
@@ -253,8 +253,8 @@ export function BuilderProjectWorkspace({
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block font-semibold">Min Price (INR)</label>
-                    <input
+                    <label htmlFor="builder-project-workspace-min-price-inr" className="mb-1 block font-semibold">Min Price (INR)</label>
+                    <input id="builder-project-workspace-min-price-inr"
                       type="number"
                       value={editPriceMin}
                       disabled={!detail.permissions.canEditProject}
@@ -263,8 +263,8 @@ export function BuilderProjectWorkspace({
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-semibold">Max Price (INR)</label>
-                    <input
+                    <label htmlFor="builder-project-workspace-max-price-inr" className="mb-1 block font-semibold">Max Price (INR)</label>
+                    <input id="builder-project-workspace-max-price-inr"
                       type="number"
                       value={editPriceMax}
                       disabled={!detail.permissions.canEditProject}
@@ -274,8 +274,8 @@ export function BuilderProjectWorkspace({
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold">Overview Description</label>
-                  <textarea
+                  <label htmlFor="builder-project-workspace-overview-description" className="mb-1 block font-semibold">Overview Description</label>
+                  <textarea id="builder-project-workspace-overview-description"
                     rows={4}
                     value={editDesc}
                     disabled={!detail.permissions.canEditProject}

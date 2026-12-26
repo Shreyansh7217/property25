@@ -335,7 +335,7 @@ export function AdminGlobalSettingsConsole({
                     Active Upload Limits &amp; Moderation Governance
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-blue-700">
-                    Live values persisted in PostgreSQL via the property posting and media settings services.
+                    Live values persisted in the database via the property posting and media settings services.
                   </p>
                 </div>
                 <GovernanceStatusBadge status="ACTIVE" />
@@ -571,7 +571,7 @@ export function AdminGlobalSettingsConsole({
                       <span>Database Backups &amp; Point-in-Time Restore</span>
                     </div>
                     <p className="mt-1.5 leading-relaxed text-slate-blue-700">
-                      Managed strictly at the PostgreSQL hosting infrastructure level. Raw database
+                      Managed strictly at the database hosting infrastructure level. Raw database
                       dumps and destructive one-click restore buttons are never exposed in the web
                       application.
                     </p>

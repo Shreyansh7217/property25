@@ -12,11 +12,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PropertyCard } from "@/components/property/property-card";
-import {
-  toCompareTrayEntry,
-  useCompareOptional,
-} from "@/components/compare/compare-context";
-import { MAX_COMPARE_PROPERTIES } from "@/lib/compare/comparison-engine";
 import { CardContactAdvertiserModal } from "@/components/search/card-contact-modal";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import type { PropertySummary } from "@/types";
@@ -34,7 +29,6 @@ export function DiscoveryPropertyGrid({
 }: {
   items: readonly PropertySummary[];
 }) {
-  const compareCtx = useCompareOptional();
   const [contactProperty, setContactProperty] =
     React.useState<PropertySummary | null>(null);
 
@@ -43,35 +37,18 @@ export function DiscoveryPropertyGrid({
   return (
     <>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((property) => {
-          const isCompared = compareCtx?.isCompared(property.id) ?? false;
-          const compareDisabled = Boolean(
-            compareCtx &&
-              !isCompared &&
-              compareCtx.items.length >= MAX_COMPARE_PROPERTIES
-          );
-          return (
+        {items.map((property) => (
             <PropertyCard
               key={property.id}
               property={property}
               variant="grid"
-              isCompared={isCompared}
-              compareDisabled={compareDisabled}
-              onToggleCompare={
-                compareCtx && property.status === "ACTIVE"
-                  ? (target) => {
-                      compareCtx.toggleCompare(toCompareTrayEntry(target));
-                    }
-                  : undefined
-              }
               onContactAdvertiser={
                 property.status === "ACTIVE"
                   ? (target) => setContactProperty(target)
                   : undefined
               }
             />
-          );
-        })}
+        ))}
       </div>
 
       <CardContactAdvertiserModal

@@ -79,19 +79,17 @@ export function PropertyHighlightsGrid({
           return (
             <div
               key={item.key}
-              className="flex min-w-0 items-start gap-2.5"
+              className="relative flex min-w-0 flex-col pl-[42px]"
             >
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-surface text-slate-blue-700">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <dd className="text-[14px] font-bold leading-snug text-foreground tabular-nums sm:text-[15px]">
-                  {item.value}
-                </dd>
-                <dt className="mt-0.5 text-xs font-medium leading-tight text-slate-blue-700">
-                  {item.label}
-                </dt>
-              </div>
+              <dt className="order-2 mt-0.5 text-xs font-medium leading-tight text-slate-blue-700">
+                {item.label}
+              </dt>
+              <dd className="order-1 text-[14px] font-bold leading-snug text-foreground tabular-nums sm:text-[15px]">
+                <span className="absolute left-0 top-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-surface text-slate-blue-700">
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                {item.value}
+              </dd>
             </div>
           );
         })}

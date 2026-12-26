@@ -37,7 +37,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   return {
     title: /property25/i.test(rawTitle) ? { absolute: rawTitle } : rawTitle,
     description: page.seoDescription ?? page.summary ?? undefined,
-    alternates: page.canonicalUrl ? { canonical: page.canonicalUrl } : undefined,
+    alternates: { canonical: page.canonicalUrl || `/${slug}` },
     robots:
       page.noIndex || page.isPreview
         ? { index: false, follow: false }

@@ -3,8 +3,13 @@ import {
   ProjectMediaItemModel,
   UnitConfigurationModel,
 } from "@/models/ProjectEngine";
-import type { LocalityRecord, PropertyMediaRecord, PropertyRecord } from "@/lib/db/types";
-import { buildPublicActivePropertyWhere, searchActiveProperties } from "@/modules/properties/service";
+import type { LocalityRecord } from "@/lib/db/types";
+import {
+  buildPublicActivePropertyWhere,
+  mapPropertyToSummary,
+  PUBLIC_PROPERTY_INCLUDE,
+  searchActiveProperties,
+} from "@/modules/properties/service";
 import { buildPublicActiveProjectWhere, searchActiveProjects } from "@/modules/projects/service";
 import { getCrmPlatformSettings } from "@/modules/crm/settings-service";
 import { getActiveCategories, type PublicCategoryDto } from "@/modules/taxonomy/service";
@@ -30,6 +35,7 @@ import {
   type PublicStateDto,
 } from "@/modules/locations/pan-india-queries";
 import { getVerifiedCityAliasVariants } from "@/lib/locations/normalization";
+import { propertyTypeLabelOf } from "@/lib/property/card-specs";
 import { resolveCityImage } from "@/lib/constants/media-assets";
 import type {
   DatabaseConnectionStatus,
@@ -42,6 +48,7 @@ import type {
 } from "@/components/discovery/city-discovery-ui";
 import type { DiscoveryCategoryItem } from "@/components/discovery/category-and-browse-ui";
 import type { DiscoveryDeveloperItem } from "@/components/discovery/project-and-developer-ui";
+import { isStockImage } from "@/lib/home/homepage-inventory";
 import type { PossessionStatusValue, SortOptionValue } from "@/validations/search";
 
 function slugifySegment(value: string): string {
@@ -50,90 +57,6 @@ function slugifySegment(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function mapRawPropertyToSummary(row: PropertyRecord): PropertySummary {
-  return {
-    id: row.id,
-    slug: row.slug,
-    referenceCode: row.referenceCode ?? row.id.slice(0, 8).toUpperCase(),
-    title: row.title,
-    transactionType: row.transactionType,
-    category: row.category,
-    propertyType: row.propertyType,
-    status: row.status,
-    price: Number(row.price ?? 0),
-    pricePerSqft: row.pricePerSqft !== null && row.pricePerSqft !== undefined ? Number(row.pricePerSqft) : null,
-    maintenanceMonthly:
-      row.maintenanceMonthly !== null && row.maintenanceMonthly !== undefined
-        ? Number(row.maintenanceMonthly)
-        : null,
-    isPriceNegotiable: Boolean(row.isPriceNegotiable),
-    bedrooms: row.bedrooms ?? null,
-    bathrooms: row.bathrooms ?? null,
-    carpetAreaSqft:
-      row.carpetAreaSqft !== null && row.carpetAreaSqft !== undefined
-        ? Number(row.carpetAreaSqft)
-        : null,
-    builtUpAreaSqft:
-      row.builtUpAreaSqft !== null && row.builtUpAreaSqft !== undefined
-        ? Number(row.builtUpAreaSqft)
-        : null,
-    superBuiltUpAreaSqft:
-      row.superBuiltUpAreaSqft !== null && row.superBuiltUpAreaSqft !== undefined
-        ? Number(row.superBuiltUpAreaSqft)
-        : null,
-    plotAreaSqft:
-      row.plotAreaSqft !== null && row.plotAreaSqft !== undefined
-        ? Number(row.plotAreaSqft)
-        : null,
-    furnishingStatus: row.furnishingStatus ?? null,
-    floorNumber: row.floorNumber ?? null,
-    totalFloors: row.totalFloors ?? null,
-    facing: row.facing ?? null,
-    propertyAgeYears: row.propertyAgeYears ?? null,
-    coveredParkingCount: row.coveredParkingCount ?? 0,
-    openParkingCount: row.openParkingCount ?? 0,
-    possessionStatus: row.possessionStatus,
-    reraRegistrationNo: row.reraRegistrationNo ?? null,
-    isVerified: Boolean(row.isVerified),
-    isFeatured: Boolean(row.isFeatured),
-    isExclusive: Boolean(row.isExclusive),
-    publishedAt: row.publishedAt ? new Date(row.publishedAt).toISOString() : null,
-    listerName: row.organization?.name ?? row.owner?.fullName ?? "Verified Advertiser",
-    listerType:
-      row.organization?.type === "BUILDER_DEVELOPER"
-        ? "BUILDER"
-        : row.organization?.type === "BROKER_AGENCY"
-          ? "BROKER"
-          : "OWNER",
-    location: {
-      id: row.location?.id ?? "",
-      slug: row.location?.slug ?? "",
-      city: row.location?.city ?? "",
-      state: row.location?.state ?? "",
-      locality: row.location?.locality ?? "",
-      subLocality: row.location?.subLocality ?? null,
-      pincode: row.location?.pincode ?? null,
-      latitude:
-        row.location?.latitude !== null && row.location?.latitude !== undefined
-          ? Number(row.location.latitude)
-          : null,
-      longitude:
-        row.location?.longitude !== null && row.location?.longitude !== undefined
-          ? Number(row.location.longitude)
-          : null,
-    },
-    media: Array.isArray(row.media)
-      ? row.media.map((m: PropertyMediaRecord) => ({
-          id: m.id,
-          url: m.url,
-          altText: m.altText ?? row.title,
-          caption: m.caption ?? null,
-          isPrimary: Boolean(m.isPrimary),
-        }))
-      : [],
-  };
 }
 
 async function loadInventoryCounts(): Promise<{
@@ -534,13 +457,104 @@ export async function getExploreCitiesData(): Promise<ExploreCitiesData> {
 /**
  * 2. City Landing Page Data (`/cities/[citySlug]`)
  */
+/** Fewer asking prices than this say more about single listings than about a city. */
+export const MIN_CITY_PRICE_SAMPLE = 5;
+
 export interface CityMarketSnapshot {
-  sampleCount: number;
   forSaleCount: number;
   forRentCount: number;
-  minSalePrice: number | null;
-  maxSalePrice: number | null;
-  medianPricePerSqft: number | null;
+  /** Homes only, so plots and offices do not stretch the range. Null below the minimum sample. */
+  homeSale: { median: number; min: number; max: number; sampleCount: number } | null;
+  homeRent: { median: number; min: number; max: number; sampleCount: number } | null;
+  /** Homes for sale with a stated carpet area. Other area kinds are never mixed in. */
+  carpetRate: { median: number; sampleCount: number } | null;
+  newestListingAt: string | null;
+}
+
+function summarisePrices(values: readonly number[]) {
+  const sorted = values.filter((value) => value > 0).sort((a, b) => a - b);
+  if (sorted.length < MIN_CITY_PRICE_SAMPLE) return null;
+  const middle = Math.floor(sorted.length / 2);
+  return {
+    median: sorted.length % 2 ? sorted[middle]! : Math.round((sorted[middle - 1]! + sorted[middle]!) / 2),
+    min: sorted[0]!,
+    max: sorted[sorted.length - 1]!,
+    sampleCount: sorted.length,
+  };
+}
+
+/** Everything the city page says about listings, counted over all of the city's active listings. */
+async function loadCityInventory(cityNames: string[]) {
+  const where = buildPublicActivePropertyWhere({
+    location: { city: { in: cityNames, mode: "insensitive" } },
+  });
+  const [rows, featured] = await Promise.all([
+    prisma.property.findMany({
+      where,
+      select: {
+        category: true,
+        propertyType: true,
+        transactionType: true,
+        price: true,
+        carpetAreaSqft: true,
+        publishedAt: true,
+        listingPurposeCode: true,
+        propertyTypeDefinition: { select: { name: true, slug: true } },
+        categoryDefinition: { select: { name: true } },
+      },
+    }),
+    prisma.property.findMany({
+      where,
+      include: PUBLIC_PROPERTY_INCLUDE,
+      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+      take: 6,
+    }),
+  ]);
+
+  const types = new Map<string, { label: string; slug: string | null; count: number }>();
+  const sale: number[] = [];
+  const rent: number[] = [];
+  const rates: number[] = [];
+  let forRentCount = 0;
+  let newest: Date | null = null;
+  for (const row of rows) {
+    const label = propertyTypeLabelOf({
+      propertyType: row.propertyType,
+      propertyTypeName: row.propertyTypeDefinition?.name ?? null,
+      categoryName: row.categoryDefinition?.name ?? null,
+    });
+    const slug = row.propertyTypeDefinition?.slug ?? null;
+    const type = types.get(slug ?? label) ?? { label, slug, count: 0 };
+    type.count += 1;
+    types.set(slug ?? label, type);
+
+    const purpose = row.listingPurposeCode?.toUpperCase();
+    const isRent = purpose ? purpose !== "BUY" : row.transactionType === "RENT" || row.transactionType === "PG";
+    if (isRent) forRentCount += 1;
+    if (row.publishedAt && (!newest || row.publishedAt > newest)) newest = row.publishedAt;
+    if (row.category !== "RESIDENTIAL") continue;
+    const price = Number(row.price);
+    (isRent ? rent : sale).push(price);
+    const carpet = Number(row.carpetAreaSqft ?? 0);
+    if (!isRent && price > 0 && carpet > 0) rates.push(Math.round(price / carpet));
+  }
+  const carpetRate = summarisePrices(rates);
+  const snapshot: CityMarketSnapshot | null = rows.length
+    ? {
+        forSaleCount: rows.length - forRentCount,
+        forRentCount,
+        homeSale: summarisePrices(sale),
+        homeRent: summarisePrices(rent),
+        carpetRate: carpetRate && { median: carpetRate.median, sampleCount: carpetRate.sampleCount },
+        newestListingAt: newest?.toISOString() ?? null,
+      }
+    : null;
+  return {
+    items: featured.map(mapPropertyToSummary),
+    totalCount: rows.length,
+    types: [...types.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+    snapshot,
+  };
 }
 
 export interface CityLandingData {
@@ -560,7 +574,7 @@ export interface CityLandingData {
   relatedCities: DiscoveryCityItem[];
   guides: PublicEditorialArticleSummary[];
   faqs: Array<{ id: string; question: string; answer: string }>;
-  propertyTypeBreakdown: Array<{ label: string; propertyType: string; count: number; href: string }>;
+  propertyTypeBreakdown: Array<{ label: string; count: number; href: string }>;
 }
 
 export async function getCityLandingData(
@@ -609,7 +623,12 @@ export async function getCityLandingData(
     guidesFeed,
     faqFeed,
   ] = await Promise.all([
-    searchActiveProperties({ city: cityRecord.name, page: 1, pageSize: 9, sortBy: "RELEVANCE" }),
+    loadCityInventory(
+      getVerifiedCityAliasVariants(
+        cityRecord.name,
+        (cityRecord.aliases ?? []).map((a: { alias: string }) => a.alias)
+      )
+    ),
     searchActiveProjects({ city: cityRecord.name, page: 1, pageSize: 6 }),
     loadInventoryCounts(),
     getPublishedSeoLocationMetadata("CITY", cityRecord.slug),
@@ -674,60 +693,11 @@ export async function getCityLandingData(
     }
   );
 
-  // Build truthful property type breakdown strictly from active inventory in this city
-  const typeCountMap = new Map<string, number>();
-  for (const prop of propertyFeed.items) {
-    typeCountMap.set(prop.propertyType, (typeCountMap.get(prop.propertyType) ?? 0) + 1);
-  }
-  const propertyTypeBreakdown = Array.from(typeCountMap.entries()).map(([pt, count]) => {
-    const label = pt.replaceAll("_", " ").replace(/\b\w/g, (m) => m.toUpperCase());
-    const intent =
-      pt === "RESIDENTIAL_PLOT"
-        ? "plots"
-        : pt === "PG_ACCOMMODATION"
-          ? "pg"
-          : pt.startsWith("COMMERCIAL") || pt === "RETAIL_SHOP" || pt === "WAREHOUSE" || pt === "CO_WORKING"
-            ? "commercial"
-            : "buy";
-    return {
-      label,
-      propertyType: pt,
-      count,
-      href: `/search?intent=${intent}&city=${encodeURIComponent(cityRecord.name)}&propertyType=${encodeURIComponent(pt)}`,
-    };
-  });
-
-  // Truthful asking-price snapshot derived strictly from observed active listings (null when zero inventory)
-  let marketSnapshot: CityMarketSnapshot | null = null;
-  if (propertyFeed.items.length > 0) {
-    const saleProps = propertyFeed.items.filter(
-      (p) => p.transactionType === "BUY" || p.transactionType === "PLOT"
-    );
-    const rentProps = propertyFeed.items.filter(
-      (p) => p.transactionType === "RENT" || p.transactionType === "PG"
-    );
-    const salePrices = saleProps.map((p) => p.price).filter((v) => v > 0);
-    const ppsList = saleProps
-      .map((p) => p.pricePerSqft)
-      .filter((v): v is number => typeof v === "number" && v > 0)
-      .sort((a, b) => a - b);
-    const mid = Math.floor(ppsList.length / 2);
-    const medianPricePerSqft =
-      ppsList.length === 0
-        ? null
-        : ppsList.length % 2 === 1
-          ? ppsList[mid]!
-          : Math.round((ppsList[mid - 1]! + ppsList[mid]!) / 2);
-
-    marketSnapshot = {
-      sampleCount: propertyFeed.items.length,
-      forSaleCount: saleProps.length,
-      forRentCount: rentProps.length,
-      minSalePrice: salePrices.length > 0 ? Math.min(...salePrices) : null,
-      maxSalePrice: salePrices.length > 0 ? Math.max(...salePrices) : null,
-      medianPricePerSqft,
-    };
-  }
+  const propertyTypeBreakdown = propertyFeed.types.map((type) => ({
+    ...type,
+    href: `/properties?city=${encodeURIComponent(cityRecord.slug)}${type.slug ? `&types=${encodeURIComponent(type.slug)}` : ""}`,
+  }));
+  const marketSnapshot = propertyFeed.snapshot;
 
   const mapPeerCity = (other: (typeof otherCities)[number]): DiscoveryCityItem => {
     const otherAliases = (other.aliases ?? []).map((a: { alias: string }) => a.alias);
@@ -1289,7 +1259,7 @@ export interface ProjectGalleryItemDto {
   altText: string;
   caption: string | null;
   category: "ELEVATION" | "SITE_PHOTO" | "INTERIOR" | "FLOOR_PLAN" | "VIDEO";
-  mediaOriginLabel: "Architectural Rendering / Elevation" | "Published Property Photo" | "Floor Plan" | "Video Walkthrough";
+  mediaOriginLabel: "Architectural Rendering / Elevation" | "Representative image" | "Published Property Photo" | "Floor Plan" | "Video Walkthrough";
   isPrimary: boolean;
 }
 
@@ -1384,6 +1354,7 @@ export async function getPublicProjectDetailBySlug(
     unitRows,
     devProjectsRows,
     similarCityFeed,
+    developerProjectCount,
     faqFeed,
     guidesFeed,
     publishedConfigurations,
@@ -1391,13 +1362,7 @@ export async function getPublicProjectDetailBySlug(
   ] = await Promise.all([
     prisma.property.findMany({
       where: buildPublicActivePropertyWhere({ projectId: row.id }),
-      include: {
-        location: true,
-        owner: { select: { fullName: true } },
-        organization: { select: { name: true, type: true } },
-        media: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-        amenities: { include: { amenity: true } },
-      },
+      include: PUBLIC_PROPERTY_INCLUDE,
       orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
       take: 16,
     }),
@@ -1431,6 +1396,7 @@ export async function getPublicProjectDetailBySlug(
       page: 1,
       pageSize: 5,
     }),
+    prisma.project.count({ where: { AND: [buildPublicActiveProjectWhere(), { organizationId: row.organizationId }] } }),
     getPublicFaqs({ featuredOnly: true }),
     listPublicEditorialArticles({ contentType: "GUIDE", pageSize: 3 }),
     UnitConfigurationModel.find({
@@ -1451,7 +1417,7 @@ export async function getPublicProjectDetailBySlug(
       .catch(() => []),
   ]);
 
-  const mappedLinkedProperties = linkedProps.map(mapRawPropertyToSummary);
+  const mappedLinkedProperties = linkedProps.map(mapPropertyToSummary);
 
   // Build genuine gallery, floor plans, videos, documents, and amenities strictly from stored DB records
   const gallery: ProjectGalleryItemDto[] = [];
@@ -1465,10 +1431,12 @@ export async function getPublicProjectDetailBySlug(
     gallery.push({
       id: `project-cover-${row.id}`,
       url: row.coverImageUrl,
-      altText: `${row.name} — Project Elevation`,
-      caption: `${row.name} architectural elevation & overview`,
+      altText: isStockImage(row.coverImageUrl) ? `Representative image, not ${row.name}` : `${row.name}, image from the developer`,
+      caption: isStockImage(row.coverImageUrl) ? "Representative image, not this project" : null,
       category: "ELEVATION",
-      mediaOriginLabel: "Architectural Rendering / Elevation",
+      mediaOriginLabel: isStockImage(row.coverImageUrl)
+        ? "Representative image"
+        : "Architectural Rendering / Elevation",
       isPrimary: true,
     });
   }
@@ -1497,57 +1465,10 @@ export async function getPublicProjectDetailBySlug(
     }
   }
 
+  // Photos, plans and documents of individual listings stay on those listings, where access rules
+  // apply. The project shows only what was published for the project itself.
   const amenityMap = new Map<string, ProjectAmenityItemDto>();
   for (const prop of linkedProps) {
-    const propMedia = Array.isArray(prop.media) ? prop.media : [];
-    for (const m of propMedia as Array<PropertyMediaRecord & { mediaType?: string }>) {
-      if (!m.url) continue;
-      if (m.mediaType === "FLOOR_PLAN") {
-        floorPlans.push({
-          id: `media-fp-${m.id}`,
-          label: m.caption || prop.title,
-          bhkLabel: prop.bedrooms ? `${prop.bedrooms} BHK` : prop.propertyType.replaceAll("_", " "),
-          areaLabel: prop.carpetAreaSqft
-            ? `${Number(prop.carpetAreaSqft).toLocaleString("en-IN")} sq.ft. Carpet`
-            : prop.plotAreaSqft
-              ? `${Number(prop.plotAreaSqft).toLocaleString("en-IN")} sq.ft. Plot`
-              : null,
-          priceLabel: null,
-          imageUrl: m.url,
-          sourceNote: `From published listing ${prop.referenceCode ?? prop.slug}`,
-          unitHref: `/property/${encodeURIComponent(prop.slug)}`,
-        });
-      } else if (m.mediaType === "VIDEO") {
-        videos.push({
-          id: `media-vid-${m.id}`,
-          url: m.url,
-          altText: m.altText ?? `${row.name} walkthrough video`,
-          caption: m.caption ?? prop.title,
-          category: "VIDEO",
-          mediaOriginLabel: "Video Walkthrough",
-          isPrimary: false,
-        });
-      } else if (m.mediaType === "BROCHURE") {
-        documents.push({
-          id: `media-doc-${m.id}`,
-          title: m.caption || `${prop.title} — Document`,
-          typeLabel: "Project Document",
-          url: m.url,
-        });
-      } else if (!seenUrls.has(m.url)) {
-        seenUrls.add(m.url);
-        gallery.push({
-          id: `media-img-${m.id}`,
-          url: m.url,
-          altText: m.altText ?? prop.title,
-          caption: m.caption ?? prop.title,
-          category: "SITE_PHOTO",
-          mediaOriginLabel: "Published Property Photo",
-          isPrimary: gallery.length === 0,
-        });
-      }
-    }
-
     const propAmenities = Array.isArray((prop as { amenities?: Array<{ amenity?: { code?: string; name?: string; category?: string } }> }).amenities)
       ? (prop as { amenities: Array<{ amenity?: { code?: string; name?: string; category?: string } }> }).amenities
       : [];
@@ -1807,7 +1728,7 @@ export async function getPublicProjectDetailBySlug(
       description: row.organization?.description ?? null,
       websiteUrl: row.organization?.websiteUrl ?? null,
       establishedYear: row.organization?.establishedYear ?? null,
-      publishedProjectCount: devProjectsRows.length,
+      publishedProjectCount: developerProjectCount,
       cities: devCities.length > 0 ? devCities : row.location?.city ? [row.location.city] : [],
       projectsHref: developerSlug
         ? `/projects?developer=${encodeURIComponent(developerSlug)}`
@@ -2011,12 +1932,7 @@ export async function getPublicDeveloperProfileBySlug(
     }),
     prisma.property.findMany({
       where: buildPublicActivePropertyWhere({ organizationId: org.id }),
-      include: {
-        location: true,
-        owner: { select: { fullName: true } },
-        organization: { select: { name: true, type: true } },
-        media: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
-      },
+      include: PUBLIC_PROPERTY_INCLUDE,
       orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
       take: 12,
     }),
@@ -2099,7 +2015,7 @@ export async function getPublicDeveloperProfileBySlug(
     },
     projects,
     linkedListingCounts,
-    activeListings: activeProps.map(mapRawPropertyToSummary),
+    activeListings: activeProps.map(mapPropertyToSummary),
     siteName: globalSeo.siteName,
     canonicalBaseUrl,
   };

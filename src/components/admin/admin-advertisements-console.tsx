@@ -153,7 +153,7 @@ export function AdminAdvertisementsConsole({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Review update failed.");
-      setNotice(`Campaign transitioned cleanly (${action}).`);
+      setNotice(`Campaign transitioned (${action}).`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Workflow update failed.");

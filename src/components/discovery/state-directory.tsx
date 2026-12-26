@@ -434,7 +434,6 @@ export function MobileStateSelector({
           <button
             type="button"
             data-testid="mobile-state-selector-trigger"
-            aria-label="Select State or Union Territory"
             className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5 text-left shadow-subtle transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex min-w-0 items-center gap-2.5">

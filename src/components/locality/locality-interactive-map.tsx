@@ -50,7 +50,7 @@ interface LocalityInteractiveMapProps {
   pincode?: string | null;
   latitude: number | null;
   longitude: number | null;
-  coordinateSource: "LOCALITY_RECORD" | "ACTIVE_LISTINGS_CENTROID" | "UNAVAILABLE";
+  coordinateSource: "LOCALITY_RECORD" | "PUBLIC_PLACE_DATA" | "ACTIVE_LISTINGS_CENTROID" | "UNAVAILABLE";
   verifiedBoundaryGeoJson?: GeoJSON.GeoJsonObject | null;
   properties: readonly PropertySummary[];
   projects: readonly ProjectSummary[];
@@ -378,7 +378,7 @@ export function LocalityInteractiveMap({
                     ·{" "}
                     {coordinateSource === "LOCALITY_RECORD"
                       ? "Recorded locality coordinate"
-                      : "Approximate centroid from active listings"}
+                      : "Public centre of the locality"}
                   </span>
                   <span>
                     {geocodedProperties.length} published{" "}

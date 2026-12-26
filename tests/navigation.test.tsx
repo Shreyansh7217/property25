@@ -19,14 +19,14 @@ describe("Property25 public navigation", () => {
     render(<SiteHeader />);
     const desktop = within(screen.getByRole("navigation", { name: "Primary Marketplace Navigation" }));
     expect(screen.getByRole("link", { name: "property25 — Home" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("button", { name: "Global City Selector" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /change city$/i })).toBeInTheDocument();
     expect(desktop.getByRole("link", { name: "Buy" })).toHaveAttribute("href", "/search?intent=buy");
     expect(desktop.getByRole("link", { name: "Rent" })).toHaveAttribute("href", "/search?intent=rent");
     expect(desktop.getByRole("link", { name: "Commercial" })).toHaveAttribute("href", "/search?intent=commercial");
     expect(desktop.getByRole("link", { name: "New Projects" })).toHaveAttribute("href", "/search?intent=projects");
     expect(screen.getByRole("link", { name: "Post Property" })).toHaveAttribute("href", "/post-property");
 
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: /Account menu$/ }));
     const account = within(screen.getByRole("dialog", { name: "Account" }));
     expect(account.getByRole("link", { name: "Sign In" })).toHaveAttribute("href", "/login");
     expect(account.getByRole("link", { name: "Create Account" })).toHaveAttribute("href", "/register");
@@ -147,13 +147,13 @@ describe("Property25 public navigation", () => {
 
     // Authenticated header exposes saved properties & initials avatar with role workspace links
     expect(screen.getByRole("button", { name: "Saved properties" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: /Account menu$/ }));
     const brokerAccount = within(screen.getByRole("dialog", { name: "Account" }));
     expect(brokerAccount.getByText("Aarav Sharma")).toBeInTheDocument();
     expect(brokerAccount.getByText("Verified Broker")).toBeInTheDocument();
     expect(brokerAccount.getByRole("link", { name: "Broker dashboard" })).toHaveAttribute("href", "/dashboard/broker");
     expect(brokerAccount.getByRole("link", { name: "Leads" })).toHaveAttribute("href", "/dashboard/broker/leads");
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: /Account menu$/ }));
     expect(screen.queryByRole("dialog", { name: "Account" })).not.toBeInTheDocument();
 
     // Buy mega menu preserves explicit popular market links while scoping type links to active city
@@ -177,7 +177,7 @@ describe("Property25 public navigation", () => {
         dashboardHref="/dashboard/owner"
       />
     );
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: /Account menu$/ }));
     const ownerAccount = within(screen.getByRole("dialog", { name: "Account" }));
     expect(ownerAccount.getByText("Property Owner")).toBeInTheDocument();
     expect(ownerAccount.getByRole("link", { name: "Owner dashboard" })).toHaveAttribute("href", "/dashboard/owner");

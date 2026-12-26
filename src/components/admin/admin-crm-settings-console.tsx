@@ -52,12 +52,12 @@ export function AdminCrmSettingsConsole({
       if (!res.ok) {
         setMessage({
           type: "error",
-          text: json?.error ?? json?.message ?? "Failed to update CRM platform settings.",
+          text: json?.message ?? json?.error ?? "Failed to update CRM platform settings.",
         });
         return;
       }
       setSettings(json);
-      setMessage({ type: "success", text: "CRM rules and messaging policies saved to PostgreSQL." });
+      setMessage({ type: "success", text: "CRM rules and messaging policies saved to the database." });
     } catch {
       setMessage({ type: "error", text: "Network error while saving settings." });
     } finally {

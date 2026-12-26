@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Download, ExternalLink, FileText, Film, Play } from "lucide-react";
+import { useSettledImage } from "@/components/ui/use-settled-image";
 import { MediaFallbackSurface } from "@/components/shared/marketplace-media";
 import {
   buildOptimizedMediaUrl,
@@ -63,6 +64,12 @@ export function OptimizedMediaImage({
 
   const rawSrc = src?.trim() || "";
   const resolvedSrc = buildOptimizedMediaUrl(rawSrc, variant, transformations);
+  const imageRef = useSettledImage(resolvedSrc, {
+    onError: () => {
+      setErrored(true);
+      onLoadError?.(resolvedSrc);
+    },
+  });
   const styleMeta = getNonDestructivePreviewStyle(transformations);
   const useCloudinaryDirect = isCloudinaryUrl(resolvedSrc);
   const canUseNextImage = useCloudinaryDirect || isLocalOptimizedPath(resolvedSrc);
@@ -124,6 +131,7 @@ export function OptimizedMediaImage({
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imageRef}
           src={resolvedSrc}
           alt={alt}
           loading={priority ? "eager" : "lazy"}

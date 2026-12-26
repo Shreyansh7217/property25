@@ -5,9 +5,10 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CompareProvider } from "@/components/compare/compare-context";
+import { FloatingCompareTray } from "@/components/compare/floating-compare-tray";
 import { AdvancedSearchWorkspace } from "@/components/search/advanced-search-workspace";
 import { AdvancedFilterPanel } from "@/components/search/advanced-filter-panel";
 import { LocationAutocomplete } from "@/components/search/location-autocomplete";
@@ -300,61 +301,66 @@ describe("UI-11 — Ultimate Property Search, Filters, Interactive Map, Comparis
     }
   });
 
-  it("renders interactive geocoded map pins, property preview, and explicit Search This Area bounds callback", () => {
+  it("lists map areas, opens their listings, and searches an area only when asked", async () => {
     const onApplyBounds = vi.fn();
-    const onClearBounds = vi.fn();
-    const onReturnToList = vi.fn();
+    const group = {
+      key: "l:whitefield|bengaluru",
+      label: "Whitefield, Bengaluru",
+      city: "Bengaluru",
+      precision: "LOCALITY",
+      lat: 12.97,
+      lng: 77.75,
+      count: 2,
+      fromPrice: 9_500_000,
+      monthly: false,
+    };
+    const fetchMock = vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () =>
+        url.includes("group=")
+          ? { items: [geocodedProp1, geocodedProp2], totalCount: 2 }
+          : { groups: [group], totalCount: 2, unmappedCount: 0, dbStatus: "connected" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(
+        <SearchMapView
+          filters={parseAdvancedSearchUrl({ purpose: "buy" }).filters}
+          onApplyBounds={onApplyBounds}
+          onApplyPolygon={vi.fn()}
+          onApplyRadius={vi.fn()}
+          onClearArea={vi.fn()}
+          onReturnToList={vi.fn()}
+        />
+      );
 
-    render(
-      <SearchMapView
-        items={[geocodedProp1, geocodedProp2]}
-        onApplyBounds={onApplyBounds}
-        onClearBounds={onClearBounds}
-        onReturnToList={onReturnToList}
-      />
-    );
+      const area = await screen.findByRole("button", { name: /Whitefield, Bengaluru.*2 listings, from ₹95 Lakh/i });
+      expect(screen.getByText(/Markers show areas, not addresses/i)).toBeInTheDocument();
+      fireEvent.click(area);
+      expect(await screen.findByText(geocodedProp1.title)).toBeInTheDocument();
+      expect(screen.getByText(/shows the locality, not an address/i)).toBeInTheDocument();
 
-    expect(
-      screen.getByText(/Approximate locality pins · Privacy protected/i)
-    ).toBeInTheDocument();
-
-    // First geocoded property preview is visible by default
-    expect(
-      screen.getByRole("region", {
-        name: /Selected property preview: 3 BHK Corner Residence/i,
-      })
-    ).toBeInTheDocument();
-
-    // Zooming reveals explicit "Search This Area" button (no request storm)
-    expect(
-      screen.queryByRole("button", { name: /Search This Area/i })
-    ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Zoom in map" }));
-
-    const searchAreaBtn = screen.getByRole("button", {
-      name: /Search This Area/i,
-    });
-    expect(searchAreaBtn).toBeInTheDocument();
-    fireEvent.click(searchAreaBtn);
-
-    expect(onApplyBounds).toHaveBeenCalledWith(
-      expect.objectContaining({
-        minLat: expect.any(Number),
-        maxLat: expect.any(Number),
-        minLng: expect.any(Number),
-        maxLng: expect.any(Number),
-      })
-    );
+      expect(screen.queryByRole("button", { name: /Search this area/i })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Zoom in map" }));
+      expect(onApplyBounds).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: /Search this area/i }));
+      expect(onApplyBounds).toHaveBeenCalledWith(
+        expect.objectContaining({ minLat: expect.any(Number), maxLng: expect.any(Number) })
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it("supports anonymous property comparison tray & modal and mobile filter Cancel without mutating active filters", () => {
+  it("supports anonymous property comparison tray and mobile filter Cancel without mutating active filters", () => {
     const initialFilters = parseAdvancedSearchUrl({
       purpose: "buy",
       category: "residential",
     }).filters;
 
     render(
-      <AdvancedSearchWorkspace
+      <CompareProvider>
+        <AdvancedSearchWorkspace
         initialResult={{
           items: [geocodedProp1, geocodedProp2],
           totalCount: 2,
@@ -387,6 +393,8 @@ describe("UI-11 — Ultimate Property Search, Filters, Interactive Map, Comparis
         cmsContent={null}
         isAuthenticated={false}
       />
+        <FloatingCompareTray />
+      </CompareProvider>
     );
 
     // Add 2 properties to anonymous comparison tray
@@ -401,20 +409,9 @@ describe("UI-11 — Ultimate Property Search, Filters, Interactive Map, Comparis
       })
     );
 
-    expect(screen.getByText("Compare (2/4)")).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Compare 2 Properties/i })
-    );
-
-    const compareDialog = screen.getByRole("dialog");
-    expect(
-      within(compareDialog).getByText("Side-by-Side Property Comparison")
-    ).toBeInTheDocument();
-    expect(within(compareDialog).getByText("₹2.45 Cr")).toBeInTheDocument();
-    expect(within(compareDialog).getByText("₹4.2 Cr")).toBeInTheDocument();
-
-    // Close comparison dialog & clear tray
-    fireEvent.keyDown(compareDialog, { key: "Escape" });
+    expect(screen.getAllByText("Compare (2/4)").length).toBeGreaterThan(0);
+    const compareHref = screen.getByRole("link", { name: /Compare Now/i }).getAttribute("href");
+    expect(compareHref).toBe(`/compare?ids=${geocodedProp1.slug},${geocodedProp2.slug}`);
 
     // Mobile Filter Drawer: select 4 BHK then tap Cancel -> active filters must stay clean!
     fireEvent.click(screen.getByRole("button", { name: /^Filters$/i }));

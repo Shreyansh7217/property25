@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { hasPermission } from "@/lib/auth/rbac";
@@ -10,6 +11,11 @@ import {getAccountDestination, listingAccountConflict} from "@/modules/auth/dest
 import { isWhatsappAiModuleEnabled } from "@/modules/whatsapp-ai/rollout-gate";
 
 export const dynamic = "force-dynamic";
+
+const BUYER_PAGES: Record<string, string> = {
+  "/dashboard/buyer/saved-properties": "/saved",
+  "/dashboard/buyer/enquiries": "/my-enquiries",
+};
 
 export default async function DashboardLayout({
   children,
@@ -24,7 +30,11 @@ export default async function DashboardLayout({
     notFound();
   }
   if (!actor.isAuthenticated) redirect("/login?redirectTo=%2Fdashboard");
-  if (["BUYER","TENANT"].includes(actor.activeRole ?? "")) redirect(await getAccountDestination(actor,"/properties"));
+  if (["BUYER","TENANT"].includes(actor.activeRole ?? "")) {
+    // Buyers have no dashboard; their saved list and enquiries are public-site pages.
+    const buyerPage = BUYER_PAGES[(await headers()).get("x-property25-path") ?? ""];
+    redirect(await getAccountDestination(actor, buyerPage ?? "/properties"));
+  }
   if(actor.userId)await capturePotentialLead(actor.userId);
   const dbReady = isDatabaseConfigured() && Boolean(actor.userId);
   const [account, unreadNotifications, agencyMembership, builderMembership] = await Promise.all([

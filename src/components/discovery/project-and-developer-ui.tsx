@@ -27,6 +27,8 @@ import { PropertyStatusBadge } from "@/components/property/property-status-badge
 import { BUY_BUDGET_BRACKETS, POSSESSION_OPTIONS } from "@/lib/constants/marketplace";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
+import { isStockImage, localityHref } from "@/lib/home/homepage-inventory";
+import { illustrationUrl } from "@/lib/property/listing-media";
 import type { ProjectSummary, PropertySummary } from "@/types";
 
 export interface DiscoveryDeveloperItem {
@@ -132,6 +134,34 @@ function formatPossessionMonthYear(iso: string | null | undefined): string | nul
   }
 }
 
+/** The developer's own image, a marked representative one, or a drawing. Never an empty box. */
+function ProjectCover({ project, sizes }: { project: ProjectSummary; sizes: string }) {
+  const url = project.coverImageUrl;
+  const className = "object-cover transition-transform duration-300 group-hover:scale-[1.03]";
+  const local = !url || url.startsWith("/images/");
+  return (
+    <>
+      {local ? (
+        <Image
+          src={url ?? illustrationUrl("apartment")}
+          alt={url ? project.name : `Illustration, no image of ${project.name} yet`}
+          fill
+          sizes={sizes}
+          className={className}
+        />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt={project.name} loading="lazy" className={`h-full w-full ${className}`} />
+      )}
+      {isStockImage(url) ? (
+        <span className="absolute right-3 top-3 z-10 rounded bg-inverse/75 px-2 py-0.5 text-xs font-medium text-white">
+          Representative image
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * Wide Desktop / Responsive Project List Card (Property25 Architectural Layout)
  * Image Left | Developer, Configurations & Scale Center | Pricing & Primary CTA Right
@@ -155,29 +185,7 @@ export function ProjectListCard({
         onClick={() => startNavigationProgress()}
         className="relative aspect-[16/10] w-full overflow-hidden bg-section focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:col-span-4 lg:aspect-auto lg:min-h-[250px]"
       >
-        {project.coverImageUrl ? (
-          project.coverImageUrl.startsWith("/images/") ? (
-            <Image
-              src={project.coverImageUrl}
-              alt={project.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 35vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.coverImageUrl}
-              alt={project.name}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          )
-        ) : (
-          <MediaFallbackSurface
-            variant="property"
-            label="Project elevation media pending upload"
-          />
-        )}
+        <ProjectCover project={project} sizes="(max-width: 1024px) 100vw, 35vw" />
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-inverse/70 via-inverse/20 to-transparent" />
 
@@ -282,7 +290,7 @@ export function ProjectListCard({
               RERA: {project.reraRegistrationNo}
             </span>
           ) : (
-            <span>RERA disclosure pending</span>
+            <span>No RERA number given</span>
           )}
           {typeof linkedListingCount === "number" && linkedListingCount > 0 ? (
             <span className="font-semibold text-primary tabular-nums">
@@ -327,7 +335,7 @@ export function ProjectListCard({
             className="h-9 w-full rounded-[10px] border-border bg-surface text-xs font-semibold text-foreground hover:border-border-strong"
           >
             <Link
-              href={`/search?intent=buy&city=${encodeURIComponent(project.location.city)}&locality=${encodeURIComponent(project.location.locality)}`}
+              href={localityHref(project.location)}
               onClick={() => startNavigationProgress()}
             >
               Browse {project.location.locality}
@@ -359,26 +367,7 @@ export function ProjectGridCard({
         onClick={() => startNavigationProgress()}
         className="relative aspect-[16/10] w-full overflow-hidden bg-section focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {project.coverImageUrl ? (
-          project.coverImageUrl.startsWith("/images/") ? (
-            <Image
-              src={project.coverImageUrl}
-              alt={project.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.coverImageUrl}
-              alt={project.name}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          )
-        ) : (
-          <MediaFallbackSurface variant="property" label={project.name} />
-        )}
+        <ProjectCover project={project} sizes="(max-width: 768px) 100vw, 50vw" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-inverse/65 via-inverse/15 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {project.isFeatured ? (
@@ -811,7 +800,7 @@ export function DeveloperCard({
               </div>
             )}
             <div className="min-w-0">
-              <h3 className="truncate font-display text-base font-bold text-foreground">
+              <h3 className="line-clamp-2 break-words font-display text-base font-bold leading-snug text-foreground">
                 {developer.slug ? (
                   <Link
                     href={profileHref}

@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Compass,
@@ -17,7 +16,6 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { notifySavedPropertiesChanged } from "@/lib/properties/saved-events";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -68,14 +66,8 @@ import {
   consumeResultsScrollPosition,
   saveResultsScrollPosition,
 } from "@/lib/search/scroll-restoration";
-import {
-  CompareTray,
-  MAX_COMPARE_PROPERTIES,
-} from "@/components/search/property-compare";
-import {
-  toCompareTrayEntry,
-  useCompareOptional,
-} from "@/components/compare/compare-context";
+import { useCompareOptional } from "@/components/compare/compare-context";
+import { SearchAlternatives } from "@/components/search/search-alternatives";
 import { SavedSearchesControl } from "@/components/search/saved-searches-control";
 import {
   SavedSearchAction,
@@ -104,8 +96,8 @@ import type {
 } from "@/modules/taxonomy/service";
 import type { LocationSuggestionItem, PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
+import { filtersFromResultsUrl } from "@/lib/search/legacy-search-url";
 import {
-  parseAdvancedSearchUrl,
   serializeAdvancedSearchUrl,
   type AdvancedPropertySearchFilters,
 } from "@/validations/search-config";
@@ -158,8 +150,37 @@ export interface AdvancedSearchWorkspaceProps {
   presets: readonly PublicSearchPresetDto[];
   cmsContent: SearchPageCmsContent | null;
   isAuthenticated: boolean;
-  initialSavedIds?: readonly string[];
   initialUrlWarnings?: readonly string[];
+}
+
+/** The CMS default; it only ever produced headings like "Buy Residential in India". */
+const STOCK_HEADING_TEMPLATE = "{purpose} {type} in {location}";
+
+const CATEGORY_HEADINGS: Record<string, string> = {
+  residential: "Residential Properties",
+  commercial: "Commercial Properties",
+  "pg-coliving": "PG and Co-living Spaces",
+  coworking: "Coworking Spaces",
+  "land-plots": "Plots and Land",
+  industrial: "Industrial Properties",
+};
+
+export function resultsHeading(input: {
+  purpose?: "buy" | "rent" | "lease";
+  category?: string;
+  categoryName?: string;
+  typeName?: string;
+  place: string;
+}): string {
+  const subject =
+    input.typeName ??
+    (input.category
+      ? (CATEGORY_HEADINGS[input.category] ?? `${input.categoryName ?? "All"} Properties`)
+      : "Properties");
+  const purpose = input.purpose
+    ? ` for ${{ buy: "Sale", rent: "Rent", lease: "Lease" }[input.purpose]}`
+    : "";
+  return `${subject}${purpose} in ${input.place}`;
 }
 
 function interpolateTemplate(
@@ -194,11 +215,9 @@ export function AdvancedSearchWorkspace({
   presets,
   cmsContent,
   isAuthenticated,
-  initialSavedIds = EMPTY_STRING_LIST,
   initialUrlWarnings = EMPTY_STRING_LIST,
 }: AdvancedSearchWorkspaceProps) {
   const publicReadOnly = usePublicReadOnly();
-  const router = useRouter();
   const resultsTopRef = React.useRef<HTMLDivElement>(null);
 
   const [filters, setFilters] = React.useState<AdvancedPropertySearchFilters>(
@@ -294,95 +313,11 @@ export function AdvancedSearchWorkspace({
     }
   }, []);
 
-  // Favorites synced with `/api/account/saved-properties` (when accounts enabled)
-  const [savedIds, setSavedIds] = React.useState<string[]>([
-    ...initialSavedIds,
-  ]);
-  const [favoriteError, setFavoriteError] = React.useState<string | null>(null);
-
-  // Anonymous session property comparison synced with global CompareProvider (no login / no Buyer Dashboard unlocked)
   const globalCompare = useCompareOptional();
-  const [comparedProperties, setComparedProperties] = React.useState<
-    PropertySummary[]
-  >([]);
   const comparedIds = React.useMemo(
-    () =>
-      globalCompare && globalCompare.items.length > 0 && comparedProperties.length === 0
-        ? globalCompare.items.map((p) => p.id)
-        : comparedProperties.map((p) => p.id),
-    [comparedProperties, globalCompare]
+    () => globalCompare?.items.map((item) => item.id) ?? [],
+    [globalCompare?.items]
   );
-
-  // Sync any browser-stored selections from other pages into search results cards when matching items are visible
-  React.useEffect(() => {
-    if (!globalCompare || globalCompare.items.length === 0) return;
-    setComparedProperties((prev) => {
-      const merged = [...prev];
-      const existing = new Set(prev.map((p) => p.id));
-      for (const entry of globalCompare.items) {
-        if (existing.has(entry.id) || merged.length >= MAX_COMPARE_PROPERTIES) continue;
-        const foundInFeed = items.find((p) => p.id === entry.id);
-        if (foundInFeed) {
-          existing.add(foundInFeed.id);
-          merged.push(foundInFeed);
-        } else {
-          existing.add(entry.id);
-          merged.push({
-            id: entry.id,
-            slug: entry.slug,
-            referenceCode: entry.id.slice(0, 8).toUpperCase(),
-            title: entry.title,
-            transactionType: entry.transactionType,
-            listingPurposeCode: entry.listingPurposeCode ?? null,
-            propertyType: "APARTMENT",
-            status: "ACTIVE",
-            price: entry.price,
-            isPriceNegotiable: false,
-            bedrooms: entry.bedrooms ?? null,
-            possessionStatus: "READY_TO_MOVE",
-            isVerified: false,
-            isFeatured: false,
-            isExclusive: false,
-            listerName: "Property Advertiser",
-            listerType: "OWNER",
-            location: {
-              id: entry.id,
-              slug: entry.slug,
-              city: entry.city,
-              state: "",
-              locality: entry.locality,
-            },
-            media: entry.coverImageUrl
-              ? [
-                  {
-                    id: `${entry.id}-cover`,
-                    url: entry.coverImageUrl,
-                    altText: entry.title,
-                    isPrimary: true,
-                  },
-                ]
-              : [],
-          });
-        }
-      }
-      return merged;
-    });
-  }, [globalCompare, items]);
-
-  const handleToggleCompare = React.useCallback(
-    (property: PropertySummary) => {
-      globalCompare?.toggleCompare(toCompareTrayEntry(property));
-      setComparedProperties((prev) => {
-        if (prev.some((p) => p.id === property.id)) {
-          return prev.filter((p) => p.id !== property.id);
-        }
-        if (prev.length >= MAX_COMPARE_PROPERTIES) return prev;
-        return [...prev, property];
-      });
-    },
-    [globalCompare]
-  );
-
   // Direct Contact Advertiser modal state
   const [contactProperty, setContactProperty] =
     React.useState<PropertySummary | null>(null);
@@ -403,40 +338,29 @@ export function AdvancedSearchWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const hasGeocodedItems = React.useMemo(
-    () =>
-      Boolean(filters.bounds) ||
-      Boolean(filters.polygon && filters.polygon.length >= 3) ||
-      Boolean(filters.radiusKm) ||
-      items.some(
-        (p) =>
-          typeof p.location.latitude === "number" &&
-          typeof p.location.longitude === "number" &&
-          Number.isFinite(p.location.latitude) &&
-          Number.isFinite(p.location.longitude)
-      ),
-    [items, filters.bounds, filters.polygon, filters.radiusKm]
-  );
-
   const isPopStateUpdateRef = React.useRef(false);
+  // The chosen view is not a filter, but it belongs in the address when a filter changes.
+  const activeViewRef = React.useRef<"list" | "grid" | "map">("list");
+  activeViewRef.current = showMapView ? "map" : viewMode;
 
   // Sync browser Back/Forward cleanly
   React.useEffect(() => {
     const onPopState = () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const raw: Record<string, string | string[]> = {};
-      for (const k of new Set(urlParams.keys())) {
-        const vals = urlParams.getAll(k);
-        raw[k] = vals.length > 1 ? vals : (vals[0] ?? "");
-      }
-      const nextParsed = parseAdvancedSearchUrl(raw);
+      const { pathname, search } = window.location;
+      // Leaving for another page: that page renders itself.
+      if (pathname !== "/properties" && pathname !== "/search") return;
+      const next = filtersFromResultsUrl(pathname, search);
       isPopStateUpdateRef.current = true;
-      setFilters(nextParsed.filters);
-      setMobileDraftFilters(nextParsed.filters);
-      if (nextParsed.filters.view === "grid" || nextParsed.filters.view === "list") {
-        setViewMode(nextParsed.filters.view);
+      setFilters(next);
+      setMobileDraftFilters(next);
+      setKeywordInput(next.q ?? "");
+      setPrunedNotice(null);
+      if (next.view === "map") {
+        setShowMapView(true);
+      } else {
+        setShowMapView(false);
+        setViewMode(next.view === "grid" ? "grid" : "list");
       }
-      setShowMapView(nextParsed.filters.view === "map");
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -484,7 +408,10 @@ export function AdvancedSearchWorkspace({
       const reqId = ++requestCounterRef.current;
       const qsUrl = serializeAdvancedSearchUrl(targetFilters, "");
       if (syncUrl && typeof window !== "undefined") {
-        const nextHref = `/properties${qsUrl}`;
+        const nextHref = serializeAdvancedSearchUrl({
+          ...targetFilters,
+          view: activeViewRef.current,
+        });
         const currentHref = `${window.location.pathname}${window.location.search}`;
         if (isPopStateUpdateRef.current) {
           isPopStateUpdateRef.current = false;
@@ -557,9 +484,11 @@ export function AdvancedSearchWorkspace({
     category?: string;
     type?: string | undefined;
   }) => {
-    const nextPurpose = patch.purpose ?? filters.purpose ?? "buy";
-    const nextCategory = patch.category ?? filters.category ?? "residential";
+    const nextPurpose = patch.purpose ?? filters.purpose;
     const nextType = "type" in patch ? patch.type : filters.type;
+    // The type list shows homes until a category is chosen, so picking a type settles the category.
+    const nextCategory =
+      patch.category ?? filters.category ?? (nextType ? "residential" : undefined);
 
     const candidate: AdvancedPropertySearchFilters = {
       ...filters,
@@ -577,8 +506,8 @@ export function AdvancedSearchWorkspace({
       const schemaController = new AbortController();
       schemaAbortRef.current = schemaController;
       const schemaParams = new URLSearchParams();
-      schemaParams.set("purpose", nextPurpose);
-      schemaParams.set("category", nextCategory);
+      if (nextPurpose) schemaParams.set("purpose", nextPurpose);
+      if (nextCategory) schemaParams.set("category", nextCategory);
       if (nextType) schemaParams.set("type", nextType);
 
       const res = await fetch(
@@ -632,9 +561,17 @@ export function AdvancedSearchWorkspace({
     return purposes.filter((p) => allowedCodes.includes(p.code));
   }, [activeCategoryObj, filters.type, purposes]);
 
+  // A link without a purpose lists sale, rent and lease together.
+  const showsAllPurposes = !filters.purpose;
+
   const activeChips = React.useMemo(
     () => extractActiveFilterChips(filters, filterSchema, locationScope),
     [filters, filterSchema, locationScope]
+  );
+
+  /** Filters beyond the place itself: with none of these, an empty result means no inventory. */
+  const narrowingChips = activeChips.filter(
+    (chip) => !["state", "district", "region", "city", "locality"].includes(chip.key)
   );
 
   const mobileDraftCount = React.useMemo(
@@ -676,25 +613,22 @@ export function AdvancedSearchWorkspace({
       return locOverride.heading;
     }
 
-    // A category link without a purpose lists sale, rent and lease together.
-    const purposeLabel =
-      filters.purpose === "rent"
-        ? "Rent"
-        : filters.purpose === "lease"
-          ? "Commercial Lease"
-          : filters.purpose === "buy" || !filters.category
-            ? "Buy"
-            : "";
     const typeObj = activeCategoryObj?.propertyTypes?.find(
       (t) => t.slug === filters.type
     );
-    const typeLabel = typeObj?.name ?? activeCategoryObj?.name ?? "Properties";
-    if (!cmsContent?.headingTemplate) {
-      return `${purposeLabel} ${typeLabel} in ${selectedCityOrRegionLabel}`.trim();
+    if (!cmsContent?.headingTemplate || cmsContent.headingTemplate === STOCK_HEADING_TEMPLATE) {
+      return resultsHeading({
+        purpose: filters.purpose,
+        category: filters.category,
+        categoryName: activeCategoryObj?.name,
+        typeName: typeObj?.name,
+        place: selectedCityOrRegionLabel,
+      });
     }
+    const typeLabel = typeObj?.name ?? (filters.category && activeCategoryObj?.name) ?? "Properties";
     return interpolateTemplate(cmsContent.headingTemplate, {
-      purpose: purposeLabel,
-      category: activeCategoryObj?.name ?? "Properties",
+      purpose: filters.purpose === "rent" ? "Rent" : filters.purpose === "lease" ? "Commercial Lease" : filters.purpose === "buy" ? "Buy" : "",
+      category: (filters.category && activeCategoryObj?.name) || "Properties",
       type: typeLabel,
       location: selectedCityOrRegionLabel,
     });
@@ -710,7 +644,6 @@ export function AdvancedSearchWorkspace({
     cmsContent,
   ]);
 
-  const showsAllPurposes = !filters.purpose && Boolean(filters.category);
 
   // Record meaningful searches in local browser recent history (privacy-safe)
   const searchSummaryLabel = React.useMemo(() => {
@@ -763,7 +696,7 @@ export function AdvancedSearchWorkspace({
       "land-plots":
         "Browse residential plots, commercial plots, industrial land, and agricultural parcels with transparent area units, road width, and ownership disclosures.",
       "pg-coliving":
-        "Browse verified PG accommodations and managed co-living spaces with clear occupancy and monthly tariff details.",
+        "Browse PG accommodations and managed co-living spaces with clear occupancy and monthly tariff details.",
     };
     return (
       cmsContent?.categoryDescriptions?.[catKey] ||
@@ -1012,18 +945,12 @@ export function AdvancedSearchWorkspace({
   };
 
   const handleRestoreLocalSearchUrl = (targetUrl: string) => {
-    const queryIdx = targetUrl.indexOf("?");
-    const qs = queryIdx >= 0 ? targetUrl.slice(queryIdx + 1) : "";
-    const urlParams = new URLSearchParams(qs);
-    const raw: Record<string, string | string[]> = {};
-    for (const k of new Set(urlParams.keys())) {
-      const vals = urlParams.getAll(k);
-      raw[k] = vals.length > 1 ? vals : (vals[0] ?? "");
-    }
-    const nextParsed = parseAdvancedSearchUrl(raw);
-    setKeywordInput(nextParsed.filters.q ?? "");
-    setFilters(nextParsed.filters);
-    setMobileDraftFilters(nextParsed.filters);
+    const [pathname = "/properties", query = ""] = targetUrl.split("?");
+    const next = filtersFromResultsUrl(pathname, query);
+    setKeywordInput(next.q ?? "");
+    setFilters(next);
+    setMobileDraftFilters(next);
+    setPrunedNotice(null);
   };
 
   const handleApplyMapBounds = (nextBounds: MapGeoBounds) => {
@@ -1039,10 +966,14 @@ export function AdvancedSearchWorkspace({
     }));
   };
 
-  const handleClearMapBounds = () => {
+  const handleClearMapArea = () => {
     setFilters((prev) => ({
       ...prev,
       bounds: undefined,
+      polygon: undefined,
+      lat: undefined,
+      lng: undefined,
+      radiusKm: undefined,
       page: 1,
     }));
   };
@@ -1056,14 +987,6 @@ export function AdvancedSearchWorkspace({
       lng: undefined,
       radiusKm: undefined,
       view: "map",
-      page: 1,
-    }));
-  };
-
-  const handleClearMapPolygon = () => {
-    setFilters((prev) => ({
-      ...prev,
-      polygon: undefined,
       page: 1,
     }));
   };
@@ -1085,16 +1008,6 @@ export function AdvancedSearchWorkspace({
     }));
   };
 
-  const handleClearMapRadius = () => {
-    setFilters((prev) => ({
-      ...prev,
-      lat: undefined,
-      lng: undefined,
-      radiusKm: undefined,
-      page: 1,
-    }));
-  };
-
   const handlePageChange = (targetPage: number) => {
     setFilters((prev) => ({ ...prev, page: targetPage }));
     if (
@@ -1106,49 +1019,6 @@ export function AdvancedSearchWorkspace({
         behavior: "smooth",
         block: "start",
       });
-    }
-  };
-
-  const handleToggleSaveProperty = async (
-    propertyId: string,
-    nextSaved: boolean
-  ) => {
-    if (!isAuthenticated) {
-      router.push(`/login?redirectTo=${encodeURIComponent(currentUrl)}`);
-      return;
-    }
-
-    setFavoriteError(null);
-    const snapshot = savedIds;
-    setSavedIds((prev) =>
-      nextSaved
-        ? prev.includes(propertyId)
-          ? prev
-          : [...prev, propertyId]
-        : prev.filter((id) => id !== propertyId)
-    );
-
-    try {
-      const res = nextSaved
-        ? await fetch("/api/account/saved-properties", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ propertyId }),
-          })
-        : await fetch(`/api/account/saved-properties/${propertyId}`, {
-            method: "DELETE",
-          });
-
-      if (!res.ok) {
-        const body = await res.json();
-        throw new Error(body.message ?? "Could not update saved property.");
-      }
-      notifySavedPropertiesChanged();
-    } catch (err) {
-      setSavedIds(snapshot);
-      setFavoriteError(
-        err instanceof Error ? err.message : "Could not update favorite status."
-      );
     }
   };
 
@@ -1334,7 +1204,7 @@ export function AdvancedSearchWorkspace({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL_TYPES">
-              All {activeCategoryObj?.name ?? "Property"} Types
+              {filters.category ? `All ${activeCategoryObj?.name ?? "Property"} Types` : "All property types"}
             </SelectItem>
             {(activeCategoryObj?.propertyTypes ?? []).map((pt) => (
               <SelectItem key={pt.slug} value={pt.slug}>
@@ -1380,7 +1250,7 @@ export function AdvancedSearchWorkspace({
     <div
       className={cn(
         "min-h-screen bg-warm/25",
-        comparedProperties.length > 0 ? "pb-28" : "pb-16"
+        comparedIds.length > 0 ? "pb-28" : "pb-16"
       )}
     >
       {/* Compact Search Refinement Toolbar (Aligned to 1280px Global Rail) */}
@@ -1514,9 +1384,31 @@ export function AdvancedSearchWorkspace({
           {/* Row 2: Compact Property Category Tabs + Quiet Quick Presets */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto pb-0.5">
+              <button
+                type="button"
+                aria-pressed={!filters.category}
+                onClick={() => {
+                  if (filters.category) {
+                    setFilters((prev) => ({
+                      ...prev,
+                      category: undefined,
+                      type: undefined,
+                      types: [],
+                      page: 1,
+                    }));
+                  }
+                }}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  !filters.category
+                    ? "border-primary/35 bg-primary-subtle text-primary"
+                    : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted/60"
+                )}
+              >
+                All
+              </button>
               {categories.map((cat) => {
-                const isSelected =
-                  (filters.category ?? "residential") === cat.slug;
+                const isSelected = filters.category === cat.slug;
                 return (
                   <button
                     key={cat.slug}
@@ -1673,14 +1565,17 @@ export function AdvancedSearchWorkspace({
                   </BreadcrumbItem>
                 </>
               )}
-              {activeCategoryObj ? (
+              {filters.category && activeCategoryObj ? (
                 <>
                   <BreadcrumbSeparator />
                   <BreadcrumbItem>
                     {selectedCityOrRegionLabel !== "India" ? (
                       <BreadcrumbLink asChild>
                         <Link
-                          href={`/properties?purpose=${filters.purpose ?? "buy"}&category=${activeCategoryObj.slug}`}
+                          href={serializeAdvancedSearchUrl({
+                            purpose: filters.purpose,
+                            category: activeCategoryObj.slug,
+                          })}
                         >
                           {activeCategoryObj.name}
                         </Link>
@@ -1788,7 +1683,7 @@ export function AdvancedSearchWorkspace({
               <SheetHeader className="min-h-[60px] border-b border-border bg-warm/70 px-5 py-3.5 text-left">
                 <div className="flex items-center justify-between pr-8">
                   <SheetTitle className="font-display text-base font-bold text-foreground">
-                    Filter {activeCategoryObj?.name ?? "Properties"}
+                    Filter {(filters.category && activeCategoryObj?.name) || "Properties"}
                   </SheetTitle>
                   {mobileDraftCount > 0 ? (
                     <Badge variant="default" className="text-xs tabular-nums">
@@ -1811,8 +1706,6 @@ export function AdvancedSearchWorkspace({
                   schemaError={schemaError}
                   onRetrySchema={() =>
                     void switchTaxonomyScope({
-                      purpose: filters.purpose ?? "buy",
-                      category: filters.category ?? "residential",
                       type: filters.type,
                     })
                   }
@@ -1932,8 +1825,6 @@ export function AdvancedSearchWorkspace({
                 schemaError={schemaError}
                 onRetrySchema={() =>
                   void switchTaxonomyScope({
-                    purpose: filters.purpose ?? "buy",
-                    category: filters.category ?? "residential",
                     type: filters.type,
                   })
                 }
@@ -1994,79 +1885,19 @@ export function AdvancedSearchWorkspace({
               }
             />
 
-            {/* Interactive Map View (lazy-loaded for geocoded listings; synchronous honest fallback when 0 coordinates) */}
+            {/* Map view, loaded only when opened */}
             {showMapView ? (
-              hasGeocodedItems ? (
-                <LazySearchMapView
-                  items={items}
-                  activeBounds={filters.bounds}
-                  activePolygon={filters.polygon}
-                  activeRadius={
-                    filters.lat !== undefined &&
-                    filters.lng !== undefined &&
-                    filters.radiusKm !== undefined
-                      ? {
-                          lat: filters.lat,
-                          lng: filters.lng,
-                          radiusKm: filters.radiusKm,
-                        }
-                      : null
-                  }
-                  loading={loading}
-                  onApplyBounds={handleApplyMapBounds}
-                  onClearBounds={handleClearMapBounds}
-                  onApplyPolygon={handleApplyMapPolygon}
-                  onClearPolygon={handleClearMapPolygon}
-                  onApplyRadius={handleApplyMapRadius}
-                  onClearRadius={handleClearMapRadius}
-                  onOpenMobileFilters={() => handleOpenMobileDrawer(true)}
-                  onReturnToList={() => handleSelectView("list")}
-                  onContactAdvertiser={(target) => setContactProperty(target)}
-                  comparedIds={comparedIds}
-                  onToggleCompare={handleToggleCompare}
-                />
-              ) : (
-                <div className="rounded-xl border border-border bg-surface p-6 shadow-subtle sm:p-8">
-                  <div className="mx-auto max-w-lg space-y-3 text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-secondary-subtle text-slate-blue-700">
-                      <MapIcon className="h-6 w-6" aria-hidden="true" />
-                    </div>
-                    <h2 className="font-display text-lg font-bold text-foreground">
-                      Interactive Map View Is Currently Unavailable
-                    </h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      None of the current matching listings include published locality coordinates. Exact private property addresses remain protected — explore every listing in List or Grid view and narrow by city or locality above.
-                    </p>
-                    <div className="pt-2">
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        onClick={() => handleSelectView(viewMode)}
-                      >
-                        Return to Property Listings
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )
+              <LazySearchMapView
+                filters={filters}
+                onApplyBounds={handleApplyMapBounds}
+                onApplyPolygon={handleApplyMapPolygon}
+                onApplyRadius={handleApplyMapRadius}
+                onClearArea={handleClearMapArea}
+                onReturnToList={() => handleSelectView(viewMode)}
+                onContactAdvertiser={(target) => setContactProperty(target)}
+              />
             ) : null}
 
-            {favoriteError ? (
-              <div
-                role="alert"
-                className="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs text-destructive"
-              >
-                <span>{favoriteError}</span>
-                <button
-                  type="button"
-                  onClick={() => setFavoriteError(null)}
-                  aria-label="Dismiss favorite error"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ) : null}
 
             {/* Results Body: Error State -> Loading Skeleton -> Live Results -> Honest Empty State */}
             {!showMapView ? (
@@ -2126,15 +1957,6 @@ export function AdvancedSearchWorkspace({
                         property={property}
                         variant={viewMode}
                         priorityImage={idx === 0}
-                        isSaved={savedIds.includes(property.id)}
-                        isCompared={comparedIds.includes(property.id)}
-                        compareDisabled={
-                          comparedIds.length >= MAX_COMPARE_PROPERTIES
-                        }
-                        onToggleCompare={handleToggleCompare}
-                        onToggleSave={
-                          launchMode ? undefined : handleToggleSaveProperty
-                        }
                         onContactAdvertiser={
                           property.status === "ACTIVE"
                             ? (target) => setContactProperty(target)
@@ -2177,18 +1999,17 @@ export function AdvancedSearchWorkspace({
               ) : (
                 <div className="space-y-4">
                   <EmptyState
-                    badge="No Matching Results"
+                    badge={narrowingChips.length > 0 ? "No exact matches" : "No listings yet"}
                     title={
-                      cmsContent?.emptyStateTitle ||
-                      (selectedCityOrRegionLabel !== "India" &&
-                      activeChips.length <= 2
-                        ? `No properties match your filters in ${selectedCityOrRegionLabel}`
-                        : "No properties match your current search.")
+                      narrowingChips.length > 0
+                        ? `Nothing in ${selectedCityOrRegionLabel} matches all of your filters`
+                        : `No listings in ${selectedCityOrRegionLabel} yet`
                     }
                     description={
-                      statusMessage ||
-                      cmsContent?.emptyStateBody ||
-                      "Adjust your budget, remove a restrictive filter, or explore other Indian cities and property categories."
+                      narrowingChips.length > 0
+                        ? "Remove one or two filters above to see more."
+                        : cmsContent?.emptyStateBody ||
+                          "No one has published a matching property here yet. Try another place or category."
                     }
                     actions={
                       <div className="flex flex-wrap justify-center gap-2">
@@ -2229,7 +2050,7 @@ export function AdvancedSearchWorkspace({
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={handleClearMapBounds}
+                            onClick={handleClearMapArea}
                           >
                             Clear Map Area
                           </Button>
@@ -2241,8 +2062,6 @@ export function AdvancedSearchWorkspace({
                           onClick={() =>
                             setFilters((prev) => ({
                               ...prev,
-                              purpose: "buy",
-                              category: "residential",
                               type: undefined,
                               types: [],
                               state: undefined,
@@ -2255,10 +2074,19 @@ export function AdvancedSearchWorkspace({
                             }))
                           }
                         >
-                          Explore All India
+                          Search all of India
                         </Button>
                       </div>
                     }
+                  />
+
+                  <SearchAlternatives
+                    filters={filters}
+                    place={selectedCityOrRegionLabel}
+                    onApply={(next) => {
+                      setKeywordInput("");
+                      setFilters(next);
+                    }}
                   />
 
                   {/* Isolated opt-in Demo Card Layout Preview (dev-only) */}
@@ -2399,17 +2227,6 @@ export function AdvancedSearchWorkspace({
       </div>
 
       {/* Anonymous Side-by-Side Property Comparison Tray */}
-      <CompareTray
-        items={comparedProperties}
-        onRemove={(id) => {
-          globalCompare?.removeCompare(id);
-          setComparedProperties((prev) => prev.filter((p) => p.id !== id));
-        }}
-        onClear={() => {
-          globalCompare?.clearCompare();
-          setComparedProperties([]);
-        }}
-      />
 
       {/* Real Database-Persisted Contact Advertiser Modal */}
       <CardContactAdvertiserModal

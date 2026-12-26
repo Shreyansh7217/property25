@@ -95,7 +95,7 @@ export function AdminPropertyImportDialog({
       });
       const body = await res.json();
       if (!res.ok) {
-        throw new Error(body.error ?? body.message ?? "CSV validation preview failed.");
+        throw new Error(body.message ?? body.error ?? "CSV validation preview failed.");
       }
       setPreview(body as PropertyImportExecutionSummary);
     } catch (err) {
@@ -117,7 +117,7 @@ export function AdminPropertyImportDialog({
       });
       const body = await res.json();
       if (!res.ok) {
-        throw new Error(body.error ?? body.message ?? "Draft import failed.");
+        throw new Error(body.message ?? body.error ?? "Draft import failed.");
       }
       const summary = body as PropertyImportExecutionSummary;
       setImportResult(summary);

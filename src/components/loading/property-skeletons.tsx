@@ -24,7 +24,7 @@ export function PropertyCardSkeleton({
       className={cn(
         "overflow-hidden rounded-xl border border-border bg-surface shadow-subtle",
         isList
-          ? "grid grid-cols-1 md:grid-cols-[248px_minmax(0,1fr)] lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)]"
+          ? "grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]"
           : "flex flex-col",
         className
       )}
@@ -33,7 +33,7 @@ export function PropertyCardSkeleton({
         className={cn(
           "w-full rounded-none",
           isList
-            ? "aspect-[16/10] md:aspect-auto md:h-full md:min-h-[224px]"
+            ? "aspect-[16/10] md:aspect-auto md:h-full md:min-h-[236px]"
             : isCompact
               ? "aspect-[16/9]"
               : "aspect-[16/10]"
@@ -89,14 +89,14 @@ export function PropertyCardSkeleton({
             </div>
           )}
 
-          <div className="space-y-2 rounded-xl border border-border/70 bg-warm/45 p-3">
+          <div className="space-y-2 border-t border-border/80 pt-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Skeleton className="h-7 w-full rounded" />
               <Skeleton className="h-7 w-full rounded" />
               <Skeleton className="hidden h-7 w-full rounded sm:block" />
               <Skeleton className="hidden h-7 w-full rounded sm:block" />
             </div>
-            <div className="border-t border-border/50 pt-1.5">
+            <div>
               <Skeleton className="h-3 w-48 rounded" />
             </div>
           </div>
@@ -108,8 +108,8 @@ export function PropertyCardSkeleton({
             <Skeleton className="h-3 w-20" />
           </div>
           <div className="flex items-center gap-1.5">
-            <Skeleton className="h-8 w-20 rounded-lg" />
-            <Skeleton className="h-8 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-20 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
           </div>
         </div>
       </div>

@@ -177,7 +177,7 @@ describe("Phase 36 — Property Owner Dashboard Foundation", () => {
     expect(screen.getAllByText("5").length).toBeGreaterThan(0);
 
     // Account menu opens cleanly
-    fireEvent.click(screen.getByRole("button", { name: "Open owner account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: /Open owner account menu$/ }));
     expect(screen.getByText("My Profile")).toBeTruthy();
     expect(screen.getByText("View Public Marketplace")).toBeTruthy();
   });

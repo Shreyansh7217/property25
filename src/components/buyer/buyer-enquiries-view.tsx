@@ -16,6 +16,7 @@ import {
   Search,
   XCircle,
 } from "lucide-react";
+import { useSettledImage } from "@/components/ui/use-settled-image";
 import {
   CustomerAccountLayout,
   type CustomerAccountSectionKey,
@@ -44,7 +45,8 @@ type RawBuyerEnquiryItem = Awaited<
   ReturnType<typeof listBuyerEnquiriesAndVisits>
 >["items"][number];
 
-export type BuyerEnquiryItem = Omit<RawBuyerEnquiryItem, "property"> & {
+export type BuyerEnquiryItem = Omit<RawBuyerEnquiryItem, "property" | "project"> & {
+  project?: RawBuyerEnquiryItem["project"];
   property:
     | (Omit<
         NonNullable<RawBuyerEnquiryItem["property"]>,
@@ -55,6 +57,34 @@ export type BuyerEnquiryItem = Omit<RawBuyerEnquiryItem, "property"> & {
       })
     | null;
 };
+
+/** Listing photos need a signed-in, reachable viewer; without that the plain icon shows instead. */
+function EnquiryPhoto({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = React.useState(false);
+  const imageRef = useSettledImage(src, { onError: () => setFailed(true) });
+  if (failed) {
+    return (
+      <div className="flex h-full w-full items-center justify-center text-slate-blue-700/60">
+        <Building2 className="h-6 w-6" aria-hidden="true" />
+      </div>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img ref={imageRef} src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+  );
+}
+
+function EnquiryProjectName({ project }: { project: BuyerEnquiryItem["project"] }) {
+  if (!project) return "Property enquiry";
+  return project.isLive ? (
+    <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="hover:text-primary hover:underline">
+      {project.name}
+    </Link>
+  ) : (
+    project.name
+  );
+}
 
 type EnquiryStatusFilter = "all" | "responded" | "awaiting" | "visits";
 
@@ -162,7 +192,7 @@ export function BuyerEnquiriesView({
       };
       if (!response.ok) {
         setErrorMsg(
-          data?.error ?? data?.message ?? "Unable to cancel site visit."
+          data?.message ?? data?.error ?? "Unable to cancel site visit."
         );
         return;
       }
@@ -184,7 +214,7 @@ export function BuyerEnquiriesView({
       );
       setCancellingVisitId(null);
       setCancelReason("");
-      setFeedback("Your site visit request has been cancelled cleanly.");
+      setFeedback("Your site visit request has been cancelled.");
     } catch {
       setErrorMsg("Network error while cancelling site visit.");
     } finally {
@@ -355,13 +385,7 @@ export function BuyerEnquiriesView({
                     {/* Property Thumbnail */}
                     <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-warm sm:h-20 sm:w-28">
                       {item.property?.coverImageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.property.coverImageUrl}
-                          alt={item.property.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
+                        <EnquiryPhoto src={item.property.coverImageUrl} alt={item.property.title} />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-slate-blue-700/60">
                           <Building2 className="h-6 w-6" aria-hidden="true" />
@@ -399,7 +423,7 @@ export function BuyerEnquiriesView({
                             <span>{item.property.title}</span>
                           )
                         ) : (
-                          "Property Enquiry"
+                          <EnquiryProjectName project={item.project} />
                         )}
                       </h2>
 
@@ -424,6 +448,10 @@ export function BuyerEnquiriesView({
                             <span>{item.property.advertiserDisplayName}</span>
                           </span>
                         </div>
+                      ) : item.project ? (
+                        <p className="text-xs text-muted-foreground">
+                          {[item.project.place, item.project.developerName].filter(Boolean).join(" · ")}
+                        </p>
                       ) : null}
                     </div>
                   </div>

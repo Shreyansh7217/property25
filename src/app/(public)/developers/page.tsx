@@ -74,8 +74,8 @@ export default async function DevelopersDirectoryPage({
 
   const metaPill =
     data.developers.length > 0
-      ? `${data.developers.length} Verified ${data.developers.length === 1 ? "Developer" : "Developers"} · Strictly Documented Organization Records`
-      : "Verified Organization Directory · Zero Paid Rankings or Fabricated Ratings";
+      ? `${data.developers.length} Verified ${data.developers.length === 1 ? "Developer" : "Developers"}`
+      : "Developers appear here once we have verified their organisation";
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -127,8 +127,8 @@ export default async function DevelopersDirectoryPage({
         description="Inspect verified developer organizations publishing approved projects across India. Profiles show strictly documented organization records and active portfolios."
         metaPill={metaPill}
         heroImageSrc="/images/auth/auth-architecture.jpg"
-        heroImageAlt="Contemporary architectural facade representing verified Indian builders"
-        heroCaption="Verified Builder Profiles & Transparent RERA Records"
+        heroImageAlt="Contemporary architectural facade of a residential building"
+        heroCaption="Representative image"
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "New Projects", href: "/projects" },

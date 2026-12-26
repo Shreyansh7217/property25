@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Housing Societies & Residential Communities | property25",
     description:
-      "Explore verified residential housing societies, amenities, and active published listings across India on property25.",
+      "Explore residential housing societies, amenities, and active published listings across India on property25.",
     robots: enabled
       ? { index: true, follow: true }
       : { index: false, follow: false },

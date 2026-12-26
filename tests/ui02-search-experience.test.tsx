@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AdvancedSearchWorkspace } from "@/components/search/advanced-search-workspace";
 import { LocationAutocomplete } from "@/components/search/location-autocomplete";
-import { SearchResultsInteractiveList } from "@/components/search/search-results-grid-client";
 import { buildOfflineSearchFilters } from "@/modules/search/filter-resolver";
 import type {
   PublicCategoryDto,
@@ -176,14 +175,11 @@ describe("UI-02 Search Workspace, Contact Modal, Map Availability & Autocomplete
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Map view" }));
-    expect(
-      screen.getByRole("heading", {
-        name: /Interactive Map View Is Currently Unavailable/i,
-      })
-    ).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Return to Property Listings/i })
+    expect(screen.getByRole("button", { name: "Map view" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
     );
+    fireEvent.click(screen.getByRole("button", { name: "List view" }));
 
     // Open Contact Advertiser modal directly from property card and submit guest enquiry
     fireEvent.click(
@@ -283,13 +279,10 @@ describe("UI-02 Search Workspace, Contact Modal, Map Availability & Autocomplete
     });
   });
 
-  it("highlights matching text inside LocationAutocomplete suggestions and supports SearchResultsInteractiveList", () => {
+  it("highlights matching text inside LocationAutocomplete suggestions", () => {
     const onChange = vi.fn();
     const { container } = render(
-      <>
-        <LocationAutocomplete value="White" onChange={onChange} />
-        <SearchResultsInteractiveList items={[activeProperty]} defaultView="list" />
-      </>
+      <LocationAutocomplete value="White" onChange={onChange} />
     );
 
     const combobox = screen.getByRole("combobox", {
@@ -300,9 +293,5 @@ describe("UI-02 Search Workspace, Contact Modal, Map Availability & Autocomplete
     const highlighted = container.querySelector("mark");
     expect(highlighted).not.toBeNull();
     expect(highlighted?.textContent).toBe("White");
-
-    expect(
-      screen.getByRole("button", { name: /Contact Advertiser/i })
-    ).toBeInTheDocument();
   });
 });

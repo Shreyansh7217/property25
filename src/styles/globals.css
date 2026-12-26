@@ -252,6 +252,11 @@
     scroll-margin-block-start: calc(var(--public-header-offset) + 1rem);
   }
 
+  /* Tabbing backwards or into a new row must not leave the focused control under the sticky header. */
+  :where(.property25-theme) main :is(a, button, input, select, textarea, summary):focus-visible {
+    scroll-margin-block: calc(var(--public-header-offset) + 4.5rem) 5.5rem;
+  }
+
   @screen sm {
     :is(.property25-theme, body:has(.property25-theme)) {
       --public-header-height: 4.5rem;

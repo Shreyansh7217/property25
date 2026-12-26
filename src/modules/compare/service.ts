@@ -1,3 +1,4 @@
+import { illustrationAlt, illustrationUrl, resolveIllustrationKind } from "@/lib/property/listing-media";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import type { Prisma } from "@/lib/db/types";
 import {
@@ -63,7 +64,7 @@ const COMPARE_PROPERTY_SELECT = {
   categoryDefinition: { select: { name: true } },
   propertyTypeDefinition: { select: { name: true } },
   project: { select: { name: true, slug: true, deletedAt: true } },
-  owner: { select: { fullName: true } },
+  owner: { select: { roles: true } },
   organization: { select: { name: true, type: true } },
   location: {
     select: {
@@ -74,18 +75,6 @@ const COMPARE_PROPERTY_SELECT = {
       pincode: true,
       latitude: true,
       longitude: true,
-    },
-  },
-  media: {
-    where: {
-      moderationStatus: "APPROVED",
-      mediaType: { in: ["IMAGE", "SITE_PLAN"] },
-    },
-    orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-    take: 1,
-    select: {
-      url: true,
-      altText: true,
     },
   },
   amenities: {
@@ -138,7 +127,18 @@ function mapCompareRow(row: CompareRowPayload): ComparablePropertyDto {
       : txType === "COMMERCIAL"
         ? "LEASE"
         : "BUY");
-  const cover = Array.isArray(row.media) ? row.media[0] ?? null : null;
+  const illustrationKind = resolveIllustrationKind({
+    transactionType: txType,
+    category: row.category as PropertyCategoryValue,
+    propertyType: row.propertyType as PropertyTypeValue,
+    propertyTypeName: row.propertyTypeDefinition?.name,
+  });
+  const listerType: ComparablePropertyDto["listerType"] =
+    row.organization?.type === "BUILDER_DEVELOPER"
+      ? "BUILDER"
+      : row.organization?.type === "BROKER_AGENCY" || row.owner?.roles?.includes("BROKER")
+        ? "BROKER"
+        : "OWNER";
 
   return {
     id: row.id,
@@ -185,16 +185,12 @@ function mapCompareRow(row: CompareRowPayload): ComparablePropertyDto {
     listerName:
       row.organization?.name ??
       row.advertiserDisplayName ??
-      row.owner?.fullName ??
-      "Verified Advertiser",
-    listerType:
-      row.organization?.type === "BUILDER_DEVELOPER"
-        ? "BUILDER"
-        : row.organization?.type === "BROKER_AGENCY"
-          ? "BROKER"
-          : "OWNER",
-    coverImageUrl: null,
-    coverImageAlt: cover?.altText ?? row.title,
+      // A private lister's name is never published, here or on the listing cards.
+      (listerType === "BROKER" ? "Real Estate Professional" : "Property Owner"),
+    listerType,
+    // Listing photos are private; the comparison shows the drawing for this kind of property.
+    coverImageUrl: illustrationUrl(illustrationKind),
+    coverImageAlt: illustrationAlt(illustrationKind),
     location: {
       city: row.location?.city ?? "",
       state: row.location?.state ?? "",

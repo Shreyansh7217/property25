@@ -34,7 +34,7 @@ const DEFAULT_BRAND_POINTS: readonly AuthBrandPoint[] = [
 export function AuthBrandPanel({
   eyebrow = "Property25 Marketplace",
   headline = "Your next property opportunity starts here.",
-  description = `Discover verified residential, commercial, and plotted properties across India or manage listings and enquiries from one ${BRAND_NAME} workspace.`,
+  description = `Discover residential, commercial, and plotted properties across India or manage listings and enquiries from one ${BRAND_NAME} workspace.`,
   callout,
   points = DEFAULT_BRAND_POINTS,
   footnote = "Choose Property Viewer to browse photos and exact locations, or Property Lister to publish and manage listings.",

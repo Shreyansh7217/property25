@@ -180,7 +180,7 @@ describe("Phase 04: homepage sections", () => {
     unmount();
 
     for (const slug of ["one", "two", "three", "two", "four", "five", "<bad>"]) recordRecentlyViewed(slug);
-    expect(readRecentlyViewed()).toEqual(["five", "four", "two", "three"]);
+    expect(readRecentlyViewed()).toEqual(["five", "four", "two", "three", "one"]);
     render(<ReturnVisitSection />);
     await waitFor(() => expect(screen.getByRole("link", { name: /Two BHK in Baner/ })).toHaveAttribute("href", "/property/two"));
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));

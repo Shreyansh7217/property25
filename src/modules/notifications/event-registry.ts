@@ -500,7 +500,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: readonly DefaultNotificationTemplat
     subject: "Welcome to property25",
     heading: "Welcome to property25, {{recipientName}}",
     bodyTemplate:
-      "Your property25 account is ready. Explore verified residential and commercial listings across India, shortlist properties, and connect with property owners and RERA-registered agencies.",
+      "Your property25 account is ready. Explore residential and commercial listings across India, shortlist properties, and connect with property owners and RERA-registered agencies.",
     ctaLabel: "Open My Dashboard",
     ctaUrlTemplate: "/dashboard",
     supportedVariables: ["recipientName", "actionUrl"],
@@ -622,7 +622,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: readonly DefaultNotificationTemplat
     subject: "New Enquiry on {{propertyTitle}} — property25",
     heading: "New Buyer/Tenant Enquiry Received",
     bodyTemplate:
-      "Hello {{recipientName}}, {{enquirySenderName}} submitted a verified enquiry for \"{{propertyTitle}}\" ({{propertyLocation}}). Open your Enquiry Inbox to review details and respond.",
+      "Hello {{recipientName}}, {{enquirySenderName}} sent an enquiry for \"{{propertyTitle}}\" ({{propertyLocation}}). Open your Enquiry Inbox to review details and respond.",
     ctaLabel: "Open Enquiry Inbox",
     ctaUrlTemplate: "{{actionUrl}}",
     supportedVariables: [
@@ -797,7 +797,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: readonly DefaultNotificationTemplat
     subject: "{{matchCount}} new property match(es) for \"{{savedSearchName}}\"",
     heading: "New Listings Matching Your Saved Search",
     bodyTemplate:
-      "Hello {{recipientName}}, {{matchCount}} newly published verified listing(s) match your saved search \"{{savedSearchName}}\" on property25.",
+      "Hello {{recipientName}}, {{matchCount}} newly published listing(s) match your saved search \"{{savedSearchName}}\" on property25.",
     ctaLabel: "View Matching Properties",
     ctaUrlTemplate: "{{actionUrl}}",
     supportedVariables: ["recipientName", "savedSearchName", "matchCount", "actionUrl"],

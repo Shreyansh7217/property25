@@ -587,7 +587,7 @@ function FullBrokerCrmConsole({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json?.error ?? json?.message ?? "Unable to schedule follow-up.");
+        throw new Error(json?.message ?? json?.error ?? "Unable to schedule follow-up.");
       }
       await refreshFollowUpsWorkspace();
       await fetchLeads();
@@ -613,7 +613,7 @@ function FullBrokerCrmConsole({
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        setFeedback({ type: "error", text: json?.error ?? "Unable to complete follow-up." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to complete follow-up." });
         return;
       }
       await refreshFollowUpsWorkspace();
@@ -640,7 +640,7 @@ function FullBrokerCrmConsole({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json?.error ?? json?.message ?? "Unable to reschedule follow-up.");
+        throw new Error(json?.message ?? json?.error ?? "Unable to reschedule follow-up.");
       }
       await refreshFollowUpsWorkspace();
       await fetchLeads();
@@ -662,7 +662,7 @@ function FullBrokerCrmConsole({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to cancel follow-up." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to cancel follow-up." });
         return;
       }
       await refreshFollowUpsWorkspace();
@@ -721,7 +721,7 @@ function FullBrokerCrmConsole({
           throw new Error(
             res.status === 409
               ? "Lead was modified in another session. Pipeline restored — refresh to see the latest stage."
-              : json?.error ?? json?.message ?? "Stage transition was rejected."
+              : json?.message ?? json?.error ?? "Stage transition was rejected."
           );
         }
         confirmed = {
@@ -786,7 +786,7 @@ function FullBrokerCrmConsole({
       if (!res.ok) {
         setFeedback({
           type: "error",
-          text: json?.error ?? json?.message ?? "Bulk assignment failed.",
+          text: json?.message ?? json?.error ?? "Bulk assignment failed.",
         });
         return;
       }
@@ -2463,7 +2463,7 @@ function LegacyBrokerLeadsConsole({
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({ type: "error", text: json?.error ?? "Unable to assign lead." });
+        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to assign lead." });
         return;
       }
       setFeedback({ type: "success", text: "Lead assignment updated." });
@@ -2490,7 +2490,7 @@ function LegacyBrokerLeadsConsole({
         <div className="flex items-center gap-2 rounded-xl border border-warning/35 bg-warning/10 px-4 py-3 text-xs font-medium text-foreground">
           <ShieldAlert className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
           <span>
-            Showing enquiries scoped cleanly to your personal listings and assigned leads.
+            Showing enquiries scoped to your personal listings and assigned leads.
           </span>
         </div>
       ) : null}

@@ -894,7 +894,7 @@ export function OwnerDashboardShell({
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Open owner account menu"
+                      aria-label={`${fullName}: Open owner account menu`}
                       aria-expanded={accountMenuOpen}
                       className="flex h-11 items-center gap-2 rounded-full border border-border bg-background/70 pl-1.5 pr-2.5 text-left transition-colors hover:border-primary/35 hover:bg-background sm:h-10"
                     >

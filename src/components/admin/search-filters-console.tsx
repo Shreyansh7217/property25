@@ -248,7 +248,7 @@ export function SearchFiltersConsole({
       setNewPresetSlug("");
       setNewPresetLabel("");
       setNewPresetDesc("");
-      setNotice(`Created preset "${body.label}" cleanly.`);
+      setNotice(`Created preset "${body.label}".`);
       await loadWorkspace();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid preset payload or slug.");
@@ -393,7 +393,7 @@ export function SearchFiltersConsole({
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">Listing Purpose</label>
                 <Select value={purposeCode} onValueChange={setPurposeCode}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Listing Purpose">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -415,7 +415,7 @@ export function SearchFiltersConsole({
                     setPropertyTypeSlug("__ALL__");
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Property Category">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -431,7 +431,7 @@ export function SearchFiltersConsole({
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">Property Subtype (Optional)</label>
                 <Select value={propertyTypeSlug} onValueChange={setPropertyTypeSlug}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Property Subtype (Optional)">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -558,8 +558,8 @@ export function SearchFiltersConsole({
               {selectedFilter ? (
                 <>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold">Public Display Label</label>
-                    <Input
+                    <label htmlFor="search-filters-console-public-display-label" className="text-xs font-semibold">Public Display Label</label>
+                    <Input id="search-filters-console-public-display-label"
                       value={selectedFilter.displayLabel}
                       onChange={(e) =>
                         updateFilterItem(selectedFilter.filterKey, {
@@ -570,8 +570,8 @@ export function SearchFiltersConsole({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold">Help Tooltip / Description</label>
-                    <Input
+                    <label htmlFor="search-filters-console-help-tooltip-description" className="text-xs font-semibold">Help Tooltip / Description</label>
+                    <Input id="search-filters-console-help-tooltip-description"
                       value={selectedFilter.helpText ?? ""}
                       placeholder="Optional user guidance text"
                       onChange={(e) =>
@@ -592,7 +592,7 @@ export function SearchFiltersConsole({
                         })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Presentation Control Type">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -711,6 +711,7 @@ export function SearchFiltersConsole({
                             }}
                           />
                           <Button
+                            aria-label="Remove"
                             type="button"
                             size="icon"
                             variant="ghost"
@@ -837,8 +838,8 @@ export function SearchFiltersConsole({
             <CardContent className="pt-4">
               <form onSubmit={handleCreatePreset} className="space-y-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold">Slug</label>
-                  <Input
+                  <label htmlFor="search-filters-console-slug" className="text-xs font-semibold">Slug</label>
+                  <Input id="search-filters-console-slug"
                     value={newPresetSlug}
                     onChange={(e) => setNewPresetSlug(e.target.value)}
                     placeholder="luxury-villas-bengaluru"
@@ -846,8 +847,8 @@ export function SearchFiltersConsole({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold">Button Label</label>
-                  <Input
+                  <label htmlFor="search-filters-console-button-label" className="text-xs font-semibold">Button Label</label>
+                  <Input id="search-filters-console-button-label"
                     value={newPresetLabel}
                     onChange={(e) => setNewPresetLabel(e.target.value)}
                     placeholder="Bengaluru Villas"
@@ -855,8 +856,8 @@ export function SearchFiltersConsole({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold">Description</label>
-                  <Input
+                  <label htmlFor="search-filters-console-description" className="text-xs font-semibold">Description</label>
+                  <Input id="search-filters-console-description"
                     value={newPresetDesc}
                     onChange={(e) => setNewPresetDesc(e.target.value)}
                     placeholder="Ready luxury villas across Whitefield & Sarjapur"
@@ -869,7 +870,7 @@ export function SearchFiltersConsole({
                       value={newPresetPurpose}
                       onValueChange={(v) => setNewPresetPurpose(v as "BUY" | "RENT" | "LEASE")}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Purpose">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -882,7 +883,7 @@ export function SearchFiltersConsole({
                   <div className="space-y-1">
                     <label className="text-xs font-semibold">Category</label>
                     <Select value={newPresetCategory} onValueChange={setNewPresetCategory}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Category">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -896,16 +897,16 @@ export function SearchFiltersConsole({
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold">Subtype Slug (Optional)</label>
-                  <Input
+                  <label htmlFor="search-filters-console-subtype-slug-optional" className="text-xs font-semibold">Subtype Slug (Optional)</label>
+                  <Input id="search-filters-console-subtype-slug-optional"
                     value={newPresetType}
                     onChange={(e) => setNewPresetType(e.target.value)}
                     placeholder="villa"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold">Filter Params JSON</label>
-                  <textarea
+                  <label htmlFor="search-filters-console-filter-params-json" className="text-xs font-semibold">Filter Params JSON</label>
+                  <textarea id="search-filters-console-filter-params-json"
                     rows={3}
                     value={newPresetFilterJson}
                     onChange={(e) => setNewPresetFilterJson(e.target.value)}

@@ -301,7 +301,7 @@ export function BrokerTrafficTrendChart({
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="block h-auto w-full"
-            role="img"
+            role="group"
             aria-label={`Daily property views and unique visitor trend over the last ${rangeDays} days`}
           >
             {/* Zero-based Horizontal Gridlines */}
@@ -544,7 +544,7 @@ export function LeadSourceDonutChart({
         <svg
           viewBox="0 0 180 180"
           className="h-full w-full -rotate-90"
-          role="img"
+          role="group"
           aria-label={`Lead source breakdown across ${total} total leads in the last ${rangeDays} days`}
         >
           <circle

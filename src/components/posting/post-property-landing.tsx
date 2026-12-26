@@ -472,7 +472,7 @@ export function SupportedPropertyCategoriesStrip() {
             Every property category gets its own tailored fields
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Our taxonomy engine adapts dimensions, layout specifications, and area units automatically—so commercial offices and plots never show irrelevant bedroom fields.
+            Sizes, layout and area units change with the property type, so offices and plots never ask about bedrooms.
           </p>
         </div>
 

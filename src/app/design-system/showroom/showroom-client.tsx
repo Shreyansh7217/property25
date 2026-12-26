@@ -911,7 +911,7 @@ export function ComponentShowroomClient() {
               featuredCallout={{
                 eyebrow: "Property Owners",
                 title: "List directly with transparent fees",
-                description: "Publish verified property details, photos, and direct contact preferences cleanly.",
+                description: "Publish verified property details, photos, and direct contact preferences.",
                 href: "/post-property",
                 ctaLabel: "Explore Posting Workflow",
               }}
@@ -974,7 +974,7 @@ export function ComponentShowroomClient() {
                   <DialogHeader>
                     <DialogTitle>Schedule Site Visit (Illustrative)</DialogTitle>
                     <DialogDescription>
-                      Focus is trapped inside this Radix Dialog and restored cleanly on Escape or Close.
+                      Focus is trapped inside this Radix Dialog and restored on Escape or Close.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="rounded-lg border border-border bg-warm p-3.5 text-sm text-foreground">

@@ -3,7 +3,7 @@ import {
   formatIndianPrice,
   formatPricePerSqft,
 } from "@/lib/utils/format";
-import { resolveCardClassificationLabel } from "@/lib/property/card-specs";
+import { LISTER_TYPE_LABELS, resolveCardClassificationLabel } from "@/lib/property/card-specs";
 import type { PropertySummary, PublicPropertySpecs } from "@/types";
 import type { FacingDirectionValue, ListingStatusValue } from "@/validations/property";
 import type {
@@ -387,7 +387,7 @@ function isRowAllUnknown(row: ComparisonRow): boolean {
 }
 
 /**
- * Builds the complete category-aware, transparent comparison matrix from 2-4 verified published listings.
+ * Builds the complete category-aware, transparent comparison matrix from 2-4 published listings.
  * Never fabricates scores, winners, area conversions, or absent amenities.
  */
 export function buildComparisonSections(
@@ -472,12 +472,7 @@ export function buildComparisonSections(
       items.map((item) => ({
         propertyId: item.id,
         display: item.listerName,
-        subLabel:
-          item.listerType === "OWNER"
-            ? "Direct Owner"
-            : item.listerType === "BUILDER"
-              ? "Builder Direct"
-              : "Channel Partner",
+        subLabel: LISTER_TYPE_LABELS[item.listerType],
         kind: "text",
         comparableKey: `${item.listerType}:${item.listerName.toLowerCase()}`,
       }))

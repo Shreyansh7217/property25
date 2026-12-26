@@ -20,6 +20,14 @@ export function defaultBrokerVerification(
   };
 }
 
+/** Brokers get access automatically, stored as VERIFIED. Only a record that did not come from that policy may be shown to the public as verified. */
+export function isReviewedVerification(record: {
+  status: string;
+  decisionReason?: string | null;
+}) {
+  return record.status === "VERIFIED" && record.decisionReason !== DEFAULT_BROKER_APPROVAL_REASON;
+}
+
 /** Internal policy grant. Email verification and property moderation remain separate. */
 export async function approveDefaultBrokerAccess(
   tx: Prisma.TransactionClient,

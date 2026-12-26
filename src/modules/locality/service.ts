@@ -32,6 +32,7 @@ import {
   type PublicEditorialArticleSummary,
 } from "@/modules/website/service";
 import type { DiscoveryLocalityItem } from "@/components/discovery/city-discovery-ui";
+import { resolvePlaceCentre } from "@/lib/maps/place-centre";
 import type { ProjectSummary, PropertySummary } from "@/types";
 
 function slugifySegment(value: string): string {
@@ -55,7 +56,7 @@ export interface LocalityIntelligenceDto {
     canonicalKey: string;
     latitude: number | null;
     longitude: number | null;
-    coordinateSource: "LOCALITY_RECORD" | "ACTIVE_LISTINGS_CENTROID" | "UNAVAILABLE";
+    coordinateSource: "LOCALITY_RECORD" | "PUBLIC_PLACE_DATA" | "UNAVAILABLE";
     hasOfficialBoundary: false;
     editorialIntro: string | null;
     seoTitle: string | null;
@@ -201,36 +202,26 @@ export async function getLocalityIntelligenceBySlugs(
     .map(mapPropertyToSummary)
     .filter((p) => p.location.locality.trim().toLowerCase() === targetLocLower);
 
-  // Derive approximate locality coordinates honestly if locality row lacks centroid
-  let latitude: number | null =
-    localityRecord.latitude !== null && localityRecord.latitude !== undefined
-      ? Number(localityRecord.latitude)
+  // The recorded or public centre of the place itself. Never worked out from listings: with few
+  // listings an average would give away where they are.
+  const recordedCentre = {
+    lat: Number(localityRecord.latitude ?? NaN),
+    lng: Number(localityRecord.longitude ?? NaN),
+  };
+  const publicCentre = resolvePlaceCentre({ city: cityRecord.name, locality: localityRecord.name });
+  const hasRecordedCentre = isValidLatLng(recordedCentre.lat, recordedCentre.lng);
+  const centre = hasRecordedCentre
+    ? recordedCentre
+    : publicCentre?.precision === "LOCALITY"
+      ? publicCentre
       : null;
-  let longitude: number | null =
-    localityRecord.longitude !== null && localityRecord.longitude !== undefined
-      ? Number(localityRecord.longitude)
-      : null;
-  let coordinateSource: LocalityIntelligenceDto["locality"]["coordinateSource"] =
-    latitude !== null && longitude !== null ? "LOCALITY_RECORD" : "UNAVAILABLE";
-
-  if (coordinateSource === "UNAVAILABLE") {
-    const geocodedProps = exactLocalityProperties.filter(
-      (p) =>
-        typeof p.location.latitude === "number" &&
-        typeof p.location.longitude === "number"
-    );
-    if (geocodedProps.length > 0) {
-      const avgLat =
-        geocodedProps.reduce((sum, p) => sum + p.location.latitude!, 0) /
-        geocodedProps.length;
-      const avgLng =
-        geocodedProps.reduce((sum, p) => sum + p.location.longitude!, 0) /
-        geocodedProps.length;
-      latitude = Number(avgLat.toFixed(5));
-      longitude = Number(avgLng.toFixed(5));
-      coordinateSource = "ACTIVE_LISTINGS_CENTROID";
-    }
-  }
+  const latitude = centre?.lat ?? null;
+  const longitude = centre?.lng ?? null;
+  const coordinateSource: LocalityIntelligenceDto["locality"]["coordinateSource"] = hasRecordedCentre
+    ? "LOCALITY_RECORD"
+    : centre
+      ? "PUBLIC_PLACE_DATA"
+      : "UNAVAILABLE";
 
   // Derive genuine locality PIN code from locality row or matching properties if unset
   const resolvedPincode =

@@ -26,6 +26,7 @@ import {
 } from "@/lib/media/media-utils";
 import { cn } from "@/lib/utils/cn";
 import type { PropertyDetailMediaItem } from "@/types/property-detail";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 
 export interface PropertyPhotoLightboxProps {
   open: boolean;
@@ -74,6 +75,7 @@ export function PropertyPhotoLightbox({
   const [viewMode, setViewMode] = React.useState<"single" | "grid">("single");
   const [gridCategory, setGridCategory] = React.useState<string>("ALL");
   const [zoom, setZoom] = React.useState<number>(1);
+  const returnFocus = useReturnFocus();
   const [isNativeFullscreen, setIsNativeFullscreen] = React.useState(false);
   const [supportsFullscreen, setSupportsFullscreen] = React.useState(false);
   const [failedThumbIds, setFailedThumbIds] = React.useState<Record<string, boolean>>({});
@@ -216,6 +218,7 @@ export function PropertyPhotoLightbox({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[var(--z-lightbox,60)] bg-[#0D131A]/95 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none" />
         <DialogPrimitive.Content
+          {...returnFocus}
           ref={viewerRootRef}
           data-testid="property-photo-lightbox"
           aria-label={`${title} Photo Lightbox`}

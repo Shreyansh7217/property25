@@ -52,7 +52,7 @@ export function buildOrganizationAndWebSiteJsonLd(
   const cleanDescription =
     config.defaultMetaDescription && !/bhumisetu/i.test(config.defaultMetaDescription)
       ? config.defaultMetaDescription
-      : "Discover verified residential and commercial properties across India on property25.";
+      : "Discover residential and commercial properties across India on property25.";
   const logoUrl = normalizeAbsoluteUrl(
     config.organizationLogoUrl || "/branding/icon-192x192.png",
     domain

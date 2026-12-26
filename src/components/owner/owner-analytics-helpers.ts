@@ -44,7 +44,7 @@ export const OWNER_METRIC_DICTIONARY: Record<string, OwnerMetricDefinition> = {
     label: "Buyer Enquiries",
     scope: "All-Time Total",
     summary:
-      "Total verified buyer or tenant enquiries submitted through Property25 for the selected listing scope.",
+      "Total buyer or tenant enquiries submitted through Property25 for the selected listing scope.",
     formula: "COUNT(Enquiry) for owned properties in scope",
     source: "Enquiry table",
     caveat:

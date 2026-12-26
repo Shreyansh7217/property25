@@ -29,7 +29,7 @@ export async function generateMetadata({
   );
   if (!detail) {
     return {
-      title: `Project Not Found | ${globalSeo.siteName}`,
+      title: { absolute: `Project Not Found | ${globalSeo.siteName}` },
       description: "This residential project is not currently published on Property25.",
       robots: { index: false, follow: false },
     };
@@ -46,7 +46,7 @@ export async function generateMetadata({
   const canonical = `${baseUrl}/projects/${encodeURIComponent(project.slug)}`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     openGraph: { title, description, url: canonical, type: "website" },

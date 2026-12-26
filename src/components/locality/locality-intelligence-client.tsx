@@ -17,6 +17,7 @@ import {
   BrowseByBudget,
   BrowseByConfiguration,
 } from "@/components/discovery/category-and-browse-ui";
+import { PlaceMapSection } from "@/components/discovery/place-map-section";
 import { ProjectListCard } from "@/components/discovery/project-and-developer-ui";
 import { FAQAccordion } from "@/components/home/faq-accordion";
 import { LocalityConnectivitySection } from "@/components/locality/locality-connectivity-and-pois";
@@ -60,23 +61,36 @@ export function LocalityIntelligenceClient({
   const { city, locality, market, properties, projects, nearbyLocalities, pois, guides, faqs } =
     data;
 
-  const searchLocalityHref = `/search?intent=buy&city=${encodeURIComponent(
-    city.name
-  )}&locality=${encodeURIComponent(locality.name)}`;
+  const searchLocalityHref = `/properties?city=${encodeURIComponent(
+    city.slug
+  )}&localities=${encodeURIComponent(locality.name)}`;
+  const mapPlace =
+    locality.latitude !== null && locality.longitude !== null
+      ? {
+          lat: locality.latitude,
+          lng: locality.longitude,
+          label: `${locality.name}, ${city.name}`,
+          precision: "LOCALITY" as const,
+        }
+      : null;
+  const hasMap = mapPlace !== null;
+  // The layered map earns its place only when there are projects or facilities to plot.
+  const hasMapLayers = pois.items.length > 0 || projects.length > 0;
+  const hasPriceInsights = market.saleInsights.length > 0 || market.rentalInsights.length > 0;
+  const hasFacilities = pois.providerConfigured || pois.items.length > 0;
 
   const hasActiveInventory = market.inventory.totalActive > 0;
   const navSections = React.useMemo(
     () => [
       ...(hasActiveInventory ? [{ id: "inventory-snapshot", label: "Inventory" }] : []),
-      { id: "locality-listings", label: `Properties (${properties.length})` },
-      { id: "locality-map", label: "Neighborhood Map" },
-      { id: "market-insights", label: "Sale Insights" },
-      { id: "rental-insights", label: "Rental Insights" },
-      { id: "connectivity", label: "Connectivity & POIs" },
+      { id: "locality-listings", label: `Properties (${market.inventory.totalActive})` },
+      ...(hasMap ? [{ id: "locality-map", label: "Map" }] : []),
+      ...(hasPriceInsights ? [{ id: "market-insights", label: "Asking prices" }] : []),
+      ...(hasFacilities ? [{ id: "connectivity", label: "Nearby places" }] : []),
       ...(projects.length > 0 ? [{ id: "locality-projects", label: "New Projects" }] : []),
       ...(nearbyLocalities.length > 0 ? [{ id: "nearby-localities", label: "Nearby & Compare" }] : []),
     ],
-    [hasActiveInventory, properties.length, projects.length, nearbyLocalities.length]
+    [hasActiveInventory, market.inventory.totalActive, projects.length, nearbyLocalities.length, hasMap, hasPriceInsights, hasFacilities]
   );
 
   const [activeSectionId, setActiveSectionId] = React.useState<string>(
@@ -163,7 +177,7 @@ export function LocalityIntelligenceClient({
               Available Properties in {locality.name}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Verified active listings strictly inside {locality.name}, {city.name}.
+              Current listings in {locality.name}, {city.name}.
             </p>
           </div>
           {properties.length > 0 ? (
@@ -194,6 +208,15 @@ export function LocalityIntelligenceClient({
       </section>
 
       {/* 3. Lazy-Loaded Privacy-Conscious Interactive Neighborhood Map */}
+      {mapPlace && !hasMapLayers ? (
+        <PlaceMapSection
+          id="locality-map"
+          heading={`${locality.name} on the map`}
+          centre={mapPlace}
+          listingCount={market.inventory.totalActive}
+          mapHref={`${searchLocalityHref}&view=map`}
+        />
+      ) : mapPlace ? (
       <LazyLocalityInteractiveMap
         localityName={locality.name}
         cityName={city.name}
@@ -208,20 +231,22 @@ export function LocalityIntelligenceClient({
         poiProviderConfigured={pois.providerConfigured}
         searchHref={searchLocalityHref}
       />
+      ) : null}
 
       {/* 4. Sale Asking Price Insights + Rental Market Insights + Source Disclosure */}
-      <LocalityMarketInsightsSection
-        localityName={locality.name}
-        market={market}
-      />
+      {hasPriceInsights ? (
+        <LocalityMarketInsightsSection localityName={locality.name} market={market} />
+      ) : null}
 
       {/* 5. Connectivity & Nearby Facilities Transparency Section */}
-      <LocalityConnectivitySection
-        localityName={locality.name}
-        cityName={city.name}
-        providerConfigured={pois.providerConfigured}
-        items={pois.items}
-      />
+      {hasFacilities ? (
+        <LocalityConnectivitySection
+          localityName={locality.name}
+          cityName={city.name}
+          providerConfigured={pois.providerConfigured}
+          items={pois.items}
+        />
+      ) : null}
 
       {/* 6. Genuine Published New Projects in this Locality */}
       {projects.length > 0 ? (
@@ -239,7 +264,7 @@ export function LocalityIntelligenceClient({
                 Published Projects in {locality.name}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Verified developments located in {locality.name}, {city.name}.
+                Developments in {locality.name}, {city.name}.
               </p>
             </div>
             <Link
@@ -307,7 +332,7 @@ export function LocalityIntelligenceClient({
                       ? `${other.activePropertyCount} active ${
                           other.activePropertyCount === 1 ? "listing" : "listings"
                         }`
-                      : `Verified locality in ${city.name}`}
+                      : "No listings yet"}
                   </p>
                 </div>
 

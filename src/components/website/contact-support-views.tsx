@@ -680,9 +680,9 @@ export function UserSupportTicketsView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div>
-          <h2 className="font-heading text-xl font-bold text-slate-900">
+          <h1 className="font-heading text-xl font-bold text-slate-900">
             My Support Tickets ({tickets.length})
-          </h2>
+          </h1>
           <p className="mt-1 text-xs text-slate-600">
             Track status updates and exchange messages with the property25 Support & Moderation Desk.
           </p>

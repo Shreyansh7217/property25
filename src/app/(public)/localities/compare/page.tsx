@@ -31,7 +31,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     "Compare two Indian localities side by side across published sale and rental inventory, category-separated asking price ranges, and active projects on property25.";
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `${baseUrl}/localities/compare` },
     robots: a || b ? { index: false, follow: true } : { index: true, follow: true },

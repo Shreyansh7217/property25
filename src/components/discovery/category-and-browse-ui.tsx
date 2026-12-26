@@ -75,7 +75,7 @@ export function PropertyCategoryCard({
             fallbackLabel={category.name}
             aspectClassName="aspect-[16/10]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="transition-transform duration-500 group-hover:scale-[1.03]"
+            className="transition-transform duration-300 group-hover:scale-[1.03]"
           />
           <div className="absolute left-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 bg-surface/95 text-slate-blue-700 shadow-subtle backdrop-blur-sm">
             <TaxonomyIcon name={category.icon} className="h-4 w-4" />

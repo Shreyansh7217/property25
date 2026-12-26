@@ -272,7 +272,7 @@ export function PropertyPostingWizard({
   const [loadingCities, setLoadingCities] = React.useState(false);
 
   const [cityId, setCityId] = React.useState(
-    initialDraft?.cityId ?? onlyCities[0]?.id ?? ""
+    initialDraft?.cityId ?? ""
   );
   const [localityId, setLocalityId] = React.useState(initialDraft?.localityId ?? "");
   const [customLocalityName, setCustomLocalityName] = React.useState("");
@@ -612,7 +612,13 @@ export function PropertyPostingWizard({
   );
 
   // Save/Submit State & Unsaved Changes Guard
-  const [isDirty, setIsDirty] = React.useState(false);
+  const [isDirty, setDirtyFlag] = React.useState(false);
+  const editCountRef = React.useRef(0);
+  const setIsDirty = React.useCallback((dirty: boolean) => {
+    if (dirty) editCountRef.current += 1;
+    setDirtyFlag(dirty);
+  }, []);
+  const [saveFailed, setSaveFailed] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [schemaError,setSchemaError]=React.useState<string|null>(null);
@@ -630,6 +636,16 @@ export function PropertyPostingWizard({
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty, submittedComplete]);
+
+  // Each step opens at its heading, and a problem is brought into view and read out.
+  const formTopRef = React.useRef<HTMLDivElement>(null);
+  const shownStepRef = React.useRef(stepIndex);
+  React.useEffect(() => {
+    if (shownStepRef.current === stepIndex && !stepError) return;
+    shownStepRef.current = stepIndex;
+    formTopRef.current?.focus({ preventScroll: true });
+    formTopRef.current?.scrollIntoView?.({ block: "start" });
+  }, [stepIndex, stepError]);
 
   const legacyCategory = (selectedCategory?.legacyCategory ??
     "RESIDENTIAL") as PropertyCategoryValue;
@@ -737,7 +753,10 @@ export function PropertyPostingWizard({
     if(target>stepIndex){for(let idx=0;idx<target;idx++){const error=validateStepBeforeNext(idx);if(error){setStepIndex(idx);
     setStepError(error);return false;}}}
     setStepError(null);
-    setStepIndex(target);return true;
+    setStepIndex(target);
+    // A listing that is live or in review is never changed without the advertiser asking.
+    if (propertyId && status === "DRAFT" && isDirty && target !== stepIndex) void persistListing("DRAFT", true);
+    return true;
   }
   function validateStepBeforeNext(idx: number): string | null {
     const stageFields:Record<number,string[]>={2:["privateAddress","pincode","latitude","longitude","customLocalityName","societyName"],3:["bedrooms","bathrooms","balconies","carpetAreaSqft","builtUpAreaSqft","superBuiltUpAreaSqft","plotAreaSqft","floorNumber","totalFloors","coveredParkingCount","openParkingCount","furnishingStatus","facing","propertyAgeYears"],4:["price","priceFrequency","securityDeposit","maintenanceMonthly","possessionStatus","availableFrom"],7:["title","description","highlightsText","advertiserDisplayName","contactPreference","reraRegistrationNo"]};
@@ -791,7 +810,8 @@ export function PropertyPostingWizard({
   }
 
   const isPaidBroker = (userContext.roles.includes("OWNER") || userContext.roles.includes("BROKER") || userContext.roles.includes("AGENCY_ADMIN")) && !userContext.roles.includes("SUPER_ADMIN");
-  async function persistListing(mode: "DRAFT" | "SUBMIT") {
+  /** `automatic` saves an existing draft between steps, without a message when it works. */
+  async function persistListing(mode: "DRAFT" | "SUBMIT", automatic = false) {
     if(mode==="SUBMIT"){for(let idx=0;idx<WIZARD_STEPS.length-1;idx++){const error=validateStepBeforeNext(idx);if(error){setStepIndex(idx);
     setStepError(error);return;}}}
     if(saving||submitting)return;
@@ -810,6 +830,8 @@ export function PropertyPostingWizard({
 
     if (mode === "DRAFT") setSaving(true);
     else setSubmitting(true);
+    const editsSent = editCountRef.current;
+    setSaveFailed(true);
 
     try {
       const endpoint = propertyId
@@ -834,8 +856,11 @@ export function PropertyPostingWizard({
       }
       setVersion(body.version);
       setStatus(body.status);
-      setIsDirty(false);
+      setSaveFailed(false);
+      // Edits made while the request was on its way are still unsaved.
+      if (editCountRef.current === editsSent) setIsDirty(false);
 
+      if (automatic) return;
       if (continueToCheckout) {
         const entitlementResponse = await fetch(`/api/account/properties/${body.id}/listing-entitlement`, { cache: "no-store" });
         if (!entitlementResponse.ok) throw new Error("Your draft is saved. Open My Properties to check its listing payment before continuing.");
@@ -874,8 +899,8 @@ export function PropertyPostingWizard({
           body.status === "PENDING_MODERATION"
             ? "Listing updated and placed into moderation review."
             : isAdminSession
-              ? `Draft saved cleanly (v${body.version}). You can preview it right now or resume anytime from Property Management.`
-              : `Draft saved cleanly (v${body.version}). You can safely resume anytime from your dashboard.`
+              ? `Draft saved (v${body.version}). You can preview it right now or resume anytime from Property Management.`
+              : `Draft saved (v${body.version}). You can safely resume anytime from your dashboard.`
         );
       }
     } catch(error) {
@@ -965,10 +990,10 @@ export function PropertyPostingWizard({
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             <span>{submitting ? "Publishing..." : "Saving..."}</span>
           </span>
-        ) : stepError ? (
+        ) : saveFailed ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 font-semibold text-destructive">
             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-            <span>Save Failed</span>
+            <span>Not saved</span>
           </span>
         ) : isDirty ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-800">
@@ -1021,7 +1046,7 @@ export function PropertyPostingWizard({
             ) : null}
             <p className="mx-auto max-w-lg text-sm leading-relaxed text-muted-foreground">
               {status === "ACTIVE"
-                ? "Your listing is now live across public property search, city discovery, and its canonical property detail page."
+                ? "Your listing is now live across public property search, city discovery, and its own page."
                 : cmsConfig.submissionSuccessBody}
             </p>
           </div>
@@ -1050,10 +1075,9 @@ export function PropertyPostingWizard({
 
   return (
     <div
+      data-posting-form
       className="space-y-5 pb-24 sm:pb-6"
-      onChange={() => {
-        if (!isDirty) setIsDirty(true);
-      }}
+      onChange={() => setIsDirty(true)}
     >
       {/* Status & Private Preview Banner (Visible for existing drafts AND immediately after Save Draft) */}
       {propertyId ? (
@@ -1220,13 +1244,25 @@ export function PropertyPostingWizard({
             </nav>
 
             <div className="mt-4 border-t border-border/80 pt-3 text-xs leading-relaxed text-muted-foreground">
-              Progress is saved to your account whenever you click <strong className="font-semibold text-foreground">Save Draft</strong>.
+              {propertyId && status === "DRAFT" ? (
+                "Your draft is saved to your account each time you change step."
+              ) : (
+                <>
+                  Nothing is saved until you choose{" "}
+                  <strong className="font-semibold text-foreground">Save Draft</strong>. After that, a draft saves each time
+                  you change step.
+                </>
+              )}
             </div>
           </div>
         </aside>
 
         {/* Center Main Step Form Card */}
-        <div className="xl:col-span-6">
+        <div
+          ref={formTopRef}
+          tabIndex={-1}
+          className="scroll-mt-[calc(var(--public-header-offset,68px)+16px)] focus:outline-none xl:col-span-6"
+        >
           <Card className="border-border bg-surface shadow-elevated">
             <CardHeader className="border-b border-border pb-4">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -1595,8 +1631,8 @@ export function PropertyPostingWizard({
                       setLocalityId("");
                       setCustomLocalityName("");
                       setSubLocalityId("");
-                      const picked = availableCityOptions.find((c) => c.id === v);
-                      setPincode(picked?.pincodes?.[0] ?? "");
+                      // A city has many PIN codes, so the old one goes and none is guessed.
+                      setPincode("");
                       setLocalitySearch("");
                       setLocalities([]);
                       setIsDirty(true);
@@ -1652,7 +1688,7 @@ export function PropertyPostingWizard({
                     }}
                     disabled={loadingLocalities}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Verified Locality">
                       <SelectValue
                         placeholder={
                           loadingLocalities
@@ -1711,7 +1747,7 @@ export function PropertyPostingWizard({
                         selectedLocality.subLocalities.length === 0
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Sector / Sub-locality (Optional)">
                         <SelectValue placeholder="Select sub-locality" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1897,7 +1933,7 @@ export function PropertyPostingWizard({
                       setPriceFrequency(v as "ONE_TIME" | "MONTHLY" | "YEARLY")
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Payment Frequency">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1950,7 +1986,7 @@ export function PropertyPostingWizard({
                     value={possessionStatus}
                     onValueChange={setPossessionStatus}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Possession / Construction Status">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -2199,7 +2235,7 @@ export function PropertyPostingWizard({
                       )
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Enquiry and Contact Preference">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -2229,7 +2265,7 @@ export function PropertyPostingWizard({
                           setAssignedToUserId("");
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Authorized Agency / Builder Organization">
                           <SelectValue placeholder="Post under personal account" />
                         </SelectTrigger>
                         <SelectContent>
@@ -2263,7 +2299,7 @@ export function PropertyPostingWizard({
                             setAssignedToUserId(v === "UNASSIGNED" ? "" : v)
                           }
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Assign Listing to Agency Agent (Optional)">
                             <SelectValue placeholder="Leave unassigned for now" />
                           </SelectTrigger>
                           <SelectContent>
@@ -2458,7 +2494,8 @@ export function PropertyPostingWizard({
           ) : null}
 
           {/* Wizard Navigation Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          {/* Phones use the bar fixed to the bottom of the screen instead. */}
+          <div className="hidden flex-wrap items-center justify-between gap-3 border-t border-border pt-4 sm:flex">
             <Button
               type="button"
               variant="outline"

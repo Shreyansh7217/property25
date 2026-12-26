@@ -38,7 +38,7 @@ interface DemoEnrichment {
 const DEMO_ENRICHMENT_BY_SLUG: Record<string, DemoEnrichment> = {
   "sample-apartment-gurugram-design-preview": {
     description:
-      "Illustrative design template showcasing how a 3 BHK residential apartment listing is presented on property25. Notice the separation between structural measurements (carpet vs super built-up area), dynamic category-aware specifications, categorized gallery filters, and non-fabricated verification indicators. Real active apartments from verified owners, brokers, and builders will populate here once listings are published.",
+      "Illustrative design template showcasing how a 3 BHK residential apartment listing is presented on property25. Notice the separation between structural measurements (carpet vs super built-up area), dynamic category-aware specifications, categorized gallery filters, and non-fabricated verification indicators. Real active apartments from owners, brokers, and builders will populate here once listings are published.",
     balconies: 3,
     extraPhotos: [
       {
@@ -352,7 +352,7 @@ const DEMO_ENRICHMENT_BY_SLUG: Record<string, DemoEnrichment> = {
   },
   "sample-pg-coliving-bengaluru-preview": {
     description:
-      "Illustrative PG & Co-living accommodation page highlighting monthly bed tariff, refundable security deposit, occupancy options, included meal plans, notice period, and house amenities cleanly tailored for working professionals and students.",
+      "Illustrative PG & Co-living accommodation page highlighting monthly bed tariff, refundable security deposit, occupancy options, included meal plans, notice period, and house amenities tailored for working professionals and students.",
     balconies: 1,
     extraPhotos: [
       {

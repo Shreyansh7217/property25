@@ -141,6 +141,12 @@ function accountLinks(account: PublicAccountNavigation): AccountNavItem[] {
           : "Browse properties";
   return [
     { label, href: account.destination, icon: User },
+    ...(account.savedEnabled && account.destination === "/properties"
+      ? [
+          { label: "Saved Properties", href: "/saved", icon: Heart },
+          { label: "My Enquiries", href: "/my-enquiries", icon: MessageSquare },
+        ]
+      : []),
     { label: "Help & Support", href: "/contact", icon: HelpCircle },
   ];
 }
@@ -239,7 +245,7 @@ export function HeaderAccountMenu({
         <Button
           type="button"
           variant="ghost"
-          aria-label="Account menu"
+          aria-label={account.isAuthenticated ? `${shortName}: Account menu` : "Account menu"}
           className={cn(
             "h-10 min-h-0 w-10 shrink-0 gap-1.5 rounded-[10px] border border-border bg-surface px-0 text-[13.5px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-warm md:w-auto md:px-2.5 xl:px-3",
             open && "border-primary bg-primary-subtle text-primary",

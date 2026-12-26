@@ -94,7 +94,7 @@ describe("Public Launch Mode (Two-Surface Public Website + Super Admin Panel)", 
     unmount();
 
     render(<SiteHeader publicLaunchMode={true} isAdmin={true} isAuthenticated={true} dashboardHref="/admin" />);
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: /Account menu$/ }));
     expect(screen.getAllByRole("link", { name: /Admin Console/i })[0]).toHaveAttribute(
       "href",
       "/admin"

@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!isSocietyEngineRolloutEnabled()) {
     return {
-      title: "Housing Society | property25",
+      title: { absolute: "Housing Society | property25" },
       robots: { index: false, follow: false },
     };
   }
@@ -22,14 +22,16 @@ export async function generateMetadata({
   const detail = await getPublicSocietyBySlug(slug);
   if (!detail) {
     return {
-      title: "Society Not Found | property25",
+      title: { absolute: "Society Not Found | property25" },
       robots: { index: false, follow: false },
     };
   }
   return {
-    title:
-      detail.seoTitle ||
+    title: {
+      absolute:
+        detail.seoTitle ||
       `${detail.name}, ${detail.localityName}, ${detail.cityName} | property25`,
+    },
     description:
       detail.seoDescription ||
       detail.description.slice(0, 155) ||

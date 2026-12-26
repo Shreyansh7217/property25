@@ -22,7 +22,7 @@ export default function LocalitiesCompareError({
         </h1>
         <p className="text-xs leading-relaxed text-muted-foreground">
           A temporary issue prevented comparing localities right now. Please retry
-          or explore verified cities.
+          or explore cities.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <Button type="button" variant="accent" size="sm" onClick={reset} className="gap-1.5">

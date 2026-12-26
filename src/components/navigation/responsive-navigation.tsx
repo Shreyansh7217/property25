@@ -3,14 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Heart, LockKeyhole, Plus, Search } from "lucide-react";
+import { LockKeyhole, Plus, Search } from "lucide-react";
 import { BrandIdentity } from "@/components/brand/brand-logo";
 import { GlobalNotificationBell } from "@/components/notifications/global-notification-bell";
 import { CitySelector, type CitySelectorOption } from "@/components/navigation/city-selector";
 import { DesktopNavigation } from "@/components/navigation/mega-menu";
 import { MobileNavigationDrawer } from "@/components/navigation/mobile-navigation-drawer";
 import { hasPublicDashboardLinks, HeaderAccountMenu } from "@/components/navigation/public-account-navigation";
-import { SavedPropertiesControl } from "@/components/navigation/saved-properties-control";
+import { GuestSavedLink, SavedPropertiesControl } from "@/components/navigation/saved-properties-control";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
@@ -247,20 +247,7 @@ export function ResponsiveNavigation({
         {showSavedProperties ? (
           <SavedPropertiesControl showCount className="hidden lg:inline-flex" />
         ) : showSavedSignIn ? (
-          <Button
-            asChild
-            variant="icon"
-            className="hidden h-10 min-h-0 w-10 rounded-[10px] hover:bg-warm lg:inline-flex"
-          >
-            <Link
-              href={savedSignInHref}
-              prefetch={false}
-              aria-label="Saved properties — log in to view"
-              title="Saved properties"
-            >
-              <Heart size={17} className="text-slate-blue-700" aria-hidden="true" />
-            </Link>
-          </Button>
+          <GuestSavedLink signInHref={savedSignInHref} className="hidden lg:inline-flex" />
         ) : null}
 
         {showNotificationBell ? (

@@ -5,14 +5,11 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   BarChart3,
-  Compass,
   ExternalLink,
   MapPin,
-  Shield,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PropertyDetailMap } from "@/components/maps/property-detail-map";
+import { AreaMap, PropertyDetailMap } from "@/components/maps/property-detail-map";
 import { NearbyFacilitiesSection } from "@/components/property/detail/property-nearby-facilities";
 import { formatIndianPrice, formatPricePerSqft } from "@/lib/utils/format";
 import type { LocalityPoiItemDto } from "@/lib/locality/intelligence-engine";
@@ -43,7 +40,7 @@ export function PropertyLocationSection({
   initialNearbyPois,
   initialNearbyProviderStatus,
 }: PropertyLocationSectionProps) {
-  const { location } = property;
+  const { location, areaCentre } = property;
   const [nearbyPois, setNearbyPois] = React.useState<readonly LocalityPoiItemDto[]>(
     initialNearbyPois ?? []
   );
@@ -218,36 +215,15 @@ export function PropertyLocationSection({
           />
         ) : null}
 
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-foreground">
-            <Compass className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />
-            <span>
-              {hasValidCoords
-                ? "Verified Geocoordinates Recorded"
-                : "Locality-Level Geographic Context"}
-            </span>
-            <Badge
-              variant="outline"
-              className="border-border bg-warm/50 text-xs font-medium text-slate-blue-700"
-            >
-              <Shield className="mr-1 h-3 w-3" aria-hidden="true" />
-              Privacy Protected
-            </Badge>
-          </div>
-          <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
-            {property.requiresPhoneVerification
-              ? safeLocationNotice
-              : hasValidCoords
-                ? "Property location details reflect recorded coordinates. Confirm exact entry gate or tower with the advertiser prior to visiting."
-                : "Exact map coordinates were not provided for this listing. Explore the locality hierarchy and neighborhood context below."}
-          </p>
-          {hasValidCoords ? (
-            <p className="font-mono text-xs font-medium text-slate-blue-700 tabular-nums">
-              WGS84: {(location.latitude as number).toFixed(5)},{" "}
-              {(location.longitude as number).toFixed(5)}
-            </p>
-          ) : null}
-        </div>
+        {!hasValidCoords && areaCentre ? <AreaMap centre={areaCentre} /> : null}
+
+        <p className="max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
+          {property.requiresPhoneVerification
+            ? safeLocationNotice
+            : hasValidCoords
+              ? "The marker shows the position recorded for this listing. Confirm the entrance or tower with the advertiser before you visit."
+              : "The advertiser has not given a map position for this listing."}
+        </p>
 
         {/* Synchronized Nearby Facilities Explorer (lazy-loaded strictly when coordinates exist) */}
         {hasValidCoords || initialNearbyPois ? (
@@ -295,9 +271,9 @@ export function LocalityInformationSection({
   compareLocalityHref: string | null;
 }) {
   const showSaleMedian =
-    context.saleMedianPricePerSqft !== null && context.saleSampleCount >= 2;
+    context.saleMedianPricePerSqft !== null && context.saleSampleCount >= 3;
   const showRentMedian =
-    context.rentMedianMonthly !== null && context.rentSampleCount >= 2;
+    context.rentMedianMonthly !== null && context.rentSampleCount >= 3;
   const hasMarketMetrics =
     showSaleMedian || showRentMedian || context.activePropertyCount > 0;
 
@@ -379,12 +355,12 @@ export function LocalityInformationSection({
               <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
                 {formatPricePerSqft(context.saleMedianPricePerSqft)}
               </dd>
-              <p className="text-xs text-muted-foreground tabular-nums">
+              <dd className="text-xs text-muted-foreground tabular-nums">
                 Based on {context.saleSampleCount} active listings
                 {context.saleConfidenceStatus === "LIMITED_SAMPLE"
                   ? " · Limited sample"
                   : ""}
-              </p>
+              </dd>
             </div>
           ) : null}
 
@@ -396,9 +372,9 @@ export function LocalityInformationSection({
               <dd className="mt-0.5 text-sm font-bold text-foreground tabular-nums">
                 {formatIndianPrice(context.rentMedianMonthly as number).compactFormatted} / mo
               </dd>
-              <p className="text-xs text-muted-foreground tabular-nums">
+              <dd className="text-xs text-muted-foreground tabular-nums">
                 Based on {context.rentSampleCount} rental listings
-              </p>
+              </dd>
             </div>
           ) : null}
         </dl>

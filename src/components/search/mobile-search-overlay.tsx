@@ -82,7 +82,7 @@ export function MobileSearchOverlay({
       <SheetTrigger asChild>
         <button
           type="button"
-          aria-label="Edit search location and keywords"
+          aria-label={`${triggerLabel}. Edit search location and keywords`}
           className="inline-flex h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 text-left text-xs font-semibold text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
         >
           <span className="flex min-w-0 items-center gap-1.5 truncate">

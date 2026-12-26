@@ -984,10 +984,9 @@ export async function getPublicBrokerProfile(publicIdentifier: string) {
   });
 
   if (!bp || !bp.publicIdentifier) return null;
-  // Never automatically mark a broker RERA-registered or verified unless both verified role and verification timestamp exist.
+  // Broker access is granted automatically, so the role alone proves nothing: a review date must be stored.
   const isVerifiedBroker =
-    bp.user.roles.includes("BROKER") &&
-    (bp.verifiedAt === undefined || bp.verifiedAt !== null);
+    bp.user.roles.includes("BROKER") && Boolean(bp.verifiedAt);
 
   const listings = await prisma.property.findMany({
     where: {

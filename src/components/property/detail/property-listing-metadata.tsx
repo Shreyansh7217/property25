@@ -40,6 +40,9 @@ export function PropertyListingMetadata({
     label: "Listing Source",
     value: property.advertiser.roleLabel || "Property Advertiser",
   });
+  if (property.reraRegistrationNo) {
+    items.push({ label: "RERA number", value: property.reraRegistrationNo, mono: true });
+  }
   if (publishedText) {
     items.push({ label: "Published", value: publishedText });
   }
@@ -75,7 +78,7 @@ export function PropertyListingMetadata({
             <dd
               className={
                 item.mono
-                  ? "mt-0.5 truncate font-mono text-xs font-semibold text-foreground"
+                  ? "mt-0.5 break-all font-mono text-xs font-semibold text-foreground"
                   : "mt-0.5 text-xs font-semibold text-foreground"
               }
             >
@@ -84,6 +87,12 @@ export function PropertyListingMetadata({
           </div>
         ))}
       </dl>
+      {property.reraRegistrationNo ? (
+        <p className="mt-3 max-w-[65ch] text-xs leading-relaxed text-muted-foreground">
+          The advertiser supplied this RERA number. Check it on your state RERA authority&apos;s
+          website before you pay anything. property25 does not certify registrations.
+        </p>
+      ) : null}
     </section>
   );
 }

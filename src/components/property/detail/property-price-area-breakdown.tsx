@@ -259,16 +259,13 @@ export function PropertyPriceAreaBreakdown({
           {areaRows.length > 0 ? (
             <dl className="divide-y divide-border/75 tabular-nums">
               {areaRows.map((row) => (
-                <div key={row.key} className="py-2.5 first:pt-1 last:pb-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-xs font-semibold text-slate-blue-700">
-                      {row.label}
-                    </dt>
-                    <dd className="text-sm font-bold text-foreground">
-                      {formatAreaSqft(row.sqft)}
-                    </dd>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <div
+                  key={row.key}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 py-2.5 first:pt-1 last:pb-0"
+                >
+                  <dt className="text-xs font-semibold text-slate-blue-700">{row.label}</dt>
+                  <dd className="text-sm font-bold text-foreground">{formatAreaSqft(row.sqft)}</dd>
+                  <dd className="col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>
                       {row.sqYd.toLocaleString("en-IN")} sq.yd. · {row.sqMeter} sq.m.
                       {row.acres ? ` · ${row.acres} acres` : ""}
@@ -278,7 +275,7 @@ export function PropertyPriceAreaBreakdown({
                         {row.rateLabel} · {row.basisLabel}
                       </span>
                     ) : null}
-                  </div>
+                  </dd>
                 </div>
               ))}
             </dl>

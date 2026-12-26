@@ -29,6 +29,11 @@ export async function restrictPropertyDetail(
     return {
       ...detail,
       requiresPhoneVerification: true,
+      lockedMedia: {
+        photos: detail.categorizedMedia.photos.length,
+        floorPlans: detail.categorizedMedia.floorPlans.length,
+        videos: detail.categorizedMedia.videos.length,
+      },
       media: [],
       categorizedMedia: {
         photos: [],
@@ -86,6 +91,7 @@ export async function readProtectedPropertyMedia(
   actor: AuthorizationActor,
   id: string,
   assetMode = false,
+  recordInterest = true,
 ) {
   const media = assetMode
     ? null
@@ -142,7 +148,7 @@ export async function readProtectedPropertyMedia(
     throw new PropertyNotFoundError("Media unavailable.");
   if (asset?.purpose === "PRIVATE_VERIFICATION_DOC")
     throw new AuthorizationError("Use the private document review flow.");
-  if (actor.userId && media?.property?.status === "ACTIVE")
+  if (recordInterest && actor.userId && media?.property?.status === "ACTIVE")
     await recordUserInterest(actor.userId, {
       event: "PHOTOS_VIEWED",
       propertyId: media.property.id,

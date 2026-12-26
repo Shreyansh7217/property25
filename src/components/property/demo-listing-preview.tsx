@@ -14,7 +14,7 @@ export interface DemoListingPreviewPanelProps {
 
 /**
  * Isolated opt-in Demo Card Preview toggle for non-production / preview inspections.
- * - Strictly separate from real PostgreSQL property feeds.
+ * - Strictly separate from real database property feeds.
  * - Renders 6 deterministic fixtures (Apartment, Villa, House, Commercial Office, Plot, PG)
  *   in either Grid or Horizontal List variants.
  * - Every card renders an unmistakable "SAMPLE / DEMO PREVIEW" pill and omits enquiry/save mutations.
@@ -53,7 +53,7 @@ export function DemoListingPreviewPanel({
               </Badge>
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Inspect Grid & List card proportions for Apartments, Villas, Houses, Offices, Plots & PG without mixing synthetic data into PostgreSQL inventory.
+              Inspect Grid & List card proportions for Apartments, Villas, Houses, Offices, Plots & PG without mixing synthetic data into the database inventory.
             </p>
           </div>
         </div>

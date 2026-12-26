@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { Prisma } from "@/lib/db/types";
 import { z } from "zod";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
@@ -117,6 +118,9 @@ export async function getUserSavedPropertyIds(
     return [];
   }
 }
+
+/** One read per request, shared by the layout and the page. */
+export const getCachedSavedPropertyIds = cache(getUserSavedPropertyIds);
 
 /**
  * Lists a user's saved properties with strict publication safety (BE-07 Phase 15):

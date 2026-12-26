@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight, Calculator, RotateCcw } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Calculator, ChevronDown, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { calculateDetailedEmi } from "@/lib/calculators/emi-and-loan-engine";
@@ -129,35 +129,34 @@ export function PropertyEMICalculator({
       : DEFAULT_TENURE_YEARS;
 
   return (
-    <div
+    <details
       data-testid="property-emi-calculator"
-      className="space-y-5 rounded-xl border border-border/85 bg-surface p-4 sm:p-5"
+      className="group rounded-xl border border-border bg-surface"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/75 pb-3.5">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-warm/60 text-slate-blue-700">
-            <Calculator className="h-4 w-4" aria-hidden="true" />
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 rounded-xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5 [&::-webkit-details-marker]:hidden">
+        <Calculator className="h-5 w-5 shrink-0 text-slate-blue-700" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-base font-bold text-foreground tabular-nums">
+            {calculation
+              ? `Home loan EMI about ${formatInrCompactOrFull(calculation.monthlyEmiInr)} a month`
+              : "Home loan EMI estimate"}
           </span>
-          <div>
-            <h3 className="font-display text-base font-bold text-foreground">
-              Estimated Monthly EMI Calculator
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Prefilled with listed asking price ({formatIndianPrice(safePropertyPrice).compactFormatted})
-            </p>
-          </div>
-        </div>
+          {validationError ? null : (
+            <span className="block text-xs text-muted-foreground tabular-nums">
+              Our example: {parsedDownPct}% down, {parsedRate}% interest, {parsedTenure} years
+            </span>
+          )}
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+          Change figures
+          <ChevronDown
+            className="h-4 w-4 transition-transform duration-fast group-open:rotate-180 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+        </span>
+      </summary>
 
-        <button
-          type="button"
-          onClick={handleReset}
-          className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-blue-700 transition-colors hover:bg-warm/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <RotateCcw className="h-3 w-3" aria-hidden="true" />
-          <span>Reset</span>
-        </button>
-      </div>
-
+      <div className="space-y-4 border-t border-border p-4 sm:p-5">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Controls Column */}
         <div className="space-y-4 lg:col-span-7">
@@ -377,6 +376,15 @@ export function PropertyEMICalculator({
           </div>
         </div>
       </div>
-    </div>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="inline-flex min-h-8 items-center gap-1 rounded-md text-xs font-semibold text-slate-blue-700 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+          Reset figures
+        </button>
+      </div>
+    </details>
   );
 }

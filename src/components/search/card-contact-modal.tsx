@@ -6,6 +6,7 @@ import {
   type ContactModalTab,
   type ContactViewerPrefill,
 } from "@/components/property/detail/property-contact-modal";
+import { LISTER_TYPE_LABELS } from "@/lib/property/card-specs";
 import type { PropertySummary } from "@/types";
 import type { PropertyDetailDto } from "@/types/property-detail";
 
@@ -16,12 +17,6 @@ export interface CardContactAdvertiserModalProps {
   onClose: () => void;
   viewerPrefill?: ContactViewerPrefill | null;
 }
-
-const ROLE_LABELS: Record<PropertySummary["listerType"], string> = {
-  OWNER: "Direct Owner",
-  BROKER: "Channel Partner",
-  BUILDER: "Builder Direct",
-};
 
 /**
  * Maps a public PropertySummary card record into the typed PropertyDetailDto
@@ -72,7 +67,7 @@ function adaptSummaryToDetail(property: PropertySummary): PropertyDetailDto {
     })),
     advertiser: {
       roleType: property.listerType,
-      roleLabel: ROLE_LABELS[property.listerType],
+      roleLabel: LISTER_TYPE_LABELS[property.listerType],
       displayName: property.listerName,
       organizationName:
         property.listerType === "OWNER" ? null : property.listerName,

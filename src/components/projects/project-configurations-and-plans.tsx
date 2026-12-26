@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { startNavigationProgress } from "@/components/loading/navigation-progress";
+import { formatAskingPriceDisplay } from "@/lib/compare/comparison-engine";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
 import type {
   ProjectFloorPlanItemDto,
@@ -141,10 +142,10 @@ export function ProjectConfigurationsSection({
         unitOrSource: p.referenceCode ? `Listing ${p.referenceCode}` : "Published Unit Listing",
         carpetAreaSqft: p.carpetAreaSqft ?? null,
         builtUpAreaSqft: p.builtUpAreaSqft ?? null,
-        superBuiltUpAreaSqft: p.plotAreaSqft ?? null,
+        superBuiltUpAreaSqft: null,
         priceInr: p.price > 0 ? p.price : null,
         priceLabel:
-          p.price > 0 ? formatIndianPrice(p.price).compactFormatted : "Price on Request",
+          formatAskingPriceDisplay({ price: p.price, transactionType: p.transactionType }),
         availabilityLabel: "Published Listing",
         availabilityVariant: "success",
         facing: null,

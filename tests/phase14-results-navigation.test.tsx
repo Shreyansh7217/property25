@@ -64,7 +64,7 @@ describe("Phase 14 — Results Toolbar, Mobile Sort Sheet, Pagination & Scroll R
     const onChange = vi.fn();
     render(<MobileSortSheet value="relevance" onChange={onChange} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Sort results mobile" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Sort results: / }));
     expect(screen.getByText("Sort Properties")).toBeInTheDocument();
 
     const priceDesc = screen.getByRole("radio", { name: "Price: High to Low" });

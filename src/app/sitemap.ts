@@ -94,7 +94,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     updatedAt: Date;
     location?: { city?: string | null; locality?: string | null } | null;
   }> = [];
-  let activeCities: Array<{ slug: string; updatedAt: Date }> = [];
+  let activeCities: Array<{
+    name: string;
+    slug: string;
+    seoTitle: string | null;
+    seoDescription: string | null;
+    updatedAt: Date;
+  }> = [];
   let activeLocalities: Array<{
     name: string;
     slug: string;
@@ -156,8 +162,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         typeof prisma.city?.findMany === "function"
           ? prisma.city.findMany({
               where: { isActive: true },
-              select: { slug: true, updatedAt: true },
-              take: 200,
+              select: { name: true, slug: true, seoTitle: true, seoDescription: true, updatedAt: true },
+              // Filtered to cities with listings below, so the limit must not cut those off first.
+              take: 10_000,
             })
           : Promise.resolve([]),
         typeof prisma.locality?.findMany === "function"
@@ -283,7 +290,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
+  // City pages without listings are marked noindex, so only cities with something to show belong here.
+  const citiesWithListings = new Set(
+    activeProperties.map((prop) => prop.location?.city?.trim().toLowerCase()).filter(Boolean)
+  );
   for (const city of activeCities) {
+    if (!citiesWithListings.has(city.name.trim().toLowerCase()) && !city.seoTitle && !city.seoDescription) continue;
     const fullUrl = `${baseUrl}/cities/${city.slug}`;
     entriesByUrl.set(fullUrl, {
       url: fullUrl,
