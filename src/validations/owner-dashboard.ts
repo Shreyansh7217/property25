@@ -34,6 +34,15 @@ export const ownerEnquiryListQuerySchema = z.object({
   status: z
     .enum(["ALL", "NEW", "CONTACTED", "SITE_VISIT_SCHEDULED", "NEGOTIATION", "CLOSED_WON", "CLOSED_LOST", "SPAM"])
     .default("ALL"),
+  intent: z
+    .enum(["ALL", "BUY_ENQUIRY", "RENT_ENQUIRY", "SITE_VISIT_REQUEST", "CALLBACK_REQUEST", "BROCHURE_REQUEST"])
+    .default("ALL"),
+  /** Buyer name, message, property title or reference. */
+  q: z.string().trim().max(80).optional(),
+  sort: z.enum(["newest", "oldest"]).default("newest"),
+  receivedWithinDays: z.coerce.number().int().min(1).max(365).optional(),
+  /** Loads one enquiry whatever page it is on, for links from notifications. */
+  enquiryId: z.string().trim().min(1).max(80).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -189,12 +198,12 @@ export const DEFAULT_OWNER_DASHBOARD_CMS_CONFIG: OwnerDashboardConfigPayload = {
     {
       id: "tip-cover-photo",
       title: "Bright Cover Photo First",
-      body: "Listings with sunlit daytime living room or facade cover images earn significantly stronger qualified buyer interest.",
+      body: "Use a clear daytime photo of the living room or the front of the building as your cover.",
     },
     {
       id: "tip-rera-carpet",
       title: "Verify Carpet & RERA Details",
-      body: "Providing accurate carpet area, plot dimensions, and RERA registration numbers speeds up moderation review.",
+      body: "Enter the exact carpet area or plot size, and the RERA number if your project has one. Reviewers check these details.",
     },
     {
       id: "tip-revision-safety",
@@ -208,7 +217,7 @@ export const DEFAULT_OWNER_DASHBOARD_CMS_CONFIG: OwnerDashboardConfigPayload = {
   analyticsDisclaimer:
     "View counts record qualified public detail visits only, excluding owner/admin previews and rapid refresh duplicates.",
   enquiryFeatureNotice:
-    "Enquiries shown here come directly from recorded property25 property leads. Full public lead-capture forms on property pages launch alongside Prompt 13.",
+    "Enquiries that buyers send from your Property25 listings appear here.",
   seoTitle: "Owner & Landlord Dashboard | property25",
   seoDescription:
     "Manage your property25 property listings, moderation timeline, analytics, notifications, and owner profile settings.",

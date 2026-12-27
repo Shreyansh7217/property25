@@ -627,6 +627,52 @@
   }
 }
 
+@layer utilities {
+  /*
+   * Admin tables on phones: every row becomes a card with label and value lines.
+   * Cells without a label (the first one and the actions) use the full width.
+   */
+  @media (max-width: 767px) {
+    .p25-card-table,
+    .p25-card-table > tbody,
+    .p25-card-table > tbody > tr,
+    .p25-card-table > tbody > tr > td {
+      display: block;
+      min-width: 0;
+      max-width: none;
+    }
+    .p25-card-table > thead {
+      display: none;
+    }
+    .p25-card-table > tbody > tr {
+      padding: 0.75rem 1rem;
+    }
+    .p25-card-table > tbody > tr > td {
+      padding: 0.375rem 0;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .p25-card-table > tbody > tr > td[data-label] {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1rem;
+      justify-items: end;
+      text-align: right;
+    }
+    .p25-card-table > tbody > tr > td[data-label] > * {
+      grid-column: 2;
+    }
+    .p25-card-table > tbody > tr > td[data-label]::before {
+      content: attr(data-label);
+      justify-self: start;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: theme("colors.slate-blue.700");
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .p25-skeleton::after {
     display: none;

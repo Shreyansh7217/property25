@@ -125,6 +125,15 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The same enquiries with their visits still ahead: only those can be confirmed or moved. */
+const UPCOMING_ENQUIRIES = SAMPLE_ENQUIRIES.map((item) => ({
+  ...item,
+  siteVisits: item.siteVisits?.map((visit) => ({
+    ...visit,
+    scheduledAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+  })),
+}));
+
 describe("Phase 38 — Owner Buyer Enquiry & Site Visit Experience", () => {
   it("maps plain-language statuses, contact links, timelines, and IST agenda groups accurately", () => {
     expect(getOwnerEnquiryStatusMeta("NEW").label).toBe("New");
@@ -216,7 +225,7 @@ describe("Phase 38 — Owner Buyer Enquiry & Site Visit Experience", () => {
       .mockResolvedValue(
         new Response(
           JSON.stringify({
-            items: SAMPLE_ENQUIRIES,
+            items: UPCOMING_ENQUIRIES,
             totalCount: 2,
             page: 1,
             pageSize: 20,
@@ -229,7 +238,7 @@ describe("Phase 38 — Owner Buyer Enquiry & Site Visit Experience", () => {
     render(
       <OwnerEnquiriesConsole
         initialData={{
-          items: SAMPLE_ENQUIRIES,
+          items: UPCOMING_ENQUIRIES,
           totalCount: 2,
           page: 1,
           pageSize: 20,

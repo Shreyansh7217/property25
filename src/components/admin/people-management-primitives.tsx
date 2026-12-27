@@ -28,8 +28,10 @@ import {
 } from "@/components/admin/admin-enterprise-primitives";
 import { AdminSlideDrawer } from "@/components/admin/admin-primitives";
 import { Button } from "@/components/ui/button";
+import { showActiveTab } from "@/components/admin/show-active-tab";
 import { cn } from "@/lib/utils/cn";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 /**
  * Property25 — Reusable People Management & Verification Primitives (Prompt 42)
@@ -151,6 +153,14 @@ const ROLE_CHIP_STYLES: Record<string, string> = {
   TENANT: "border-p25-neutral-200 bg-p25-neutral-100 text-p25-neutral-800",
 };
 
+export function formatRoleLabel(role: string): string {
+  return role
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function RoleBadgeList({
   roles,
   maxVisible = 3,
@@ -164,7 +174,7 @@ export function RoleBadgeList({
   const visible = roles.slice(0, maxVisible);
   const overflow = roles.length - visible.length;
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex items-center gap-1 sm:flex-wrap">
       {visible.map((role) => (
         <span
           key={role}
@@ -173,7 +183,7 @@ export function RoleBadgeList({
             ROLE_CHIP_STYLES[role] ?? "border-p25-neutral-200 bg-ivory-50 text-p25-neutral-800"
           )}
         >
-          {role.replaceAll("_", " ")}
+          {formatRoleLabel(role)}
         </span>
       ))}
       {overflow > 0 ? (
@@ -387,9 +397,10 @@ const PEOPLE_SUBNAV_ITEMS: readonly {
 export function AdminPeopleSubnav({ active }: { active: PeopleSubnavKey }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="People Management sections"
       data-testid="admin-people-subnav"
-      className="flex flex-wrap items-center gap-1.5 rounded-xl border border-p25-neutral-200 bg-surface p-1.5 shadow-subtle"
+      className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface p-1.5 shadow-subtle"
     >
       {PEOPLE_SUBNAV_ITEMS.map((item) => {
         const Icon = item.icon;
@@ -400,7 +411,7 @@ export function AdminPeopleSubnav({ active }: { active: PeopleSubnavKey }) {
             href={item.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex shrink-0 h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-burgundy-700 text-white shadow-subtle"
                 : "text-slate-blue-700 hover:bg-ivory-50 hover:text-p25-neutral-900"
@@ -548,7 +559,7 @@ export function AdminUserQuickDrawer({
               <AdminFamilyStatusBadge
                 status={primaryVerification.status}
                 family="verification"
-                label={`${primaryVerification.type}: ${primaryVerification.status.replaceAll("_", " ")}`}
+                label={`${primaryVerification.type}: ${formatCodeWords(primaryVerification.status)}`}
               />
             ) : null}
           </>

@@ -16,7 +16,7 @@ export default async function AdminWebsiteNotificationsCmsPage() {
     <AdminShell
       title="Notification Center & Email Branding CMS"
       eyebrow="Website CMS"
-      description="Manage Notification Center headings, empty states, preferences guidance, and email branding presentation with draft/publish versioning."
+      description="Text on the notification pages and the look of emails."
     >
       <AdminNotificationsWorkspace initialTab="CMS" />
     </AdminShell>

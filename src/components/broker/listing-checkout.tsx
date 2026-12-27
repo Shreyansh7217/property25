@@ -28,8 +28,11 @@ import {
 } from "@/components/broker/broker-commercial-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatPurposeLabel } from "@/components/broker/broker-property-primitives";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import { cn } from "@/lib/utils/cn";
 import type { ManagedPropertyRowDto } from "@/modules/properties/posting-service";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 /**
  * Exact integer-paise Indian currency formatter (e.g. 2500 -> "₹25.00", 125000 -> "₹1,250.00").
@@ -429,7 +432,7 @@ export function ListingCheckout({
                     ? "30-Day Listing Visibility Renewal"
                     : workspace === "owner"
                       ? "Self Owner Listing Checkout"
-                      : "Broker ₹25 Listing Pack Checkout"}
+                      : `Broker ${BROKER_OFFER.newPrice} Listing Pack Checkout`}
                 </span>
               </span>
               <Badge
@@ -448,8 +451,8 @@ export function ListingCheckout({
               {workspace === "owner"
                 ? "Self Owner listings cost ₹99.00 for 30 days (₹149.00 renewal). Saving drafts is free; publication remains subject to admin approval."
                 : isRenewal
-                  ? "Select 1 to 100 properties to extend visibility for another 30 days at ₹49.00 per listing. New listings and renewals are processed in separate orders."
-                  : "Select at least 5 saved property drafts at ₹25.00 each (₹125.00 minimum batch, up to 100 per payment). Each approved listing stays live for 30 days."}
+                  ? `Choose the listings you want to keep live. Each renewal adds ${BROKER_OFFER.days} days for ${BROKER_OFFER.renewalPriceExact}. New listings are paid for separately.`
+                  : `Choose at least ${BROKER_OFFER.minListings} saved drafts at ${BROKER_OFFER.newPriceExact} each (from ${BROKER_OFFER.minBatchPriceExact}). Each listing is live for ${BROKER_OFFER.days} days after approval.`}
             </p>
           </div>
 
@@ -481,10 +484,10 @@ export function ListingCheckout({
                       remainingNeeded === 1 ? "property" : "properties"
                     } to reach the minimum of ${minimumProperties}.`
                   : unchanged && quote
-                    ? "Server quote locked and ready for Razorpay payment."
+                    ? "Final price ready. You can pay now."
                     : workspace === "owner"
                       ? "Property selected. Continue to lock your server-calculated total."
-                      : "Minimum reached. Save batch to lock server-calculated total."}
+                      : "Ready. Save your selection to see the final price."}
               </p>
             </div>
           ) : null}
@@ -512,7 +515,7 @@ export function ListingCheckout({
                   ? "Verifying your payment with Razorpay…"
                   : phase === "OPENING_GATEWAY"
                     ? "Razorpay Checkout is open — awaiting payment completion"
-                    : "Creating your authoritative Razorpay payment order…"}
+                    : "Preparing your Razorpay payment…"}
               </p>
               <p className="text-muted-foreground">
                 Please wait while we confirm the transaction server-side. Do not
@@ -606,7 +609,7 @@ export function ListingCheckout({
                           src={property.thumbnail}
                           alt={property.title}
                           fill
-                          unoptimized
+                          unoptimized={needsOriginalPhoto(property.thumbnail)}
                           sizes="96px"
                           className="object-cover"
                         />
@@ -697,17 +700,17 @@ export function ListingCheckout({
                     {isRenewal
                       ? workspace === "owner"
                         ? "Choose Your Property to Renew (₹149.00 · 30 days)"
-                        : "Choose Properties to Renew (₹49.00 each)"
+                        : `Choose Properties to Renew (${BROKER_OFFER.renewalPriceExact} each)`
                       : workspace === "owner"
                         ? "Choose Your Property Draft (₹99.00 · 30 days)"
                         : "Choose Saved Drafts for Batch"}
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     {isRenewal
-                      ? "Renewals extend active or expired listings by 30 days upon confirmation."
+                      ? "The extra 30 days are added after the payment is confirmed."
                       : workspace === "owner"
                         ? "Select your saved property draft, then review and lock your authoritative server quote."
-                        : `Select between ${minimumProperties} and ${maxProperties} properties, then lock your authoritative server quote.`}
+                        : `Choose ${minimumProperties} to ${maxProperties} drafts, then check the price.`}
                   </p>
                 </div>
                 <Button
@@ -771,7 +774,7 @@ export function ListingCheckout({
                           </p>
                           <p className="truncate text-[11px] text-muted-foreground">
                             {property.locality}, {property.city} ·{" "}
-                            {property.purposeCode} ·{" "}
+                            {formatPurposeLabel(property.purposeCode)} ·{" "}
                             <span className="font-mono">
                               {property.referenceCode}
                             </span>
@@ -823,8 +826,7 @@ export function ListingCheckout({
               {available.length > 0 ? (
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                   <p className="text-[11px] text-muted-foreground">
-                    Saving validates every selected property and locks an
-                    authoritative server quote before Razorpay opens.
+                    We check the selected listings and show you the final price before you pay.
                   </p>
                   <Button
                     type="button"
@@ -846,7 +848,7 @@ export function ListingCheckout({
                         ? "Save Property & Review Submission"
                         : workspace === "owner"
                           ? "Review & Lock Server Price"
-                          : "Save Batch & Review Server Price"}
+                          : "Save and see final price"}
                     </span>
                   </Button>
                 </div>
@@ -934,7 +936,7 @@ export function ListingCheckout({
                     ? "0 rupees INR"
                     : totalMoney
                       ? totalMoney.accessibleFull
-                      : "Pending server quote"
+                      : "Shown after you save your selection"
                 }
                 className="font-display text-2xl font-bold tabular-nums text-primary sm:text-[28px]"
               >
@@ -1021,7 +1023,7 @@ export function ListingCheckout({
               <span>
                 {covered
                   ? "Your original payment covers this eligible replacement. Listing publication still requires admin approval."
-                  : "Payment capture is verified server-side via Razorpay HMAC signature and order lookup. Listings remain subject to admin moderation approval."}
+                  : "Property25 confirms every payment with Razorpay. A listing goes live only after it is approved."}
               </span>
             </p>
             <p>
@@ -1041,7 +1043,7 @@ export function ListingCheckout({
               </Link>
               . Need billing help?{" "}
               <Link
-                href={`${dashboardBase}/support`}
+                href={workspace === "owner" ? "/dashboard/support" : "/dashboard/broker/support"}
                 className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
               >
                 Contact Support

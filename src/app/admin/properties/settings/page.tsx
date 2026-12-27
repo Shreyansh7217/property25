@@ -26,8 +26,8 @@ export default async function AdminPostingSettingsPage() {
   return (
     <AdminShell
       title="Property Posting Policies & Limits"
-      eyebrow="Property Taxonomy & Inventory"
-      description="Configure upload limits, moderation enforcement, re-review rules on published edits, permitted purposes, and eligible posting roles."
+      eyebrow="Property Operations"
+      description="Upload limits, review rules, allowed purposes and who can post."
     >
       <div className="space-y-5">
         <AdminGovernanceSubnav active="posting" />

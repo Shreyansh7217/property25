@@ -5,7 +5,7 @@ export default function AdminLocationsLoading() {
   return (
     <AdminShell
       title="India Locations"
-      eyebrow="Geographic Hierarchy"
+      eyebrow="Locations"
       description="Loading location records..."
     >
       <AdminTableSkeleton rows={8} columns={5} showThumbnail={false} />

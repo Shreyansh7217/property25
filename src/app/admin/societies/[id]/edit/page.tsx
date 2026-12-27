@@ -45,8 +45,8 @@ export default async function AdminEditSocietyPage({
     return (
       <AdminShell
         title={`Edit Society: ${society.name}`}
-        eyebrow="Community Management"
-        description="Update verified society details, linked projects/developers, media, and publication eligibility."
+        eyebrow="Societies"
+        description="Update society details, linked projects and builders, photos and visibility."
       >
         <AdminSocietyEditor mode="edit" initialSociety={society} />
       </AdminShell>

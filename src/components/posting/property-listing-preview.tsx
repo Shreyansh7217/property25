@@ -175,8 +175,8 @@ export function PropertyListingPreview({
       )}
     >
       {/* Preview Frame Banner */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-warm/80 px-4 py-2.5">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-primary">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-border bg-warm/80 px-4 py-2.5">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-primary">
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Listing Preview — Draft</span>
         </span>

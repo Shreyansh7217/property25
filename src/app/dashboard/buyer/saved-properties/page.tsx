@@ -31,9 +31,15 @@ export default async function BuyerSavedPropertiesPage({
     redirect("/login?redirectTo=%2Fdashboard%2Fbuyer%2Fsaved-properties");
   }
 
+  const purpose = (await searchParams).purpose;
+  // The buyer dashboard already provides comparison and lists searches on their own page.
+  if (["BUYER", "TENANT"].includes(actor.activeRole ?? "")) {
+    return <AccountSavedPage actor={actor} purpose={purpose} withSearches={false} />;
+  }
+
   return (
     <CompareProvider>
-      <AccountSavedPage actor={actor} purpose={(await searchParams).purpose} />
+      <AccountSavedPage actor={actor} purpose={purpose} />
       <FloatingCompareTray />
     </CompareProvider>
   );

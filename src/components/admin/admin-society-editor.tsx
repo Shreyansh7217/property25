@@ -18,6 +18,7 @@ import {
 import type { AdminSocietyDto } from "@/modules/societies/service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export function AdminSocietyEditor({
   mode,
@@ -175,10 +176,10 @@ export function AdminSocietyEditor({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div>
             <h2 className="font-display text-base font-bold text-primary">
-              Community Identity, Canonical Geography &amp; Source Governance
+              Society details, location and source
             </h2>
             <p className="text-xs text-muted-foreground">
-              Never include private resident contacts, unverified resident counts, or fabricated ratings.
+              Do not add residents&apos; contact details, unconfirmed resident counts or made-up ratings.
             </p>
           </div>
           {initialSociety ? (
@@ -209,7 +210,7 @@ export function AdminSocietyEditor({
           </div>
           <div>
             <label htmlFor="soc-slug" className="block text-xs font-semibold text-primary">
-              Canonical Slug (auto-generated if blank)
+              Page address (slug) (auto-generated if blank)
             </label>
             <input
               id="soc-slug"
@@ -232,7 +233,7 @@ export function AdminSocietyEditor({
             >
               {SOCIETY_COMMUNITY_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t.replaceAll("_", " ")}
+                  {formatCodeWords(t)}
                 </option>
               ))}
             </select>

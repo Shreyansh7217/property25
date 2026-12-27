@@ -29,6 +29,7 @@ import {
   resolveActorPermissions,
   type PermissionCode,
 } from "@/lib/auth/rbac";
+import { showActiveTab } from "@/components/admin/show-active-tab";
 import { cn } from "@/lib/utils/cn";
 import type { PlatformRoleType } from "@/types";
 
@@ -67,10 +68,11 @@ export function AdminGovernanceSubnav({
 }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="Security, RBAC, audit and platform governance navigation"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
+      className="flex items-center justify-between gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center gap-1 sm:flex-wrap">
         {GOVERNANCE_SUBNAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isCurrent = item.id === active;
@@ -80,7 +82,7 @@ export function AdminGovernanceSubnav({
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isCurrent
                   ? "bg-burgundy-700 text-white shadow-subtle"
                   : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
@@ -390,7 +392,7 @@ export const PLATFORM_ROLE_CATALOG: readonly PlatformRoleCatalogEntry[] = [
     label: "Super Admin",
     tier: "INTERNAL_ADMIN",
     description:
-      "Full platform governance, RBAC role assignment, system settings, audit logs, billing governance, and feature locks.",
+      "Everything: roles, settings, audit logs, billing and module locks.",
     selfRegistrable: false,
   },
   {
@@ -398,7 +400,7 @@ export const PLATFORM_ROLE_CATALOG: readonly PlatformRoleCatalogEntry[] = [
     label: "Operations Admin",
     tier: "INTERNAL_ADMIN",
     description:
-      "Operational administration across property moderation, user suspension, business verification, CMS, taxonomy, and support.",
+      "Listing review, account suspension, business verification, website content, categories and support.",
     selfRegistrable: false,
   },
   {
@@ -490,7 +492,7 @@ export interface PermissionGroupDefinition {
 export const RBAC_PERMISSION_GROUPS: readonly PermissionGroupDefinition[] = [
   {
     id: "platform-admin",
-    label: "Platform Governance & Security",
+    label: "Platform settings & security",
     permissions: [
       { code: "admin:access_dashboard", label: "Access Admin Console" },
       { code: "admin:manage_roles", label: "Assign & Revoke Roles", sensitive: true },
@@ -553,7 +555,7 @@ export const RBAC_PERMISSION_GROUPS: readonly PermissionGroupDefinition[] = [
   },
   {
     id: "support-taxonomy",
-    label: "Support, Taxonomy, Locations & Search",
+    label: "Support, Categories, Locations & Search",
     permissions: [
       { code: "support:access_tickets", label: "Access Customer Support Tickets" },
       { code: "admin:manage_taxonomy", label: "Manage Property Categories & Fields" },
@@ -602,7 +604,7 @@ const LOCKED_GOVERNANCE_CAPABILITIES: readonly LockedGovernanceItem[] = [
   {
     id: "sso-saml-enterprise",
     title: "Single Sign-On (SSO), SAML & IP Allowlists",
-    category: "Enterprise Identity",
+    category: "Sign-in",
     domain: "security",
     description:
       "IdP federation, corporate SAML login, trusted device policies, and admin IP allowlist enforcement.",
@@ -621,12 +623,12 @@ const LOCKED_GOVERNANCE_CAPABILITIES: readonly LockedGovernanceItem[] = [
     category: "Access Control",
     domain: "rbac",
     description:
-      "Database-backed custom role creation and fine-grained policy overrides beyond the 12 system-enforced RBAC roles.",
+      "Custom roles beyond the 12 built-in ones.",
   },
   {
     id: "staff-invitations-approval",
     title: "Staff Invitation Onboarding & Dual-Control Approvals",
-    category: "Governance Workflows",
+    category: "Approvals",
     domain: "rbac",
     description:
       "Expiring admin invitation links and four-eyes dual approval for high-risk financial or privilege changes.",
@@ -641,7 +643,7 @@ const LOCKED_GOVERNANCE_CAPABILITIES: readonly LockedGovernanceItem[] = [
   },
   {
     id: "maintenance-mode-switch",
-    title: "Scheduled Maintenance Mode Governance",
+    title: "Scheduled maintenance mode",
     category: "System Operations",
     domain: "settings-system",
     description:
@@ -667,8 +669,8 @@ const LOCKED_GOVERNANCE_CAPABILITIES: readonly LockedGovernanceItem[] = [
 
 export function LockedSecurityGovernanceCard({
   domain = "all",
-  title = "Planned Governance & Security Capabilities (Locked · Coming Soon)",
-  description = "Enterprise security, custom RBAC, and infrastructure capabilities below remain intentionally locked in Property25's feature registry until dedicated backend enforcement is built and verified.",
+  title = "Planned, not available yet",
+  description = "These are planned. They cannot be used in the current release.",
 }: {
   domain?: LockedGovernanceDomain;
   title?: string;

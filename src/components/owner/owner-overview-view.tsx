@@ -9,8 +9,7 @@ import {
   BarChart3,
   Bell,
   Building2,
-  CheckCircle2,
-  Clock3,
+  CalendarCheck2,
   Edit3,
   Heart,
   HelpCircle,
@@ -23,16 +22,29 @@ import {
 } from "lucide-react";
 import { OwnerAnalyticsChart } from "@/components/owner/owner-analytics-chart";
 import { OwnerRecentEnquiriesCard } from "@/components/owner/owner-enquiry-preview";
+import { OwnerListingPlanBanner } from "@/components/owner/owner-listing-plan-banner";
+import {
+  OwnerActivityCard,
+  OwnerSlotNotice,
+  OwnerStatCard,
+  OwnerVisitsCard,
+  OwnerWelcome,
+} from "@/components/owner/owner-overview-sections";
 import { OwnerPropertyCard } from "@/components/owner/owner-property-card";
 import { PropertyStatusBadge } from "@/components/property/property-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { OwnerDashboardOverviewDto } from "@/modules/owner/service";
+import type { OwnerWorkspaceState } from "@/modules/owner/workspace-state";
+import { DEFAULT_OWNER_DASHBOARD_CMS_CONFIG } from "@/validations/owner-dashboard";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface OwnerOverviewViewProps {
   initialOverview: OwnerDashboardOverviewDto;
-  /** Optional Self-Owner 30-day listing plan slot rendered cleanly beneath page intro */
+  /** Where the owner's listing, visits and activity stand. Missing only when it could not be read. */
+  workspace?: OwnerWorkspaceState | null;
+  /** Plan summary for previews that have no workspace state. */
   planBanner?: React.ReactNode;
   /** Optional recoverable error notice (never masquerades as an empty portfolio) */
   errorMessage?: string | null;
@@ -42,7 +54,8 @@ export interface OwnerOverviewViewProps {
 
 export function OwnerOverviewView({
   initialOverview,
-  planBanner,
+  workspace = null,
+  planBanner = null,
   errorMessage = null,
   onRetry,
 }: OwnerOverviewViewProps) {
@@ -89,7 +102,6 @@ export function OwnerOverviewView({
   const {
     summary,
     recentProperties,
-    pendingActionProperties,
     recentEnquiries,
     analyticsOverview,
     recentNotifications,
@@ -100,6 +112,11 @@ export function OwnerOverviewView({
     accountSummary,
   } = overview;
 
+  // The welcome panel already leads with this listing and its next step.
+  const leadsWithListing = workspace?.stage === "draft" || workspace?.stage === "changes";
+  const pendingActionProperties = overview.pendingActionProperties.filter(
+    (item) => !leadsWithListing || item.id !== workspace?.current?.id
+  );
   const isEmptyInventory = summary.totalListings === 0 && recentProperties.length === 0;
   const isSingleProperty =
     !isEmptyInventory &&
@@ -112,45 +129,55 @@ export function OwnerOverviewView({
   const ownerDisplayName =
     accountSummary.displayName || accountSummary.fullName || "Property Owner";
 
+  const periodViews = analyticsOverview.totals.periodViews;
+  const heading =
+    cmsConfig.welcomeHeading && cmsConfig.welcomeHeading !== DEFAULT_OWNER_DASHBOARD_CMS_CONFIG.welcomeHeading
+      ? cmsConfig.welcomeHeading
+      : `Welcome back, ${ownerDisplayName.split(" ")[0]}`;
+  const waitingVisits = workspace?.visits?.pending ?? 0;
+
   const portfolioMetrics = [
     {
-      label: "Total Properties",
-      value: summary.totalListings,
-      detail:
-        summary.draftListings > 0
-          ? `${summary.draftListings} draft${summary.draftListings === 1 ? "" : "s"} · ${summary.soldOrRentedListings} closed`
-          : `${summary.soldOrRentedListings} sold or rented`,
+      label: "Live listings",
+      value: workspace ? workspace.liveCount : summary.activeListings,
+      note:
+        pendingReviewTotal > 0
+          ? `${pendingReviewTotal} under review`
+          : summary.draftListings > 0
+            ? `${summary.draftListings} ${summary.draftListings === 1 ? "draft" : "drafts"} saved`
+            : `${summary.totalListings} ${summary.totalListings === 1 ? "property" : "properties"} in total`,
       icon: Building2,
-      iconClass: "text-slate-blue-700 bg-secondary/10",
+      href: "/dashboard/owner/properties",
     },
     {
-      label: "Active Listings",
-      value: summary.activeListings,
-      detail:
-        summary.pausedListings > 0
-          ? `${summary.pausedListings} paused`
-          : "Live on marketplace",
-      icon: CheckCircle2,
-      iconClass: "text-emerald-700 bg-emerald-50",
+      label: "Views, last 30 days",
+      value: periodViews,
+      note: `${summary.totalViews.toLocaleString("en-IN")} since publishing`,
+      icon: BarChart3,
+      href: "/dashboard/owner/analytics",
     },
     {
-      label: "Pending Review",
-      value: pendingReviewTotal,
-      detail:
-        summary.changesRequestedListings > 0
-          ? `${summary.changesRequestedListings} need attention`
-          : "Awaiting moderation",
-      icon: Clock3,
-      iconClass: "text-amber-700 bg-amber-50",
-    },
-    {
-      label: "Buyer Enquiries",
-      value: summary.totalEnquiries,
-      detail: `${summary.totalViews.toLocaleString("en-IN")} views · ${summary.totalFavorites.toLocaleString("en-IN")} saved`,
+      label: "New enquiries",
+      value: workspace ? workspace.newEnquiries : summary.totalEnquiries,
+      note: `${summary.totalEnquiries.toLocaleString("en-IN")} received in total`,
       icon: MessageSquareText,
-      iconClass: "text-primary bg-primary/10",
+      href: "/dashboard/owner/enquiries",
+    },
+    {
+      label: "Confirmed visits ahead",
+      value: workspace?.visits ? workspace.visits.confirmed : null,
+      note: waitingVisits > 0 ? `${waitingVisits} waiting for your answer` : "None waiting for your answer",
+      icon: CalendarCheck2,
+      href: "/dashboard/owner/visits",
     },
   ];
+
+  // Another property may be drafted at any time, but the server lets only one be live or under review.
+  const quickActions = cmsConfig.quickActions.map((action) =>
+    workspace?.slot && action.href === "/post-property"
+      ? { ...action, label: "Prepare another draft", badge: undefined, description: "Free to save. It can go live once your current listing is sold, rented, archived or expired." }
+      : action
+  );
 
   const performanceSection =
     showOwnerAnalytics && cmsConfig.showPerformanceWidget ? (
@@ -246,45 +273,15 @@ export function OwnerOverviewView({
 
   return (
     <div className="space-y-7 sm:space-y-8">
-      {/* 1. CALM ARCHITECTURAL PAGE INTRODUCTION (Single H1 — No Dark Marketing Banner) */}
-      <header className="flex flex-col justify-between gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end">
-        <div className="max-w-2xl space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-            {cmsConfig.welcomeEyebrow || "Property Owner Workspace"}
-          </p>
-          <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
-            {cmsConfig.welcomeHeading || "My property dashboard"}
-          </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-            Welcome back,{" "}
-            <span className="font-semibold text-foreground">{ownerDisplayName}</span>.{" "}
-            Manage your listings, respond to genuine buyer enquiries, and monitor real listing views.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <Button
-            asChild
-            size="lg"
-            className="h-12 w-full gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-subtle hover:bg-primary-hover sm:h-11 sm:w-auto"
-          >
-            <Link href="/post-property">
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Post Property</span>
-            </Link>
-          </Button>
-          {!isEmptyInventory ? (
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="h-11 w-full rounded-xl border-border bg-surface px-4 text-sm font-medium text-foreground hover:bg-background sm:w-auto"
-            >
-              <Link href="/dashboard/owner/properties">All Properties</Link>
-            </Button>
-          ) : null}
-        </div>
-      </header>
+      {workspace ? (
+        <OwnerWelcome state={workspace} eyebrow={cmsConfig.welcomeEyebrow || "Property owner"} heading={heading} />
+      ) : (
+        <header className="space-y-1.5 border-b border-border/80 pb-6">
+          <p className="text-xs font-semibold text-primary">{cmsConfig.welcomeEyebrow || "Property owner"}</p>
+          <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">{heading}</h1>
+          <p className="text-sm text-muted-foreground">Your listing status could not be loaded. Reload the page to try again.</p>
+        </header>
+      )}
 
       {/* Recoverable Error Alert (Never Disguised as Empty Portfolio) */}
       {refreshError ? (
@@ -320,9 +317,6 @@ export function OwnerOverviewView({
           </Button>
         </div>
       ) : null}
-
-      {/* 2. SELF-OWNER 30-DAY LISTING PLAN SLOT (Passed cleanly from Server Page) */}
-      {planBanner}
 
       {/* 3. ACTION REQUIRED CENTER (Only Shown When Actual Actionable Conditions Exist) */}
       {hasActionRequired && cmsConfig.showPendingActions ? (
@@ -390,7 +384,11 @@ export function OwnerOverviewView({
                         ) : null}
                       </div>
                       <p className="text-sm font-semibold text-foreground">{item.title}</p>
-                      {item.moderationReason ? (
+                      {item.hasPendingRevision ? (
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Your changes are with our reviewers. The approved version stays in place until then.
+                        </p>
+                      ) : item.moderationReason ? (
                         <p className="text-xs leading-relaxed text-amber-900">
                           {item.moderationReason}
                         </p>
@@ -411,7 +409,7 @@ export function OwnerOverviewView({
                         className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                       >
                         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Resume Editing</span>
+                        <span>{item.hasPendingRevision ? "Edit Again" : "Resume Editing"}</span>
                       </Link>
                       <Link
                         href={`/dashboard/owner/properties/${item.id}`}
@@ -428,39 +426,24 @@ export function OwnerOverviewView({
         </section>
       ) : null}
 
-      {/* 4. COMPACT 4-CARD OWNER PORTFOLIO SUMMARY (Tabular Numerals, Comfortable Spacing) */}
-      <section aria-label="Property portfolio summary">
-        <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
-          {portfolioMetrics.map((metric) => {
-            const Icon = metric.icon;
-            return (
-              <Card
-                key={metric.label}
-                className="rounded-2xl border-border bg-surface shadow-subtle"
-              >
-                <CardContent className="p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-muted-foreground sm:text-[13px]">
-                      {metric.label}
-                    </span>
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${metric.iconClass}`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="mt-3 font-display text-[26px] font-bold leading-none tracking-tight text-foreground tabular-nums sm:text-[32px]">
-                    {metric.value.toLocaleString("en-IN")}
-                  </p>
-                  <p className="mt-2 truncate text-xs text-muted-foreground">
-                    {metric.detail}
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+      {/* 4. SUMMARY */}
+      <section aria-label="Property portfolio summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {portfolioMetrics.map((metric) => (
+          <OwnerStatCard key={metric.label} {...metric} />
+        ))}
       </section>
+
+      {workspace ? null : planBanner}
+
+      {workspace && !isEmptyInventory ? (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <OwnerListingPlanBanner
+            status={workspace.slot ? "ALLOCATED" : "UNPAID"}
+            currentProperty={workspace.current && workspace.stage !== "closed" ? workspace.current : null}
+          />
+          <OwnerVisitsCard visits={workspace.visits} />
+        </div>
+      ) : null}
 
       {/* 5. ADAPTIVE PORTFOLIO EXPERIENCE (0 Properties / 1 Property Spotlight / 2+ Properties Grid) */}
       {isEmptyInventory ? (
@@ -543,7 +526,7 @@ export function OwnerOverviewView({
                       "Bright residential living interior"
                     }
                     fill
-                    unoptimized
+                    unoptimized={needsOriginalPhoto(cmsConfig.emptyInventoryImageUrl)}
                     sizes="(max-width: 768px) 100vw, 42vw"
                     className="object-cover"
                   />
@@ -580,6 +563,7 @@ export function OwnerOverviewView({
               </Button>
             </div>
 
+            {workspace?.slot && summary.totalListings > 1 ? <OwnerSlotNotice slot={workspace.slot} /> : null}
             {isSingleProperty ? (
               <OwnerPropertyCard
                 property={recentProperties[0]!}
@@ -609,7 +593,9 @@ export function OwnerOverviewView({
                 />
               ) : null}
 
-              {/* Compact Owner Notifications Feed */}
+              {workspace ? (
+                <OwnerActivityCard activity={workspace.activity} />
+              ) : (
               <Card className="border-border bg-surface shadow-subtle">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/80 px-5 py-4">
                   <CardTitle className="flex items-center gap-2 font-display text-lg text-foreground">
@@ -654,6 +640,7 @@ export function OwnerOverviewView({
                   )}
                 </CardContent>
               </Card>
+              )}
             </div>
           </div>
         </>
@@ -663,9 +650,7 @@ export function OwnerOverviewView({
       <section aria-label="Owner guidance and helpful resources" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="border-border bg-surface shadow-subtle">
           <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/80 px-5 py-4">
-            <CardTitle className="font-display text-lg text-foreground">
-              Owner Quick Actions
-            </CardTitle>
+            <CardTitle className="font-display text-lg text-foreground">Quick actions</CardTitle>
             <Link
               href="/dashboard/support"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-blue-700 hover:text-primary"
@@ -675,7 +660,7 @@ export function OwnerOverviewView({
             </Link>
           </CardHeader>
           <CardContent className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
-            {cmsConfig.quickActions.map((qa) => (
+            {quickActions.map((qa) => (
               <Link
                 key={qa.id}
                 href={qa.href}
@@ -706,7 +691,7 @@ export function OwnerOverviewView({
           <CardHeader className="border-b border-border/80 px-5 py-4">
             <CardTitle className="flex items-center gap-2 font-display text-lg text-foreground">
               <Heart className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Owner Tips &amp; Listing Guidance</span>
+              <span>Listing tips</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 p-4 sm:p-5">

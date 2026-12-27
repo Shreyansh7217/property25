@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -14,7 +15,6 @@ import {
   Database,
   History,
   IndianRupee,
-  Lock,
   MapPin,
   MessageSquareText,
   PlusCircle,
@@ -43,6 +43,8 @@ import type {
   ExecutiveModerationPreviewItem,
   ExecutiveTransactionPreviewItem,
 } from "@/modules/admin/executive-overview-service";
+import { formatCodeWords } from "@/lib/property/listing-words";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 const PERIOD_OPTIONS: readonly { id: AdminReportingPeriod; label: string }[] = [
   { id: "7d", label: "7D" },
@@ -86,13 +88,6 @@ function formatIstSnapshotTime(iso: string): string {
   } catch {
     return "—";
   }
-}
-
-function formatAuditAction(action: string): string {
-  return action
-    .replaceAll(".", " · ")
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
 export interface AdminExecutiveDashboardProps {
@@ -139,10 +134,12 @@ export function AdminExecutiveDashboard({
         <div className="flex items-center gap-2.5">
           <div className="hidden h-9 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-p25-neutral-200 bg-ivory-50 2xl:flex">
             {row.thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={row.thumbnailUrl}
                 alt={row.title}
+                width={44}
+                height={36}
+                unoptimized={needsOriginalPhoto(row.thumbnailUrl)}
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
@@ -281,12 +278,12 @@ export function AdminExecutiveDashboard({
     <div data-testid="admin-executive-dashboard" className="space-y-6">
       {/* ROW 01 — Executive Page Header, Reporting Period Controls & Authorized Actions */}
       <AdminPageHeader
-        eyebrow="Property25 Command Center"
+        eyebrow="Overview"
         title="Executive Dashboard"
-        description="Monitor marketplace activity, moderation queues, verified commercial performance, and platform operations across Property25."
+        description="Listings, enquiries, payments and pending work across Property25."
         statusBadge={
           <span
-            title="Database snapshot fetched on request (IST). Use Refresh to reload current records."
+            title="When these numbers were read. Use Refresh to read them again."
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
               overview.databaseAvailable
@@ -297,8 +294,8 @@ export function AdminExecutiveDashboard({
             <Database className="h-3 w-3" aria-hidden="true" />
             <span>
               {overview.databaseAvailable
-                ? `Snapshot: ${snapshotLabel} IST`
-                : "Database Unavailable"}
+                ? `Updated ${snapshotLabel} IST`
+                : "Data unavailable"}
             </span>
           </span>
         }
@@ -367,7 +364,7 @@ export function AdminExecutiveDashboard({
       {!overview.databaseAvailable ? (
         <AdminErrorPanel
           title="Database connection unavailable"
-          message="Live platform metrics could not be retrieved right now. Unavailable values are shown as dashes rather than zero. Retry once database connectivity is restored."
+          message="The numbers could not be loaded right now, so they are shown as dashes, not zero. Please try again in a moment."
           onRetry={handleManualRefresh}
         />
       ) : null}
@@ -381,16 +378,13 @@ export function AdminExecutiveDashboard({
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-burgundy-700" aria-hidden="true" />
                   <h2 className="font-display text-sm font-bold text-p25-neutral-900">
-                    Operational Attention Center
+                    Needs your attention
                   </h2>
                   <span className="rounded-full bg-ivory-100 px-2 py-0.5 text-[11px] font-bold text-burgundy-700 tabular-nums">
                     {overview.attentionItems.length} active{" "}
                     {overview.attentionItems.length === 1 ? "queue" : "queues"}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-blue-700">
-                  Derived strictly from live persisted pending records
-                </span>
               </div>
 
               <div className="mt-3 grid gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
@@ -431,7 +425,7 @@ export function AdminExecutiveDashboard({
               <div className="flex items-center gap-2 font-medium">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
                 <span>
-                  All operational queues clear — zero pending property reviews, verification requests, or unresolved support tickets in the current snapshot.
+                  Nothing is waiting: no pending property reviews, verification requests or open support tickets.
                 </span>
               </div>
             </div>
@@ -443,7 +437,7 @@ export function AdminExecutiveDashboard({
       <section
         aria-label="Primary Executive KPIs"
         data-testid="admin-executive-kpis"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-6"
       >
         <AdminMetricCard
           testId="kpi-registered-users"
@@ -467,7 +461,7 @@ export function AdminExecutiveDashboard({
         <AdminMetricCard
           testId="kpi-active-listings"
           label="Active Listings"
-          periodTag="Live Inventory"
+          periodTag="Live now"
           value={
             overview.properties.available
               ? overview.properties.active.toLocaleString("en-IN")
@@ -486,7 +480,7 @@ export function AdminExecutiveDashboard({
         <AdminMetricCard
           testId="kpi-pending-moderation"
           label="Pending Review"
-          periodTag="Moderation Queue"
+          periodTag="To review"
           value={
             overview.properties.available
               ? pendingModerationTotal.toLocaleString("en-IN")
@@ -494,7 +488,7 @@ export function AdminExecutiveDashboard({
           }
           supportingText={
             overview.properties.available
-              ? `${overview.properties.pendingModeration} new · ${overview.properties.changesRequested} changes req.`
+              ? `${overview.properties.pendingModeration} new · ${overview.properties.changesRequested} sent back`
               : "Queue unavailable"
           }
           icon={<Clock className="h-4 w-4" aria-hidden="true" />}
@@ -513,7 +507,7 @@ export function AdminExecutiveDashboard({
           }
           supportingText={
             overview.leadsAndEnquiries.available
-              ? `${overview.leadsAndEnquiries.newEnquiries} new · ${overview.leadsAndEnquiries.totalLeads} CRM leads`
+              ? `${overview.leadsAndEnquiries.newEnquiries} new · ${overview.leadsAndEnquiries.totalLeads} leads`
               : "Enquiries unavailable"
           }
           icon={<MessageSquareText className="h-4 w-4" aria-hidden="true" />}
@@ -523,7 +517,7 @@ export function AdminExecutiveDashboard({
 
         <AdminMetricCard
           testId="kpi-verified-revenue"
-          label="Net Listing Collections"
+          label="Net Listing Payments"
           periodTag={overview.periodLabel}
           value={
             overview.commercial.available
@@ -532,7 +526,7 @@ export function AdminExecutiveDashboard({
           }
           supportingText={
             overview.commercial.available
-              ? `${overview.commercial.capturedCount} captured orders · INR`
+              ? `${overview.commercial.capturedCount} paid orders · INR`
               : "Restricted or unavailable"
           }
           icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
@@ -552,7 +546,20 @@ export function AdminExecutiveDashboard({
                 ).toLocaleString("en-IN")
               : "—"
           }
-          supportingText={`${overview.verifications.pendingCount} verifications · ${overview.supportAndContent.openSupportTickets} tickets`}
+          supportingText={
+            overview.verifications.available || overview.supportAndContent.available
+              ? [
+                  overview.verifications.available
+                    ? `${overview.verifications.pendingCount} verifications`
+                    : null,
+                  overview.supportAndContent.available
+                    ? `${overview.supportAndContent.openSupportTickets} tickets`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "Data unavailable"
+          }
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
           tone={
             overview.verifications.pendingCount +
@@ -570,18 +577,13 @@ export function AdminExecutiveDashboard({
       </section>
 
       {/* ROW 04 — Marketplace Activity Chart (8 Cols) + User & Inventory Breakdown (4 Cols) */}
-      <div className="grid gap-6 xl:grid-cols-12">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,30%)]">
         <AdminPanel
           testId="admin-growth-chart-panel"
           title="Marketplace Activity & Growth"
-          description={`Observed property submissions, buyer enquiries, and account registrations across ${overview.periodLabel}.`}
+          description={`New properties, buyer enquiries and sign-ups. ${overview.periodLabel}.`}
           icon={<Activity className="h-4 w-4" aria-hidden="true" />}
-          className="xl:col-span-8"
-          footer={
-            <span>
-              Plotted strictly from persisted creation timestamps in IST (Asia/Kolkata). Unobserved periods are never interpolated with synthetic curves.
-            </span>
-          }
+          footer={<span>Counted by the date each record was created, in IST.</span>}
         >
           <AdminMarketplaceGrowthChart
             buckets={overview.growthSeries.buckets}
@@ -593,10 +595,9 @@ export function AdminExecutiveDashboard({
 
         <AdminPanel
           testId="admin-distribution-panel"
-          title="Platform Distribution"
-          description="Active account roles and property inventory composition."
+          title="Users & Inventory"
+          description="Accounts by role and listings by type."
           icon={<Users className="h-4 w-4" aria-hidden="true" />}
-          className="xl:col-span-4"
           action={
             <div
               role="tablist"
@@ -671,7 +672,7 @@ export function AdminExecutiveDashboard({
             ) : (
               <AdminEmptyPanel
                 title="User role breakdown restricted"
-                description="Your current administrator role does not include user directory visibility, or database data is unavailable."
+                description="Your role cannot see the user directory, or the data could not be loaded."
               />
             )
           ) : overview.properties.available ? (
@@ -737,11 +738,12 @@ export function AdminExecutiveDashboard({
       </div>
 
       {/* ROW 05 — Property Moderation Queue (8 Cols) + Verifications & Enquiry Operations (4 Cols) */}
-      <div className="grid gap-6 xl:grid-cols-12">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,30%)]">
+        <div className="min-w-0 space-y-6">
         <AdminPanel
           testId="admin-moderation-queue-panel"
           title="Properties Requiring Review"
-          description="Pending moderation submissions and changes-requested listings routed to the authorized review workflow."
+          description="Newest listings waiting for a decision."
           icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
           badge={
             pendingModerationTotal > 0 ? (
@@ -758,7 +760,6 @@ export function AdminExecutiveDashboard({
             </Button>
           }
           noPadding
-          className="xl:col-span-8"
         >
           <AdminDataTable
             columns={moderationColumns}
@@ -772,7 +773,7 @@ export function AdminExecutiveDashboard({
                 <AdminEmptyPanel
                   icon={<CheckCircle2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />}
                   title="Moderation queue is clear"
-                  description="No property listings currently require moderation review or follow-up edits."
+                  description="No listing is waiting for review right now."
                   action={
                     <Button asChild variant="outline" size="sm">
                       <Link href="/admin/properties">Browse All Properties</Link>
@@ -784,13 +785,69 @@ export function AdminExecutiveDashboard({
           />
         </AdminPanel>
 
-        <div className="space-y-6 xl:col-span-4">
+        <AdminPanel
+          testId="admin-recent-activity-panel"
+          title="Recent Admin Activity"
+          description="Latest changes made by the admin team."
+          icon={<History className="h-4 w-4" aria-hidden="true" />}
+          action={
+            overview.permissions.canViewAuditLogs ? (
+              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+                <Link href="/admin/audit-logs">Full Audit Logs</Link>
+              </Button>
+            ) : null
+          }
+          footer={
+            <Link
+              href="/admin/system/performance"
+              className="font-semibold text-burgundy-700 hover:underline"
+            >
+              Open system performance
+            </Link>
+          }
+        >
+          {overview.recentActivity.available && overview.recentActivity.items.length > 0 ? (
+            <div className="divide-y divide-p25-neutral-100">
+              {overview.recentActivity.items.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-p25-neutral-900">
+                      {formatCodeWords(entry.action)}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-blue-700">
+                      {entry.actorName}
+                    </p>
+                  </div>
+                  <span className="whitespace-nowrap font-mono text-[11px] text-slate-blue-700">
+                    {formatIstSnapshotTime(entry.createdAt)} IST
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <AdminEmptyPanel
+              icon={<History className="h-5 w-5" aria-hidden="true" />}
+              title="No recent administrative activity"
+              description={
+                overview.permissions.canViewAuditLogs
+                  ? "Approvals, website changes, pricing updates and role changes will appear here."
+                  : "Your role cannot view the audit log."
+              }
+            />
+          )}
+        </AdminPanel>
+        </div>
+
+        <div className="min-w-0 space-y-6">
           {/* User Verification Queue Preview (Zero Aadhaar/PAN/Doc exposure) */}
           {overview.permissions.canReviewVerifications ? (
             <AdminPanel
               testId="admin-verification-queue-panel"
               title="Business Verification Queue"
-              description="Broker & builder verification submissions awaiting approval."
+              description="Brokers and builders waiting for a decision."
               icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
               action={
                 <Button asChild variant="outline" size="sm" className="h-8 text-xs">
@@ -832,7 +889,7 @@ export function AdminExecutiveDashboard({
           <AdminPanel
             testId="admin-leads-enquiries-panel"
             title="Enquiries & Lead Operations"
-            description="Customer enquiries are tracked separately from commercial CRM leads."
+            description="Buyer enquiries and the leads made from them."
             icon={<MessageSquareText className="h-4 w-4" aria-hidden="true" />}
             action={
               <Button asChild variant="outline" size="sm" className="h-8 text-xs">
@@ -847,23 +904,27 @@ export function AdminExecutiveDashboard({
                     Customer Enquiries
                   </p>
                   <p className="mt-1 font-display text-xl font-bold text-p25-neutral-900 tabular-nums">
-                    {overview.leadsAndEnquiries.totalEnquiries.toLocaleString("en-IN")}
+                    {overview.leadsAndEnquiries.available
+                      ? overview.leadsAndEnquiries.totalEnquiries.toLocaleString("en-IN")
+                      : "—"}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-blue-700">
                     {overview.leadsAndEnquiries.newEnquiries} new ·{" "}
-                    {overview.leadsAndEnquiries.listingRequests} listing req.
+                    {overview.leadsAndEnquiries.listingRequests} listing requests
                   </p>
                 </div>
                 <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-3">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
-                    CRM Leads
+                    Leads
                   </p>
                   <p className="mt-1 font-display text-xl font-bold text-p25-neutral-900 tabular-nums">
-                    {overview.leadsAndEnquiries.totalLeads.toLocaleString("en-IN")}
+                    {overview.leadsAndEnquiries.available
+                      ? overview.leadsAndEnquiries.totalLeads.toLocaleString("en-IN")
+                      : "—"}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-blue-700">
                     {overview.leadsAndEnquiries.assignedLeads} assigned ·{" "}
-                    {overview.leadsAndEnquiries.convertedLeads} won
+                    {overview.leadsAndEnquiries.convertedLeads} converted
                   </p>
                 </div>
               </div>
@@ -890,185 +951,23 @@ export function AdminExecutiveDashboard({
               ) : null}
             </div>
           </AdminPanel>
-        </div>
-      </div>
 
-      {/* ROW 06 — Commercial Performance, ₹25 Offer Summary & Recent Transactions (Strictly Permission-Gated) */}
-      {overview.permissions.canViewFinancials ? (
-        <div className="grid gap-6 xl:grid-cols-12">
-          <div className="space-y-6 xl:col-span-5">
-            <AdminPanel
-              testId="admin-commercial-summary-panel"
-              title="Commercial Performance"
-              description={`Verified Razorpay listing orders in ${overview.periodLabel} (INR). Property asking prices are excluded.`}
-              icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
-              action={
-                <Button asChild variant="outline" size="sm" className="h-8 text-xs">
-                  <Link href="/admin/payments">Ledger</Link>
-                </Button>
-              }
-            >
-              {overview.commercial.available ? (
-                <div className="space-y-3.5">
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
-                        Gross Captured
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
-                        {formatInrFromPaise(overview.commercial.grossCapturedPaise)}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
-                        Refunded
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-slate-blue-700 tabular-nums">
-                        {formatInrFromPaise(overview.commercial.refundedPaise)}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                        Net Collections
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-emerald-900 tabular-nums">
-                        {formatInrFromPaise(overview.commercial.netCapturedPaise)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="flex items-center justify-between rounded-lg border border-p25-neutral-200 px-3 py-2">
-                      <span className="text-slate-blue-700">Broker Listing Orders</span>
-                      <span className="font-bold text-p25-neutral-900 tabular-nums">
-                        {formatInrFromPaise(overview.commercial.brokerRevenuePaise)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between rounded-lg border border-p25-neutral-200 px-3 py-2">
-                      <span className="text-slate-blue-700">Owner Listing Orders</span>
-                      <span className="font-bold text-p25-neutral-900 tabular-nums">
-                        {formatInrFromPaise(overview.commercial.ownerRevenuePaise)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] text-slate-blue-700 tabular-nums">
-                    Order breakdown: <strong>{overview.commercial.capturedCount}</strong> captured ·{" "}
-                    <strong>{overview.commercial.pendingCount}</strong> pending ·{" "}
-                    <strong>{overview.commercial.failedCount}</strong> failed ·{" "}
-                    <strong>{overview.commercial.refundedCount}</strong> refunded.
-                  </p>
-                </div>
-              ) : (
-                <AdminEmptyPanel
-                  title="Commercial data unavailable"
-                  description="Verified listing payment records could not be loaded."
-                />
-              )}
-            </AdminPanel>
-
-            {/* ₹25 Early Access Offer Executive Summary (Section 32 Compliance) */}
-            {overview.earlyAccessOffer.available ? (
-              <AdminPanel
-                testId="admin-25-offer-panel"
-                title={`₹${overview.earlyAccessOffer.offerPriceInr} Early Access Offer`}
-                description="Launch early-access registration campaign (distinct from recurring subscriptions)."
-                icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
-                badge={
-                  <AdminFamilyStatusBadge
-                    status={overview.earlyAccessOffer.campaignEnabled ? "ACTIVE" : "PAUSED"}
-                    label={overview.earlyAccessOffer.campaignEnabled ? "Campaign Open" : "Campaign Closed"}
-                  />
-                }
-                action={
-                  <Button asChild variant="outline" size="sm" className="h-8 text-xs">
-                    <Link href="/admin/leads/early-access">Manage</Link>
-                  </Button>
-                }
-              >
-                <div className="grid grid-cols-3 gap-2.5 text-center">
-                  <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-2.5">
-                    <p className="font-display text-lg font-bold text-burgundy-700 tabular-nums">
-                      {overview.earlyAccessOffer.totalRegistrations.toLocaleString("en-IN")}
-                    </p>
-                    <p className="text-[11px] font-medium text-slate-blue-700">Total Signups</p>
-                  </div>
-                  <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-2.5">
-                    <p className="font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
-                      {overview.earlyAccessOffer.consentedCount.toLocaleString("en-IN")}
-                    </p>
-                    <p className="text-[11px] font-medium text-slate-blue-700">Consent Verified</p>
-                  </div>
-                  <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-2.5">
-                    <p className="font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
-                      {overview.earlyAccessOffer.newCount.toLocaleString("en-IN")}
-                    </p>
-                    <p className="text-[11px] font-medium text-slate-blue-700">New Leads</p>
-                  </div>
-                </div>
-              </AdminPanel>
-            ) : null}
-          </div>
-
-          <AdminPanel
-            testId="admin-recent-transactions-panel"
-            title="Recent Verified Transactions"
-            description="Latest listing order records (payment credentials and tokens are never displayed)."
-            icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
-            action={
-              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
-                <Link href="/admin/payments">All Transactions</Link>
-              </Button>
-            }
-            noPadding
-            className="xl:col-span-7"
-          >
-            <AdminDataTable
-              columns={transactionColumns}
-              rows={overview.commercial.recentTransactions}
-              getRowKey={(r) => r.id}
-              caption="Recent listing payment transactions"
-              minWidthClassName="min-w-[580px]"
-              emptyState={
-                <div className="p-6">
-                  <AdminEmptyPanel
-                    icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
-                    title="No listing payment transactions yet"
-                    description="Confirmed broker (₹25/listing) and self-owner (₹99 new / ₹149 renewal) Razorpay orders will appear here."
-                  />
-                </div>
-              }
-            />
-          </AdminPanel>
-        </div>
-      ) : null}
-
-      {/* ROW 07 — Location Distribution (5 Cols) + Recent Platform Activity & Governance Boundaries (7 Cols) */}
-      <div className="grid gap-6 xl:grid-cols-12">
         <AdminPanel
           testId="admin-location-distribution-panel"
           title="Marketplace Cities"
-          description={`Property25 internal inventory across ${overview.locations.activeCitiesCount.toLocaleString(
-            "en-IN"
-          )} active Indian cities.`}
+          description={`${overview.locations.activeCitiesCount.toLocaleString("en-IN")} active cities.`}
           icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
           action={
             <Button asChild variant="outline" size="sm" className="h-8 text-xs">
               <Link href="/admin/locations">Locations</Link>
             </Button>
           }
-          className="xl:col-span-5"
-          footer={
-            <span>
-              Reflects Property25 platform listings only — does not represent total regional real estate supply.
-            </span>
-          }
         >
           {overview.locations.topCities.length === 0 ? (
             <AdminEmptyPanel
               icon={<MapPin className="h-5 w-5" aria-hidden="true" />}
               title="No city inventory recorded"
-              description="City distribution appears automatically as property listings are linked to canonical Indian locations."
+              description="Cities appear here once listings are added to them."
             />
           ) : (
             <div className="space-y-3.5">
@@ -1103,71 +1002,159 @@ export function AdminExecutiveDashboard({
             </div>
           )}
         </AdminPanel>
+        </div>
+      </div>
 
-        <AdminPanel
-          testId="admin-recent-activity-panel"
-          title="Recent Administrative Activity"
-          description="Operational preview of recorded admin mutations (distinct from full security audit forensics)."
-          icon={<History className="h-4 w-4" aria-hidden="true" />}
-          action={
-            overview.permissions.canViewAuditLogs ? (
-              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
-                <Link href="/admin/audit-logs">Full Audit Logs</Link>
-              </Button>
-            ) : null
-          }
-          className="xl:col-span-7"
-          footer={
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                <span>
-                  Automated Infrastructure Health, Database Telemetry &amp; Backup Orchestration remain planned (Coming Soon).
-                </span>
-              </span>
-              <Link
-                href="/admin/system/performance"
-                className="font-semibold text-burgundy-700 hover:underline"
-              >
-                Performance Monitor →
-              </Link>
-            </div>
-          }
-        >
-          {overview.recentActivity.available && overview.recentActivity.items.length > 0 ? (
-            <div className="divide-y divide-p25-neutral-100">
-              {overview.recentActivity.items.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-p25-neutral-900">
-                      {formatAuditAction(entry.action)}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-blue-700">
-                      {entry.actorName} · {entry.entityType}
-                    </p>
+      {/* ROW 06 — Commercial Performance, ₹25 Offer Summary & Recent Transactions (Strictly Permission-Gated) */}
+      {overview.permissions.canViewFinancials ? (
+        <div className="grid gap-6 xl:grid-cols-12">
+          <div className="space-y-6 xl:col-span-5">
+            <AdminPanel
+              testId="admin-commercial-summary-panel"
+              title="Listing Payments"
+              description={`Confirmed listing fees in INR. ${overview.periodLabel}. Property prices are not included.`}
+              icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
+              action={
+                <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+                  <Link href="/admin/payments">Ledger</Link>
+                </Button>
+              }
+            >
+              {overview.commercial.available ? (
+                <div className="space-y-3.5">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
+                        Received
+                      </p>
+                      <p className="mt-1 font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
+                        {formatInrFromPaise(overview.commercial.grossCapturedPaise)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-blue-700">
+                        Refunded
+                      </p>
+                      <p className="mt-1 font-display text-lg font-bold text-slate-blue-700 tabular-nums">
+                        {formatInrFromPaise(overview.commercial.refundedPaise)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                        Net received
+                      </p>
+                      <p className="mt-1 font-display text-lg font-bold text-emerald-900 tabular-nums">
+                        {formatInrFromPaise(overview.commercial.netCapturedPaise)}
+                      </p>
+                    </div>
                   </div>
-                  <span className="whitespace-nowrap font-mono text-[11px] text-slate-blue-700">
-                    {formatIstSnapshotTime(entry.createdAt)} IST
-                  </span>
+
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="flex items-center justify-between rounded-lg border border-p25-neutral-200 px-3 py-2">
+                      <span className="text-slate-blue-700">Broker Listing Orders</span>
+                      <span className="font-bold text-p25-neutral-900 tabular-nums">
+                        {formatInrFromPaise(overview.commercial.brokerRevenuePaise)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border border-p25-neutral-200 px-3 py-2">
+                      <span className="text-slate-blue-700">Owner Listing Orders</span>
+                      <span className="font-bold text-p25-neutral-900 tabular-nums">
+                        {formatInrFromPaise(overview.commercial.ownerRevenuePaise)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-slate-blue-700 tabular-nums">
+                    Orders: <strong>{overview.commercial.capturedCount}</strong> paid ·{" "}
+                    <strong>{overview.commercial.pendingCount}</strong> pending ·{" "}
+                    <strong>{overview.commercial.failedCount}</strong> failed ·{" "}
+                    <strong>{overview.commercial.refundedCount}</strong> refunded.
+                  </p>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <AdminEmptyPanel
-              icon={<History className="h-5 w-5" aria-hidden="true" />}
-              title="No recent administrative activity"
-              description={
-                overview.permissions.canViewAuditLogs
-                  ? "Recorded property approvals, CMS publishes, pricing updates, and role changes will appear here."
-                  : "Audit activity preview requires audit-log permission."
+              ) : (
+                <AdminEmptyPanel
+                  title="Commercial data unavailable"
+                  description="Listing payment records could not be loaded."
+                />
+              )}
+            </AdminPanel>
+
+            {/* ₹25 Early Access Offer Executive Summary (Section 32 Compliance) */}
+            {overview.earlyAccessOffer.available ? (
+              <AdminPanel
+                testId="admin-25-offer-panel"
+                title={`₹${overview.earlyAccessOffer.offerPriceInr} Early Access Offer`}
+                description="Launch sign-ups. This is not a subscription."
+                icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
+                badge={
+                  <AdminFamilyStatusBadge
+                    status={overview.earlyAccessOffer.campaignEnabled ? "ACTIVE" : "PAUSED"}
+                    label={overview.earlyAccessOffer.campaignEnabled ? "Campaign Open" : "Campaign Closed"}
+                  />
+                }
+                action={
+                  <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+                    <Link href="/admin/leads/early-access">Manage</Link>
+                  </Button>
+                }
+              >
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-2.5">
+                    <p className="font-display text-lg font-bold text-burgundy-700 tabular-nums">
+                      {overview.earlyAccessOffer.totalRegistrations.toLocaleString("en-IN")}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-blue-700">Total Signups</p>
+                  </div>
+                  <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-2.5">
+                    <p className="font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
+                      {overview.earlyAccessOffer.consentedCount.toLocaleString("en-IN")}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-blue-700">Gave consent</p>
+                  </div>
+                  <div className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-2.5">
+                    <p className="font-display text-lg font-bold text-p25-neutral-900 tabular-nums">
+                      {overview.earlyAccessOffer.newCount.toLocaleString("en-IN")}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-blue-700">New Leads</p>
+                  </div>
+                </div>
+              </AdminPanel>
+            ) : null}
+          </div>
+
+          <AdminPanel
+            testId="admin-recent-transactions-panel"
+            title="Recent Transactions"
+            description="Latest listing orders, whatever their status."
+            icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
+            action={
+              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+                <Link href="/admin/payments">All Transactions</Link>
+              </Button>
+            }
+            noPadding
+            className="xl:col-span-7"
+          >
+            <AdminDataTable
+              columns={transactionColumns}
+              rows={overview.commercial.recentTransactions}
+              getRowKey={(r) => r.id}
+              caption="Recent listing payment transactions"
+              minWidthClassName="min-w-[580px]"
+              emptyState={
+                <div className="p-6">
+                  <AdminEmptyPanel
+                    icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
+                    title="No listing payment transactions yet"
+                    description="Owner and broker listing orders will appear here."
+                  />
+                </div>
               }
             />
-          )}
-        </AdminPanel>
-      </div>
+          </AdminPanel>
+        </div>
+      ) : null}
+
     </div>
   );
 }

@@ -146,7 +146,8 @@ export function parseSavedSearchCriteria(
   }
 
   const city = params.get("city");
-  const locality = params.get("locality");
+  const localities = (params.get("localities") ?? params.get("locality") ?? "").split(",").filter(Boolean);
+  const locality = localities.length > 1 ? `${localities[0]} +${localities.length - 1} more` : localities[0];
   if (locality && city) {
     chips.push({
       label: `${titleCaseSlug(locality)}, ${titleCaseSlug(city)}`,

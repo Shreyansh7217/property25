@@ -5,7 +5,7 @@ export default function AdminCategoriesLoading() {
   return (
     <AdminShell
       title="Property Categories"
-      eyebrow="Taxonomy Management"
+      eyebrow="Categories"
       description="Loading property categories and subtypes..."
     >
       <AdminTableSkeleton rows={8} columns={5} showThumbnail={false} />

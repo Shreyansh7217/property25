@@ -4,12 +4,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function AdminPendingApprovalsLoading() {
   return (
     <AdminShell
-      title="Property Approval & Moderation Queue"
-      eyebrow="Moderation Operations"
-      description="Loading pending listing submissions and review workspace..."
+      title="Pending Approvals"
+      eyebrow="Property Operations"
+      description="Loading pending listings..."
     >
       <div role="status" aria-busy="true" className="space-y-5">
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-28 rounded-xl" />
           ))}

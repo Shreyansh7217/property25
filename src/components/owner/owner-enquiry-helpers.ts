@@ -1,3 +1,4 @@
+import { readableLabel } from "@/lib/owner/listing-state";
 import {
   addDaysToDateKey,
   formatIstDateHeading,
@@ -177,8 +178,8 @@ export function getOwnerEnquiryStatusMeta(status: string): StatusVisualMeta {
       };
     default:
       return {
-        label: status.replaceAll("_", " "),
-        shortLabel: status.replaceAll("_", " "),
+        label: readableLabel(status),
+        shortLabel: readableLabel(status),
         badgeClass: "border-border bg-surface-muted text-foreground",
         dotClass: "bg-muted-foreground",
         description: "Recorded enquiry status",
@@ -326,7 +327,7 @@ export function getSiteVisitStatusMeta(status: string): SiteVisitStatusMeta {
       };
     default:
       return {
-        label: status.replaceAll("_", " "),
+        label: readableLabel(status),
         bucket: "pending",
         isConfirmed: false,
         isPendingRequest: true,

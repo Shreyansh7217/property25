@@ -18,8 +18,8 @@ export default async function AdminContentTagsPage() {
   return (
     <AdminShell
       title="Editorial Tags"
-      eyebrow="Knowledge & Blog CMS"
-      description="Manage editorial discovery tags for blog articles, guides, and FAQs."
+      eyebrow="Blog & Guides"
+      description="Tags that help readers find articles, guides and FAQs."
     >
       <EditorialContentStudio initialMode="TAGS" />
     </AdminShell>

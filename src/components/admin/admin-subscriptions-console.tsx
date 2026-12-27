@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { useIsMobileViewport } from "@/hooks/use-mobile-viewport";
 import { cn } from "@/lib/utils/cn";
 import type { CommercialSubscriptionMetaDoc } from "@/models/Monetization";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export function AdminSubscriptionsConsole({
   initialSubscriptions,
@@ -255,7 +256,7 @@ export function AdminSubscriptionsConsole({
       {/* Subscriptions Directory */}
       <AdminPanel
         title={`Recorded Subscriptions (${visibleItems.length})`}
-        description="Recurring plan subscriptions strictly separated from one-time ₹25 registration fees. Account status remains independent of subscription status."
+        description="Recurring plans only. One-time listing fees are under Payments."
         icon={<Crown className="h-4 w-4" aria-hidden="true" />}
         noPadding
       >
@@ -281,7 +282,7 @@ export function AdminSubscriptionsConsole({
                   <PaymentStatusBadge status={sub.status} />
                 </div>
                 <p className="text-[11px] text-slate-blue-700">
-                  {sub.accountType.replaceAll("_", " ")} ·{" "}
+                  {formatCodeWords(sub.accountType)} ·{" "}
                   {new Date(sub.currentPeriodStart).toISOString().slice(0, 10)} →{" "}
                   {new Date(sub.currentPeriodEnd).toISOString().slice(0, 10)}
                 </p>
@@ -300,7 +301,7 @@ export function AdminSubscriptionsConsole({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] border-collapse text-left text-xs">
+            <table role="table" className="p25-card-table w-full min-w-[900px] border-collapse text-left text-xs">
               <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Plan &amp; Version</th>
@@ -311,10 +312,10 @@ export function AdminSubscriptionsConsole({
                   <th className="px-4 py-3 text-right font-semibold">Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-p25-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                 {visibleItems.map((sub) => (
-                  <tr key={sub.id} className="align-top hover:bg-ivory-50/60">
-                    <td className="px-4 py-3.5">
+                  <tr role="row" key={sub.id} className="align-top hover:bg-ivory-50/60">
+                    <td role="cell" className="px-4 py-3.5">
                       <button
                         type="button"
                         onClick={() => setSelectedSubId(sub.id)}
@@ -326,15 +327,15 @@ export function AdminSubscriptionsConsole({
                         {sub.planCode} v{sub.planVersionNumber} · {sub.subscriptionId}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td role="cell" data-label="Subscriber Role" className="px-4 py-3.5">
                       <p className="font-semibold text-p25-neutral-900">
-                        {sub.accountType.replaceAll("_", " ")}
+                        {formatCodeWords(sub.accountType)}
                       </p>
                       <p className="text-[11px] text-slate-blue-700">
                         {sub.organizationId ? `Org: ${sub.organizationId}` : "Individual"}
                       </p>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-[11px] text-slate-blue-700">
+                    <td role="cell" data-label="Billing Cycle" className="whitespace-nowrap px-4 py-3.5 text-[11px] text-slate-blue-700">
                       <p className="font-semibold text-p25-neutral-900">{sub.billingInterval}</p>
                       <p>
                         {new Date(sub.currentPeriodStart).toISOString().slice(0, 10)} →{" "}
@@ -342,16 +343,16 @@ export function AdminSubscriptionsConsole({
                       </p>
                       <p className="text-[10.5px]">Auto-Renew: {sub.autoRenew ? "Yes" : "No"}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-[11px] text-slate-blue-700">
+                    <td role="cell" data-label="Entitlement Snapshot" className="px-4 py-3.5 text-[11px] text-slate-blue-700">
                       <p className="font-semibold text-p25-neutral-900">
                         {sub.entitlementSnapshot.activeListingSlots} Active Slots
                       </p>
                       <p>{sub.entitlementSnapshot.featuredListingCredits} Featured Credits</p>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td role="cell" data-label="Status" className="px-4 py-3.5">
                       <PaymentStatusBadge status={sub.status} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                    <td role="cell" data-label="Controls" className="whitespace-nowrap px-4 py-3.5 text-right">
                       <div className="inline-flex flex-nowrap items-center justify-end gap-1.5">
                         <Button
                           type="button"
@@ -461,7 +462,7 @@ export function AdminSubscriptionsConsole({
               <p>
                 Renewal Policy:{" "}
                 <strong className="text-p25-neutral-900">
-                  {selectedSub.entitlementSnapshot.renewalPolicy.replaceAll("_", " ")}
+                  {formatCodeWords(selectedSub.entitlementSnapshot.renewalPolicy)}
                 </strong>
               </p>
             </div>
@@ -531,8 +532,8 @@ export function AdminSubscriptionsConsole({
   return (
     <AdminShell
       title="Subscription Management"
-      eyebrow="Monetization Control Center · Subscriptions"
-      description="Inspect purchaser subscriptions, frozen plan version snapshots, period boundaries, and controlled status transitions."
+      eyebrow="Finance"
+      description="Subscriptions with their plan, period and status."
     >
       {content}
     </AdminShell>

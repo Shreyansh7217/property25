@@ -18,8 +18,8 @@ export default async function AdminBlogNewPage() {
   return (
     <AdminShell
       title="New Editorial Article"
-      eyebrow="Knowledge & Blog CMS"
-      description="Draft and publish a new real estate article, buyer guide, or help center entry."
+      eyebrow="Blog & Guides"
+      description="Write a new article, buyer guide or help page."
     >
       <EditorialContentStudio initialMode="ARTICLES" startInCreateMode={true} />
     </AdminShell>

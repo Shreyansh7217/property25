@@ -1054,15 +1054,15 @@ export function CompareWorkspace({
           ) : null}
 
           {/* DESKTOP & TABLET COMPARISON MATRIX */}
-          <div className="hidden overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle md:block">
-            <div className="overflow-x-auto">
+          <div className="hidden overflow-clip rounded-2xl border border-border bg-surface shadow-subtle md:block">
+            <div className="overflow-x-auto lg:overflow-visible">
               <table className="w-full min-w-[740px] border-collapse text-left">
                 {/* Sticky Property Header Columns */}
                 <thead>
                   <tr className="border-b border-border bg-surface">
                     <th
                       scope="col"
-                      className="w-48 align-bottom border-r border-border bg-section/60 p-4 lg:w-56"
+                      className="sticky left-0 z-20 w-48 border-r border-border bg-section p-4 align-bottom lg:w-56"
                     >
                       <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
                         Selected Listings
@@ -1080,7 +1080,7 @@ export function CompareWorkspace({
                       <th
                         key={item.id}
                         scope="col"
-                        className="min-w-[215px] max-w-[300px] border-r border-border/80 p-4 align-top last:border-r-0"
+                        className="min-w-[215px] max-w-[300px] border-r border-border/80 p-4 align-top last:border-r-0 lg:min-w-0"
                       >
                         <div className="flex h-full flex-col justify-between gap-3">
                           <div className="space-y-2.5">
@@ -1191,6 +1191,21 @@ export function CompareWorkspace({
                       </th>
                     ))}
                   </tr>
+                  {/* Keeps each column's listing in view while the specifications scroll. */}
+                  <tr aria-hidden="true" className="hidden lg:table-row">
+                    <td className="sticky top-[calc(var(--public-header-offset,68px)+52px)] z-20 border-r border-border bg-section px-4 py-2 text-xs font-semibold text-muted-foreground shadow-[0_1px_0_0_hsl(var(--border))]">
+                      Specification
+                    </td>
+                    {items.map((item) => (
+                      <td
+                        key={item.id}
+                        className="sticky top-[calc(var(--public-header-offset,68px)+52px)] z-20 max-w-[300px] border-r border-border/80 bg-surface px-4 py-2 shadow-[0_1px_0_0_hsl(var(--border))] last:border-r-0"
+                      >
+                        <span className="block truncate text-xs font-semibold text-foreground">{item.title}</span>
+                        <span className="block text-xs font-bold tabular-nums text-primary">{formatAskingPriceDisplay(item)}</span>
+                      </td>
+                    ))}
+                  </tr>
                 </thead>
 
                 {/* Categorized Comparison Sections */}
@@ -1239,7 +1254,7 @@ export function CompareWorkspace({
                             >
                               <th
                                 scope="row"
-                                className="border-r border-border bg-section/30 px-4 py-3 align-top text-xs font-semibold text-primary"
+                                className="sticky left-0 z-10 border-r border-border bg-section px-4 py-3 align-top text-xs font-semibold text-primary"
                               >
                                 <div className="flex items-start justify-between gap-1.5">
                                   <span>{row.label}</span>
@@ -1456,7 +1471,7 @@ export function CompareWorkspace({
                               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                                 {row.label}
                               </p>
-                              <div className="grid grid-cols-2 gap-3">
+                              <div className="grid grid-cols-2 gap-3 [overflow-wrap:anywhere]">
                                 <div className="min-w-0">
                                   {leftCell
                                     ? renderCellContent(leftCell, isDiff)

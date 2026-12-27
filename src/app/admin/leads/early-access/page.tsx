@@ -24,8 +24,8 @@ export default async function EarlyAccessLeadsPage() {
     return (
       <AdminShell
         title="₹25 Early Access Leads"
-        eyebrow="CRM · Campaign Leads"
-        description="Review consented Property25 campaign registrations, assign follow-up status, record notes and export lead data."
+        eyebrow="Operations"
+        description="People who joined the launch offer and agreed to be contacted."
       >
         <div className="space-y-6">
           <p className="rounded-xl border border-border bg-surface p-4 text-sm text-muted-foreground" role="status">

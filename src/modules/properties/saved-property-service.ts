@@ -162,12 +162,14 @@ export async function listUserSavedProperties(
     const savedMeta: SavedPropertiesListResult["savedMeta"] = {};
     const items: PropertySummary[] = [];
     const unavailableItems: UnavailableSavedPropertyItem[] = [];
+    const now = new Date();
 
     for (const row of rows) {
       const prop = row.property as
         | (typeof row.property & {
             status?: string;
             deletedAt?: Date | null;
+            expiresAt?: Date | null;
             owner?: { status?: string; deletedAt?: Date | null } | null;
           })
         | null;
@@ -176,8 +178,11 @@ export async function listUserSavedProperties(
         Boolean(prop) &&
         prop?.status === "ACTIVE" &&
         prop?.deletedAt == null &&
-        (!prop?.owner ||
-          (prop.owner.status === "ACTIVE" && prop.owner.deletedAt == null));
+        // An expired listing has no public page either; it used to be shown here as available.
+        (prop?.expiresAt == null || prop.expiresAt > now) &&
+        // Without its advertiser a listing cannot be shown, and must not take the whole list down.
+        prop?.owner?.status === "ACTIVE" &&
+        prop.owner.deletedAt == null;
 
       if (isPubliclyActive && prop) {
         items.push(mapPropertyToSummary(prop));
@@ -190,7 +195,10 @@ export async function listUserSavedProperties(
           propertyId: row.propertyId,
           savedAt: row.createdAt.toISOString(),
           notes: row.notes,
-          statusLabel: unavailableLabelForStatus(prop?.status, Boolean(prop?.deletedAt)),
+          statusLabel:
+            prop?.status === "ACTIVE" && !prop.deletedAt && prop.expiresAt && prop.expiresAt <= now
+              ? "Listing expired"
+              : unavailableLabelForStatus(prop?.status, Boolean(prop?.deletedAt)),
         });
       }
     }
@@ -202,7 +210,8 @@ export async function listUserSavedProperties(
       totalCount: items.length,
       dbStatus: "connected",
     };
-  } catch {
+  } catch (error) {
+    console.error("[saved-properties] The list could not be read:", error instanceof Error ? error.name : "UnknownError");
     return {
       items: [],
       unavailableItems: [],
@@ -295,6 +304,32 @@ export async function savePropertyForUser(
     propertyId: created.propertyId,
     createdAt: created.createdAt.toISOString(),
   };
+}
+
+export const savedPropertyNoteSchema = z
+  .object({ notes: z.string().trim().max(300, "Keep the note under 300 characters.").nullable() })
+  .strict();
+
+/** A private note on one saved property. Only the account that saved it can read or change it. */
+export async function updateSavedPropertyNote(
+  actor: AuthorizationActor | null,
+  propertyId: string,
+  rawInput: unknown
+): Promise<{ propertyId: string; notes: string | null }> {
+  const user = await assertSavedPropertyAccess(actor);
+  if (!isDatabaseConfigured()) {
+    throw new PropertyValidationError("Database is required to update saved properties.");
+  }
+  const input = savedPropertyNoteSchema.parse(rawInput);
+  const notes = input.notes || null;
+  const updated = await prisma.savedProperty.updateMany({
+    where: { userId: user.userId, propertyId },
+    data: { notes },
+  });
+  if (updated.count !== 1) {
+    throw new PropertyNotFoundError("Saved property was not found in your account.");
+  }
+  return { propertyId, notes };
 }
 
 export async function removeSavedPropertyForUser(

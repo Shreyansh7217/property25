@@ -13,6 +13,8 @@ import {
   Search,
   Settings,
 } from "lucide-react";
+import { BuyerPageHeader } from "@/components/buyer/buyer-ui";
+import { useInBuyerShell } from "@/components/buyer/buyer-shell-context";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils/cn";
 
@@ -106,6 +108,7 @@ export function CustomerAccountLayout({
 }: CustomerAccountLayoutProps) {
   const pathname = usePathname();
 
+  const inBuyerShell = useInBuyerShell();
   const onPublicSite = pathname === "/saved" || pathname === "/my-enquiries";
   const navItems: CustomerNavItem[] = React.useMemo(() => {
     if (onPublicSite) {
@@ -126,6 +129,16 @@ export function CustomerAccountLayout({
       ...CUSTOMER_ACCOUNT_NAV,
     ];
   }, [overviewHref, onSelectSection, onPublicSite]);
+
+  // The buyer dashboard's sidebar lists these pages already, so its pages get a plain heading.
+  if (inBuyerShell) {
+    return (
+      <div className="space-y-6">
+        <BuyerPageHeader title={title} description={description} badge={badgeText} action={headerAction} />
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className="property25-theme w-full max-w-[1040px] space-y-6 text-foreground">

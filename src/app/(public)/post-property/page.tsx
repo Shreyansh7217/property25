@@ -4,6 +4,7 @@ import { Building2, Lock, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { PropertyPostingWizard } from "@/components/posting/property-posting-wizard";
 import { PublicListingRequestForm } from "@/components/posting/public-listing-request-form";
+import { OwnerSlotNotice } from "@/components/owner/owner-overview-sections";
 import { DEFAULT_POST_PROPERTY_FAQS } from "@/components/posting/post-property-faqs";
 import {
   ListingProcessSteps,
@@ -36,6 +37,7 @@ import {
   getPropertyPostingSettings,
   listAmenitiesCatalog,
 } from "@/modules/properties/posting-service";
+import { getOwnerListingSlot } from "@/modules/owner/workspace-state";
 import { getActiveCategories } from "@/modules/taxonomy/service";
 
 export const dynamic = "force-dynamic";
@@ -150,6 +152,8 @@ export default async function PostPropertyPage() {
     actor.isAuthenticated &&
     Boolean(canPost && userContext);
 
+  const ownerSlot = showWizardDirectly && actor.roles.includes("OWNER") ? await getOwnerListingSlot(actor) : null;
+
   const faqItems =
     cms.faqs.length > 0
       ? cms.faqs.map((faq, idx) => ({
@@ -200,6 +204,12 @@ export default async function PostPropertyPage() {
           canPost={Boolean(canPost)}
         />
       )}
+
+      {ownerSlot ? (
+        <div className="mx-auto mt-6 max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <OwnerSlotNotice slot={ownerSlot} />
+        </div>
+      ) : null}
 
       {/* Main Route Body */}
       {isPublicWaitlistMode() && !isAdminActor(actor) ? (

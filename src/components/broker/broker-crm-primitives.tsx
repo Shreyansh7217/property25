@@ -30,6 +30,7 @@ import {
 } from "@/components/broker/broker-activity-and-visits";
 import { BrokerStatusBadge } from "@/components/broker/broker-dashboard-primitives";
 import { getBrokerInitials } from "@/components/broker/broker-navigation-config";
+import type { VisitRespondHandler } from "@/components/broker/broker-visit-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +44,14 @@ import {
   formatCrmTimestampIst,
   getIstQuickFollowUpPresets,
 } from "@/lib/crm/ist-calendar";
+import {
+  formatLeadPriorityLabel,
+  formatContactMethodLabel,
+  formatLeadIntentLabel,
+  formatLeadSourceLabel,
+  formatLeadStageLabel,
+} from "@/lib/broker/lead-labels";
+import { VISIT_ACTION_COPY, submitVisitResponse } from "@/lib/broker/visit-actions";
 import { cn } from "@/lib/utils/cn";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { getBrokerLeadDetail } from "@/modules/crm/lead-crm-service";
@@ -53,6 +62,7 @@ import {
   type LeadPriorityValue,
   type LeadStatusValue,
 } from "@/validations/crm";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export type BrokerLeadDetailDto = Awaited<ReturnType<typeof getBrokerLeadDetail>>;
 
@@ -62,80 +72,7 @@ export type BrokerLeadDetailDto = Awaited<ReturnType<typeof getBrokerLeadDetail>
 
 export { formatCrmTimestampIst };
 
-export function formatLeadIntentLabel(intent: string): string {
-  switch (intent.toUpperCase()) {
-    case "BUY_ENQUIRY":
-      return "Buy Enquiry";
-    case "RENT_ENQUIRY":
-      return "Rent Enquiry";
-    case "SITE_VISIT_REQUEST":
-    case "SITE_VISIT":
-      return "Site Visit";
-    case "CALLBACK_REQUEST":
-    case "CALLBACK":
-      return "Callback";
-    case "BROCHURE_REQUEST":
-      return "Brochure";
-    default:
-      return intent
-        .toLowerCase()
-        .split("_")
-        .map((part) => (part ? (part[0] ?? "").toUpperCase() + part.slice(1) : ""))
-        .join(" ");
-  }
-}
-
-export function formatLeadSourceLabel(source: string): string {
-  switch (source.toUpperCase()) {
-    case "PROPERTY_DETAIL":
-      return "Property Page";
-    case "SEARCH_LISTING":
-      return "Search Listing";
-    case "PROJECT_DETAIL":
-      return "Project Page";
-    case "CALLBACK_FORM":
-      return "Callback Form";
-    case "WHATSAPP":
-      return "WhatsApp";
-    case "LISTING_REQUEST":
-      return "Listing Request";
-    default:
-      return source
-        .toLowerCase()
-        .split("_")
-        .map((part) => (part ? (part[0] ?? "").toUpperCase() + part.slice(1) : ""))
-        .join(" ");
-  }
-}
-
-export function formatLeadStageLabel(status: string): string {
-  switch (status.toUpperCase()) {
-    case "NEW":
-      return "New";
-    case "CONTACTED":
-      return "Contacted";
-    case "QUALIFIED":
-      return "Qualified";
-    case "INTERESTED":
-      return "Interested";
-    case "SITE_VISIT_SCHEDULED":
-      return "Site Visit";
-    case "SITE_VISIT_COMPLETED":
-      return "Visit Done";
-    case "NEGOTIATION":
-      return "Negotiation";
-    case "CLOSED_WON":
-      return "Closed Won";
-    case "CLOSED_LOST":
-      return "Closed Lost";
-    case "NOT_INTERESTED":
-      return "Not Interested";
-    case "SPAM":
-      return "Spam";
-    default:
-      return status.replaceAll("_", " ");
-  }
-}
+export { formatLeadIntentLabel, formatLeadSourceLabel, formatLeadStageLabel };
 
 export function formatPropertyAskingPrice(
   price: number | null | undefined,
@@ -171,13 +108,13 @@ export function LeadPriorityBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em]",
+        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
         styles,
         className
       )}
     >
       {key === "HOT" ? <Flame className="h-2.5 w-2.5" aria-hidden="true" /> : null}
-      <span>{key}</span>
+      <span>{formatLeadPriorityLabel(key)}</span>
     </span>
   );
 }
@@ -263,7 +200,7 @@ export function LeadIdentityCell({
           ) : null}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {formatLeadIntentLabel(intent)} · {preferredContactMethod}
+          {formatLeadIntentLabel(intent)} · {formatContactMethodLabel(preferredContactMethod)}
         </p>
         {subtitle ? (
           <p className="mt-0.5 truncate text-[11px] text-muted-foreground/90">{subtitle}</p>
@@ -313,7 +250,7 @@ export function LeadRequirementCell({
  * ============================================================================ */
 
 export function LockedContactState({
-  reason = "Agency Staff accounts have read-only pipeline visibility. Direct buyer phone numbers and emails require Broker, Manager, or Assigned Agent permissions.",
+  reason = "Staff can read leads. Phone numbers and emails are shown only to the broker, a manager or the agent the lead is assigned to.",
   className,
 }: {
   reason?: string;
@@ -460,7 +397,7 @@ export function AuthorizedContactActions({
       {/* Explicit Consent & Channel Metadata */}
       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 font-medium text-foreground">
-          Prefers: {preferredContactMethod}
+          Prefers {formatContactMethodLabel(preferredContactMethod)}
         </span>
         {preferredCallbackTime ? (
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 font-medium text-muted-foreground">
@@ -476,11 +413,13 @@ export function AuthorizedContactActions({
               : "border-border bg-surface-muted text-muted-foreground"
           )}
         >
-          WhatsApp Opt-In: {whatsappOptIn ? "Yes" : "No"}
+          {whatsappOptIn ? "WhatsApp allowed" : "WhatsApp not allowed"}
         </span>
         <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 font-medium text-muted-foreground">
           <ShieldCheck className="h-3 w-3 text-success" aria-hidden="true" />
-          Consent {consentVersion}: {consentAccepted ? "Accepted" : "No"}
+          <span title={`Consent text ${consentVersion}`}>
+            {consentAccepted ? "Agreed to be contacted" : "Did not agree to be contacted"}
+          </span>
         </span>
         {showWhatsAppLink ? (
           <a
@@ -533,7 +472,7 @@ export function LeadAssociatedPropertyCard({
               src={property.coverImageUrl}
               alt={property.title}
               fill
-              unoptimized
+              unoptimized={needsOriginalPhoto(property.coverImageUrl)}
               sizes="80px"
               className="object-cover"
             />
@@ -895,39 +834,19 @@ export function BrokerLeadDetailDrawer({
     }
   }
 
-  async function respondDrawerVisit(
-    visitId: string,
-    action: "CONFIRM" | "RESCHEDULE" | "DECLINE" | "COMPLETE" | "CANCEL" | "NO_SHOW",
-    extra?: { scheduledAt?: string; note?: string }
-  ) {
+  const respondDrawerVisit: VisitRespondHandler = async (visitId, action, extra) => {
     if (!detail) return;
     setMutating(true);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/broker/site-visits/${encodeURIComponent(visitId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          ...(extra?.scheduledAt ? { scheduledAt: extra.scheduledAt } : {}),
-          agentNotes: extra?.note?.trim() || null,
-          outcomeNote: extra?.note?.trim() || null,
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Unable to update site visit." });
-        return;
-      }
+      await submitVisitResponse(visitId, action, extra);
       await loadLead(detail.id, true);
-      setFeedback({ type: "success", text: `Site visit updated (${action.toLowerCase()}).` });
+      setFeedback({ type: "success", text: VISIT_ACTION_COPY[action].done });
       onLeadMutated?.();
-    } catch {
-      setFeedback({ type: "error", text: "Network error updating site visit." });
     } finally {
       setMutating(false);
     }
-  }
+  };
 
   const allowedTransitions = detail ? ALLOWED_LEAD_STATUS_TRANSITIONS[detail.status] ?? [] : [];
 
@@ -1009,7 +928,7 @@ export function BrokerLeadDetailDrawer({
 
                 <Button asChild size="compact" variant="outline" className="h-8 gap-1 text-xs">
                   <Link href={`/dashboard/broker/leads/${detail.id}`}>
-                    <span>Full Workspace</span>
+                    <span>Open full page</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </Button>

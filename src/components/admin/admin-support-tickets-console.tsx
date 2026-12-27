@@ -276,7 +276,7 @@ export function AdminSupportTicketsConsole({
       setReplyMessage("");
       setNotice(
         replyVisibility === "INTERNAL_ADMIN_NOTE"
-          ? "Saved internal admin note (strictly hidden from customer)."
+          ? "Private note saved. The customer cannot see it."
           : "Sent public support reply to customer thread."
       );
     } catch {
@@ -319,7 +319,7 @@ export function AdminSupportTicketsConsole({
       {/* Support Queue KPI Overview (Balanced 4-card grid across desktop, 2x2 on tablet, clean stack on 360px) */}
       <section
         aria-label="Support inbox metrics"
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-4"
       >
         <AdminMetricCard
           label="Open Tickets"

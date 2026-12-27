@@ -221,9 +221,9 @@ export default async function AdminSecurityCenterPage({
 
   return (
     <AdminShell
-      title="Security Center & Access Governance"
-      eyebrow="Platform Security & RBAC"
-      description="Inspect internal administrative staff accounts, authoritative server RBAC permissions, active opaque sessions, and authentication security posture."
+      title="Security & Access"
+      eyebrow="Administration"
+      description="Staff accounts, what each role can do, signed-in devices and sign-in safety."
     >
       <AdminSecurityCenterConsole data={payload} initialTab={initialTab} />
     </AdminShell>

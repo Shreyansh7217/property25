@@ -8,13 +8,15 @@ import { listBuyerEnquiriesAndVisits } from "@/modules/crm/enquiry-service";
 export async function BuyerEnquiriesPageContent({
   actor,
   purpose,
+  focusEnquiryId,
 }: {
   actor: Awaited<ReturnType<typeof getCurrentActor>>;
   purpose?: string;
+  focusEnquiryId?: string;
 }) {
   const dbReady = isDatabaseConfigured() && Boolean(actor.userId);
   const [data, cmsBundle, unreadNotifications] = await Promise.all([
-    listBuyerEnquiriesAndVisits(actor),
+    listBuyerEnquiriesAndVisits(actor, { take: 200 }),
     getPublishedCrmPortalsCmsConfig(),
     dbReady
       ? prisma.notification.count({
@@ -28,6 +30,7 @@ export async function BuyerEnquiriesPageContent({
       initialItems={data.items}
       cms={cmsBundle.config}
       initialPurposeFilter={purpose === "rent" || purpose === "buy" ? purpose : "all"}
+      focusEnquiryId={focusEnquiryId}
       unreadNotifications={unreadNotifications}
     />
   );

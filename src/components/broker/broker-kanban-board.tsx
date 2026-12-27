@@ -45,6 +45,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { classifyFollowUpTemporalState } from "@/lib/crm/ist-calendar";
+import { VISIT_STATUS_LABELS, visitGroup } from "@/lib/broker/visit-actions";
 import { cn } from "@/lib/utils/cn";
 import {
   ALLOWED_LEAD_STATUS_TRANSITIONS,
@@ -175,9 +176,18 @@ export function LeadFollowUpIndicator({
       )}
 
       {nextVisit ? (
-        <span className="inline-flex items-center gap-1 rounded-md border border-success/25 bg-success/10 px-2 py-0.5 font-medium text-success">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium",
+            visitGroup(nextVisit.status) === "AWAITING"
+              ? "border-warning/30 bg-warning/10 text-warning"
+              : visitGroup(nextVisit.status) === "CLOSED"
+                ? "border-border bg-surface-muted text-muted-foreground"
+                : "border-success/25 bg-success/10 text-success"
+          )}
+        >
           <CalendarClock className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span>Visit {nextVisit.status.replaceAll("_", " ").toLowerCase()}</span>
+          <span>Visit: {VISIT_STATUS_LABELS[nextVisit.status] ?? nextVisit.status.replaceAll("_", " ").toLowerCase()}</span>
         </span>
       ) : null}
     </div>
@@ -434,7 +444,7 @@ export function BrokerKanbanBoard({
                 </DropdownMenuLabel>
                 <DropdownMenuItem onSelect={() => onOpenLead(lead.id)}>
                   <Eye className="mr-2 h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                  Inspect in Drawer
+                  Quick look
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={`/dashboard/broker/leads/${lead.id}`}>
@@ -538,7 +548,7 @@ export function BrokerKanbanBoard({
               className="h-11 flex-1 gap-1.5 text-xs"
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              Inspect
+              Quick look
             </Button>
             {!isViewerStaff && allowedTransitions.length > 0 ? (
               <DropdownMenu>
@@ -586,7 +596,7 @@ export function BrokerKanbanBoard({
           <span>
             {isViewerStaff
               ? "Read-only Staff view (stage moves restricted)"
-              : "Drag cards across valid columns or open card menu (⋯) to move via keyboard"}
+              : "Drag a card to its next stage, or use the ⋯ menu on the card"}
           </span>
         </div>
 

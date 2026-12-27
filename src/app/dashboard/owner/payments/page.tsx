@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { assertRole, getCurrentActor } from "@/lib/auth/session";
+import { requireOwner } from "@/app/dashboard/owner/access";
+import { assertRole } from "@/lib/auth/session";
 import {
   listingPaymentHistory,
   requireListingCustomer,
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const actor = await getCurrentActor();
+  const actor = await requireOwner("/dashboard/owner/payments");
   assertRole(actor, ["OWNER"]);
   await requireListingCustomer(actor);
   const [history, managed] = await Promise.all([

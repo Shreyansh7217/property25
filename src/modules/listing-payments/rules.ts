@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BROKER_MINIMUM_PROPERTIES, LISTING_DAYS } from "./pricing";
 export const propertyIdsSchema = z
   .array(z.string().cuid())
   .min(1)
@@ -128,9 +129,7 @@ export function assertCapturedPayment(
     );
 }
 
-export const LISTING_DAYS = 30;
-export const BROKER_MINIMUM_PROPERTIES = 5;
-export const LISTING_FEES = { BROKER: { initial: 2500, renewal: 4900 }, OWNER: { initial: 9900, renewal: 14900 } } as const;
+export { BROKER_MINIMUM_PROPERTIES, LISTING_DAYS, LISTING_FEES } from "./pricing";
 export function listingPeriodEnd(start: Date) { return new Date(start.getTime() + LISTING_DAYS * 86400000); }
 export function assertCheckoutCount(count: number, accountType: "BROKER" | "OWNER", renewal: boolean) {
   if (accountType === "OWNER" ? count !== 1 : count < (renewal ? 1 : BROKER_MINIMUM_PROPERTIES) || count > 100)

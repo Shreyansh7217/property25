@@ -33,6 +33,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pager, usePager } from "@/components/buyer/pager";
+import { useInBuyerShell } from "@/components/buyer/buyer-shell-context";
+import {
+  ENQUIRY_INTENT_LABELS,
+  enquiryIntentLabel,
+  enquiryNextStep,
+  filterEnquiries,
+  NO_ENQUIRY_FILTERS,
+  type EnquiryFilters,
+} from "@/lib/buyer/enquiry-filter";
 import { cn } from "@/lib/utils/cn";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type {
@@ -86,8 +96,6 @@ function EnquiryProjectName({ project }: { project: BuyerEnquiryItem["project"] 
   );
 }
 
-type EnquiryStatusFilter = "all" | "responded" | "awaiting" | "visits";
-
 function enquiryBadgeVariant(
   tone: "neutral" | "accent" | "success" | "warning"
 ): "success" | "warm" | "warning" | "secondary" {
@@ -124,21 +132,27 @@ export function BuyerEnquiriesView({
   initialPurposeFilter = "all",
   unreadNotifications,
   onSelectSection,
+  focusEnquiryId,
 }: {
   initialItems: BuyerEnquiryItem[];
   cms: CrmPortalsConfigPayload;
   initialPurposeFilter?: "all" | "buy" | "rent";
   unreadNotifications?: number;
   onSelectSection?: (section: CustomerAccountSectionKey) => void;
+  /** Opens this enquiry straight away, for links from notifications. */
+  focusEnquiryId?: string;
 }) {
+  const inBuyerShell = useInBuyerShell();
   const [items, setItems] = React.useState<BuyerEnquiryItem[]>(initialItems);
-  const [purposeFilter, setPurposeFilter] = React.useState<"all" | "buy" | "rent">(
-    initialPurposeFilter
-  );
-  const [statusFilter, setStatusFilter] =
-    React.useState<EnquiryStatusFilter>("all");
+  const [filters, setFilters] = React.useState<EnquiryFilters>({ ...NO_ENQUIRY_FILTERS, purpose: initialPurposeFilter });
+  const { purpose: purposeFilter, status: statusFilter } = filters;
+  const setFilter = <K extends keyof EnquiryFilters>(key: K, value: EnquiryFilters[K]) =>
+    setFilters((current) => ({ ...current, [key]: value }));
+  const setPurposeFilter = (value: EnquiryFilters["purpose"]) => setFilter("purpose", value);
+  const setStatusFilter = (value: EnquiryFilters["status"]) => setFilter("status", value);
+  const focused = focusEnquiryId ? initialItems.find((item) => item.id === focusEnquiryId) : undefined;
   const [detailEnquiry, setDetailEnquiry] =
-    React.useState<BuyerEnquiryItem | null>(null);
+    React.useState<BuyerEnquiryItem | null>(focused ?? null);
   const [cancellingVisitId, setCancellingVisitId] = React.useState<string | null>(
     null
   );
@@ -147,24 +161,16 @@ export function BuyerEnquiriesView({
   const [feedback, setFeedback] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
-  const isRentalEnquiry = (item: BuyerEnquiryItem) =>
-    item.property?.priceFrequency === "MONTHLY" ||
-    item.property?.priceFrequency === "PER_BED_MONTHLY" ||
-    item.property?.transactionType === "RENT" ||
-    item.property?.transactionType === "PG" ||
-    item.property?.listingPurposeCode === "RENT" ||
-    item.property?.listingPurposeCode === "LEASE";
-
-  const filteredItems = React.useMemo(() => {
-    return items.filter((item) => {
-      if (purposeFilter === "rent" && !isRentalEnquiry(item)) return false;
-      if (purposeFilter === "buy" && isRentalEnquiry(item)) return false;
-      if (statusFilter === "responded" && !item.respondedAt) return false;
-      if (statusFilter === "awaiting" && Boolean(item.respondedAt)) return false;
-      if (statusFilter === "visits" && item.siteVisits.length === 0) return false;
-      return true;
-    });
-  }, [items, purposeFilter, statusFilter]);
+  const filteredItems = React.useMemo(() => filterEnquiries(items, filters), [items, filters]);
+  const pager = usePager(filteredItems, 10, JSON.stringify(filters));
+  const cities = [...new Set(items.flatMap((item) => item.property?.city ?? []))].sort();
+  const intents = Object.keys(ENQUIRY_INTENT_LABELS).filter((intent) => items.some((item) => item.intent === intent));
+  const filtered = (Object.keys(NO_ENQUIRY_FILTERS) as Array<keyof EnquiryFilters>).some(
+    (key) => key !== "sort" && filters[key].trim() !== NO_ENQUIRY_FILTERS[key]
+  );
+  const browseHref = purposeFilter === "rent" ? "/properties?purpose=rent" : "/properties?purpose=buy";
+  const selectClass =
+    "h-10 min-w-0 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25";
 
   async function submitCancelVisit(visitId: string) {
     if (cancelReason.trim().length < 3) {
@@ -240,11 +246,7 @@ export function BuyerEnquiriesView({
       headerAction={
         <Button asChild variant="primary" size="sm">
           <Link
-            href={
-              purposeFilter === "rent"
-                ? "/properties?purpose=rent"
-                : "/properties?purpose=buy"
-            }
+            href={browseHref}
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             <span>Browse Properties</span>
@@ -315,6 +317,53 @@ export function BuyerEnquiriesView({
           </div>
         </div>
 
+        {items.length > 1 ? (
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className="relative col-span-2 sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search your enquiries"
+                placeholder="Search property, place or message"
+                value={filters.query}
+                onChange={(event) => setFilter("query", event.target.value)}
+                className="h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+              />
+            </div>
+            <select aria-label="Filter enquiries by type" value={filters.intent} onChange={(event) => setFilter("intent", event.target.value)} className={selectClass}>
+              <option value="all">All types</option>
+              {intents.map((intent) => (
+                <option key={intent} value={intent}>
+                  {enquiryIntentLabel(intent)}
+                </option>
+              ))}
+            </select>
+            {cities.length > 1 ? (
+              <select aria-label="Filter enquiries by city" value={filters.city} onChange={(event) => setFilter("city", event.target.value)} className={selectClass}>
+                <option value="all">All cities</option>
+                {cities.map((city) => (
+                  <option key={city}>{city}</option>
+                ))}
+              </select>
+            ) : null}
+            <select aria-label="Filter enquiries by date" value={filters.days} onChange={(event) => setFilter("days", event.target.value)} className={selectClass}>
+              <option value="">Any time</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+            <select aria-label="Sort enquiries" value={filters.sort} onChange={(event) => setFilter("sort", event.target.value as EnquiryFilters["sort"])} className={selectClass}>
+              <option value="latest">Latest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+            {filtered ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setFilters(NO_ENQUIRY_FILTERS)}>
+                Clear filters
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
         <p className="flex items-start gap-2 rounded-xl border border-border bg-warm/50 px-3.5 py-2.5 text-xs leading-5 text-muted-foreground">
           <CheckCircle2
             className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -324,6 +373,9 @@ export function BuyerEnquiriesView({
         </p>
       </div>
 
+      {focusEnquiryId && !focused ? (
+        <Alert tone="warning">That enquiry is not in your account, or it is no longer available. Your other enquiries are below.</Alert>
+      ) : null}
       {feedback ? <Alert tone="success">{feedback}</Alert> : null}
       {errorMsg ? <Alert tone="error">{errorMsg}</Alert> : null}
 
@@ -347,21 +399,14 @@ export function BuyerEnquiriesView({
                 type="button"
                 variant="primary"
                 size="sm"
-                onClick={() => {
-                  setPurposeFilter("all");
-                  setStatusFilter("all");
-                }}
+                onClick={() => setFilters(NO_ENQUIRY_FILTERS)}
               >
                 Show all enquiries ({items.length})
               </Button>
             ) : (
               <Button asChild variant="primary" size="sm">
                 <Link
-                  href={
-                    purposeFilter === "rent"
-                      ? "/properties?purpose=rent"
-                      : "/search?intent=buy"
-                  }
+                  href={browseHref}
                 >
                   {purposeFilter === "rent"
                     ? "Browse Rental Properties"
@@ -373,7 +418,7 @@ export function BuyerEnquiriesView({
         />
       ) : (
         <div className="space-y-4">
-          {filteredItems.map((item) => (
+          {pager.items.map((item) => (
             <article
               key={item.id}
               className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle"
@@ -402,7 +447,7 @@ export function BuyerEnquiriesView({
                           {item.buyerStatusLabel}
                         </Badge>
                         <Badge variant="outline" className="text-[11px]">
-                          {item.intent.replaceAll("_", " ")}
+                          {enquiryIntentLabel(item.intent)}
                         </Badge>
                       </div>
 
@@ -487,6 +532,7 @@ export function BuyerEnquiriesView({
 
               {/* Message & Site Visits Body */}
               <div className="space-y-4 p-4 sm:p-5">
+                <p className="text-sm font-medium text-foreground">{enquiryNextStep(item)}</p>
                 <div className="rounded-xl border border-border bg-warm/35 p-3.5 text-xs">
                   <p className="font-semibold text-foreground">
                     Your Enquiry Message
@@ -607,6 +653,7 @@ export function BuyerEnquiriesView({
               </div>
             </article>
           ))}
+          <Pager pager={pager} noun="enquiries" />
         </div>
       )}
 
@@ -628,7 +675,7 @@ export function BuyerEnquiriesView({
                     {detailEnquiry.buyerStatusLabel}
                   </Badge>
                   <Badge variant="outline">
-                    {detailEnquiry.intent.replaceAll("_", " ")}
+                    {enquiryIntentLabel(detailEnquiry.intent)}
                   </Badge>
                 </div>
                 <DialogTitle className="mt-2 font-display text-lg font-bold text-foreground">
@@ -652,6 +699,10 @@ export function BuyerEnquiriesView({
                     {detailEnquiry.message}
                   </p>
                 </div>
+                <p className="text-sm text-foreground">
+                  <strong className="font-semibold">Next: </strong>
+                  {enquiryNextStep(detailEnquiry)}
+                </p>
 
                 <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface p-3.5">
                   <div>
@@ -694,7 +745,21 @@ export function BuyerEnquiriesView({
                   </div>
                 </dl>
 
+                {detailEnquiry.property ? (
+                  <p className="text-muted-foreground">
+                    Listing reference <span className="font-mono font-semibold text-foreground">{detailEnquiry.property.referenceCode}</span>
+                    {" · "}
+                    <Link href={`/report-listing?property=${encodeURIComponent(detailEnquiry.property.referenceCode)}`} className="font-semibold text-primary underline-offset-4 hover:underline">
+                      Report this listing
+                    </Link>
+                  </p>
+                ) : null}
                 <div className="flex flex-wrap justify-end gap-2 pt-1">
+                  {inBuyerShell && detailEnquiry.siteVisits.length > 0 ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href="/dashboard/buyer/visits">Open site visits</Link>
+                    </Button>
+                  ) : null}
                   {detailEnquiry.property?.isLive ? (
                     <Button asChild variant="primary" size="sm">
                       <Link

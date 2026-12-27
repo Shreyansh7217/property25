@@ -662,7 +662,7 @@ export function AdminNotificationsWorkspace({
       {/* TAB 1: OVERVIEW & PROVIDER HEALTH */}
       {tab === "OVERVIEW" ? (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-4">
             <AdminMetricCard
               label="In-App Notifications"
               value={overview?.metrics?.totalInAppNotifications ?? 0}
@@ -1143,7 +1143,7 @@ export function AdminNotificationsWorkspace({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table role="table" className="p25-card-table w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-600">
                 <tr>
                   <th className="px-3 py-3">Event</th>
@@ -1156,10 +1156,10 @@ export function AdminNotificationsWorkspace({
                   <th className="px-3 py-3">Created</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody role="rowgroup" className="divide-y divide-slate-200">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/70">
-                    <td className="px-3 py-3 font-bold text-slate-900">
+                  <tr role="row" key={log.id} className="hover:bg-slate-50/70">
+                    <td role="cell" className="px-3 py-3 font-bold text-slate-900">
                       {log.eventType}
                       {log.isDemo ? (
                         <span className="ml-1.5 rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-bold text-purple-900">
@@ -1167,23 +1167,23 @@ export function AdminNotificationsWorkspace({
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-3 py-3 font-mono font-semibold">{log.channel}</td>
-                    <td className="px-3 py-3 font-mono text-slate-600">
+                    <td role="cell" data-label="Channel" className="px-3 py-3 font-mono font-semibold">{log.channel}</td>
+                    <td role="cell" data-label="Masked Recipient" className="px-3 py-3 font-mono text-slate-600">
                       {log.maskedRecipient}
                     </td>
-                    <td className="px-3 py-3 font-mono text-slate-600">
+                    <td role="cell" data-label="Template" className="px-3 py-3 font-mono text-slate-600">
                       {log.templateCode ?? "—"} (v{log.templateVersion})
                     </td>
-                    <td className="px-3 py-3">
+                    <td role="cell" data-label="Status" className="px-3 py-3">
                       <PlatformStatusBadge status={log.status} />
                     </td>
-                    <td className="px-3 py-3">
+                    <td role="cell" data-label="Attempts" className="px-3 py-3">
                       {log.attemptCount}/{log.maxAttempts}
                     </td>
-                    <td className="max-w-xs truncate px-3 py-3 text-slate-600">
+                    <td role="cell" data-label="Provider / Error" className="max-w-xs truncate px-3 py-3 text-slate-600">
                       {log.lastError || log.providerName || "—"}
                     </td>
-                    <td className="px-3 py-3 text-slate-500">
+                    <td role="cell" data-label="Created" className="px-3 py-3 text-slate-500">
                       {new Intl.DateTimeFormat("en-IN", {
                         dateStyle: "short",
                         timeStyle: "short",
@@ -1321,7 +1321,7 @@ export function AdminNotificationsWorkspace({
               Notification Channels, Reminder Intervals &amp; Retry Policies
             </h2>
             <p className="text-xs text-slate-600">
-              Private provider API keys are read strictly from server environment variables and are never exposed in API responses.
+              Provider keys stay on the server and are never shown here.
             </p>
           </div>
 
@@ -1570,7 +1570,7 @@ export function AdminNotificationsWorkspace({
         }
         scopeSummary={
           confirmPublishAction === "TEMPLATE"
-            ? `Template: ${activeTemplate?.name ?? "Selected template"} (${activeTemplate?.channel ?? "EMAIL"}) · Existing user opt-out preferences remain strictly enforced.`
+            ? `Template: ${activeTemplate?.name ?? "Selected template"} (${activeTemplate?.channel ?? "EMAIL"}) · People who opted out will not get it.`
             : `CMS Page: /notifications (v${cmsDraftVersion}) · Only editorial branding copy is updated.`
         }
         confirmLabel={

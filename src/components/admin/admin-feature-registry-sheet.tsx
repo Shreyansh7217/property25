@@ -141,7 +141,7 @@ export function AdminFeatureRegistrySheet({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search panels, capabilities, or governance modules..."
+                placeholder="Search modules..."
                 aria-label="Search Super Admin panels and capabilities"
                 className="h-10 rounded-xl border-p25-neutral-200 bg-background pl-9 text-xs focus-visible:border-burgundy-700 focus-visible:ring-2 focus-visible:ring-burgundy-700/20"
               />

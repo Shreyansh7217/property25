@@ -5,8 +5,8 @@ export default function AdminNotificationsLoading() {
   return (
     <AdminShell
       title="Notification & Communication Engine"
-      eyebrow="CRM & Communications"
-      description="Loading provider health, templates, outbox queue, and delivery audit logs..."
+      eyebrow="Notifications"
+      description="Loading notifications..."
     >
       <AdminTableSkeleton rows={6} columns={5} showThumbnail={false} />
     </AdminShell>

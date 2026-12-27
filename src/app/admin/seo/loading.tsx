@@ -6,7 +6,7 @@ export default function SeoLoading() {
     <AdminShell
       title="SEO Control Center"
       eyebrow="Technical SEO"
-      description="Loading SEO audit and templates..."
+      description="Loading SEO..."
     >
       <AdminTableSkeleton rows={6} columns={4} showThumbnail={false} />
     </AdminShell>

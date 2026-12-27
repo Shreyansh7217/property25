@@ -14,10 +14,10 @@ export default async function AdminDevelopersPage() {
     assertAdminProjectManagementAccess(await getCurrentActor());
   } catch (error) {
     if (error instanceof ProjectRolloutLockedError) {
-      return <AdminProjectRolloutLockedScreen areaTitle="Developer & Builder Management" />;
+      return <AdminProjectRolloutLockedScreen areaTitle="Builders" />;
     }
     if (error instanceof AuthorizationError) {
-      return <AdminAccessNotice area="Developer & Builder Management" />;
+      return <AdminAccessNotice area="Builders" />;
     }
     throw error;
   }

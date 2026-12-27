@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
-  // A layout cannot see which page was asked for; the dashboard needs it to send buyers to their own page.
-  if (request.nextUrl.pathname.startsWith("/dashboard/buyer/")) {
+  // A layout cannot see which page was asked for; the dashboard needs it to keep buyers on their own pages.
+  if (request.nextUrl.pathname.startsWith("/dashboard/")) {
     const headers = new Headers(request.headers);
     headers.set("x-property25-path", request.nextUrl.pathname);
     return NextResponse.next({ request: { headers } });
@@ -26,5 +26,5 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 export const config = {
-  matcher: ["/images/properties/:path*", "/_next/image", "/dashboard/buyer/:path+"],
+  matcher: ["/images/properties/:path*", "/_next/image", "/dashboard/:path+"],
 };

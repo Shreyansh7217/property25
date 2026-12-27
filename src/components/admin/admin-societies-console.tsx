@@ -14,6 +14,7 @@ import {
 import type { AdminSocietyDto } from "@/modules/societies/service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export function AdminSocietiesConsole({
   initialItems,
@@ -125,8 +126,7 @@ export function AdminSocietiesConsole({
             No Housing Societies Recorded Yet
           </h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-            property25 never fabricates community records. Create verified societies with
-            canonical cities, localities, approved amenities, and optional project links.
+            Add a society with its city, locality, amenities and linked projects.
           </p>
           <div className="mt-4">
             <Button asChild size="sm" variant="accent">
@@ -136,7 +136,7 @@ export function AdminSocietiesConsole({
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-subtle">
-          <table className="min-w-full divide-y divide-border text-left text-xs">
+          <table role="table" className="p25-card-table min-w-full divide-y divide-border text-left text-xs">
             <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-semibold text-primary">Society &amp; Type</th>
@@ -146,10 +146,10 @@ export function AdminSocietiesConsole({
                 <th className="px-4 py-3 text-right font-semibold text-primary">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/70">
+            <tbody role="rowgroup" className="divide-y divide-border/70">
               {filtered.map((item) => (
-                <tr key={item.id} className="hover:bg-section/40">
-                  <td className="px-4 py-3">
+                <tr role="row" key={item.id} className="hover:bg-section/40">
+                  <td role="cell" className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
                       <span className="font-bold text-primary">{item.name}</span>
                       {item.isVerified ? (
@@ -157,10 +157,10 @@ export function AdminSocietiesConsole({
                       ) : null}
                     </div>
                     <p className="text-[11px] text-muted-foreground">
-                      {item.communityType.replaceAll("_", " ")} · /{item.slug}
+                      {formatCodeWords(item.communityType)} · /{item.slug}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-primary">
+                  <td role="cell" data-label="Location" className="px-4 py-3 text-primary">
                     <p className="font-medium">
                       {item.localityName}, {item.cityName}
                     </p>
@@ -169,14 +169,14 @@ export function AdminSocietiesConsole({
                       {item.pincode ? ` · ${item.pincode}` : ""}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-primary">
+                  <td role="cell" data-label="Inventory" className="px-4 py-3 text-primary">
                     <span className="font-semibold">{item.activePropertyCount} active</span>
                     <span className="text-muted-foreground">
                       {" "}
                       / {item.totalLinkedPropertyCount} linked
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-label="Status" className="px-4 py-3">
                     <Badge
                       variant={item.status === "ACTIVE" ? "success" : "outline"}
                       className="text-[10px]"
@@ -187,7 +187,7 @@ export function AdminSocietiesConsole({
                       {item.status}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td role="cell" className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-1.5">
                       <Button asChild size="sm" variant="outline" className="h-7 gap-1 px-2 text-[11px]">
                         <Link href={`/admin/societies/${item.id}/preview`}>

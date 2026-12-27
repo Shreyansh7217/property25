@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminAgencyRowDto {
   id: string;
@@ -134,7 +135,7 @@ export function AdminAgenciesConsole({
                       }
                       className="text-[10px]"
                     >
-                      {agency.status.replaceAll("_", " ")}
+                      {formatCodeWords(agency.status)}
                     </Badge>
                     {agency.headquartersCity ? (
                       <Badge variant="outline" className="text-[10px]">

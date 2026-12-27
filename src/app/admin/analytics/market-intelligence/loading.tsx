@@ -6,7 +6,7 @@ export default function AdminMarketIntelligenceLoading() {
     <AdminShell
       title="Business Intelligence & Market Analytics"
       eyebrow="Platform Analytics & Reporting"
-      description="Loading factual marketplace inventory metrics and data quality diagnostics..."
+      description="Loading market numbers..."
     >
       <AdminTableSkeleton rows={6} columns={5} showThumbnail={false} />
     </AdminShell>

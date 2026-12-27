@@ -401,7 +401,7 @@ export function MediaLibraryWorkspace({
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
-          <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+          <div className="relative w-full sm:w-56">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <input
               type="search"
@@ -514,7 +514,7 @@ export function MediaLibraryWorkspace({
       ) : viewMode === "list" ? (
         <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-subtle">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+            <table role="table" className="p25-card-table w-full min-w-[720px] border-collapse text-left text-sm">
               <thead className="border-b border-border bg-section/60 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">Asset</th>
@@ -523,7 +523,7 @@ export function MediaLibraryWorkspace({
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody role="rowgroup" className="divide-y divide-border">
                 {assets.map((asset) => {
                   const isImg =
                     asset.type === "IMAGE" || asset.type === "LOGO" || asset.type === "FAVICON";
@@ -531,8 +531,8 @@ export function MediaLibraryWorkspace({
                   const isConfirming = confirmDeleteId === asset.id;
 
                   return (
-                    <tr key={asset.id} className="transition-colors hover:bg-section/40">
-                      <td className="px-4 py-3">
+                    <tr role="row" key={asset.id} className="transition-colors hover:bg-section/40">
+                      <td role="cell" className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-slate-100">
                             {isImg ? (
@@ -562,13 +562,13 @@ export function MediaLibraryWorkspace({
                           </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                      <td role="cell" data-label="Format & Size" className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
                         <span className="font-semibold text-foreground">
                           {asset.format?.toUpperCase() ?? asset.type}
                         </span>{" "}
                         · {formatBytesReadable(asset.sizeBytes)}
                       </td>
-                      <td className="px-4 py-3 text-xs">
+                      <td role="cell" data-label="Accessibility & Usage" className="px-4 py-3 text-xs">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="rounded-md bg-section px-2 py-0.5 font-medium text-muted-foreground">
                             {asset.usageCount} {asset.usageCount === 1 ? "ref" : "refs"}
@@ -580,7 +580,7 @@ export function MediaLibraryWorkspace({
                           ) : null}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <td role="cell" className="whitespace-nowrap px-4 py-3 text-right">
                         {filter === "ARCHIVED" ? (
                           <button
                             type="button"

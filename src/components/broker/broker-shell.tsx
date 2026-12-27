@@ -8,10 +8,13 @@ import {
   Bell,
   Briefcase,
   Building2,
+  CalendarCheck,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
   ClipboardList,
   Command,
+  Clock3,
   CreditCard,
   ExternalLink,
   Eye,
@@ -77,6 +80,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
+import { useBrokerRecordSearch } from "@/components/broker/use-broker-record-search";
 import { cn } from "@/lib/utils/cn";
 import type { PlatformRoleType } from "@/types";
 
@@ -118,6 +123,12 @@ export function BrokerNavIcon({
       return <LayoutDashboard className={className} aria-hidden="true" />;
     case "leads":
       return <MessageSquareText className={className} aria-hidden="true" />;
+    case "follow_ups":
+      return <Clock3 className={className} aria-hidden="true" />;
+    case "site_visits":
+      return <CalendarCheck className={className} aria-hidden="true" />;
+    case "calendar":
+      return <CalendarDays className={className} aria-hidden="true" />;
     case "inbox":
       return <Inbox className={className} aria-hidden="true" />;
     case "properties":
@@ -337,17 +348,20 @@ export function BrokerDashboardShell({
     [sections, canPost]
   );
 
+  const recordSearch = useBrokerRecordSearch(commandQuery, commandOpen);
+
   const filteredCommandItems = React.useMemo(() => {
     const q = commandQuery.trim().toLowerCase();
     if (!q) return allCommandItems;
-    return allCommandItems.filter(
+    const pages = allCommandItems.filter(
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q) ||
         item.keywords.some((kw) => kw.toLowerCase().includes(q))
     );
-  }, [allCommandItems, commandQuery]);
+    return [...pages, ...recordSearch.items];
+  }, [allCommandItems, commandQuery, recordSearch.items]);
 
   React.useEffect(() => {
     setSelectedCommandIdx(0);
@@ -857,7 +871,6 @@ export function BrokerDashboardShell({
               <button
                 type="button"
                 onClick={toggleSidebarCollapsed}
-                aria-label="Collapse sidebar"
                 aria-expanded={true}
                 className="flex h-9 w-full items-center justify-between rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-slate-blue-700 transition-colors hover:bg-surface-muted hover:text-foreground"
               >
@@ -1010,7 +1023,7 @@ export function BrokerDashboardShell({
                 <button
                   type="button"
                   onClick={() => setCommandOpen(true)}
-                  aria-label="Search broker workspace (Command+K)"
+                  aria-label="Search workspace… ⌘K"
                   className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-warm/50 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface hover:text-foreground md:w-44 md:justify-between xl:w-56"
                 >
                   <span className="inline-flex items-center gap-2 truncate">
@@ -1076,10 +1089,10 @@ export function BrokerDashboardShell({
                           <Tag className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                           <div>
                             <p className="font-semibold text-foreground">
-                              ₹25 Listing Checkout
+                              {BROKER_OFFER.newPrice} Listing Checkout
                             </p>
                             <p className="text-[11px] text-muted-foreground">
-                              Submit 5+ listings at ₹25/listing for 30 days
+                              Pay for {BROKER_OFFER.minListings} or more new listings
                             </p>
                           </div>
                         </Link>
@@ -1113,7 +1126,6 @@ export function BrokerDashboardShell({
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Broker account menu"
                       className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-2 text-left text-xs transition-colors hover:border-border-strong hover:bg-surface-muted"
                     >
                       <span
@@ -1122,7 +1134,11 @@ export function BrokerDashboardShell({
                       >
                         {initials}
                       </span>
-                      <span className="hidden max-w-[116px] truncate font-semibold text-foreground xl:inline">
+                      <span className="sr-only">Broker account menu for {fullName}</span>
+                      <span
+                        aria-hidden="true"
+                        className="hidden max-w-[116px] truncate font-semibold text-foreground xl:inline"
+                      >
                         {fullName}
                       </span>
                       <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground sm:inline" aria-hidden="true" />
@@ -1259,11 +1275,17 @@ export function BrokerDashboardShell({
             <div className="max-h-[360px] overflow-y-auto p-2">
               {filteredCommandItems.length === 0 ? (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-sm font-semibold text-foreground">
-                    No matching broker workspace routes
+                  <p role="status" className="text-sm font-semibold text-foreground">
+                    {recordSearch.state === "loading"
+                      ? "Searching your listings and leads…"
+                      : recordSearch.state === "failed"
+                        ? "Your listings and leads could not be searched"
+                        : "Nothing found"}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Try searching for properties, leads, analytics, payments, or ₹25 checkout.
+                    {recordSearch.state === "failed"
+                      ? "Check your connection and type again."
+                      : "Try a customer name, a property title, a reference code or a page name."}
                   </p>
                 </div>
               ) : (
@@ -1347,7 +1369,11 @@ export function BrokerDashboardShell({
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-warm/60 px-4 py-2 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Command className="h-3 w-3 text-slate-blue-700" aria-hidden="true" />
-                <span>Authorized broker routes &amp; upcoming previews</span>
+                <span>
+                  {recordSearch.state === "loading"
+                    ? "Searching your listings and leads…"
+                    : "Type 2 letters to search your own listings and leads"}
+                </span>
               </span>
               <span className="flex items-center gap-2">
                 <span>↑↓ Navigate</span>

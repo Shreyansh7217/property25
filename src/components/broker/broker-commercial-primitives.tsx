@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import { cn } from "@/lib/utils/cn";
 
 /* ============================================================================
@@ -229,11 +230,11 @@ export function formatPurchaseKindLabel(
   if (purchaseKind === "RENEWAL") {
     return workspace === "owner"
       ? "30-Day Owner Renewal (₹149)"
-      : "30-Day Listing Renewal (₹49)";
+      : `${BROKER_OFFER.days}-Day Listing Renewal (${BROKER_OFFER.renewalPrice})`;
   }
   return workspace === "owner"
     ? "Self Owner Listing (₹99 · 30d)"
-    : "Broker Listing Pack (₹25/listing · 30d)";
+    : `New listings (${BROKER_OFFER.newPrice} each · ${BROKER_OFFER.days} days)`;
 }
 
 export function formatPaymentMethodLabel(method: string | null | undefined): string {
@@ -339,7 +340,7 @@ export function BrokerCommercialOfferCard({
 }) {
   return (
     <section
-      aria-label="Broker ₹25 listing pricing overview"
+      aria-label={`Broker ${BROKER_OFFER.newPrice} listing pricing overview`}
       className={cn(
         "flex flex-col justify-between rounded-2xl border border-primary/20 bg-warm/70 shadow-subtle",
         compact ? "p-4" : "p-5 sm:p-6"
@@ -355,16 +356,17 @@ export function BrokerCommercialOfferCard({
             variant="outline"
             className="border-primary/25 bg-surface text-[10px] font-semibold text-primary"
           >
-            30-Day Visibility
+            {BROKER_OFFER.days} days live
           </Badge>
         </div>
 
         <div className="flex items-baseline gap-2">
           <p className="font-display text-4xl font-bold tracking-tight tabular-nums text-primary">
-            ₹25.00
+            {BROKER_OFFER.newPriceExact}
           </p>
           <span className="text-xs font-semibold text-slate-blue-700">
-            / new listing · min 5 (₹125.00)
+            per new listing · at least {BROKER_OFFER.minListings} (
+            {BROKER_OFFER.minBatchPriceExact})
           </span>
         </div>
 
@@ -375,8 +377,8 @@ export function BrokerCommercialOfferCard({
               aria-hidden="true"
             />
             <span>
-              <strong>New Broker Pack:</strong> Select 5 to 100 saved drafts at ₹25.00 each for 30
-              days live after admin approval.
+              <strong>New listings:</strong> choose {BROKER_OFFER.minListings} to 100 saved drafts.
+              Each one is live for {BROKER_OFFER.days} days after approval.
             </span>
           </li>
           <li className="flex items-start gap-2">
@@ -385,8 +387,8 @@ export function BrokerCommercialOfferCard({
               aria-hidden="true"
             />
             <span>
-              <strong>Listing Renewals:</strong> Renew 1 to 100 listings at{" "}
-              <strong>₹49.00</strong> each for another 30 days.
+              <strong>Renewals:</strong> {BROKER_OFFER.renewalPriceExact} per listing for another{" "}
+              {BROKER_OFFER.days} days, from 1 listing.
             </span>
           </li>
           <li className="flex items-start gap-2">
@@ -395,8 +397,8 @@ export function BrokerCommercialOfferCard({
               aria-hidden="true"
             />
             <span className="text-muted-foreground">
-              Saving drafts is free. Payments are verified via Razorpay; property publication always
-              requires moderation approval.
+              Drafts are free. You pay through Razorpay, and every listing is reviewed before it goes
+              live.
             </span>
           </li>
         </ul>
@@ -405,7 +407,7 @@ export function BrokerCommercialOfferCard({
       <div className="mt-4 pt-3 border-t border-border/70">
         <Button asChild size="compact" className="h-10 w-full justify-between px-3.5 text-xs">
           <Link href={checkoutHref}>
-            <span>Start ₹25 Listing Checkout</span>
+            <span>Start {BROKER_OFFER.newPrice} Listing Checkout</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </Button>

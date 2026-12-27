@@ -23,8 +23,8 @@ export default async function AdminBlogEditPage({
   return (
     <AdminShell
       title="Edit Editorial Article"
-      eyebrow="Knowledge & Blog CMS"
-      description="Update editorial copy, SEO metadata, categories, tags, and cover media."
+      eyebrow="Blog & Guides"
+      description="Edit the text, cover image, categories, tags and search details."
     >
       <EditorialContentStudio initialMode="ARTICLES" initialArticleId={id} />
     </AdminShell>

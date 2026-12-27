@@ -103,7 +103,7 @@ export function ListingPricingEditor({
       {/* Live Paid Listing Collections & Entitlements Summary */}
       <section
         aria-label="Paid listing payment metrics"
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4"
       >
         <AdminMetricCard
           label="Captured Orders"
@@ -129,7 +129,7 @@ export function ListingPricingEditor({
         <AdminMetricCard
           label="Active 30-Day Periods"
           value={summary.activeListingPeriods.toLocaleString("en-IN")}
-          supportingText="Payment never bypasses moderation"
+          supportingText="Listings still need approval"
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
           tone="slate"
         />
@@ -137,8 +137,8 @@ export function ListingPricingEditor({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <AdminPanel
-          title="Broker & Owner Listing Tax Configuration"
-          description="Base listing fees (₹25 broker, ₹49 renewal, ₹99 owner, ₹149 renewal) are fixed by server policy. Taxes default to zero and must be explicitly disclosed."
+          title="Tax on listing fees"
+          description="The listing fees above are fixed. Tax is zero unless you set it here, and it is always shown to the customer."
           icon={<Tag className="h-4 w-4" aria-hidden="true" />}
         >
           <form
@@ -194,7 +194,7 @@ export function ListingPricingEditor({
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-p25-neutral-200 pt-3">
               <span className="text-[11px] text-slate-blue-700">
-                All updates write an immutable AuditLog entry.
+                Every change is recorded in the audit log.
               </span>
               <Button
                 disabled={busy}
@@ -227,8 +227,8 @@ export function ListingPricingEditor({
         </AdminPanel>
 
         <AdminPanel
-          title="Safe Gateway Order Recovery (CREATING → PENDING)"
-          description="Attach a verified Razorpay order ID to an interrupted CREATING local order after server receipt, amount, and INR verification. Never forces PAID status."
+          title="Recover an interrupted order"
+          description="Links a Razorpay order to one that stopped midway, after the amount is checked. It never marks an order as paid."
           icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
         >
           <form onSubmit={handleRecoverOrder} className="space-y-3.5">
@@ -281,7 +281,7 @@ export function ListingPricingEditor({
       {/* Recent Paid Listing Orders Ledger */}
       <AdminPanel
         title={`Paid Listing Orders & Entitlements (${recentOrders.length})`}
-        description="Server-verified Broker (₹25/₹49) and Self-Owner (₹99/₹149) listing payment orders. Paid listings remain subject to property moderation."
+        description="Listing orders from owners and brokers. Paid listings still need approval."
         icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
         noPadding
       >
@@ -291,7 +291,7 @@ export function ListingPricingEditor({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+            <table role="table" className="p25-card-table w-full min-w-[820px] border-collapse text-left text-xs">
               <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Order ID</th>
@@ -303,31 +303,31 @@ export function ListingPricingEditor({
                   <th className="px-4 py-2.5 font-semibold">Created (IST)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-p25-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                 {recentOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-ivory-50/60">
-                    <td className="px-4 py-3 font-mono text-[11px] font-semibold text-p25-neutral-900">
+                  <tr role="row" key={order.id} className="hover:bg-ivory-50/60">
+                    <td role="cell" className="px-4 py-3 font-mono text-[11px] font-semibold text-p25-neutral-900">
                       {order.id}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Segment & Kind" className="px-4 py-3">
                       <span className="font-semibold text-p25-neutral-900">
                         {order.accountType}
                       </span>{" "}
                       · <span className="text-slate-blue-700">{order.purchaseKind}</span>
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-p25-neutral-900">
+                    <td role="cell" data-label="Listings" className="px-4 py-3 text-right tabular-nums text-p25-neutral-900">
                       {order.propertyCount} ({order.listingDays}d)
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-display text-sm font-bold tabular-nums text-p25-neutral-900">
+                    <td role="cell" data-label="Total (INR)" className="whitespace-nowrap px-4 py-3 text-right font-display text-sm font-bold tabular-nums text-p25-neutral-900">
                       {formatInrPaise(order.totalPaise)}
                     </td>
-                    <td className="px-4 py-3 font-mono text-[10.5px] text-slate-blue-700">
+                    <td role="cell" data-label="Gateway Ref" className="px-4 py-3 font-mono text-[10.5px] text-slate-blue-700">
                       {order.paymentId ?? order.razorpayOrderId ?? "—"}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Status" className="px-4 py-3">
                       <PaymentStatusBadge status={order.status} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-blue-700">
+                    <td role="cell" data-label="Created (IST)" className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-blue-700">
                       {formatFinanceIstDateTime(order.createdAt)}
                     </td>
                   </tr>

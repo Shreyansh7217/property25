@@ -472,6 +472,7 @@ export function OwnerNotificationsConsole({
                           <div className="flex flex-wrap items-center gap-2">
                             {isUnread ? (
                               <span
+                                role="img"
                                 aria-label="Unread notification"
                                 className="h-2 w-2 rounded-full bg-primary"
                               />

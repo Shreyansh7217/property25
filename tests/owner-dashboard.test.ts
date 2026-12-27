@@ -15,7 +15,7 @@ const { mockedPrisma, databaseConfigured, mockedGetCurrentActor } = vi.hoisted((
     city: { findUnique: vi.fn() },
     locality: { findUnique: vi.fn() },
     subLocality: { findUnique: vi.fn() },
-    location: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
+    location: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
     property: {
       findFirst: vi.fn(),
       findUnique: vi.fn(),

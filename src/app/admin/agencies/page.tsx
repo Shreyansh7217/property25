@@ -16,7 +16,7 @@ export default async function AdminAgenciesPage() {
     assertPermission(actor, "admin:view_users");
   } catch (error) {
     if (error instanceof AuthorizationError) {
-      return <AdminAccessNotice area="Real Estate Agencies" />;
+      return <AdminAccessNotice area="Agencies" />;
     }
     throw error;
   }
@@ -25,9 +25,9 @@ export default async function AdminAgenciesPage() {
 
   return (
     <AdminShell
-      title="Real Estate Agencies"
-      eyebrow="Multi-Tenant Organizations"
-      description="Inspect agency registrations, verify RERA & corporate credentials, monitor team memberships and property assignments, or suspend non-compliant organizations."
+      title="Agencies"
+      eyebrow="User Management"
+      description="Agency accounts with their RERA details, team and listings."
     >
       <AdminAgenciesConsole initialData={initialData} />
     </AdminShell>

@@ -33,6 +33,7 @@ import type {
   TaxTreatment,
 } from "@/models/Monetization";
 import type { PlanWithCurrentVersion } from "@/modules/billing/plan-service";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export function AdminBillingPlansConsole({
   initialPlans,
@@ -528,7 +529,7 @@ export function AdminBillingPlansConsole({
               <div className="mt-3 rounded-xl border border-p25-neutral-200 bg-surface p-4 shadow-subtle space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant="outline" className="text-[10px]">
-                    {eligibleAccountType.replaceAll("_", " ")}
+                    {formatCodeWords(eligibleAccountType)}
                   </Badge>
                   <PaymentStatusBadge status="DRAFT" />
                 </div>
@@ -545,7 +546,7 @@ export function AdminBillingPlansConsole({
                   <li>· {Number(activeListingSlots) || 0} Active Listing Slots</li>
                   <li>· {Number(featuredListingCredits) || 0} Featured Credits</li>
                   <li>· Validity: {Math.max(1, Number(durationDays) || 30)} days</li>
-                  <li>· Tax: {taxTreatment.replaceAll("_", " ")}</li>
+                  <li>· Tax: {formatCodeWords(taxTreatment)}</li>
                 </ul>
               </div>
             </aside>
@@ -768,7 +769,7 @@ export function AdminBillingPlansConsole({
                   <div className="flex flex-wrap gap-1 pt-0.5">
                     {plan.eligibleAccountTypes.map((role) => (
                       <Badge key={role} variant="outline" className="text-[10px]">
-                        {role.replaceAll("_", " ")}
+                        {formatCodeWords(role)}
                       </Badge>
                     ))}
                   </div>
@@ -812,8 +813,8 @@ export function AdminBillingPlansConsole({
           ? `Plan: ${selected.plan.publicName}`
           : "Membership Plans & Versioning"
       }
-      eyebrow="Monetization Control Center · Catalog"
-      description="Configure draft commercial packages, immutable price/benefit versions, and account role eligibility across brokers, owners, and developers."
+      eyebrow="Finance"
+      description="Plans, their price versions and who can buy them."
       actions={
         <Button
           type="button"

@@ -96,6 +96,17 @@ export default async function OwnerPropertyEditPage({ params }: PageProps) {
     ]);
 
   const storageStatus = getPropertyMediaStorageStatus();
+  const published = await prisma.property.findUnique({
+    where: { id },
+    select: { publishedAt: true, pendingRevisionSubmittedAt: true },
+  });
+  const notice = published?.pendingRevisionSubmittedAt
+    ? "Your last changes are still waiting for review. This form shows the approved version, and saving again replaces the changes that are waiting."
+    : published?.publishedAt && settings.reReviewOnCriticalEdit && ["ACTIVE", "PAUSED", "UNDER_OFFER", "EXPIRED"].includes(draft.status)
+      ? "Changes to the title, description, price, bedrooms, property type, location or photos are reviewed first. Until then the approved version stays as it is."
+      : draft.status === "PENDING_MODERATION"
+        ? "This listing is being reviewed. Reviewers see your changes as soon as you save them."
+        : null;
 
   return (
     <div className="space-y-6">
@@ -133,6 +144,10 @@ export default async function OwnerPropertyEditPage({ params }: PageProps) {
           </Link>
         </Button>
       </div>
+
+      {notice ? (
+        <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">{notice}</p>
+      ) : null}
 
       <PropertyPostingWizard
         categories={categoriesRes.items}

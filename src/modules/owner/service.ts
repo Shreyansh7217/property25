@@ -223,10 +223,15 @@ export async function getOwnerDashboardOverview(
     listManagedProperties(authed, { page: 1, pageSize: 6 }),
     prisma.property.findMany({
       where: {
-        ...scopeWhere,
-        OR: [
-          { status: { in: ["DRAFT", "CHANGES_REQUESTED", "PENDING_MODERATION"] } },
-          { pendingRevisionSubmittedAt: { not: null } },
+        // Two filters both named OR would overwrite each other, and the ownership one must never be lost.
+        AND: [
+          scopeWhere,
+          {
+            OR: [
+              { status: { in: ["DRAFT", "CHANGES_REQUESTED", "REJECTED"] } },
+              { pendingRevisionSubmittedAt: { not: null } },
+            ],
+          },
         ],
       },
       orderBy: { updatedAt: "desc" },
@@ -348,6 +353,7 @@ export interface OwnerPropertyDetailDto {
   submittedAt: string | null;
   publishedAt: string | null;
   pausedAt: string | null;
+  expiresAt?: string | null;
   createdAt: string;
   updatedAt: string;
   pendingRevision: {
@@ -477,6 +483,7 @@ export async function getOwnerPropertyDetail(
     submittedAt: row.submittedAt?.toISOString() ?? null,
     publishedAt: row.publishedAt?.toISOString() ?? null,
     pausedAt: row.pausedAt?.toISOString() ?? null,
+    expiresAt: row.expiresAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     pendingRevision:
@@ -504,7 +511,12 @@ export async function getOwnerPropertyDetail(
       fromStatus: item.fromStatus,
       toStatus: item.toStatus,
       reason: item.reason,
-      actorName: item.actor?.fullName ? "property25 Moderation Team" : "System",
+      actorName:
+        item.actorId === actor.userId
+          ? "You"
+          : item.actor?.fullName
+            ? "Property25 review team"
+            : "System",
       createdAt: item.createdAt.toISOString(),
     })),
     statusHistory: row.statusHistory.map((item) => ({
@@ -516,7 +528,7 @@ export async function getOwnerPropertyDetail(
         item.changedById === actor.userId
           ? "You"
           : item.changedBy?.fullName
-            ? "Moderation / System"
+            ? "Property25 review team"
             : "System",
       createdAt: item.createdAt.toISOString(),
     })),

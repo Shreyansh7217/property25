@@ -24,9 +24,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { showActiveTab } from "@/components/admin/show-active-tab";
 import { cn } from "@/lib/utils/cn";
 import { formatSafeIndianPrice } from "@/components/admin/property-management-primitives";
 import { LEAD_PIPELINE_STATUSES, type LeadStatusValue } from "@/validations/crm";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export type CrmSubnavSection =
   | "leads"
@@ -59,10 +61,11 @@ export function AdminCrmSubnav({
 }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="Central CRM operations navigation"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
+      className="flex items-center justify-between gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center gap-1 sm:flex-wrap">
         {CRM_SUBNAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isCurrent = item.id === active;
@@ -72,7 +75,7 @@ export function AdminCrmSubnav({
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isCurrent
                   ? "bg-burgundy-700 text-white shadow-subtle"
                   : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
@@ -119,6 +122,29 @@ export function formatCrmIstDateTime(iso: string | null | undefined): string {
   } catch {
     return String(iso).slice(0, 16);
   }
+}
+
+/**
+ * A request shows the day and the time slot the buyer asked for. Once the advertiser has set the
+ * time, that time comes first and the slot is named as what was asked for.
+ */
+export function formatCrmVisitTime(
+  iso: string,
+  requestedWindow: string | null | undefined,
+  status: string
+): string {
+  const exact = `${formatCrmIstDateTime(iso)} IST`;
+  if (!requestedWindow) return exact;
+  if (status !== "REQUESTED") return `${exact} · Asked for ${requestedWindow}`;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return requestedWindow;
+  const day = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+  return `${day}, ${requestedWindow}`;
 }
 
 export function formatResponseSpeed(minutes: number | null | undefined): string {
@@ -275,7 +301,7 @@ export function LeadAssignmentDialog({
               <option value="">Unassigned (clear current assignee)</option>
               {eligibleAgents.map((agent) => (
                 <option key={agent.id} value={agent.id}>
-                  {agent.fullName} ({agent.role.replaceAll("_", " ")}) — {agent.assignedCount} active leads
+                  {agent.fullName} ({formatCodeWords(agent.role)}) — {agent.assignedCount} active leads
                 </option>
               ))}
             </select>
@@ -509,7 +535,7 @@ export function LeadPipelineBoard({
                       >
                         {LEAD_PIPELINE_STATUSES.map((st) => (
                           <option key={st} value={st}>
-                            Stage: {st.replaceAll("_", " ")}
+                            Stage: {formatCodeWords(st)}
                           </option>
                         ))}
                       </select>
@@ -562,7 +588,7 @@ export function LeadStatusDistributionChart({
           <div key={entry.status} className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-p25-neutral-900">
-                {entry.status.replaceAll("_", " ")}
+                {formatCodeWords(entry.status)}
               </span>
               <span className="font-mono text-[11px] text-slate-blue-700 tabular-nums">
                 {entry.count.toLocaleString("en-IN")} ({pct}%)
@@ -578,7 +604,7 @@ export function LeadStatusDistributionChart({
         );
       })}
       <p className="pt-1 text-[10.5px] text-slate-blue-700">
-        Shows current pipeline status distribution across {totalLeads.toLocaleString("en-IN")} recorded leads (not a synthetic progression funnel).
+        Shows current pipeline status distribution across {totalLeads.toLocaleString("en-IN")} recorded leads. It shows where leads are now, not how they moved.
       </p>
     </div>
   );
@@ -605,7 +631,7 @@ export function LeadSourceBreakdownTable({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-p25-neutral-200">
-      <table className="w-full min-w-[420px] border-collapse text-left text-xs">
+      <table role="table" className="p25-card-table w-full min-w-[420px] border-collapse text-left text-xs">
         <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10px] uppercase tracking-wider text-slate-blue-700">
           <tr>
             <th className="px-2.5 py-2.5 font-semibold">Source</th>
@@ -616,28 +642,28 @@ export function LeadSourceBreakdownTable({
             <th className="px-2.5 py-2.5 text-right font-semibold">Conv. %</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-p25-neutral-200 bg-surface">
+        <tbody role="rowgroup" className="divide-y divide-p25-neutral-200 bg-surface">
           {rows.map((r) => {
             const convPct =
               r.total > 0 ? `${((r.converted / r.total) * 100).toFixed(1)}%` : "—";
             return (
-              <tr key={r.source} className="hover:bg-ivory-50/60">
-                <td className="px-2.5 py-2.5 font-semibold text-p25-neutral-900">
-                  {r.source.replaceAll("_", " ")}
+              <tr role="row" key={r.source} className="hover:bg-ivory-50/60">
+                <td role="cell" className="px-2.5 py-2.5 font-semibold text-p25-neutral-900">
+                  {formatCodeWords(r.source)}
                 </td>
-                <td className="px-2 py-2.5 text-right tabular-nums text-p25-neutral-900">
+                <td role="cell" data-label="Total" className="px-2 py-2.5 text-right tabular-nums text-p25-neutral-900">
                   {r.total.toLocaleString("en-IN")}
                 </td>
-                <td className="px-2 py-2.5 text-right tabular-nums text-slate-blue-700">
+                <td role="cell" data-label="Asgn." className="px-2 py-2.5 text-right tabular-nums text-slate-blue-700">
                   {r.assigned.toLocaleString("en-IN")}
                 </td>
-                <td className="px-2 py-2.5 text-right tabular-nums text-slate-blue-700">
+                <td role="cell" data-label="Qual." className="px-2 py-2.5 text-right tabular-nums text-slate-blue-700">
                   {r.qualified.toLocaleString("en-IN")}
                 </td>
-                <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-emerald-800">
+                <td role="cell" data-label="Won" className="px-2 py-2.5 text-right font-semibold tabular-nums text-emerald-800">
                   {r.converted.toLocaleString("en-IN")}
                 </td>
-                <td className="px-2.5 py-2.5 text-right font-mono tabular-nums text-p25-neutral-900">
+                <td role="cell" data-label="Conv. %" className="px-2.5 py-2.5 text-right font-mono tabular-nums text-p25-neutral-900">
                   {convPct}
                 </td>
               </tr>

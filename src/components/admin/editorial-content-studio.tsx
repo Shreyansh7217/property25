@@ -182,7 +182,7 @@ export function EditorialContentStudio({
   const loadEditorialData = useCallback(
     async (preferId?: string | null) => {
       try {
-        const res = await fetch("/api/admin/content/articles?pageSize=60", { cache: "no-store" });
+        const res = await fetch("/api/admin/content/articles?pageSize=50", { cache: "no-store" });
         const body = await res.json();
         if (!res.ok || !body?.data) return;
         const { items, categories: cats, tags: tgs } = body.data;
@@ -482,7 +482,7 @@ export function EditorialContentStudio({
       {activeTab === "ARTICLES" ? (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Article List Sidebar */}
-          <div className="space-y-3.5 rounded-xl border border-border bg-surface p-4 shadow-subtle lg:col-span-4">
+          <div className="min-w-0 space-y-3.5 rounded-xl border border-border bg-surface p-4 shadow-subtle lg:col-span-4">
             <div className="flex items-center justify-between gap-2">
               <Button
                 type="button"
@@ -574,7 +574,7 @@ export function EditorialContentStudio({
           </div>
 
           {/* Article Editor */}
-          <div className="space-y-6 rounded-xl border border-border bg-surface p-6 shadow-subtle lg:col-span-8">
+          <div className="min-w-0 space-y-6 rounded-xl border border-border bg-surface p-6 shadow-subtle lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -963,7 +963,7 @@ export function EditorialContentStudio({
         <div className="grid gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveCategory}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
+            className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
           >
             <h2 className="font-heading text-lg font-bold text-slate-900">
               Create or Update Category
@@ -1020,7 +1020,7 @@ export function EditorialContentStudio({
             </button>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
             <h2 className="font-heading text-lg font-bold text-slate-900">
               Active Content Categories ({categories.length})
             </h2>
@@ -1043,7 +1043,7 @@ export function EditorialContentStudio({
         <div className="grid gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveTag}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
+            className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
           >
             <h2 className="font-heading text-lg font-bold text-slate-900">Create or Update Tag</h2>
             <div>
@@ -1077,7 +1077,7 @@ export function EditorialContentStudio({
             </button>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
             <h2 className="font-heading text-lg font-bold text-slate-900">
               Topic Tags ({tags.length})
             </h2>
@@ -1097,7 +1097,7 @@ export function EditorialContentStudio({
         <div className="grid gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleCreateFaq}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
+            className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
           >
             <h2 className="font-heading text-lg font-bold text-slate-900">
               Publish New Shared FAQ Entry
@@ -1146,7 +1146,7 @@ export function EditorialContentStudio({
             </button>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
             <h2 className="font-heading text-lg font-bold text-slate-900">
               Shared FAQ Directory ({faqItems.length})
             </h2>

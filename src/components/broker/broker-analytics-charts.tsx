@@ -257,7 +257,7 @@ export function BrokerTrafficTrendChart({
           ) : (
             <span className="text-muted-foreground">
               {hasAnyActivity
-                ? `Hover, tap, or focus any day bucket across the ${rangeDays}-day UTC window to inspect exact counts.`
+                ? "Point at or tap a day to see its exact numbers."
                 : `No recorded public property views during the last ${rangeDays} days.`}
             </span>
           )}
@@ -609,7 +609,7 @@ export function LeadSourceDonutChart({
                   {s.label}
                 </span>
               </span>
-              <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-slate-blue-700">
+              <span className="shrink-0 text-[11px] font-semibold tabular-nums text-slate-blue-700">
                 {s.count} ({s.pct}%)
               </span>
             </button>
@@ -678,7 +678,7 @@ export function CrmPipelineDistributionChart({
               <span className="font-semibold text-foreground group-hover:text-primary">
                 {formatPipelineStageLabel(row.status)}
               </span>
-              <span className="font-mono text-[11px] font-semibold tabular-nums text-muted-foreground">
+              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
                 <strong className="text-foreground">{row.count}</strong> ({sharePct}%)
               </span>
             </div>
@@ -745,7 +745,7 @@ export function SiteVisitPerformancePanel({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
           <CalendarCheck2 className="h-4 w-4 text-primary" aria-hidden="true" />
-          <span>Site Visit Progression</span>
+          <span>Site visits</span>
         </div>
         <Badge
           variant="outline"
@@ -760,7 +760,7 @@ export function SiteVisitPerformancePanel({
           <div key={r.label} className="space-y-1 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">{r.label}</span>
-              <span className="font-mono font-bold tabular-nums text-foreground">
+              <span className="font-bold tabular-nums text-foreground">
                 {r.count}
               </span>
             </div>

@@ -142,7 +142,7 @@ export function AdminPerformanceWorkspace() {
   return (
     <AdminShell
       title="System Performance, Core Web Vitals & Observability"
-      description="Live database query latency, browser Core Web Vitals field telemetry, background queue health, and sanitized error monitoring."
+      description="Database speed, page speed seen by visitors, background jobs and errors."
       actions={
         <div className="flex items-center gap-2">
           <Button
@@ -153,7 +153,7 @@ export function AdminPerformanceWorkspace() {
             disabled={loading || probing}
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            <span>Refresh Telemetry</span>
+            <span>Refresh</span>
           </Button>
           <Button
             type="button"
@@ -186,7 +186,7 @@ export function AdminPerformanceWorkspace() {
           <div className="flex items-center justify-center rounded-2xl border border-border bg-surface py-16">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent" aria-hidden="true" />
             <span className="text-sm text-muted-foreground">
-              Collecting live database and telemetry diagnostics...
+              Checking the database and page speed...
             </span>
           </div>
         ) : null}
@@ -217,7 +217,7 @@ export function AdminPerformanceWorkspace() {
                 <CardHeader className="pb-2">
                   <CardDescription className="flex items-center gap-1.5 text-xs">
                     <Gauge className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                    <span>Recorded Telemetry Samples</span>
+                    <span>Recorded samples</span>
                   </CardDescription>
                   <CardTitle className="text-2xl font-bold">
                     {data.summary.totalTelemetryEvents}
@@ -267,13 +267,13 @@ export function AdminPerformanceWorkspace() {
                   <span>Real-User Core Web Vitals Field Telemetry</span>
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Collected passively from real browser navigation via PerformanceObserver (/api/monitoring/vitals). Zero fabricated graphs.
+                  Measured in visitors&apos; browsers.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {data.webVitals.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border bg-surface-muted/30 p-6 text-center text-xs text-muted-foreground">
-                    No browser Web Vitals samples have been recorded in SystemTelemetryEvent yet. Navigate public pages in a browser to populate live LCP, CLS, INP, and TTFB field metrics.
+                    No samples yet. They appear after people open the public website.
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
@@ -332,7 +332,7 @@ export function AdminPerformanceWorkspace() {
                   <span>Route, API & Database Query Latency Distributions</span>
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Measured p50, p95, average, and peak durations from recorded SystemTelemetryEvent samples.
+                  Typical, slow (p95), average and slowest times from recorded samples.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -342,7 +342,7 @@ export function AdminPerformanceWorkspace() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                    <table role="table" className="p25-card-table w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-border text-muted-foreground">
                           <th className="pb-2 font-semibold">Category</th>
@@ -354,22 +354,22 @@ export function AdminPerformanceWorkspace() {
                           <th className="pb-2 font-semibold">Max</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
+                      <tbody role="rowgroup" className="divide-y divide-border">
                         {data.routeLatencies.map((row) => (
-                          <tr key={`${row.kind}:${row.routeOrOperation}`}>
-                            <td className="py-2.5">
+                          <tr role="row" key={`${row.kind}:${row.routeOrOperation}`}>
+                            <td role="cell" className="py-2.5">
                               <Badge variant="outline" className="text-[10px]">
                                 {row.kind}
                               </Badge>
                             </td>
-                            <td className="py-2.5 font-mono font-medium text-foreground">
+                            <td role="cell" data-label="Route / Operation" className="py-2.5 font-mono font-medium text-foreground">
                               {row.routeOrOperation}
                             </td>
-                            <td className="py-2.5 font-mono">{row.count}</td>
-                            <td className="py-2.5 font-mono">{row.p50} ms</td>
-                            <td className="py-2.5 font-mono font-semibold">{row.p95} ms</td>
-                            <td className="py-2.5 font-mono">{row.avg} ms</td>
-                            <td className="py-2.5 font-mono text-muted-foreground">
+                            <td role="cell" data-label="Samples" className="py-2.5 font-mono">{row.count}</td>
+                            <td role="cell" data-label="p50" className="py-2.5 font-mono">{row.p50} ms</td>
+                            <td role="cell" data-label="p95" className="py-2.5 font-mono font-semibold">{row.p95} ms</td>
+                            <td role="cell" data-label="Avg" className="py-2.5 font-mono">{row.avg} ms</td>
+                            <td role="cell" data-label="Max" className="py-2.5 font-mono text-muted-foreground">
                               {row.max} ms
                             </td>
                           </tr>

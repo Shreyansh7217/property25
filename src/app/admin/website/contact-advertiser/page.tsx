@@ -18,8 +18,8 @@ export default async function AdminContactAdvertiserCmsPage() {
   return (
     <AdminShell
       title="Contact Advertiser & Callback Form CMS"
-      eyebrow="Website & Merchandising"
-      description="Configure headings, CTA buttons, privacy & WhatsApp consent text, and success confirmations for the public Contact Advertiser drawer."
+      eyebrow="Content Management"
+      description="Headings, buttons, consent text and thank-you messages in the contact form."
     >
       <CrmCmsEditor focus="contact-advertiser" />
     </AdminShell>

@@ -16,7 +16,7 @@ export default async function AdminNotificationSettingsPage() {
     <AdminShell
       title="Notification Provider & Worker Settings"
       eyebrow="System Settings"
-      description="Configure active communication providers, reminder intervals, outbox retry policies, and demo outbound safeguards."
+      description="Message providers, reminder times, retry rules and test-mode safety."
     >
       <AdminNotificationsWorkspace initialTab="SETTINGS" />
     </AdminShell>

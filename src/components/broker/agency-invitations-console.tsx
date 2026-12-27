@@ -69,7 +69,7 @@ export function AgencyInvitationsConsole({
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Agency Onboarding & Invitations"
+        eyebrow="Agency"
         title="Accept Agency Invitation"
         description={invitationGuidance}
       />
@@ -78,7 +78,7 @@ export function AgencyInvitationsConsole({
         <CardHeader className="border-b border-border pb-4">
           <CardTitle className="flex items-center gap-2 font-display text-lg">
             <KeyRound className="h-4 w-4 text-primary" />
-            <span>Accept via Invitation Token</span>
+            <span>Enter your invitation code</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="p-5">
@@ -88,7 +88,7 @@ export function AgencyInvitationsConsole({
               minLength={16}
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="Paste your secure agency invitation token..."
+              placeholder="Paste the code from your invitation"
             />
             <Button type="submit" variant="accent" disabled={busy || !token.trim()} className="shrink-0 gap-1.5">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailCheck className="h-4 w-4" />}
@@ -145,7 +145,7 @@ export function AgencyInvitationsConsole({
                     </p>
                   </div>
                   <Button asChild size="sm" variant="outline">
-                    <Link href="/dashboard/broker/notifications">Find Link in Notifications</Link>
+                    <Link href="/dashboard/broker/notifications">Open notifications</Link>
                   </Button>
                 </div>
               ))}

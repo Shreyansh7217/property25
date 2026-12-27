@@ -25,6 +25,10 @@ import {
   type BrokerFollowUpsWorkspaceData,
   type FollowUpLeadOption,
 } from "@/components/broker/broker-follow-ups-workspace";
+import {
+  VisitActionButtons,
+  type VisitRespondHandler,
+} from "@/components/broker/broker-visit-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,7 +50,9 @@ import {
   getIstDateKey,
   getIstDateParts,
 } from "@/lib/crm/ist-calendar";
+import { VISIT_STATUS_LABELS, visitGroup } from "@/lib/broker/visit-actions";
 import { cn } from "@/lib/utils/cn";
+import type { BrokerSiteVisitItem } from "@/modules/crm/broker-schedule-service";
 
 export interface SalesCalendarEvent {
   id: string;
@@ -62,12 +68,35 @@ export interface SalesCalendarEvent {
   assignedToName: string;
   note: string | null;
   followUpRecord?: BrokerFollowUpRecord;
+  visitId?: string;
 }
 
 const WEEKDAY_HEADERS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
+/** A visit nobody has confirmed is drawn differently from a booked one. */
+function isRequest(ev: SalesCalendarEvent): boolean {
+  return ev.kind === "SITE_VISIT" && visitGroup(ev.status) === "AWAITING";
+}
+
+function eventKindLabel(ev: SalesCalendarEvent): string {
+  if (ev.kind === "FOLLOW_UP") return "Follow-up";
+  return isRequest(ev) ? "Visit request" : "Site visit";
+}
+
+function eventStatusLabel(ev: SalesCalendarEvent): string {
+  if (ev.kind === "SITE_VISIT") return VISIT_STATUS_LABELS[ev.status] ?? ev.status;
+  if (ev.status !== "PENDING") return ev.status.charAt(0) + ev.status.slice(1).toLowerCase();
+  return ev.temporalState === "OVERDUE"
+    ? "Overdue"
+    : ev.temporalState === "TODAY"
+      ? "Due today"
+      : "Planned";
+}
+
 export function BrokerSalesCalendar({
   followUps,
+  visits,
+  onRespondVisit,
   leadsWithVisits,
   leadsForSelection,
   eligibleAgents,
@@ -81,6 +110,9 @@ export function BrokerSalesCalendar({
   onCancelFollowUp,
 }: {
   followUps: BrokerFollowUpsWorkspaceData | undefined;
+  /** Every visit of the account. Without it, the first visit of each loaded lead is used. */
+  visits?: BrokerSiteVisitItem[];
+  onRespondVisit?: VisitRespondHandler;
   leadsWithVisits: Array<{
     id: string;
     contactName: string;
@@ -174,42 +206,67 @@ export function BrokerSalesCalendar({
       });
     }
 
-    for (const lead of leadsWithVisits) {
-      if (!lead.nextVisit) continue;
-      const dateKey = getIstDateKey(lead.nextVisit.scheduledAt);
-      if (!dateKey) continue;
-      const visitStatus = lead.nextVisit.status.toUpperCase();
-      const temporalState =
-        visitStatus === "COMPLETED"
-          ? "COMPLETED"
-          : visitStatus === "CANCELLED" || visitStatus === "DECLINED"
-            ? "CANCELLED"
-            : classifyFollowUpTemporalState(lead.nextVisit.scheduledAt, "PENDING") === "OVERDUE"
-              ? "OVERDUE"
-              : classifyFollowUpTemporalState(lead.nextVisit.scheduledAt, "PENDING") === "TODAY"
-                ? "TODAY"
-                : "UPCOMING";
+    const visitRows = visits
+      ? visits.map((visit) => ({
+          id: visit.id,
+          leadId: visit.leadId,
+          contactName: visit.contactName,
+          propertyTitle: visit.property?.title ?? "Property enquiry",
+          assignedToName: visit.assignedToName ?? "Unassigned",
+          status: visit.status,
+          scheduledAt: visit.scheduledAt,
+          note: visit.visitorNotes ? `Buyer said: ${visit.visitorNotes}` : null,
+        }))
+      : leadsWithVisits.flatMap((lead) =>
+          lead.nextVisit
+            ? [
+                {
+                  id: lead.nextVisit.id,
+                  leadId: lead.id,
+                  contactName: lead.contactName,
+                  propertyTitle: lead.property?.title ?? "Property enquiry",
+                  assignedToName: lead.assignedAgent?.fullName ?? "Unassigned",
+                  status: lead.nextVisit.status,
+                  scheduledAt: lead.nextVisit.scheduledAt,
+                  note: null,
+                },
+              ]
+            : []
+        );
 
+    for (const visit of visitRows) {
+      const dateKey = getIstDateKey(visit.scheduledAt);
+      if (!dateKey) continue;
+      const group = visitGroup(visit.status);
+      const timing = classifyFollowUpTemporalState(visit.scheduledAt, "PENDING");
       projected.push({
-        id: `visit:${lead.nextVisit.id}`,
+        id: `visit:${visit.id}`,
+        visitId: visit.id,
         kind: "SITE_VISIT",
-        leadId: lead.id,
-        title: `Site Visit · ${lead.contactName}`,
-        customerName: lead.contactName,
-        propertyTitle: lead.property?.title ?? "Property Enquiry",
-        scheduledAt: lead.nextVisit.scheduledAt,
+        leadId: visit.leadId,
+        title: `Site visit · ${visit.contactName}`,
+        customerName: visit.contactName,
+        propertyTitle: visit.propertyTitle,
+        scheduledAt: visit.scheduledAt,
         dateKey,
-        status: lead.nextVisit.status,
-        temporalState,
-        assignedToName: lead.assignedAgent?.fullName ?? "Unassigned",
-        note: `Site visit status: ${lead.nextVisit.status.replaceAll("_", " ")}`,
+        status: visit.status,
+        temporalState:
+          group === "COMPLETED"
+            ? "COMPLETED"
+            : group === "CLOSED"
+              ? "CANCELLED"
+              : timing === "OVERDUE" || timing === "TODAY"
+                ? timing
+                : "UPCOMING",
+        assignedToName: visit.assignedToName,
+        note: visit.note,
       });
     }
 
     return projected.sort(
       (a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
     );
-  }, [followUps, leadsWithVisits]);
+  }, [followUps, leadsWithVisits, visits]);
 
   const uniqueAgents = React.useMemo(() => {
     const set = new Set<string>();
@@ -289,6 +346,12 @@ export function BrokerSalesCalendar({
   const getEventPillClass = (ev: SalesCalendarEvent) => {
     if (ev.temporalState === "COMPLETED") {
       return "border-success/30 bg-success/10 text-success";
+    }
+    if (ev.temporalState === "CANCELLED") {
+      return "border-border bg-surface-muted text-muted-foreground line-through";
+    }
+    if (isRequest(ev)) {
+      return "border-dashed border-warning/60 bg-warning/10 text-warning";
     }
     if (ev.temporalState === "OVERDUE") {
       return "border-destructive/30 bg-destructive/10 text-destructive";
@@ -455,11 +518,18 @@ export function BrokerSalesCalendar({
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
-              Follow-Up
+              Follow-up
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-slate-blue-700" aria-hidden="true" />
-              Site Visit
+              Site visit
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 rounded-full border border-dashed border-warning bg-warning/20"
+                aria-hidden="true"
+              />
+              Visit request
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden="true" />
@@ -507,7 +577,7 @@ export function BrokerSalesCalendar({
                             ? "bg-primary text-primary-foreground"
                             : cell.isCurrentMonth
                               ? "text-foreground"
-                              : "text-muted-foreground/70"
+                              : "text-muted-foreground"
                         )}
                       >
                         {cell.dayNumber}
@@ -603,13 +673,13 @@ export function BrokerSalesCalendar({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           suppressHydrationWarning
-                          className="font-mono text-[11px] font-bold text-primary"
+                          className="text-xs font-bold tabular-nums text-foreground"
                         >
                           {formatIstTimeOnly(ev.scheduledAt)} IST
                         </span>
                         <span className="font-semibold text-foreground">{ev.customerName}</span>
                         <Badge variant="outline" className="text-[10px]">
-                          {ev.kind === "SITE_VISIT" ? "Site Visit" : "Follow-Up"}
+                          {eventKindLabel(ev)}
                         </Badge>
                       </div>
                       <p className="truncate text-[11px] text-muted-foreground">
@@ -617,7 +687,7 @@ export function BrokerSalesCalendar({
                         {ev.note ? ` · ${ev.note}` : ""}
                       </p>
                     </div>
-                    <BrokerStatusBadge status={ev.status} />
+                    <BrokerStatusBadge status={ev.status} customLabel={eventStatusLabel(ev)} />
                   </button>
                 ))}
               </div>
@@ -653,7 +723,7 @@ export function BrokerSalesCalendar({
                   </div>
                   <div className="flex-1 space-y-2 p-2">
                     {dayEvents.length === 0 ? (
-                      <p className="py-8 text-center text-[11px] text-muted-foreground/70">—</p>
+                      <p className="py-8 text-center text-[11px] text-muted-foreground">—</p>
                     ) : (
                       dayEvents.map((ev) => (
                         <button
@@ -670,7 +740,7 @@ export function BrokerSalesCalendar({
                           </p>
                           <p className="mt-0.5 truncate font-semibold">{ev.customerName}</p>
                           <p className="truncate text-[10px] opacity-85">
-                            {ev.kind === "SITE_VISIT" ? "Site Visit" : "Follow-Up"} ·{" "}
+                            {eventKindLabel(ev)} ·{" "}
                             {ev.propertyTitle}
                           </p>
                         </button>
@@ -692,8 +762,7 @@ export function BrokerSalesCalendar({
                 No scheduled events in this filter
               </h3>
               <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-                Scheduled lead follow-ups and site visits in your authorized brokerage scope appear
-                here chronologically in Asia/Kolkata (IST).
+                Your follow-ups and site visits appear here in date order.
               </p>
             </section>
           ) : (
@@ -722,7 +791,7 @@ export function BrokerSalesCalendar({
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
                             suppressHydrationWarning
-                            className="font-mono text-[11px] font-bold text-primary"
+                            className="text-xs font-bold tabular-nums text-foreground"
                           >
                             {formatIstTimeOnly(ev.scheduledAt)} IST
                           </span>
@@ -730,7 +799,7 @@ export function BrokerSalesCalendar({
                             variant="outline"
                             className={cn("text-[10px] font-semibold", getEventPillClass(ev))}
                           >
-                            {ev.kind === "SITE_VISIT" ? "Site Visit" : "Follow-Up"}
+                            {eventKindLabel(ev)}
                           </Badge>
                           {ev.temporalState === "OVERDUE" ? (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-destructive">
@@ -741,11 +810,11 @@ export function BrokerSalesCalendar({
                         </div>
                         <p className="font-semibold text-foreground">{ev.customerName}</p>
                         <p className="truncate text-[11px] text-muted-foreground">
-                          {ev.propertyTitle} · Owner: {ev.assignedToName}
+                          {ev.propertyTitle} · {ev.assignedToName}
                         </p>
                         {ev.note ? <p className="text-[11px] text-foreground">{ev.note}</p> : null}
                       </div>
-                      <BrokerStatusBadge status={ev.status} />
+                      <BrokerStatusBadge status={ev.status} customLabel={eventStatusLabel(ev)} />
                     </button>
                   ))}
                 </div>
@@ -773,8 +842,7 @@ export function BrokerSalesCalendar({
               </span>
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Scheduled sales record in Asia/Kolkata (IST). Direct contact details remain inside the
-              authorized lead record.
+              Times are Indian Standard Time. Phone and email are on the lead page.
             </DialogDescription>
           </DialogHeader>
 
@@ -785,7 +853,10 @@ export function BrokerSalesCalendar({
                   <p className="font-display text-sm font-bold text-foreground">
                     {activeEvent.customerName}
                   </p>
-                  <BrokerStatusBadge status={activeEvent.status} />
+                  <BrokerStatusBadge
+                    status={activeEvent.status}
+                    customLabel={eventStatusLabel(activeEvent)}
+                  />
                 </div>
                 <p className="text-muted-foreground">{activeEvent.propertyTitle}</p>
                 <p suppressHydrationWarning className="font-semibold text-primary">
@@ -793,7 +864,7 @@ export function BrokerSalesCalendar({
                 </p>
                 <p className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <UserCheck className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                  <span>Owner: {activeEvent.assignedToName}</span>
+                  <span>{activeEvent.assignedToName}</span>
                 </p>
                 {activeEvent.note ? (
                   <p className="border-t border-border/70 pt-2 text-foreground">
@@ -806,12 +877,29 @@ export function BrokerSalesCalendar({
                 <Bell className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <span>
                   {activeEvent.kind === "SITE_VISIT"
-                    ? "Confirmed visits schedule automated 24h & 2h IST broker/buyer reminders."
-                    : "Pending follow-ups trigger a server-scheduled IST reminder at due time."}
+                    ? isRequest(activeEvent)
+                      ? "This is a request. It becomes an appointment only when you confirm it."
+                      : "Confirmed visits get in-app reminders 24 hours and 2 hours before."
+                    : "You get an in-app reminder when an open follow-up is due."}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center justify-end gap-2">
+                {!isViewerStaff && onRespondVisit && activeEvent.visitId ? (
+                  <VisitActionButtons
+                    visit={{
+                      id: activeEvent.visitId,
+                      status: activeEvent.status,
+                      scheduledAt: activeEvent.scheduledAt,
+                    }}
+                    customerName={activeEvent.customerName}
+                    propertyTitle={activeEvent.propertyTitle}
+                    onRespond={async (visitId, action, extra) => {
+                      await onRespondVisit(visitId, action, extra);
+                      setActiveEvent(null);
+                    }}
+                  />
+                ) : null}
                 {!isViewerStaff &&
                 activeEvent.kind === "FOLLOW_UP" &&
                 activeEvent.followUpRecord &&
@@ -885,11 +973,11 @@ export function BrokerSalesCalendar({
                   }}
                 >
                   <Eye className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                  Inspect Lead
+                  Quick view
                 </Button>
                 <Button asChild size="compact" variant="ghost">
                   <Link href={`/dashboard/broker/leads/${activeEvent.leadId}`}>
-                    Full Page
+                    Open lead
                     <ArrowUpRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </Button>

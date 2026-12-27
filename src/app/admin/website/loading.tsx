@@ -6,7 +6,7 @@ export default function WebsiteControlCenterLoading() {
     <AdminShell
       title="Website Management"
       eyebrow="Website Control Center"
-      description="Loading website management studios..."
+      description="Loading website pages..."
     >
       <AdminTableSkeleton rows={6} columns={5} showThumbnail={false} />
     </AdminShell>

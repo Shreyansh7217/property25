@@ -23,7 +23,7 @@ import { getPropertyPostingSettings } from "@/modules/properties/posting-service
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Global Platform Settings & Integrations | Property25 Super Admin",
+  title: "Settings | Property25 Super Admin",
   robots: { index: false, follow: false },
 };
 
@@ -170,15 +170,15 @@ export default async function AdminGlobalSettingsPage({
     },
     {
       id: "gsc-seo",
-      category: "Search Telemetry",
+      category: "Search data",
       name: "Google Search Console",
       status: gscConfigured ? "CONFIGURED" : "NOT_CONFIGURED",
       environment: runtimeEnv,
       details: gscConfigured
         ? "Search Console site property identifier configured."
-        : "Running in Internal Audit Mode — zero fabricated keyword rankings or impressions.",
+        : "Not connected. Only our own page checks are shown.",
       manageHref: "/admin/seo",
-      manageLabel: "SEO Governance",
+      manageLabel: "Open SEO",
     },
   ];
 
@@ -209,9 +209,9 @@ export default async function AdminGlobalSettingsPage({
 
   return (
     <AdminShell
-      title="Global Platform Settings & Integrations"
+      title="Settings"
       eyebrow="Platform Governance"
-      description="Inspect and navigate Property25's server-enforced brand identity, registration policies, listing limits, Indian localization rules, and live third-party integration readiness."
+      description="Brand, sign-up rules, listing limits, Indian formats and connected services."
     >
       <AdminGlobalSettingsConsole data={data} initialSection={initialSection} />
     </AdminShell>

@@ -24,11 +24,11 @@ import {
   CustomerAccountLayout,
   type CustomerAccountSectionKey,
 } from "@/components/customer-account/customer-account-layout";
+import { useNotificationHref } from "@/components/buyer/buyer-shell-context";
 import {
   dispatchNotificationCountSync,
   formatCustomerIstDateTime,
   groupNotificationsByDate,
-  isSafeNotificationDestination,
 } from "@/components/customer-account/customer-account-utils";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -96,6 +96,7 @@ export function NotificationCenterWorkspace({
   cmsConfig,
   onSelectSection,
 }: NotificationCenterWorkspaceProps) {
+  const notificationHref = useNotificationHref();
   const [data, setData] = React.useState(initialData);
   const [filter, setFilter] = React.useState<
     "ALL" | "UNREAD" | "READ" | "ARCHIVED"
@@ -409,11 +410,7 @@ export function NotificationCenterWorkspace({
                 {group.items.map((item) => {
                   const isUnread = !item.readAt;
                   const isArchived = Boolean(item.archivedAt);
-                  const safeActionUrl = isSafeNotificationDestination(
-                    item.actionUrl
-                  )
-                    ? item.actionUrl
-                    : null;
+                  const safeActionUrl = notificationHref(item);
 
                   return (
                     <div

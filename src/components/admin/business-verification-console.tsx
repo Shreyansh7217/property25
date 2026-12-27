@@ -33,6 +33,7 @@ import {
 } from "@/components/admin/people-management-primitives";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminVerificationItemDto {
   id: string;
@@ -189,7 +190,7 @@ export function BusinessVerificationConsole({
       {/* Verification Overview KPI Strip (Clickable to filter queue) */}
       <section
         aria-label="Verification queue summary"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
       >
         <button
           type="button"
@@ -199,7 +200,7 @@ export function BusinessVerificationConsole({
           <AdminMetricCard
             label="Pending Review"
             value={counts.pending.toLocaleString("en-IN")}
-            supportingText="Awaiting compliance decision"
+            supportingText="Waiting for a decision"
             icon={<Clock className="h-4 w-4" aria-hidden="true" />}
             tone={counts.pending > 0 ? "warning" : "slate"}
             className={
@@ -218,7 +219,7 @@ export function BusinessVerificationConsole({
           <AdminMetricCard
             label="Verified Applications"
             value={counts.verified.toLocaleString("en-IN")}
-            supportingText="Approved professional roles"
+            supportingText="Approved"
             icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
             tone="success"
             className={
@@ -237,7 +238,7 @@ export function BusinessVerificationConsole({
           <AdminMetricCard
             label="Rejected Applications"
             value={counts.rejected.toLocaleString("en-IN")}
-            supportingText="Declined with documented reason"
+            supportingText="Not approved"
             icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
             tone="danger"
             className={
@@ -256,7 +257,7 @@ export function BusinessVerificationConsole({
           <AdminMetricCard
             label="Suspended Verifications"
             value={counts.suspended.toLocaleString("en-IN")}
-            supportingText="Revoked business credentials"
+            supportingText="Approval taken back"
             icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
             tone="slate"
             className={
@@ -356,7 +357,7 @@ export function BusinessVerificationConsole({
       {filteredItems.length === 0 ? (
         <AdminPanel
           title="Verification Review Queue"
-          description="Submitted broker and builder applications matching the active filter."
+          description="Broker and builder applications."
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
         >
           <AdminEmptyPanel
@@ -535,8 +536,8 @@ export function BusinessVerificationConsole({
             <div className="space-y-5 xl:col-span-4">
               <AdminPanel
                 testId="verification-decision-panel"
-                title="Compliance Review & Decision"
-                description="Checklist notes assist human review only and never auto-approve applications."
+                title="Your decision"
+                description="The checklist is only a help. Nothing is approved automatically."
                 icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
               >
                 <div className="space-y-4">
@@ -671,7 +672,7 @@ export function BusinessVerificationConsole({
                     <p className="rounded-lg border border-p25-neutral-200 bg-ivory-50/70 p-3 text-xs text-slate-blue-700">
                       This application is already finalized as{" "}
                       <strong className="text-p25-neutral-900">
-                        {selectedItem.status.replaceAll("_", " ")}
+                        {formatCodeWords(selectedItem.status)}
                       </strong>
                       . Server rules permit review decisions exclusively on pending applications.
                     </p>

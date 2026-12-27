@@ -5,11 +5,15 @@ import {
   type BrokerFeatureId,
   type BrokerSidebarGroupId,
 } from "@/lib/broker/broker-feature-registry";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import type { PlatformRoleType } from "@/types";
 
 export type BrokerNavIconName =
   | "overview"
   | "leads"
+  | "follow_ups"
+  | "site_visits"
+  | "calendar"
   | "inbox"
   | "properties"
   | "add_property"
@@ -75,9 +79,12 @@ export interface BrokerCommandItem {
     | "Quick Actions"
     | "Workspace"
     | "Property Management"
+    | "Lead CRM"
     | "Business"
     | "Upcoming Features"
-    | "Account";
+    | "Account"
+    | "Your listings"
+    | "Your leads";
   icon?: BrokerNavIconName;
   featureIcon?: BrokerFeatureIconName;
   keywords: readonly string[];
@@ -147,17 +154,9 @@ export function buildBrokerNavigationSections(options: {
       id: "pending-approvals",
       href: "/dashboard/broker/pending-approvals",
       label: "Pending Approvals",
-      description: "Track listings waiting for moderation or revisions",
+      description: "Listings waiting for review or asked to change",
       icon: "pending_approvals",
       keywords: ["moderation", "review", "approval", "pending", "changes requested"],
-    },
-    {
-      id: "views",
-      href: "/dashboard/broker/views",
-      label: "Property Views",
-      description: "Inspect listing visibility and visitor traffic by property",
-      icon: "property_views",
-      keywords: ["views", "traffic", "visitors", "reach"],
     },
     ...toLockedNavItems("property-management"),
   ];
@@ -194,26 +193,6 @@ export function buildBrokerNavigationSections(options: {
           exact: true,
           keywords: ["home", "dashboard", "summary", "kpis", "overview"],
         },
-        {
-          id: "leads",
-          href: "/dashboard/broker/leads",
-          label: "Enquiries & Leads",
-          shortLabel: "Leads",
-          description: "Review buyer enquiries, pipeline statuses, calendar, and follow-ups",
-          icon: "leads",
-          matchPrefixes: ["/dashboard/broker/leads/"],
-          keywords: [
-            "crm",
-            "enquiries",
-            "buyers",
-            "tenants",
-            "pipeline",
-            "kanban",
-            "calendar",
-            "follow-ups",
-            "leads",
-          ],
-        },
         ...toLockedNavItems("workspace"),
       ],
     },
@@ -225,8 +204,50 @@ export function buildBrokerNavigationSections(options: {
       items: propertyItems,
     },
     {
+      id: "lead-crm",
+      label: "Lead CRM",
+      collapsible: true,
+      defaultOpen: true,
+      items: [
+        {
+          id: "leads",
+          href: "/dashboard/broker/leads",
+          label: "Enquiries & Leads",
+          shortLabel: "Leads",
+          description: "Buyer enquiries as a list or as a pipeline board",
+          icon: "leads",
+          matchPrefixes: ["/dashboard/broker/leads/"],
+          keywords: ["crm", "enquiries", "buyers", "tenants", "pipeline", "kanban", "leads"],
+        },
+        {
+          id: "follow-ups",
+          href: "/dashboard/broker/follow-ups",
+          label: "Follow-ups",
+          description: "Calls and tasks that are overdue, due today or coming up",
+          icon: "follow_ups",
+          keywords: ["tasks", "reminders", "callbacks", "overdue", "today", "follow-ups"],
+        },
+        {
+          id: "site-visits",
+          href: "/dashboard/broker/site-visits",
+          label: "Site Visits",
+          description: "Visit requests, confirmed visits and callback requests",
+          icon: "site_visits",
+          keywords: ["visits", "appointments", "requests", "confirm", "callback", "reschedule"],
+        },
+        {
+          id: "calendar",
+          href: "/dashboard/broker/calendar",
+          label: "Calendar",
+          description: "Follow-ups and site visits by month, week or date",
+          icon: "calendar",
+          keywords: ["schedule", "month", "week", "agenda", "calendar"],
+        },
+      ],
+    },
+    {
       id: "business",
-      label: "Business",
+      label: "Business Performance",
       collapsible: true,
       defaultOpen: true,
       items: [
@@ -238,6 +259,22 @@ export function buildBrokerNavigationSections(options: {
           icon: "analytics",
           keywords: ["reports", "metrics", "charts", "performance", "analytics"],
         },
+        {
+          id: "views",
+          href: "/dashboard/broker/views",
+          label: "Property Views",
+          description: "Views and visitors for each listing",
+          icon: "property_views",
+          keywords: ["views", "traffic", "visitors", "reach"],
+        },
+      ],
+    },
+    {
+      id: "billing",
+      label: "Billing",
+      collapsible: true,
+      defaultOpen: true,
+      items: [
         {
           id: "payments",
           href: "/dashboard/broker/payments",
@@ -256,11 +293,19 @@ export function buildBrokerNavigationSections(options: {
           id: "listing-checkout",
           href: "/dashboard/broker/listing-checkout",
           label: "Listing Checkout",
-          description: "₹25/listing broker pack (min 5 listings, 30-day live window)",
+          description: `${BROKER_OFFER.newPrice} per new listing (minimum ${BROKER_OFFER.minListings}), live for ${BROKER_OFFER.days} days`,
           icon: "listing_checkout",
-          badgeText: "₹25",
+          badgeText: BROKER_OFFER.newPrice,
           keywords: ["checkout", "25", "pack", "offer", "publish", "pay", "renewal"],
         },
+      ],
+    },
+    {
+      id: "agency",
+      label: "Agency",
+      collapsible: true,
+      defaultOpen: true,
+      items: [
         {
           id: "agency",
           href: "/dashboard/broker/agency",
@@ -273,46 +318,6 @@ export function buildBrokerNavigationSections(options: {
           keywords: ["team", "organization", "agents", "assignments", "invitations", "agency"],
         },
       ],
-    },
-    {
-      id: "property-marketing",
-      label: "Property Marketing",
-      collapsible: true,
-      defaultOpen: false,
-      hasOnlyLockedItems: true,
-      items: toLockedNavItems("property-marketing"),
-    },
-    {
-      id: "lead-quality",
-      label: "Lead Quality",
-      collapsible: true,
-      defaultOpen: false,
-      hasOnlyLockedItems: true,
-      items: toLockedNavItems("lead-quality"),
-    },
-    {
-      id: "communication",
-      label: "Communication",
-      collapsible: true,
-      defaultOpen: whatsappInboxEnabled,
-      hasOnlyLockedItems: !whatsappInboxEnabled,
-      items: communicationItems,
-    },
-    {
-      id: "ai-automation",
-      label: "AI & Automation",
-      collapsible: true,
-      defaultOpen: false,
-      hasOnlyLockedItems: true,
-      items: toLockedNavItems("ai-automation"),
-    },
-    {
-      id: "network",
-      label: "Broker Network",
-      collapsible: true,
-      defaultOpen: false,
-      hasOnlyLockedItems: true,
-      items: toLockedNavItems("network"),
     },
     {
       id: "account",
@@ -371,6 +376,46 @@ export function buildBrokerNavigationSections(options: {
           keywords: ["upcoming", "roadmap", "coming soon", "future", "broker os", "preview"],
         },
       ],
+    },
+    {
+      id: "property-marketing",
+      label: "Property Marketing",
+      collapsible: true,
+      defaultOpen: false,
+      hasOnlyLockedItems: true,
+      items: toLockedNavItems("property-marketing"),
+    },
+    {
+      id: "lead-quality",
+      label: "Lead Quality",
+      collapsible: true,
+      defaultOpen: false,
+      hasOnlyLockedItems: true,
+      items: toLockedNavItems("lead-quality"),
+    },
+    {
+      id: "communication",
+      label: "Communication",
+      collapsible: true,
+      defaultOpen: whatsappInboxEnabled,
+      hasOnlyLockedItems: !whatsappInboxEnabled,
+      items: communicationItems,
+    },
+    {
+      id: "ai-automation",
+      label: "AI & Automation",
+      collapsible: true,
+      defaultOpen: false,
+      hasOnlyLockedItems: true,
+      items: toLockedNavItems("ai-automation"),
+    },
+    {
+      id: "network",
+      label: "Broker Network",
+      collapsible: true,
+      defaultOpen: false,
+      hasOnlyLockedItems: true,
+      items: toLockedNavItems("network"),
     },
   ];
 }
@@ -433,6 +478,9 @@ export function resolveBrokerBreadcrumbs(pathname: string): BrokerBreadcrumbItem
     "/dashboard/broker/pending-approvals": [root, { label: "Pending Approvals" }],
     "/dashboard/broker/views": [root, { label: "Property Views" }],
     "/dashboard/broker/leads": [root, { label: "Enquiries & Leads" }],
+    "/dashboard/broker/follow-ups": [root, { label: "Follow-ups" }],
+    "/dashboard/broker/site-visits": [root, { label: "Site Visits" }],
+    "/dashboard/broker/calendar": [root, { label: "Calendar" }],
     "/dashboard/broker/inbox": [root, { label: "Inbox" }],
     "/dashboard/broker/analytics": [root, { label: "Analytics" }],
     "/dashboard/broker/payments": [root, { label: "Payment History" }],
@@ -548,18 +596,18 @@ export function buildBrokerCommandItems(options: {
       : []),
     {
       id: "action-listing-checkout",
-      label: "Open ₹25 Listing Checkout",
-      description: "Pay ₹25/listing (min 5 listings) for 30-day live visibility",
+      label: `Open ${BROKER_OFFER.newPrice} Listing Checkout`,
+      description: `Pay ${BROKER_OFFER.newPrice} per listing (minimum ${BROKER_OFFER.minListings}) for ${BROKER_OFFER.days} days of visibility`,
       href: "/dashboard/broker/listing-checkout",
       group: "Quick Actions",
       icon: "listing_checkout",
-      badge: "₹25",
+      badge: BROKER_OFFER.newPrice,
       keywords: ["pay", "checkout", "25", "pack", "publish", "batch"],
     },
     {
       id: "action-open-leads",
       label: "Review Buyer Enquiries",
-      description: "Jump straight to the Broker Leads CRM workspace",
+      description: "Open the full lead list",
       href: "/dashboard/broker/leads",
       group: "Quick Actions",
       icon: "leads",
@@ -570,7 +618,10 @@ export function buildBrokerCommandItems(options: {
   const groupMap: Record<BrokerSidebarGroupId, BrokerCommandItem["group"]> = {
     workspace: "Workspace",
     "property-management": "Property Management",
+    "lead-crm": "Lead CRM",
     business: "Business",
+    billing: "Business",
+    agency: "Business",
     "property-marketing": "Upcoming Features",
     "lead-quality": "Upcoming Features",
     communication: "Upcoming Features",

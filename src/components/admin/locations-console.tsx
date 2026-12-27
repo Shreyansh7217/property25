@@ -607,7 +607,7 @@ export function LocationsConsole({
           <div className="space-y-3.5">
             <section
               aria-label="Pan-India location hierarchy coverage"
-              className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5"
+              className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-5"
             >
               <AdminMetricCard
                 label="States & UTs"
@@ -678,7 +678,7 @@ export function LocationsConsole({
 
                 {showImportHistory && importAudit.runs.length > 0 ? (
                   <div className="overflow-x-auto rounded-lg border border-p25-neutral-200">
-                    <table className="w-full min-w-[640px] text-left text-xs">
+                    <table role="table" className="p25-card-table w-full min-w-[640px] text-left text-xs">
                       <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10px] uppercase tracking-wider text-slate-blue-700">
                         <tr>
                           <th className="px-3 py-2 font-semibold">Run / Version</th>
@@ -687,20 +687,20 @@ export function LocationsConsole({
                           <th className="px-3 py-2 font-semibold">Completed</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-p25-neutral-200">
+                      <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                         {importAudit.runs.map((run) => (
-                          <tr key={run.id}>
-                            <td className="px-3 py-2 font-mono text-[11px] text-p25-neutral-900">
+                          <tr role="row" key={run.id}>
+                            <td role="cell" className="px-3 py-2 font-mono text-[11px] text-p25-neutral-900">
                               {run.sourceVersion} ({run.mode})
                             </td>
-                            <td className="px-3 py-2 text-slate-blue-700">
+                            <td role="cell" data-label="Coverage Verified" className="px-3 py-2 text-slate-blue-700">
                               {run.statesCount}S + {run.unionTerritoriesCount}UT · {run.districtsCount} Dist ·{" "}
                               {run.citiesCount.toLocaleString("en-IN")} Cities
                             </td>
-                            <td className="px-3 py-2 text-slate-blue-700">
+                            <td role="cell" data-label="Operations" className="px-3 py-2 text-slate-blue-700">
                               +{run.insertedCount} ins · {run.preservedCount} preserved · {run.mergedDuplicatesCount} merged
                             </td>
-                            <td className="px-3 py-2 text-slate-blue-700">
+                            <td role="cell" data-label="Completed" className="px-3 py-2 text-slate-blue-700">
                               {run.completedAt ? new Date(run.completedAt).toLocaleString("en-IN") : "—"}
                             </td>
                           </tr>
@@ -766,7 +766,7 @@ export function LocationsConsole({
             setQuery(val);
             setPage(1);
           }}
-          searchPlaceholder="Search by canonical name, slug, pincode, or alias..."
+          searchPlaceholder="Search by name, pincode or other name..."
           searchLabel="Search locations"
           hasActiveFilters={Boolean(
             query.trim() ||
@@ -860,7 +860,7 @@ export function LocationsConsole({
           <AdminEmptyState
             icon={MapPin}
             title="No locations match these filters"
-            description="Adjust your search query, status filter, or selected geographic level to view records."
+            description="Try another search, status or level."
             primaryAction={
               query.trim() || statusFilter !== "ALL" || parentFilter
                 ? {
@@ -884,7 +884,7 @@ export function LocationsConsole({
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[840px] text-left text-sm">
+              <table role="table" className="p25-card-table w-full min-w-[840px] text-left text-sm">
                 <thead className="border-b border-border bg-section/60 text-[11px] uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Name / Identifier</th>
@@ -894,7 +894,7 @@ export function LocationsConsole({
                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody role="rowgroup" className="divide-y divide-border">
                   {rows.map((row) => {
                       const displayLabel = row.alias ?? row.name ?? row.code ?? row.id;
                       const parentBreadcrumbs =
@@ -922,8 +922,8 @@ export function LocationsConsole({
                                       : row.code;
 
                       return (
-                        <tr key={row.id} className="hover:bg-surface-muted/30">
-                          <td className="px-4 py-3.5">
+                        <tr role="row" key={row.id} className="hover:bg-surface-muted/30">
+                          <td role="cell" className="px-4 py-3.5">
                             <div className="flex items-center gap-2.5">
                               {level === "SEARCH_REGION" ? (
                                 <Compass className="h-4 w-4 shrink-0 text-accent" />
@@ -939,11 +939,11 @@ export function LocationsConsole({
                             </div>
                           </td>
 
-                          <td className="px-4 py-3.5 text-xs text-muted-foreground">
+                          <td role="cell" data-label="Hierarchy / Parent" className="px-4 py-3.5 text-xs text-muted-foreground">
                             {parentBreadcrumbs}
                           </td>
 
-                          <td className="px-4 py-3.5 text-xs">
+                          <td role="cell" data-label="Details / Aliases" className="px-4 py-3.5 text-xs">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {row.isPopular ? (
                                 <Badge variant="accent" className="text-[10px]">
@@ -996,13 +996,13 @@ export function LocationsConsole({
                             </div>
                           </td>
 
-                          <td className="px-4 py-3.5">
+                          <td role="cell" data-label="Status" className="px-4 py-3.5">
                             <Badge variant={row.isActive ? "success" : "secondary"}>
                               {row.isActive ? "Active" : "Inactive"}
                             </Badge>
                           </td>
 
-                          <td className="px-4 py-3.5 text-right">
+                          <td role="cell" className="px-4 py-3.5 text-right">
                             <div className="inline-flex items-center gap-1">
                               {level === "STATE" ? (
                                 <>
@@ -1231,7 +1231,7 @@ export function LocationsConsole({
                         }
                       >
                         <SelectTrigger aria-label="Canonical Target">
-                          <SelectValue placeholder="Select canonical record" />
+                          <SelectValue placeholder="Select a record" />
                         </SelectTrigger>
                         <SelectContent>
                           {(formState.aliasTargetType === "CITY"
@@ -1619,8 +1619,8 @@ export function LocationsConsole({
   return (
     <AdminShell
       title="Location Control Center"
-      eyebrow="Hierarchical Geography & Aliases"
-      description="Maintain canonical Country → State/UT → District → City → Locality → Sub-locality hierarchy, Search Regions, and normalized search aliases."
+      eyebrow="Content Management"
+      description="States, districts, cities, localities, search regions and other names people search for."
       actions={
         <Button
           type="button"

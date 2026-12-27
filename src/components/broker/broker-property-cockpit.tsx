@@ -12,6 +12,8 @@ import {
   Building2,
   Camera,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Edit3,
   ExternalLink,
@@ -37,8 +39,11 @@ import {
 import {
   PropertyCompletenessChecklist,
   PropertyStatusConfirmDialog,
+  formatListingKind,
+  formatListingWords,
   formatPropertyListingStatusLabel,
   formatPropertyPriceSummary,
+  formatPurposeLabel,
   type BrokerPropertyStatusCommand,
 } from "@/components/broker/broker-property-primitives";
 import { ListingDocumentationEditor } from "@/components/broker/listing-documentation";
@@ -55,6 +60,7 @@ import { formatCrmTimestampIst } from "@/lib/crm/ist-calendar";
 import { cn } from "@/lib/utils/cn";
 import { formatAreaSqft } from "@/lib/utils/format";
 import type { BrokerPropertyDetail } from "@/types/broker-dashboard";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 type CockpitTab = "overview" | "media" | "approval" | "documentation" | "team";
 
@@ -127,6 +133,8 @@ export function BrokerPropertyCockpit({
         text: `Updated status to ${formatPropertyListingStatusLabel(String(body.status ?? action))}.`,
       });
       await refresh();
+    } catch {
+      setFeedback({ type: "error", text: "The change could not be saved. Check your connection and try again." });
     } finally {
       setPendingCommand(null);
       setBusy(false);
@@ -170,6 +178,15 @@ export function BrokerPropertyCockpit({
     }
   }
 
+  const lightboxIndex = lightboxMedia
+    ? detail.media.findIndex((item) => item.id === lightboxMedia.id)
+    : -1;
+  const stepLightbox = (step: -1 | 1) => {
+    const count = detail.media.length;
+    if (lightboxIndex < 0 || count < 2) return;
+    setLightboxMedia(detail.media[(lightboxIndex + step + count) % count] ?? null);
+  };
+
   const showRejectionCallout =
     Boolean(detail.moderationReason) ||
     detail.status === "REJECTED" ||
@@ -186,7 +203,7 @@ export function BrokerPropertyCockpit({
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Back to Property Inventory</span>
+              <span>All properties</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -198,7 +215,8 @@ export function BrokerPropertyCockpit({
                 {detail.referenceCode}
               </Badge>
               <Badge variant="outline" className="text-[11px] font-medium text-slate-blue-700">
-                {detail.purposeCode} · {detail.categoryName} · {detail.propertyTypeName}
+                {formatPurposeLabel(detail.purposeCode)} ·{" "}
+                {formatListingKind(detail.categoryName, detail.propertyTypeName)}
               </Badge>
               {detail.isVerified ? (
                 <Badge
@@ -226,8 +244,6 @@ export function BrokerPropertyCockpit({
               <span>
                 {detail.locality}, {detail.city}, {detail.state}
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-[11px]">v{detail.version}</span>
             </p>
           </div>
 
@@ -274,11 +290,11 @@ export function BrokerPropertyCockpit({
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
             <div>
               <p className="font-semibold text-foreground">
-                Moderation Feedback ({formatPropertyListingStatusLabel(detail.status)})
+                What the reviewer said ({formatPropertyListingStatusLabel(detail.status)})
               </p>
               <p className="mt-0.5 leading-relaxed text-foreground/90">
                 {detail.moderationReason ??
-                  "Please review and update listing fields or media before resubmitting for moderation review."}
+                  "Check the details and photos, then send the listing for review again."}
               </p>
             </div>
           </div>
@@ -329,22 +345,24 @@ export function BrokerPropertyCockpit({
           <BusinessMetricCard
             label="Total Views"
             value={detail.analytics.viewsTotal}
-            supportingText="Listing detail page views"
+            supportingText="Times the page was opened"
             icon={<Eye className="h-4 w-4" />}
             tone="slate"
           />
           <BusinessMetricCard
             label="Unique Visitors"
             value={detail.analytics.uniqueViewsTotal}
-            supportingText="Distinct visitor sessions"
+            supportingText="Different people"
             icon={<Eye className="h-4 w-4" />}
             tone="slate"
           />
-          <Link href="/dashboard/broker/leads" className="block focus-visible:rounded-2xl">
+          <Link
+            href={`/dashboard/broker/leads?q=${encodeURIComponent(detail.referenceCode)}`}
+            className="block focus-visible:rounded-2xl">
             <BusinessMetricCard
               label="Property Enquiries"
               value={detail.analytics.enquiryCount}
-              supportingText="Open Lead CRM →"
+              supportingText="See these leads"
               icon={<MessageSquareText className="h-4 w-4" />}
               tone="primary"
             />
@@ -352,7 +370,7 @@ export function BrokerPropertyCockpit({
           <BusinessMetricCard
             label="Saved Favorites"
             value={detail.analytics.favoriteCount}
-            supportingText="Shortlisted by home seekers"
+            supportingText="Buyers who saved it"
             icon={<Heart className="h-4 w-4" />}
             tone="success"
           />
@@ -414,12 +432,12 @@ export function BrokerPropertyCockpit({
                       src={cover.url}
                       alt={cover.altText || detail.title}
                       fill
-                      unoptimized
+                      unoptimized={needsOriginalPhoto(cover.url)}
                       sizes="240px"
                       className="object-cover"
                     />
                   ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-slate-blue-700/60">
+                    <div className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-muted-foreground">
                       <Building2 className="h-6 w-6" aria-hidden="true" />
                       <span>No cover photo</span>
                     </div>
@@ -600,11 +618,10 @@ export function BrokerPropertyCockpit({
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                 <Camera className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Property Media Gallery ({detail.media.length})</span>
+                <span>Photos and files ({detail.media.length})</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Actual uploaded photographs, floor plans, videos, and brochures linked to this
-                listing.
+                Photos, floor plans, videos and brochures you uploaded for this listing.
               </p>
             </div>
             {detail.canEdit ? (
@@ -648,7 +665,7 @@ export function BrokerPropertyCockpit({
                       src={item.url}
                       alt={item.altText || `${detail.title} media ${idx + 1}`}
                       fill
-                      unoptimized
+                      unoptimized={needsOriginalPhoto(item.url)}
                       sizes="260px"
                       className="object-cover transition-transform duration-150 group-hover:scale-[1.02]"
                     />
@@ -663,10 +680,10 @@ export function BrokerPropertyCockpit({
                   </button>
                   <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px]">
                     <span className="truncate font-semibold text-foreground">
-                      {item.mediaType.replaceAll("_", " ")}
+                      {formatListingWords(item.mediaType)}
                     </span>
                     <Badge variant="outline" className="text-[10px]">
-                      {item.moderationStatus}
+                      {formatListingWords(item.moderationStatus)}
                     </Badge>
                   </div>
                 </div>
@@ -687,7 +704,7 @@ export function BrokerPropertyCockpit({
                 <span>Approval &amp; Moderation Timeline</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Recorded moderation status transitions from Property25&apos;s review system.
+                Every recorded step of the review for this listing.
               </p>
             </div>
             <BrokerStatusBadge
@@ -698,8 +715,7 @@ export function BrokerPropertyCockpit({
 
           {detail.moderationHistory.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-warm/30 px-6 py-8 text-center text-xs text-muted-foreground">
-              No moderation transitions recorded yet. Submit your draft when ready for moderation
-              review.
+              Nothing here yet. The history starts when you send this listing for review.
             </div>
           ) : (
             <ol className="relative space-y-3 pl-5 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-border">
@@ -856,27 +872,63 @@ export function BrokerPropertyCockpit({
 
       {/* Lightbox Media Preview Dialog */}
       <Dialog open={Boolean(lightboxMedia)} onOpenChange={(o) => !o && setLightboxMedia(null)}>
-        <DialogContent className="property25-theme property25-broker-shell sm:max-w-[760px]">
+        <DialogContent
+          className="property25-theme property25-broker-shell sm:max-w-[760px]"
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft") stepLightbox(-1);
+            if (event.key === "ArrowRight") stepLightbox(1);
+          }}
+        >
           <DialogHeader>
             <DialogTitle className="font-display text-base font-bold">
               {lightboxMedia?.isPrimary ? "Cover Photograph · " : ""}
-              {lightboxMedia?.mediaType.replaceAll("_", " ")}
+              {lightboxMedia ? formatListingWords(lightboxMedia.mediaType) : ""}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              {detail.title} ({detail.referenceCode}) · Moderation:{" "}
-              {lightboxMedia?.moderationStatus}
+              {detail.title}
+              {lightboxIndex >= 0 ? ` · ${lightboxIndex + 1} of ${detail.media.length}` : ""}
             </DialogDescription>
           </DialogHeader>
           {lightboxMedia ? (
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-warm">
-              <Image
-                src={lightboxMedia.url}
-                alt={lightboxMedia.altText || detail.title}
-                fill
-                unoptimized
-                sizes="720px"
-                className="object-contain"
-              />
+              {lightboxMedia.mediaType === "VIDEO" ? (
+                <video
+                  key={lightboxMedia.id}
+                  src={lightboxMedia.url}
+                  controls
+                  preload="metadata"
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <Image
+                  src={lightboxMedia.url}
+                  alt={lightboxMedia.altText || detail.title}
+                  fill
+                  unoptimized
+                  sizes="720px"
+                  className="object-contain"
+                />
+              )}
+              {detail.media.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(-1)}
+                    aria-label="Previous photo"
+                    className="absolute left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/95 text-foreground shadow-subtle hover:text-primary"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(1)}
+                    aria-label="Next photo"
+                    className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/95 text-foreground shadow-subtle hover:text-primary"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </>
+              ) : null}
             </div>
           ) : null}
         </DialogContent>

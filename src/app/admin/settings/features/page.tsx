@@ -33,8 +33,8 @@ export default async function AdminFeatureManagementPage() {
   return (
     <AdminShell
       title="Feature Management"
-      eyebrow="Release & Module Governance"
-      description="Control which property25 platform modules are active, locked, or ready to enable for the current release. Protected core modules cannot be locked, and in-development modules cannot be force-enabled."
+      eyebrow="Administration"
+      description="Turn modules on or off. Core modules cannot be turned off, and unfinished ones cannot be turned on."
     >
       <div className="space-y-5">
         <AdminGovernanceSubnav active="features" />

@@ -59,6 +59,8 @@ import {
   type KanbanLeadItem,
 } from "@/components/broker/broker-kanban-board";
 import { BrokerSalesCalendar } from "@/components/broker/broker-sales-calendar";
+import { BrokerSiteVisitsWorkspace } from "@/components/broker/broker-site-visits-workspace";
+import type { VisitRespondHandler } from "@/components/broker/broker-visit-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,8 +71,19 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
+import {
+  VISIT_ACTION_COPY,
+  VISIT_STATUS_LABELS,
+  submitVisitResponse,
+  visitGroup,
+} from "@/lib/broker/visit-actions";
 import { cn } from "@/lib/utils/cn";
 import type { BrokerLeadItemDto } from "@/modules/broker/service";
+import type {
+  BrokerCallbackItem,
+  BrokerSiteVisitItem,
+} from "@/modules/crm/broker-schedule-service";
 import type {
   listBrokerCrmLeads,
   listBrokerFollowUpsWorkspace,
@@ -174,6 +187,47 @@ function resolveDatePresetBounds(
   return {};
 }
 
+export type BrokerCrmTab = "pipeline" | "followups" | "visits" | "calendar";
+
+export interface BrokerLeadUrlFilters {
+  q: string;
+  status: string;
+  priority: string;
+  assignedToUserId: string;
+  followUpFilter: string;
+  source: string;
+  city: string;
+}
+
+const NO_URL_FILTERS: BrokerLeadUrlFilters = {
+  q: "",
+  status: "ALL",
+  priority: "ALL",
+  assignedToUserId: "ALL",
+  followUpFilter: "ALL",
+  source: "ALL",
+  city: "",
+};
+
+const URL_FILTER_KEYS = Object.keys(NO_URL_FILTERS) as Array<keyof BrokerLeadUrlFilters>;
+
+function readUrlFilters(search: string): BrokerLeadUrlFilters {
+  const params = new URLSearchParams(search);
+  const next = { ...NO_URL_FILTERS };
+  for (const key of URL_FILTER_KEYS) {
+    const value = params.get(key);
+    if (value) next[key] = value;
+  }
+  return next;
+}
+
+const CRM_TAB_LINKS: ReadonlyArray<{ id: BrokerCrmTab; label: string; href: string }> = [
+  { id: "pipeline", label: "Leads", href: "/dashboard/broker/leads" },
+  { id: "followups", label: "Follow-ups", href: "/dashboard/broker/follow-ups" },
+  { id: "visits", label: "Site visits", href: "/dashboard/broker/site-visits" },
+  { id: "calendar", label: "Calendar", href: "/dashboard/broker/calendar" },
+];
+
 export interface BrokerLeadsConsoleProps {
   initialData?: {
     items: BrokerLeadItemDto[];
@@ -196,8 +250,13 @@ export interface BrokerLeadsConsoleProps {
   /** Optional list loader override for dev showroom preview */
   onFetchLeadList?: (params: URLSearchParams) => Promise<BrokerCrmLeadsPayload>;
   /** Optional initial workspace mode & view mode for dev showroom previews & tests */
-  initialWorkspaceTab?: "pipeline" | "followups" | "calendar";
+  initialWorkspaceTab?: BrokerCrmTab;
   initialViewMode?: "table" | "kanban";
+  /** Real pages: tabs become links and the lead filters are kept in the address bar. */
+  routed?: boolean;
+  initialFilters?: BrokerLeadUrlFilters;
+  visits?: BrokerSiteVisitItem[];
+  callbacks?: BrokerCallbackItem[];
   /** Optional stage-move mutation override for isolated tests & dev showroom */
   onMoveLeadStage?: (
     lead: KanbanLeadItem,
@@ -220,6 +279,10 @@ export function BrokerLeadsConsole({
   onFetchLeadList,
   initialWorkspaceTab = "pipeline",
   initialViewMode = "table",
+  routed = false,
+  initialFilters = NO_URL_FILTERS,
+  visits,
+  callbacks,
   onMoveLeadStage,
 }: BrokerLeadsConsoleProps) {
   if (crmInitialData) {
@@ -237,6 +300,10 @@ export function BrokerLeadsConsole({
         onFetchLeadList={onFetchLeadList}
         initialWorkspaceTab={initialWorkspaceTab}
         initialViewMode={initialViewMode}
+        routed={routed}
+        initialFilters={initialFilters}
+        visits={visits}
+        callbacks={callbacks}
         onMoveLeadStage={onMoveLeadStage}
       />
     );
@@ -291,6 +358,10 @@ function FullBrokerCrmConsole({
   onFetchLeadList,
   initialWorkspaceTab = "pipeline",
   initialViewMode = "table",
+  routed,
+  initialFilters,
+  visits,
+  callbacks,
   onMoveLeadStage,
 }: {
   crmInitialData: BrokerCrmLeadsPayload;
@@ -303,8 +374,12 @@ function FullBrokerCrmConsole({
   crmPortalsCms: CrmPortalsConfigPayload;
   onFetchLeadDetail?: (leadId: string, signal: AbortSignal) => Promise<BrokerLeadDetailDto>;
   onFetchLeadList?: (params: URLSearchParams) => Promise<BrokerCrmLeadsPayload>;
-  initialWorkspaceTab?: "pipeline" | "followups" | "calendar";
+  initialWorkspaceTab?: BrokerCrmTab;
   initialViewMode?: "table" | "kanban";
+  routed: boolean;
+  initialFilters: BrokerLeadUrlFilters;
+  visits?: BrokerSiteVisitItem[];
+  callbacks?: BrokerCallbackItem[];
   onMoveLeadStage?: (
     lead: KanbanLeadItem,
     targetStage: LeadStatusValue,
@@ -316,21 +391,23 @@ function FullBrokerCrmConsole({
   const [followUps, setFollowUps] = React.useState<BrokerFollowUpsPayload | undefined>(
     initialFollowUps
   );
-  const [workspaceTab, setWorkspaceTab] = React.useState<"pipeline" | "followups" | "calendar">(
-    initialWorkspaceTab
-  );
+  const [workspaceTab, setWorkspaceTab] = React.useState<BrokerCrmTab>(initialWorkspaceTab);
   const [viewMode, setViewMode] = React.useState<"table" | "kanban">(initialViewMode);
   const [pendingStageLeadIds, setPendingStageLeadIds] = React.useState<Set<string>>(new Set());
-  const [quickScheduleLead, setQuickScheduleLead] = React.useState<KanbanLeadItem | null>(null);
+  const [quickScheduleLead, setQuickScheduleLead] = React.useState<{
+    id: string;
+    contactName: string;
+    property: { title: string; referenceCode: string } | null;
+  } | null>(null);
 
   // Active filters
-  const [q, setQ] = React.useState("");
-  const [status, setStatus] = React.useState("ALL");
-  const [priority, setPriority] = React.useState("ALL");
-  const [assignedToUserId, setAssignedToUserId] = React.useState("ALL");
-  const [followUpFilter, setFollowUpFilter] = React.useState("ALL");
-  const [source, setSource] = React.useState("ALL");
-  const [city, setCity] = React.useState("");
+  const [q, setQ] = React.useState(initialFilters.q);
+  const [status, setStatus] = React.useState(initialFilters.status);
+  const [priority, setPriority] = React.useState(initialFilters.priority);
+  const [assignedToUserId, setAssignedToUserId] = React.useState(initialFilters.assignedToUserId);
+  const [followUpFilter, setFollowUpFilter] = React.useState(initialFilters.followUpFilter);
+  const [source, setSource] = React.useState(initialFilters.source);
+  const [city, setCity] = React.useState(initialFilters.city);
   const [datePreset, setDatePreset] = React.useState<DatePresetValue>("ALL");
   const [customDateFrom, setCustomDateFrom] = React.useState("");
   const [customDateTo, setCustomDateTo] = React.useState("");
@@ -488,6 +565,15 @@ function FullBrokerCrmConsole({
 
         if (seq !== listRequestSeqRef.current) return;
         setCrmData(payload);
+        if (routed && initialWorkspaceTab === "pipeline") {
+          const url = new URL(window.location.href);
+          for (const key of URL_FILTER_KEYS) {
+            const value = next[key].trim();
+            if (value && value !== "ALL") url.searchParams.set(key, value);
+            else url.searchParams.delete(key);
+          }
+          window.history.replaceState(window.history.state, "", url);
+        }
         setPage(next.page);
         setPageSize(next.pageSize);
         setSelectedIds([]);
@@ -512,8 +598,54 @@ function FullBrokerCrmConsole({
       page,
       pageSize,
       onFetchLeadList,
+      routed,
+      initialWorkspaceTab,
     ]
   );
+
+  // Coming back from a lead can restore an older page than the address bar describes. The address
+  // bar holds the filters that were last used, so it wins.
+  React.useEffect(() => {
+    if (!routed || initialWorkspaceTab !== "pipeline") return;
+    const fromUrl = readUrlFilters(window.location.search);
+    if (URL_FILTER_KEYS.every((key) => fromUrl[key] === initialFilters[key])) return;
+    setQ(fromUrl.q);
+    setStatus(fromUrl.status);
+    setPriority(fromUrl.priority);
+    setAssignedToUserId(fromUrl.assignedToUserId);
+    setFollowUpFilter(fromUrl.followUpFilter);
+    setSource(fromUrl.source);
+    setCity(fromUrl.city);
+    void fetchLeads({ ...fromUrl, page: 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const respondToVisit: VisitRespondHandler = async (visitId, action, extra) => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await submitVisitResponse(visitId, action, extra);
+      setFeedback({ type: "success", text: VISIT_ACTION_COPY[action].done });
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changeViewMode = (next: "table" | "kanban") => {
+    setViewMode(next);
+    // The board needs more than one table page of leads to be useful.
+    const wanted = next === "kanban" ? 50 : 20;
+    if (routed) {
+      const url = new URL(window.location.href);
+      if (next === "kanban") url.searchParams.set("view", "board");
+      else url.searchParams.delete("view");
+      window.history.replaceState(window.history.state, "", url);
+      if (crmData.pageSize !== wanted && crmData.totalCount > Math.min(wanted, crmData.pageSize)) {
+        void fetchLeads({ pageSize: wanted, page: 1 });
+      }
+    }
+  };
 
   // Debounced search query fetch (skip initial mount)
   const searchMountedRef = React.useRef(false);
@@ -591,7 +723,7 @@ function FullBrokerCrmConsole({
       }
       await refreshFollowUpsWorkspace();
       await fetchLeads();
-      setFeedback({ type: "success", text: "Follow-up scheduled (IST reminder queued)." });
+      setFeedback({ type: "success", text: "Follow-up scheduled." });
       router.refresh();
     } finally {
       setBusy(false);
@@ -644,7 +776,7 @@ function FullBrokerCrmConsole({
       }
       await refreshFollowUpsWorkspace();
       await fetchLeads();
-      setFeedback({ type: "success", text: "Follow-up rescheduled and IST reminder updated." });
+      setFeedback({ type: "success", text: "Follow-up moved to the new time." });
       router.refresh();
     } finally {
       setBusy(false);
@@ -667,7 +799,7 @@ function FullBrokerCrmConsole({
       }
       await refreshFollowUpsWorkspace();
       await fetchLeads();
-      setFeedback({ type: "success", text: "Follow-up cancelled and reminder removed." });
+      setFeedback({ type: "success", text: "Follow-up cancelled." });
       router.refresh();
     } finally {
       setBusy(false);
@@ -883,7 +1015,7 @@ function FullBrokerCrmConsole({
         : eligibleAgents.find((a) => a.userId === assignedToUserId)?.fullName ?? "Agent";
     activeChips.push({
       id: "agent",
-      label: `Owner: ${agentLabel}`,
+      label: `Agent: ${agentLabel}`,
       onRemove: () => {
         setAssignedToUserId("ALL");
         void fetchLeads({ assignedToUserId: "ALL", page: 1 });
@@ -893,7 +1025,7 @@ function FullBrokerCrmConsole({
   if (followUpFilter !== "ALL") {
     activeChips.push({
       id: "followup",
-      label: `Follow-Up: ${followUpFilter.replaceAll("_", " ")}`,
+      label: `Follow-up: ${followUpFilter === "DUE_TODAY" ? "Due today" : followUpFilter === "OVERDUE" ? "Overdue" : "Upcoming"}`,
       onRemove: () => {
         setFollowUpFilter("ALL");
         void fetchLeads({ followUpFilter: "ALL", page: 1 });
@@ -981,16 +1113,56 @@ function FullBrokerCrmConsole({
       {/* 1. Compact Architectural CRM Workspace Header */}
       <DashboardPageHeader
         eyebrow={crmData.agencyName ? `${crmData.agencyName} · Lead CRM` : "Broker Lead CRM"}
-        title={crmPortalsCms.brokerWelcomeHeading || crmHeading}
+        title={
+          workspaceTab === "followups"
+            ? "Follow-ups"
+            : workspaceTab === "visits"
+              ? "Site visits and callbacks"
+              : workspaceTab === "calendar"
+                ? "Calendar"
+                : crmPortalsCms.brokerWelcomeHeading || crmHeading
+        }
         badges={
-          <Badge variant="outline" className="bg-warm/70 text-[11px] font-semibold tabular-nums">
+          workspaceTab === "pipeline" ? <Badge variant="outline" className="bg-warm/70 text-[11px] font-semibold tabular-nums">
             {crmData.totalCount.toLocaleString("en-IN")} lead
             {crmData.totalCount === 1 ? "" : "s"} in view
-          </Badge>
+          </Badge> : null
         }
-        description={<p>{crmPortalsCms.brokerCrmInstructions || crmIntro}</p>}
+        description={
+          <p>
+            {workspaceTab === "followups"
+              ? "Calls and messages you planned with buyers, with the overdue ones first."
+              : workspaceTab === "visits"
+                ? "Answer visit requests, keep track of confirmed visits and plan the calls buyers asked for."
+                : workspaceTab === "calendar"
+                  ? "Your follow-ups and site visits by date. All times are Indian Standard Time."
+                  : crmPortalsCms.brokerCrmInstructions || crmIntro}
+          </p>
+        }
         actions={
           <div className="flex max-w-full items-center gap-2 overflow-x-auto">
+            {routed ? (
+              <nav
+                aria-label="Lead CRM pages"
+                className="inline-flex shrink-0 rounded-xl border border-border bg-warm/70 p-1"
+              >
+                {CRM_TAB_LINKS.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    aria-current={workspaceTab === item.id ? "page" : undefined}
+                    className={cn(
+                      "inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors",
+                      workspaceTab === item.id
+                        ? "bg-primary text-primary-foreground shadow-subtle"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            ) : (
             <div
               role="group"
               aria-label="CRM workspace mode"
@@ -1038,6 +1210,7 @@ function FullBrokerCrmConsole({
                 <span>Calendar</span>
               </button>
             </div>
+            )}
           </div>
         }
       />
@@ -1055,7 +1228,7 @@ function FullBrokerCrmConsole({
             className="text-left focus-visible:rounded-2xl"
           >
             <BusinessMetricCard
-              label="Total Active Scope"
+              label="All leads"
               value={totalAllStageScope || crmData.totalCount}
               supportingText={`${crmData.statusCounts.NEW ?? 0} new · ${crmData.statusCounts.CLOSED_WON ?? 0} won`}
               icon={<Users className="h-4 w-4" />}
@@ -1076,9 +1249,9 @@ function FullBrokerCrmConsole({
             className="text-left focus-visible:rounded-2xl"
           >
             <BusinessMetricCard
-              label="Due Today (IST)"
+              label="Due today"
               value={crmData.dueSummary.dueToday}
-              supportingText="Scheduled callbacks today"
+              supportingText="Follow-ups planned for today"
               icon={<Clock className="h-4 w-4" />}
               tone="primary"
               className={cn(followUpFilter === "DUE_TODAY" && "border-primary/50")}
@@ -1095,9 +1268,9 @@ function FullBrokerCrmConsole({
             className="text-left focus-visible:rounded-2xl"
           >
             <BusinessMetricCard
-              label="Overdue Follow-Ups"
+              label="Overdue follow-ups"
               value={crmData.dueSummary.overdue}
-              supportingText="Requires immediate outreach"
+              supportingText="Past the planned time"
               icon={<AlertCircle className="h-4 w-4" />}
               tone={crmData.dueSummary.overdue > 0 ? "destructive" : "slate"}
               className={cn(followUpFilter === "OVERDUE" && "border-destructive/50")}
@@ -1114,9 +1287,9 @@ function FullBrokerCrmConsole({
             className="text-left focus-visible:rounded-2xl"
           >
             <BusinessMetricCard
-              label="Unassigned Queue"
+              label="Unassigned"
               value={crmData.dueSummary.unassigned}
-              supportingText="Waiting for agent owner"
+              supportingText="No agent chosen yet"
               icon={<UserCheck className="h-4 w-4" />}
               tone={crmData.dueSummary.unassigned > 0 ? "warning" : "slate"}
               className={cn(assignedToUserId === "__UNASSIGNED__" && "border-warning/50")}
@@ -1134,8 +1307,8 @@ function FullBrokerCrmConsole({
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
           <span>
-            <strong>Agency Staff View:</strong> Personal buyer phone numbers and emails are
-            redacted; lead status changes require Broker, Manager, or Assigned Agent permissions.
+            <strong>Agency Staff View:</strong> buyer phone numbers and emails are hidden,
+            and only a broker, manager or the assigned agent can change a lead.
           </span>
         </div>
       ) : null}
@@ -1184,8 +1357,29 @@ function FullBrokerCrmConsole({
           onRescheduleFollowUp={rescheduleFollowUpFromQueue}
           onCancelFollowUp={cancelFollowUpFromQueue}
         />
+      ) : workspaceTab === "visits" ? (
+        <BrokerSiteVisitsWorkspace
+          visits={visits ?? []}
+          callbacks={callbacks ?? []}
+          isViewerStaff={crmData.isViewerStaff}
+          isMobileViewport={isMobileViewport}
+          busy={busy}
+          onRespond={respondToVisit}
+          onOpenLead={openLeadDrawer}
+          onScheduleCallback={(item) =>
+            setQuickScheduleLead({
+              id: item.leadId,
+              contactName: item.contactName,
+              property: item.propertyTitle
+                ? { title: item.propertyTitle, referenceCode: item.propertyRef ?? "" }
+                : null,
+            })
+          }
+        />
       ) : workspaceTab === "calendar" ? (
         <BrokerSalesCalendar
+          visits={visits}
+          onRespondVisit={respondToVisit}
           followUps={followUps}
           leadsWithVisits={crmData.items}
           leadsForSelection={crmData.items.map((item) => ({
@@ -1385,7 +1579,7 @@ function FullBrokerCrmConsole({
                   <button
                     type="button"
                     aria-pressed={viewMode === "table"}
-                    onClick={() => setViewMode("table")}
+                    onClick={() => changeViewMode("table")}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
                       viewMode === "table"
@@ -1399,7 +1593,7 @@ function FullBrokerCrmConsole({
                   <button
                     type="button"
                     aria-pressed={viewMode === "kanban"}
-                    onClick={() => setViewMode("kanban")}
+                    onClick={() => changeViewMode("kanban")}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
                       viewMode === "kanban"
@@ -1428,7 +1622,7 @@ function FullBrokerCrmConsole({
                 <option value="ALL">All Priorities</option>
                 {LEAD_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
-                    {p} Priority
+                    {p.charAt(0) + p.slice(1).toLowerCase()} priority
                   </option>
                 ))}
               </select>
@@ -1792,12 +1986,12 @@ function FullBrokerCrmConsole({
                 ) : (
                   <>
                     <Button asChild size="default">
-                      <Link href="/dashboard/broker/properties">Manage Shared Inventory</Link>
+                      <Link href="/dashboard/broker/properties">Go to your properties</Link>
                     </Button>
                     <Button asChild size="default" variant="outline" className="gap-1.5">
                       <Link href="/dashboard/broker/listing-checkout">
                         <Tag className="h-4 w-4 text-primary" aria-hidden="true" />
-                        <span>₹25 Listing Pack Checkout</span>
+                        <span>{BROKER_OFFER.newPrice} Listing Pack Checkout</span>
                       </Link>
                     </Button>
                   </>
@@ -1806,12 +2000,14 @@ function FullBrokerCrmConsole({
 
               {!hasActiveFilters ? (
                 <p className="mx-auto mt-4 max-w-md text-xs text-muted-foreground">
-                  Property25 delivers direct buyer enquiries on your published listings. Publish 5+
-                  listings at ₹25/listing for 30 days to start receiving buyer leads.
+                  Buyers contact you from your published listings. New listings cost{" "}
+                  {BROKER_OFFER.newPrice} each for {BROKER_OFFER.days} days, with at least{" "}
+                  {BROKER_OFFER.minListings} in the first payment.
                 </p>
               ) : null}
             </section>
           ) : viewMode === "kanban" ? (
+            <>
             <BrokerKanbanBoard
               items={crmData.items}
               statusCounts={crmData.statusCounts}
@@ -1822,6 +2018,37 @@ function FullBrokerCrmConsole({
               onRequestStageMove={handleKanbanStageMove}
               onScheduleFollowUp={(lead) => setQuickScheduleLead(lead)}
             />
+            {crmData.totalPages > 1 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-xs">
+                <span className="tabular-nums text-muted-foreground">
+                  The board shows leads {rangeStart}–{rangeEnd} of{" "}
+                  {crmData.totalCount.toLocaleString("en-IN")}, latest activity first.
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    size="compact"
+                    variant="outline"
+                    disabled={busy || crmData.page <= 1}
+                    onClick={() => void fetchLeads({ page: crmData.page - 1 })}
+                    className="h-9 px-3 text-xs"
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    type="button"
+                    size="compact"
+                    variant="outline"
+                    disabled={busy || crmData.page >= crmData.totalPages}
+                    onClick={() => void fetchLeads({ page: crmData.page + 1 })}
+                    className="h-9 px-3 text-xs"
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+            </>
           ) : (
             <div className="space-y-4">
               {!isMobileViewport ? (
@@ -1889,7 +2116,7 @@ function FullBrokerCrmConsole({
                               </td>
                             ) : null}
 
-                            <td className="max-w-[195px] px-3 py-3 align-top">
+                            <td className="min-w-[210px] max-w-[260px] px-3 py-3 align-top">
                               <LeadIdentityCell
                                 name={lead.contactName}
                                 intent={lead.intent}
@@ -1898,13 +2125,13 @@ function FullBrokerCrmConsole({
                                 subtitle={
                                   crmData.isViewerStaff
                                     ? "Contact protected"
-                                    : lead.preferredCallbackTime ?? "Inspect for contact"
+                                    : lead.preferredCallbackTime ?? null
                                 }
                                 href={`/dashboard/broker/leads/${lead.id}`}
                               />
                             </td>
 
-                            <td className="max-w-[215px] px-3 py-3 align-top">
+                            <td className="min-w-[220px] max-w-[300px] px-3 py-3 align-top">
                               <LeadRequirementCell property={lead.property} />
                             </td>
 
@@ -1917,7 +2144,9 @@ function FullBrokerCrmConsole({
                                 <LeadPriorityBadge priority={lead.priority} />
                               </div>
                               <p className="mt-1 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">
-                                {lead.counts.notes} notes · {lead.counts.followUps} follow-ups
+                                {lead.counts.notes} {lead.counts.notes === 1 ? "note" : "notes"} ·{" "}
+                                {lead.counts.followUps}{" "}
+                                {lead.counts.followUps === 1 ? "follow-up" : "follow-ups"}
                               </p>
                             </td>
 
@@ -1959,10 +2188,21 @@ function FullBrokerCrmConsole({
                                     <p className="whitespace-nowrap text-muted-foreground">No follow-up</p>
                                   )}
                                   {lead.nextVisit ? (
-                                    <p className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-success">
+                                    <p
+                                      className={cn(
+                                        "flex items-center gap-1 whitespace-nowrap font-medium",
+                                        visitGroup(lead.nextVisit.status) === "AWAITING"
+                                          ? "text-warning"
+                                          : visitGroup(lead.nextVisit.status) === "BOOKED"
+                                            ? "text-success"
+                                            : "text-muted-foreground"
+                                      )}
+                                    >
                                       <CalendarClock className="h-3 w-3 shrink-0" aria-hidden="true" />
                                       <span>
-                                        Visit {lead.nextVisit.status.replaceAll("_", " ").toLowerCase()}
+                                        Visit:{" "}
+                                        {VISIT_STATUS_LABELS[lead.nextVisit.status] ??
+                                          lead.nextVisit.status}
                                       </span>
                                     </p>
                                   ) : null}
@@ -2142,7 +2382,7 @@ function FullBrokerCrmConsole({
                       </Button>
                       <Button asChild size="default" className="h-11 gap-1.5 text-xs">
                         <Link href={`/dashboard/broker/leads/${lead.id}`}>
-                          <span>Full CRM</span>
+                          <span>Open lead</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </Button>
@@ -2236,7 +2476,7 @@ function FullBrokerCrmConsole({
                 <option value="ALL">All Priorities</option>
                 {LEAD_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
-                    {p}
+                    {p.charAt(0) + p.slice(1).toLowerCase()}
                   </option>
                 ))}
               </select>
@@ -2552,7 +2792,7 @@ function LegacyBrokerLeadsConsole({
           </p>
           <div className="mt-5">
             <Button asChild>
-              <Link href="/dashboard/broker/properties">Manage Shared Inventory</Link>
+              <Link href="/dashboard/broker/properties">Go to your properties</Link>
             </Button>
           </div>
         </Card>

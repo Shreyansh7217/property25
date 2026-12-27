@@ -22,8 +22,8 @@ export default async function AdminPropertyResultsCmsPage() {
   return (
     <AdminShell
       title="Property Results Page CMS"
-      eyebrow="Website & Merchandising"
-      description="Configure editorial headings, category descriptions, location context copy, hero banner media, empty-state messaging, CTAs, FAQs, revision restoration, and SEO metadata for /properties."
+      eyebrow="Content Management"
+      description="Headings, category text, banner, messages, FAQs and search details for the results page."
     >
       <SearchPageCmsEditor />
     </AdminShell>

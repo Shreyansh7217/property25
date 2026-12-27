@@ -6,6 +6,7 @@ import {
   OwnerEntitlementEvent,
 } from "@/modules/listing-payments/models";
 import { initializeListingPayments } from "@/modules/listing-payments/service";
+import { formatCodeWords } from "@/lib/property/listing-words";
 export async function PropertyListingPaymentPanel({
   propertyId,
 }: {
@@ -47,7 +48,7 @@ export async function PropertyListingPaymentPanel({
       ))}
       {history.map((event) => (
         <p key={event._id} className="text-xs text-muted-foreground">
-          {event.action.replaceAll("_", " ")} ·{" "}
+          {formatCodeWords(event.action)} ·{" "}
           {event.createdAt.toLocaleString("en-IN", {
             timeZone: "Asia/Kolkata",
           })}

@@ -96,6 +96,8 @@ export interface WizardEditableDraft {
   cityId: string;
   localityId: string;
   subLocalityId: string | null;
+  cityName?: string;
+  localityName?: string;
   societyName: string;
   privateAddress: string;
   pincode: string;
@@ -279,7 +281,30 @@ export function PropertyPostingWizard({
   const [subLocalityId, setSubLocalityId] = React.useState(
     initialDraft?.subLocalityId ?? ""
   );
-  const [localities, setLocalities] = React.useState<PublicLocalityDto[]>([]);
+  // The saved locality comes first: the directory answers with 30 names at a time, and it may not be among them.
+  const [localities, setLocalities] = React.useState<PublicLocalityDto[]>(() =>
+    initialDraft?.localityId && initialDraft.localityName
+      ? [
+          {
+            id: initialDraft.localityId,
+            kind: "LOCALITY",
+            name: initialDraft.localityName,
+            slug: "",
+            cityId: initialDraft.cityId,
+            cityName: initialDraft.cityName ?? "",
+            citySlug: "",
+            stateName: "",
+            localityName: initialDraft.localityName,
+            subLocalityName: null,
+            district: null,
+            pincode: null,
+            isPopular: false,
+            aliases: [],
+            matchedAlias: null,
+          },
+        ]
+      : []
+  );
   const [loadingLocalities, setLoadingLocalities] = React.useState(false);
   const [localitySearch, setLocalitySearch] = React.useState("");
   const [societyName, setSocietyName] = React.useState(initialDraft?.societyName ?? "");
@@ -811,12 +836,17 @@ export function PropertyPostingWizard({
 
   const isPaidBroker = (userContext.roles.includes("OWNER") || userContext.roles.includes("BROKER") || userContext.roles.includes("AGENCY_ADMIN")) && !userContext.roles.includes("SUPER_ADMIN");
   /** `automatic` saves an existing draft between steps, without a message when it works. */
+  /** An owner's edit to a listing that has already been approved. It is paid for, so it never goes to checkout. */
+  const editsPublished =
+    userContext.activeRole === "OWNER" && ["ACTIVE", "PAUSED", "UNDER_OFFER", "EXPIRED"].includes(status);
+
   async function persistListing(mode: "DRAFT" | "SUBMIT", automatic = false) {
     if(mode==="SUBMIT"){for(let idx=0;idx<WIZARD_STEPS.length-1;idx++){const error=validateStepBeforeNext(idx);if(error){setStepIndex(idx);
     setStepError(error);return;}}}
     if(saving||submitting)return;
-    const continueToCheckout = isPaidBroker && mode === "SUBMIT";
-    if (continueToCheckout) mode = "DRAFT";
+    const continueToCheckout = isPaidBroker && mode === "SUBMIT" && !editsPublished;
+    // A submission would take a live listing offline. A plain save keeps it live and queues what needs a review.
+    if (continueToCheckout || editsPublished) mode = "DRAFT";
     setStepError(null);
     setSaveMessage(null);
 
@@ -892,6 +922,12 @@ export function PropertyPostingWizard({
         if (!batchRes.ok) throw new Error(batch.message ?? "Draft saved. Open listing checkout to continue.");
         localStorage.setItem(batchStorageKey, batch._id);
         window.location.assign(`/dashboard/${userContext.roles.includes("OWNER") ? "owner" : "broker"}/listing-checkout?batch=${batch._id}`);
+      } else if (editsPublished) {
+        setSaveMessage(
+          body.hasPendingRevision
+            ? "Changes sent for review. Your approved listing stays as it is until they are approved."
+            : "Changes saved. They did not need a review."
+        );
       } else if (mode === "SUBMIT") {
         setSubmittedComplete(true);
       } else {
@@ -1089,7 +1125,7 @@ export function PropertyPostingWizard({
             <div className="flex flex-wrap items-center gap-2">
               <PropertyStatusBadge status={status} />
               <Badge variant="outline" className="font-mono text-xs">
-                {referenceCode ? `Ref: ${referenceCode} · ` : ""}v{version ?? 1}
+                {referenceCode ? `Ref: ${referenceCode}` : "Draft"}
               </Badge>
             </div>
             {initialDraft?.moderationReason &&
@@ -1098,9 +1134,9 @@ export function PropertyPostingWizard({
                 Moderator note: {initialDraft.moderationReason}
               </p>
             ) : null}
-            {status === "ACTIVE" && limits.reReviewOnCriticalEdit ? (
+            {status === "ACTIVE" && limits.reReviewOnCriticalEdit && userContext.activeRole !== "OWNER" ? (
               <p className="text-xs text-muted-foreground">
-                Note: Updating price, title, category, location, or media on a published listing submits edits to moderation re-review before returning live.
+                If you change the price, title, category, location or photos of a live listing, it goes back for review and buyers see it again after approval.
               </p>
             ) : null}
           </div>
@@ -1249,8 +1285,8 @@ export function PropertyPostingWizard({
               ) : (
                 <>
                   Nothing is saved until you choose{" "}
-                  <strong className="font-semibold text-foreground">Save Draft</strong>. After that, a draft saves each time
-                  you change step.
+                  <strong className="font-semibold text-foreground">{editsPublished ? "Save changes" : "Save Draft"}</strong>.
+                  {editsPublished ? "" : " After that, a draft saves each time you change step."}
                 </>
               )}
             </div>
@@ -1300,7 +1336,7 @@ export function PropertyPostingWizard({
                     ) : (
                       <Save className="h-3.5 w-3.5" />
                     )}
-                    <span>{saving ? "Saving…" : "Save Draft"}</span>
+                    <span>{saving ? "Saving…" : editsPublished ? "Save changes" : "Save Draft"}</span>
                   </Button>
                 </div>
               </div>
@@ -2473,6 +2509,8 @@ export function PropertyPostingWizard({
                   <p className="font-semibold text-foreground">
                     {isAdminSession
                       ? "Direct Super Admin Publication & Privacy Guarantee"
+                      : editsPublished
+                      ? "Saving changes to an approved listing"
                       : isPaidBroker
                         ? userContext.roles.includes("OWNER")
                           ? "Owner Listing Checkout (₹99 / 30 days) & Moderation Review"
@@ -2482,6 +2520,8 @@ export function PropertyPostingWizard({
                   <p className="mt-0.5">
                     {isAdminSession
                       ? "Authorized Super Admin submissions publish directly to the live property25 marketplace. Private street address and direct contact credentials are never published on public pages."
+                      : editsPublished
+                      ? "Changes to the title, description, price, bedrooms, property type, location or photos are reviewed first. The approved version stays as it is until then. Your listing period does not change."
                       : isPaidBroker
                         ? userContext.roles.includes("OWNER")
                           ? "Continuing saves your draft and opens the ₹99 / 30-day owner listing checkout (or submits directly if already paid). After checkout, listings enter our moderation verification queue before going live."
@@ -2538,7 +2578,9 @@ export function PropertyPostingWizard({
                     <Send className="h-4 w-4" />
                   )}
                   <span>
-                    {isPaidBroker
+                    {editsPublished
+                      ? "Save changes"
+                      : isPaidBroker
                       ? userContext.roles.includes("OWNER")
                         ? "Save & continue"
                         : "Save & add to listing batch"
@@ -2595,7 +2637,7 @@ export function PropertyPostingWizard({
           disabled={saving}
           onClick={() => void persistListing("DRAFT")}
         >
-          {saving ? "Saving..." : "Save Draft"}
+          {saving ? "Saving..." : editsPublished ? "Save changes" : "Save Draft"}
         </Button>
         {stepIndex < WIZARD_STEPS.length - 1 ? (
           <Button
@@ -2620,6 +2662,8 @@ export function PropertyPostingWizard({
           >
             {submitting || saving
               ? "Saving..."
+              : editsPublished
+                ? "Save changes"
               : isPaidBroker
                 ? userContext.roles.includes("OWNER")
                   ? "Continue"

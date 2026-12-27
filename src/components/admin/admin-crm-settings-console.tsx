@@ -13,6 +13,7 @@ import {
   type EnquiryIntentValue,
 } from "@/validations/crm";
 import type { WhatsappConfigStatus } from "@/modules/crm/whatsapp";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export function AdminCrmSettingsConsole({
   initialSettings,
@@ -68,8 +69,8 @@ export function AdminCrmSettingsConsole({
   return (
     <AdminShell
       title="CRM Policy, WhatsApp & Enquiry Settings"
-      eyebrow="Central CRM · Platform Rules"
-      description="Control guest enquiry eligibility, duplicate suppression cooldown, site visit lead hours, contact reveal policies, and notification channels."
+      eyebrow="Operations"
+      description="Guest enquiries, repeat enquiry limits, visit notice time, contact visibility and alerts."
     >
       <div className="mb-5">
         <AdminCrmSubnav active="settings" />
@@ -128,7 +129,7 @@ export function AdminCrmSettingsConsole({
                       : "border-border bg-background text-muted-foreground"
                   }`}
                 >
-                  {intent.replaceAll("_", " ")}
+                  {formatCodeWords(intent)}
                 </button>
               );
             })}

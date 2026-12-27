@@ -155,8 +155,8 @@ export function CmsConsole() {
   return (
     <AdminShell
       title="Edit Website Text, Images & Pages"
-      eyebrow="Website CMS Studio"
-      description="Pick any page below to edit its text sections, manage homepage cards and header/footer menus, swap media, and publish live."
+      eyebrow="Content Management"
+      description="Pick a page to edit its text, cards, menus and images. Changes go live only when published."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">

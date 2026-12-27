@@ -18,8 +18,8 @@ export default async function AdminWebsitePagesNewPage() {
   return (
     <AdminShell
       title="New Website Page"
-      eyebrow="Enterprise CMS"
-      description="Draft a new structured website page with dynamic sections and SEO metadata."
+      eyebrow="Content Management"
+      description="Start a new page with sections and search details."
     >
       <PageBuilderStudio startInCreateMode={true} />
     </AdminShell>

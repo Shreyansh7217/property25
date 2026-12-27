@@ -18,8 +18,8 @@ export default async function AdminContentCategoriesPage() {
   return (
     <AdminShell
       title="Editorial Categories"
-      eyebrow="Knowledge & Blog CMS"
-      description="Organize blog posts, guides, and knowledge center topics across real estate themes."
+      eyebrow="Blog & Guides"
+      description="Topics that group articles and guides."
     >
       <EditorialContentStudio initialMode="CATEGORIES" />
     </AdminShell>

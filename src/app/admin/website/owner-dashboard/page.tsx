@@ -22,8 +22,8 @@ export default async function AdminOwnerDashboardCmsPage() {
   return (
     <AdminShell
       title="Owner Dashboard CMS"
-      eyebrow="Website & Merchandising"
-      description="Configure Owner Dashboard welcome banners, onboarding messaging, module visibility flags, owner guidance tips, FAQs, and draft/publish revisions."
+      eyebrow="Content Management"
+      description="Welcome text, visible sections, tips and FAQs on the owner dashboard."
     >
       <OwnerDashboardCmsEditor />
     </AdminShell>

@@ -55,10 +55,16 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { formatIstDate, formatPaise, listingEventTitle, readableLabel } from "@/lib/owner/listing-state";
 import { cn } from "@/lib/utils/cn";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
 import type { OwnerPropertyDetailDto } from "@/modules/owner/service";
 import { resolveRateBasisLabel } from "@/lib/property/rate-basis";
+import { LISTING_DAYS, LISTING_FEES } from "@/modules/listing-payments/rules";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
+
+const RENEWABLE_STATUSES = ["ACTIVE", "PAUSED", "UNDER_OFFER", "EXPIRED"];
+const TIMELINE_PREVIEW = 6;
 
 export interface OwnerPropertyCockpitProps {
   initialDetail: OwnerPropertyDetailDto;
@@ -116,6 +122,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
   } | null>(null);
   const [pendingConfirm, setPendingConfirm] =
     React.useState<OwnerActionDescriptor | null>(null);
+  const [showFullTimeline, setShowFullTimeline] = React.useState(false);
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
 
   const isRental = detail.purposeCode === "RENT" || detail.purposeCode === "LEASE";
@@ -228,7 +235,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
       }
       setFeedback({
         type: "success",
-        text: `Listing status updated to ${String(body.status).replaceAll("_", " ")}.`,
+        text: `Listing status updated to ${readableLabel(String(body.status)).toLowerCase()}.`,
       });
       await refreshDetail();
     } catch {
@@ -387,17 +394,17 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                   src={primaryImage.url}
                   alt={primaryImage.altText || detail.title}
                   fill
-                  unoptimized
+                  unoptimized={needsOriginalPhoto(primaryImage.url)}
                   sizes="(max-width: 1024px) 100vw, 320px"
                   className="object-cover"
                 />
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(0)}
-                  aria-label="Open full-screen photo viewer"
                   className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-foreground/80 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-foreground"
                 >
                   <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                  <span className="sr-only">Open full-screen photo viewer, </span>
                   <span>
                     {visualMedia.length}{" "}
                     {visualMedia.length === 1 ? "media item" : "media items"}
@@ -433,7 +440,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                   variant="secondary"
                   className="border-slate-blue-200 bg-slate-blue-50 text-[11px] font-semibold text-slate-blue-700"
                 >
-                  {detail.purposeCode} · {detail.categoryName} · {detail.propertyTypeName}
+                  {[detail.purposeCode, detail.categoryName, detail.propertyTypeName].map(readableLabel).join(" · ")}
                 </Badge>
                 {detail.isVerified ? (
                   <Badge variant="success" className="gap-1 text-[11px]">
@@ -482,14 +489,6 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                     </p>
                   </div>
                 ))}
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Record Version
-                  </p>
-                  <p className="font-mono text-sm font-semibold text-foreground">
-                    v{detail.version}
-                  </p>
-                </div>
               </div>
             </div>
 
@@ -528,7 +527,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                 </Button>
               ))}
 
-              {detail.status === "EXPIRED" || detail.status === "ACTIVE" ? (
+              {RENEWABLE_STATUSES.includes(detail.status) ? (
                 <Button
                   asChild
                   size="sm"
@@ -539,7 +538,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                     href={`/dashboard/owner/listing-checkout?renew=${encodeURIComponent(detail.id)}`}
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Renew 30 Days (₹149)</span>
+                    <span>Renew {LISTING_DAYS} Days ({formatPaise(LISTING_FEES.OWNER.renewal)})</span>
                   </Link>
                 </Button>
               ) : null}
@@ -584,6 +583,16 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
             </Button>
           ) : null}
         </div>
+      ) : null}
+
+      {RENEWABLE_STATUSES.includes(detail.status) && detail.expiresAt ? (
+        <p className="rounded-2xl border border-border bg-surface px-5 py-4 text-sm text-muted-foreground shadow-subtle">
+          {detail.publishedAt ? `Published ${formatIstDate(detail.publishedAt)}. ` : ""}
+          <span className="font-medium text-foreground">
+            {new Date(detail.expiresAt).getTime() > Date.now() ? "Listing period runs until" : "Listing period ended on"}{" "}
+            {formatIstDate(detail.expiresAt)}.
+          </span>
+        </p>
       ) : null}
 
       {/* 3. TRANSPARENT APPROVAL PROGRESS TRACKER */}
@@ -674,7 +683,9 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
           </CardHeader>
           <CardContent className="space-y-3 p-5 text-xs">
             <p className="leading-relaxed text-muted-foreground">
-              Submitted {formatIstDateTime(detail.pendingRevision.submittedAt)}. Your published live listing remains visible to home seekers until moderators approve or decline these updates.
+              Submitted {formatIstDateTime(detail.pendingRevision.submittedAt)}. {detail.status === "ACTIVE" || detail.status === "UNDER_OFFER"
+                ? "Your published listing stays visible as it is until moderators approve or decline these updates."
+                : "Your listing keeps its last approved details until moderators approve or decline these updates."}
             </p>
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2">
               {typeof detail.pendingRevision.candidate.title === "string" ? (
@@ -769,7 +780,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
       </Card>
 
       {/* 6. MEDIA ASSETS (PHOTOS + SEPARATE FLOOR PLANS) & APPROVAL TIMELINE */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card className="rounded-2xl border-border bg-surface shadow-subtle">
           <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/80 px-5 py-4">
             <CardTitle className="flex items-center gap-2 font-display text-lg text-foreground">
@@ -819,7 +830,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                                 src={m.url}
                                 alt={m.altText || detail.title}
                                 fill
-                                unoptimized
+                                unoptimized={needsOriginalPhoto(m.url)}
                                 sizes="180px"
                                 className="object-cover transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transform-none"
                               />
@@ -834,7 +845,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                                 {m.altText || "Photo"}
                               </span>
                               <span className="shrink-0 text-muted-foreground">
-                                {m.moderationStatus}
+                                {readableLabel(m.moderationStatus)}
                               </span>
                             </div>
                           </button>
@@ -865,7 +876,7 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                                 src={m.url}
                                 alt={m.floorPlanTitle || m.altText || "Floor plan"}
                                 fill
-                                unoptimized
+                                unoptimized={needsOriginalPhoto(m.url)}
                                 sizes="220px"
                                 className="object-contain p-1"
                               />
@@ -903,19 +914,20 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                 {(detail.moderationHistory.length > 0
                   ? detail.moderationHistory.map((h) => ({
                       id: h.id,
-                      title: `${h.action.replaceAll("_", " ")} (${h.fromStatus ?? "NEW"} → ${h.toStatus})`,
-                      reason: h.reason,
+                      title: listingEventTitle(h.toStatus, h.action),
+                      // For the owner's own edit the stored reason is only a system note.
+                      reason: h.action === "REVISION_SUBMITTED" ? null : h.reason,
                       actor: h.actorName,
                       createdAt: h.createdAt,
                     }))
                   : detail.statusHistory.map((s) => ({
                       id: s.id,
-                      title: `Status changed (${s.fromStatus ?? "NEW"} → ${s.toStatus})`,
+                      title: listingEventTitle(s.toStatus),
                       reason: s.reason,
                       actor: s.changedByName,
                       createdAt: s.createdAt,
                     }))
-                ).map((entry) => (
+                ).slice(0, showFullTimeline ? undefined : TIMELINE_PREVIEW).map((entry) => (
                   <li
                     key={entry.id}
                     className="rounded-xl border border-border/80 bg-background/60 p-3.5 text-xs"
@@ -932,12 +944,18 @@ export function OwnerPropertyCockpit({ initialDetail }: OwnerPropertyCockpitProp
                       </p>
                     ) : null}
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      Recorded by: {entry.actor}
+                      By: {entry.actor}
                     </p>
                   </li>
                 ))}
               </ol>
             )}
+            {!showFullTimeline &&
+            (detail.moderationHistory.length || detail.statusHistory.length) > TIMELINE_PREVIEW ? (
+              <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setShowFullTimeline(true)}>
+                Show earlier updates
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       </div>

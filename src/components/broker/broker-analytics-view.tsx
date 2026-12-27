@@ -17,7 +17,6 @@ import {
   PieChart,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -103,6 +102,8 @@ export function BrokerAnalyticsView({
       ? initialData.rangeDays
       : 30
   );
+  /** The period the numbers on screen belong to. It changes only when new numbers arrive. */
+  const [shownRange, setShownRange] = React.useState(rangeDays);
   const [activeTab, setActiveTab] =
     React.useState<AnalyticsSectionTab>(initialTab);
   const [loading, setLoading] = React.useState(false);
@@ -142,6 +143,7 @@ export function BrokerAnalyticsView({
           const result = await onSwitchRange(next);
           if (seq !== reqSeqRef.current) return;
           setData(result.analytics);
+          setShownRange(next);
           if (result.crm !== undefined) setCrmData(result.crm);
           return;
         }
@@ -175,7 +177,10 @@ export function BrokerAnalyticsView({
 
         if (seq !== reqSeqRef.current) return;
         setData(nextAnalytics);
+        setShownRange(next);
+        // Lead numbers of another period must not stay on screen under the new period's name.
         if (nextCrm !== undefined) setCrmData(nextCrm);
+        else if (crmRes) setCrmData(undefined);
       } catch (err) {
         if (
           (err as Error)?.name === "AbortError" ||
@@ -196,7 +201,7 @@ export function BrokerAnalyticsView({
   );
 
   const expenditure = initialExpenditureByRange
-    ? initialExpenditureByRange[rangeDays]
+    ? initialExpenditureByRange[shownRange]
     : null;
   const halfComp = React.useMemo(
     () => computeSeriesHalfComparison(data.series),
@@ -212,13 +217,13 @@ export function BrokerAnalyticsView({
   const insights = React.useMemo(
     () =>
       buildDeterministicBrokerInsights({
-        rangeDays,
+        rangeDays: shownRange,
         series: data.series,
         topProperty: data.topProperties[0] ?? null,
         crmSummary: crmData?.summary ?? null,
         topSource,
       }),
-    [rangeDays, data.series, data.topProperties, crmData?.summary, topSource]
+    [shownRange, data.series, data.topProperties, crmData?.summary, topSource]
   );
 
   const lastBucketDate = data.series[data.series.length - 1]?.date ?? null;
@@ -227,14 +232,14 @@ export function BrokerAnalyticsView({
     <div className="space-y-5" data-testid="broker-analytics-workspace">
       {/* 1. Compact Executive Analytics Header */}
       <DashboardPageHeader
-        eyebrow="Broker Intelligence · Verified Activity"
+        eyebrow="Business performance"
         title={heading || "Business Analytics"}
         badges={
           <Badge
             variant="outline"
             className="bg-warm/70 text-[11px] font-semibold tabular-nums"
           >
-            Last {rangeDays} Days
+            Last {shownRange} days
             {lastBucketDate ? ` · through ${lastBucketDate}` : ""}
           </Badge>
         }
@@ -306,10 +311,10 @@ export function BrokerAnalyticsView({
         >
           {(
             [
-              { id: "overview", label: "Executive Overview" },
-              { id: "leads", label: "Leads & Pipeline" },
-              { id: "properties", label: "Property Performance" },
-              { id: "expenditure", label: "Commercial Spend" },
+              { id: "overview", label: "Overview" },
+              { id: "leads", label: "Leads" },
+              { id: "properties", label: "Properties" },
+              { id: "expenditure", label: "Listing fees" },
             ] as const
           ).map((tab) => {
             const selected = activeTab === tab.id;
@@ -373,8 +378,8 @@ export function BrokerAnalyticsView({
           <article className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-subtle sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  Views ({rangeDays}D)
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Views ({shownRange}D)
                 </span>
                 <MetricInfoPopover metricId="periodViews" />
               </div>
@@ -409,8 +414,8 @@ export function BrokerAnalyticsView({
                 ) : null}
               </div>
               <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                {data.totals.periodUniqueViews.toLocaleString("en-IN")} unique ·{" "}
-                {data.totals.viewsTotal.toLocaleString("en-IN")} lifetime
+                {data.totals.periodUniqueViews.toLocaleString("en-IN")} visitors ·{" "}
+                {data.totals.viewsTotal.toLocaleString("en-IN")} since the start
               </p>
             </div>
           </article>
@@ -419,8 +424,8 @@ export function BrokerAnalyticsView({
           <article className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-subtle sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  Pipeline Leads ({rangeDays}D)
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Pipeline Leads ({shownRange}D)
                 </span>
                 <MetricInfoPopover metricId="totalLeads" />
               </div>
@@ -446,8 +451,8 @@ export function BrokerAnalyticsView({
           <article className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-subtle sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  Lead → Won ({rangeDays}D)
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Lead → Won ({shownRange}D)
                 </span>
                 <MetricInfoPopover metricId="conversionRatePct" />
               </div>
@@ -460,13 +465,15 @@ export function BrokerAnalyticsView({
                 {crmData
                   ? crmData.summary.totalLeads > 0
                     ? `${crmData.summary.conversionRatePct}%`
-                    : "0%"
-                  : "Unavailable"}
+                    : "—"
+                  : "Not available"}
               </p>
               <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
                 {crmData
-                  ? `${crmData.summary.closedWon} won of ${crmData.summary.totalLeads} cohort leads`
-                  : "CRM funnel data not loaded"}
+                  ? crmData.summary.totalLeads > 0
+                    ? `${crmData.summary.closedWon} of ${crmData.summary.totalLeads} leads marked won`
+                    : "No leads in this period"
+                  : "Lead numbers did not load"}
               </p>
             </div>
           </article>
@@ -475,7 +482,7 @@ export function BrokerAnalyticsView({
           <article className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-subtle sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                   Active Listings
                 </span>
                 <MetricInfoPopover metricId="activeListings" />
@@ -520,11 +527,10 @@ export function BrokerAnalyticsView({
               <div>
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                   <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Daily Property Traffic Trend ({rangeDays} Days)</span>
+                  <span>Views of your listings by day ({shownRange} days)</span>
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Deduplicated public detail-page views and unique daily visitor
-                  sessions across your authorized listings.
+                  Views of your listing pages and the number of different visitors each day.
                 </p>
               </div>
               {loading ? (
@@ -536,7 +542,7 @@ export function BrokerAnalyticsView({
             </div>
             <BrokerTrafficTrendChart
               series={data.series}
-              rangeDays={rangeDays}
+              rangeDays={shownRange}
               emptyDescription={emptyDescription}
               emptyCtaHref={
                 data.totals.activeListings === 0
@@ -556,15 +562,15 @@ export function BrokerAnalyticsView({
               <div className="mb-4 border-b border-border pb-3">
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                   <PieChart className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Lead Source Breakdown</span>
+                  <span>Lead sources</span>
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Recorded acquisition channel mix ({rangeDays}d cohort).
+                  Where your leads came from in the last {shownRange} days.
                 </p>
               </div>
               <LeadSourceDonutChart
                 bySource={crmData.bySource}
-                rangeDays={rangeDays}
+                rangeDays={shownRange}
                 layout="stacked"
               />
             </div>
@@ -580,12 +586,11 @@ export function BrokerAnalyticsView({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Evidence-Based Activity Observations</span>
+              <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>What the numbers show</span>
             </h2>
             <span className="text-[11px] font-medium text-muted-foreground">
-              Calculated deterministically from recorded activity (not AI
-              forecasts)
+              Worked out from your recorded activity
             </span>
           </div>
 
@@ -645,31 +650,31 @@ export function BrokerAnalyticsView({
               <div className="mb-4 border-b border-border pb-3">
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                   <PieChart className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Lead Acquisition Channel Distribution ({rangeDays}D)</span>
+                  <span>Lead sources in the last {shownRange} days</span>
                 </h2>
               </div>
               <LeadSourceDonutChart
                 bySource={crmData.bySource}
-                rangeDays={rangeDays}
+                rangeDays={shownRange}
                 layout="horizontal"
               />
             </div>
           ) : null}
 
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-            {/* Current Pipeline Stage Distribution */}
+            {/* Leads by stage */}
             <div className="min-w-0 rounded-2xl border border-border bg-surface p-5 shadow-subtle xl:col-span-7">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div>
                   <h2 className="font-display text-base font-bold text-foreground">
-                    Current Pipeline Stage Distribution
+                    Leads by stage
                   </h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Click any stage bar to filter your CRM leads workspace.
+                    Choose a stage to open those leads.
                   </p>
                 </div>
                 <Button asChild size="compact" variant="outline" className="h-8 text-xs">
-                  <Link href="/dashboard/broker/leads">Open CRM</Link>
+                  <Link href="/dashboard/broker/leads">Open leads</Link>
                 </Button>
               </div>
               <CrmPipelineDistributionChart
@@ -694,8 +699,8 @@ export function BrokerAnalyticsView({
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border bg-surface p-4 shadow-subtle">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                      Overdue Tasks
+                    <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                      Overdue follow-ups
                     </span>
                     <MetricInfoPopover metricId="overdueFollowUps" />
                   </div>
@@ -710,7 +715,7 @@ export function BrokerAnalyticsView({
                     {crmData.summary.overdueFollowUps}
                   </p>
                   <Link
-                    href="/dashboard/broker/leads"
+                    href="/dashboard/broker/follow-ups"
                     className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
                   >
                     <span>Review follow-ups</span>
@@ -719,8 +724,8 @@ export function BrokerAnalyticsView({
                 </div>
 
                 <div className="rounded-2xl border border-border bg-surface p-4 shadow-subtle">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                    Closed Lost ({rangeDays}D)
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                    Closed Lost ({shownRange}D)
                   </span>
                   <p className="mt-2 font-display text-2xl font-extrabold tabular-nums text-foreground">
                     {crmData.summary.closedLost}
@@ -739,7 +744,7 @@ export function BrokerAnalyticsView({
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                   <Users className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Agent Lead Conversion ({rangeDays}D Cohort)</span>
+                  <span>Leads by agent in the last {shownRange} days</span>
                 </h2>
               </div>
               {/* Mobile Compact Agent Conversion Rows */}
@@ -758,14 +763,14 @@ export function BrokerAnalyticsView({
                         <p className="truncate font-semibold text-foreground">
                           {ag.agentName}
                         </p>
-                        <p className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+                        <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
                           {ag.totalLeads} leads ·{" "}
                           <span className="font-bold text-success">
                             {ag.closedWon} won
                           </span>
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-lg border border-border bg-warm/60 px-2 py-1 font-mono text-[11px] font-bold tabular-nums text-slate-blue-700">
+                      <span className="shrink-0 rounded-lg border border-border bg-warm/60 px-2 py-1 text-[11px] font-bold tabular-nums text-slate-blue-700">
                         {winPct}% win
                       </span>
                     </div>
@@ -795,13 +800,13 @@ export function BrokerAnalyticsView({
                           <td className="px-5 py-3 font-semibold text-foreground">
                             {ag.agentName}
                           </td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums text-foreground">
+                          <td className="px-4 py-3 text-right tabular-nums text-foreground">
                             {ag.totalLeads}
                           </td>
-                          <td className="px-4 py-3 text-right font-mono font-bold tabular-nums text-success">
+                          <td className="px-4 py-3 text-right font-bold tabular-nums text-success">
                             {ag.closedWon}
                           </td>
-                          <td className="px-5 py-3 text-right font-mono tabular-nums text-slate-blue-700">
+                          <td className="px-5 py-3 text-right tabular-nums text-slate-blue-700">
                             {winPct}%
                           </td>
                         </tr>
@@ -829,11 +834,10 @@ export function BrokerAnalyticsView({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
               <div>
                 <h2 className="font-display text-base font-bold text-foreground">
-                  Top Performing Properties (Ranked by Cumulative Views)
+                  Most viewed properties
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Includes lifetime views, enquiries, favorites, and enquiry/view
-                  ratio.
+                  Totals since each listing was created.
                 </p>
               </div>
               <Button asChild size="compact" variant="outline" className="h-8 text-xs">
@@ -879,7 +883,7 @@ export function BrokerAnalyticsView({
                           />
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/80 bg-warm/45 p-2.5 font-mono tabular-nums">
+                        <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/80 bg-warm/45 p-2.5 tabular-nums">
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                               Views
@@ -888,7 +892,7 @@ export function BrokerAnalyticsView({
                               {p.viewsTotal.toLocaleString("en-IN")}
                             </p>
                             <p className="text-[10px] text-muted-foreground">
-                              {p.uniqueViewsTotal} uniq
+                              {p.uniqueViewsTotal} visitors
                             </p>
                           </div>
                           <div>
@@ -906,7 +910,7 @@ export function BrokerAnalyticsView({
                           <div className="flex flex-col justify-between text-right">
                             <div>
                               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                Enq/View
+                                Per view
                               </p>
                               <p className="mt-0.5 font-bold text-slate-blue-700">
                                 {ratio !== null ? `${ratio}%` : "—"}
@@ -916,7 +920,7 @@ export function BrokerAnalyticsView({
                               href={`/dashboard/broker/properties/${p.id}/analytics`}
                               className="inline-flex items-center justify-end gap-0.5 font-sans text-[11px] font-semibold text-primary hover:underline"
                             >
-                              <span>Inspect</span>
+                              <span>Details</span>
                               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                             </Link>
                           </div>
@@ -936,7 +940,7 @@ export function BrokerAnalyticsView({
                         <th className="px-2.5 py-2 text-right">Views</th>
                         <th className="px-2.5 py-2 text-right">Enquiries</th>
                         <th className="whitespace-nowrap px-2.5 py-2 text-right">
-                          Enq / View
+                          Enquiries per view
                         </th>
                         <th className="px-4 py-2 text-right">Report</th>
                       </tr>
@@ -972,15 +976,15 @@ export function BrokerAnalyticsView({
                                 )}
                               />
                             </td>
-                            <td className="whitespace-nowrap px-2.5 py-3 text-right font-mono tabular-nums">
+                            <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums">
                               <p className="font-bold text-foreground">
                                 {p.viewsTotal.toLocaleString("en-IN")}
                               </p>
                               <p className="text-[10px] text-muted-foreground">
-                                {p.uniqueViewsTotal} uniq
+                                {p.uniqueViewsTotal} visitors
                               </p>
                             </td>
-                            <td className="whitespace-nowrap px-2.5 py-3 text-right font-mono tabular-nums">
+                            <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums">
                               <p className="font-semibold text-primary">
                                 {p.enquiryCount}
                               </p>
@@ -989,7 +993,7 @@ export function BrokerAnalyticsView({
                                 {p.favoriteCount}
                               </p>
                             </td>
-                            <td className="whitespace-nowrap px-2.5 py-3 text-right font-mono tabular-nums text-slate-blue-700">
+                            <td className="whitespace-nowrap px-2.5 py-3 text-right tabular-nums text-slate-blue-700">
                               {ratio !== null ? `${ratio}%` : "—"}
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-right">
@@ -997,7 +1001,7 @@ export function BrokerAnalyticsView({
                                 href={`/dashboard/broker/properties/${p.id}/analytics`}
                                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                               >
-                                <span>Inspect</span>
+                                <span>Details</span>
                                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                               </Link>
                             </td>
@@ -1036,7 +1040,7 @@ export function BrokerAnalyticsView({
                     </div>
                     <Link
                       href="/dashboard/broker/agency/assignments"
-                      className="shrink-0 rounded-lg border border-border bg-warm/50 px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums text-foreground hover:border-primary/40 hover:text-primary"
+                      className="shrink-0 rounded-lg border border-border bg-warm/50 px-2.5 py-1 text-[11px] font-bold tabular-nums text-foreground hover:border-primary/40 hover:text-primary"
                     >
                       {agent.viewsTotal.toLocaleString("en-IN")} views
                     </Link>
@@ -1060,16 +1064,14 @@ export function BrokerAnalyticsView({
                 <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                   <CreditCard className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>
-                    Commercial Listing Expenditure ({rangeDays}D · Razorpay
-                    Verified)
+                    Listing fees you paid in the last {shownRange} days
                   </span>
                 </h2>
                 <MetricInfoPopover metricId="commercialExpenditure" />
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Tracks confirmed Razorpay listing batches (₹25/listing) and
-                30-day renewals (₹49/listing). Pending and failed attempts are
-                excluded.
+                Confirmed payments for new listings and renewals. Pending and failed payments are
+                not counted.
               </p>
             </div>
             <Button asChild size="compact" variant="outline" className="h-9 gap-1.5 text-xs">
@@ -1083,8 +1085,8 @@ export function BrokerAnalyticsView({
           {expenditure ? (
             <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-border bg-warm/35 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  Confirmed Spend ({rangeDays}D)
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Confirmed Spend ({shownRange}D)
                 </p>
                 <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-primary">
                   {formatInrExactPaise(expenditure.grossCapturedPaise).formatted}
@@ -1096,8 +1098,8 @@ export function BrokerAnalyticsView({
               </div>
 
               <div className="rounded-xl border border-border bg-warm/35 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  ₹25 New Listing Packs
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  New listings
                 </p>
                 <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-foreground">
                   {formatInrExactPaise(expenditure.initialPacksPaise).formatted}
@@ -1109,8 +1111,8 @@ export function BrokerAnalyticsView({
               </div>
 
               <div className="rounded-xl border border-border bg-warm/35 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  ₹49 Listing Renewals
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Renewals
                 </p>
                 <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-foreground">
                   {formatInrExactPaise(expenditure.renewalsPaise).formatted}
@@ -1122,8 +1124,8 @@ export function BrokerAnalyticsView({
               </div>
 
               <div className="rounded-xl border border-border bg-warm/35 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                  Refunded ({rangeDays}D)
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  Refunded ({shownRange}D)
                 </p>
                 <p className="mt-1.5 font-display text-2xl font-bold tabular-nums text-slate-blue-700">
                   {formatInrExactPaise(expenditure.refundedPaise).formatted}
@@ -1141,15 +1143,14 @@ export function BrokerAnalyticsView({
                 aria-hidden="true"
               />
               <p>
-                Commercial expenditure summary is unavailable for this account
-                view or billing session. Open{" "}
+                Your listing fees could not be loaded. You can still see every payment in{" "}
                 <Link
                   href="/dashboard/broker/payments"
                   className="font-semibold text-primary underline underline-offset-2"
                 >
                   Payments &amp; Billing
-                </Link>{" "}
-                to inspect authorized Razorpay orders directly.
+                </Link>
+                .
               </p>
             </div>
           )}
@@ -1161,11 +1162,8 @@ export function BrokerAnalyticsView({
               aria-hidden="true"
             />
             <p>
-              <strong>Accounting Scope:</strong> Property25 records verified
-              listing fees paid on the platform. Realized brokerage commissions,
-              deal revenue, and paid ad-impression ROI are not tracked in this
-              release—property asking prices are never counted as broker
-              revenue.
+              Property25 only knows the listing fees you pay here. It does not record your
+              commission or the money from a deal, and property asking prices are never counted as broker revenue.
             </p>
           </div>
         </section>

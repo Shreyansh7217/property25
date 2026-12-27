@@ -253,6 +253,13 @@ describe("Prompt 07 Tests B, C, E & G: Results Grid/List, Pagination, CMS Overri
     });
   });
 
+  it("never calls a failed read an empty saved list", () => {
+    render(<SavedPropertiesView initialItems={[]} dbStatus="unreachable" />);
+    expect(screen.getByText("Your saved properties could not be loaded")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.queryByText("No saved properties yet")).not.toBeInTheDocument();
+  });
+
   it("renders PropertyCard list variant with Quick Specs dialog without fake actions", () => {
     render(<PropertyCard property={sampleActiveProperty} variant="list" />);
     expect(screen.getByText("For Sale · Apartment / Flat")).toBeInTheDocument();

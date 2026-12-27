@@ -29,13 +29,27 @@ export function AdminMarketplaceGrowthChart({
 }: AdminMarketplaceGrowthChartProps) {
   const [viewMode, setViewMode] = React.useState<"chart" | "table">("chart");
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
+  const plotRef = React.useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = React.useState(760);
+
+  // Draw at the real width, so axis text keeps its size on a phone.
+  React.useEffect(() => {
+    const node = plotRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry?.contentRect.width ?? 0);
+      if (next > 0) setWidth(next);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [viewMode]);
 
   if (!hasObservedActivity || buckets.length === 0) {
     return (
       <AdminEmptyPanel
         icon={<BarChart3 className="h-5 w-5" aria-hidden="true" />}
         title={`No marketplace activity recorded in ${periodLabel.toLowerCase()}`}
-        description="Once new property submissions, buyer enquiries, or account registrations are recorded in this window, observed trends will appear here without interpolation."
+        description="New properties, enquiries and sign-ups in this period will appear here."
       />
     );
   }
@@ -53,7 +67,6 @@ export function AdminMarketplaceGrowthChart({
   const yMax = yStep * 4;
   const yTicks = [0, yStep, yStep * 2, yStep * 3, yMax];
 
-  const width = 760;
   const height = 286;
   const padLeft = 40;
   const padRight = 20;
@@ -82,6 +95,7 @@ export function AdminMarketplaceGrowthChart({
     return `M ${firstX} ${baseY} ${pts} L ${lastX} ${baseY} Z`;
   };
 
+  const labelEvery = Math.max(1, Math.ceil(buckets.length / Math.max(1, Math.floor(innerW / 64))));
   const activeBucket = hoveredIdx !== null ? buckets[hoveredIdx] ?? null : null;
 
   return (
@@ -188,13 +202,13 @@ export function AdminMarketplaceGrowthChart({
           </table>
         </div>
       ) : (
-        <div className="relative">
+        <div ref={plotRef} className="relative">
           {/* Interactive Hover Readout Strip */}
           <div className="mb-2 flex min-h-[28px] flex-wrap items-center justify-between gap-2 rounded-lg border border-p25-neutral-200/80 bg-ivory-50/70 px-3 py-1 text-[11px] text-slate-blue-700">
             {activeBucket ? (
               <>
                 <span className="font-bold text-p25-neutral-900">
-                  Interval ending {activeBucket.label} (IST)
+                  {activeBucket.label} (IST)
                 </span>
                 <div className="flex flex-wrap items-center gap-3 tabular-nums">
                   <span className="font-semibold text-burgundy-700">
@@ -212,7 +226,7 @@ export function AdminMarketplaceGrowthChart({
               </>
             ) : (
               <span>
-                Observed counts across <strong>{periodLabel}</strong> (IST). Hover or focus a point for exact interval values.
+                <strong>{periodLabel}</strong>. Point at or tap the chart for exact numbers.
               </span>
             )}
           </div>
@@ -223,7 +237,7 @@ export function AdminMarketplaceGrowthChart({
             aria-label={`Marketplace activity chart showing properties, enquiries${
               showUsersSeries ? ", and user registrations" : ""
             } for ${periodLabel}`}
-            className="h-[240px] w-full select-none sm:h-[290px]"
+            className="h-[286px] w-full select-none"
             onMouseLeave={() => setHoveredIdx(null)}
           >
             <defs>
@@ -334,6 +348,7 @@ export function AdminMarketplaceGrowthChart({
                   ) : null}
 
                   {/* X-Axis Label */}
+                  {(buckets.length - 1 - idx) % labelEvery === 0 ? (
                   <text
                     x={cx}
                     y={height - 12}
@@ -344,6 +359,7 @@ export function AdminMarketplaceGrowthChart({
                   >
                     {bucket.label}
                   </text>
+                  ) : null}
 
                   {/* Invisible Interactive Hover/Focus Band */}
                   <rect

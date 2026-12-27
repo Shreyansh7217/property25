@@ -218,7 +218,7 @@ export function TaxonomyCategoriesConsole() {
       setTypes(typeBody.items ?? []);
       setPurposes(purposeBody.items ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load taxonomy data.");
+      setError(err instanceof Error ? err.message : "Could not load the categories.");
     } finally {
       setLoading(false);
     }
@@ -554,8 +554,8 @@ export function TaxonomyCategoriesConsole() {
   return (
     <AdminShell
       title="Property Categories & Types"
-      eyebrow="Property Taxonomy Management"
-      description="Manage database-driven categories, property subtypes, cross-category display contexts, visibility, and eligible listing purposes."
+      eyebrow="Property Operations"
+      description="Categories, property types, where they show and what they can be listed for."
       actions={
         <>
           <Button asChild variant="outline" size="sm">
@@ -599,7 +599,7 @@ export function TaxonomyCategoriesConsole() {
           <AdminMetricCard
             label="Active Categories"
             value={categories.filter((c) => c.status === "ACTIVE").length}
-            supportingText="Primary marketplace taxonomy groups"
+            supportingText="Main property categories"
             icon={<FolderTree className="h-4 w-4" aria-hidden="true" />}
             tone="brand"
           />
@@ -680,7 +680,7 @@ export function TaxonomyCategoriesConsole() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[820px] text-left text-sm">
+                  <table role="table" className="p25-card-table w-full min-w-[820px] text-left text-sm">
                     <thead className="border-b border-border bg-surface-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
                       <tr>
                         <th className="px-4 py-3">Order</th>
@@ -693,23 +693,23 @@ export function TaxonomyCategoriesConsole() {
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border">
+                    <tbody role="rowgroup" className="divide-y divide-border">
                       {loading ? (
-                        <tr>
-                          <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                        <tr role="row">
+                          <td role="cell" colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
                             Loading property categories…
                           </td>
                         </tr>
                       ) : categories.length === 0 ? (
-                        <tr>
-                          <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                        <tr role="row">
+                          <td role="cell" colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
                             No categories found. Seed the database or create a category.
                           </td>
                         </tr>
                       ) : (
                         categories.map((cat, idx) => (
-                          <tr key={cat.id} className="hover:bg-surface-muted/30">
-                            <td className="px-4 py-3.5">
+                          <tr role="row" key={cat.id} className="hover:bg-surface-muted/30">
+                            <td role="cell" className="px-4 py-3.5">
                               <div className="flex items-center gap-1">
                                 <Button
                                   type="button"
@@ -735,7 +735,7 @@ export function TaxonomyCategoriesConsole() {
                                 </Button>
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Category" className="px-4 py-3.5">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-muted text-accent">
                                   <TaxonomyIcon name={cat.icon} className="h-4 w-4" />
@@ -749,10 +749,10 @@ export function TaxonomyCategoriesConsole() {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
+                            <td role="cell" data-label="Slug" className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
                               {cat.slug}
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Types" className="px-4 py-3.5">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -764,7 +764,7 @@ export function TaxonomyCategoriesConsole() {
                                 {cat._count.propertyTypes} subtypes
                               </button>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Eligible Purposes" className="px-4 py-3.5">
                               <div className="flex flex-wrap gap-1">
                                 {cat.allowedPurposes.map((ap) => (
                                   <Badge key={ap.purpose.id} variant="outline" className="text-[10px]">
@@ -773,7 +773,7 @@ export function TaxonomyCategoriesConsole() {
                                 ))}
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Visibility" className="px-4 py-3.5">
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -797,10 +797,10 @@ export function TaxonomyCategoriesConsole() {
                                 )}
                               </Button>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Status" className="px-4 py-3.5">
                               <StatusBadge status={cat.status} />
                             </td>
-                            <td className="px-4 py-3.5 text-right">
+                            <td role="cell" className="px-4 py-3.5 text-right">
                               <div className="inline-flex items-center gap-1">
                                 <Button
                                   type="button"
@@ -863,7 +863,7 @@ export function TaxonomyCategoriesConsole() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[920px] text-left text-sm">
+                  <table role="table" className="p25-card-table w-full min-w-[920px] text-left text-sm">
                     <thead className="border-b border-border bg-surface-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
                       <tr>
                         <th className="px-4 py-3">Order</th>
@@ -875,23 +875,23 @@ export function TaxonomyCategoriesConsole() {
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border">
+                    <tbody role="rowgroup" className="divide-y divide-border">
                       {loading ? (
-                        <tr>
-                          <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
+                        <tr role="row">
+                          <td role="cell" colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                             Loading property subtypes…
                           </td>
                         </tr>
                       ) : types.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
+                        <tr role="row">
+                          <td role="cell" colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                             No property subtypes match the current filters.
                           </td>
                         </tr>
                       ) : (
                         types.map((pt, idx) => (
-                          <tr key={pt.id} className="hover:bg-surface-muted/30">
-                            <td className="px-4 py-3.5">
+                          <tr role="row" key={pt.id} className="hover:bg-surface-muted/30">
+                            <td role="cell" className="px-4 py-3.5">
                               <div className="flex items-center gap-1">
                                 <Button
                                   aria-label="Move up"
@@ -917,7 +917,7 @@ export function TaxonomyCategoriesConsole() {
                                 </Button>
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Subtype" className="px-4 py-3.5">
                               <div className="flex items-center gap-2.5">
                                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-muted text-accent">
                                   <TaxonomyIcon name={pt.icon} className="h-4 w-4" />
@@ -930,7 +930,7 @@ export function TaxonomyCategoriesConsole() {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Primary Category & Contexts" className="px-4 py-3.5">
                               <div className="flex flex-wrap items-center gap-1">
                                 <Badge variant="secondary" className="text-[11px]">
                                   {pt.category.name}
@@ -942,7 +942,7 @@ export function TaxonomyCategoriesConsole() {
                                 ))}
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Purposes" className="px-4 py-3.5">
                               <div className="flex flex-wrap gap-1">
                                 {pt.purposes.map((p) => (
                                   <Badge key={p.purpose.id} variant="outline" className="text-[10px]">
@@ -951,7 +951,7 @@ export function TaxonomyCategoriesConsole() {
                                 ))}
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Fields" className="px-4 py-3.5">
                               <Link
                                 href={`/admin/properties/field-configurations?typeId=${encodeURIComponent(pt.id)}`}
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
@@ -960,7 +960,7 @@ export function TaxonomyCategoriesConsole() {
                                 <span>{pt._count.fields} fields (v{pt.schemaVersion})</span>
                               </Link>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Status" className="px-4 py-3.5">
                               <div className="flex items-center gap-1.5">
                                 <StatusBadge status={pt.status} />
                                 {!pt.isVisible ? (
@@ -970,7 +970,7 @@ export function TaxonomyCategoriesConsole() {
                                 ) : null}
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 text-right">
+                            <td role="cell" className="px-4 py-3.5 text-right">
                               <div className="inline-flex items-center gap-1">
                                 <Button
                                   type="button"
@@ -1070,7 +1070,7 @@ export function TaxonomyCategoriesConsole() {
               {editingCat ? `Edit Category: ${editingCat.name}` : "Create Property Category"}
             </SheetTitle>
             <SheetDescription>
-              Configure canonical taxonomy metadata, visibility, and eligible listing purposes.
+              Name, visibility and what listings in it can be for.
             </SheetDescription>
           </SheetHeader>
 
@@ -1261,7 +1261,7 @@ export function TaxonomyCategoriesConsole() {
               {editingType ? `Edit Type: ${editingType.name}` : "Create Property Subtype"}
             </SheetTitle>
             <SheetDescription>
-              Assign canonical parent category, cross-category display contexts, and eligible purposes.
+              Its main category, other categories it also shows in, and what it can be listed for.
             </SheetDescription>
           </SheetHeader>
 
@@ -1355,7 +1355,7 @@ export function TaxonomyCategoriesConsole() {
                 Additional Display Context Categories (Optional)
               </span>
               <p className="text-[11px] text-muted-foreground">
-                Allow this canonical subtype to also appear under secondary categories (e.g. Residential Plot under Residential).
+                Also show this type under other categories, e.g. Residential Plot under Residential.
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {categories
@@ -1468,7 +1468,7 @@ export function TaxonomyCategoriesConsole() {
                     }))
                   }
                 />
-                <span>Supports New Projects unit taxonomy</span>
+                <span>Can be used for units in new projects</span>
               </label>
             </div>
 
@@ -1499,7 +1499,7 @@ export function TaxonomyCategoriesConsole() {
               Archive or Delete &ldquo;{confirmTarget?.name}&rdquo;
             </DialogTitle>
             <DialogDescription>
-              Archiving marks this taxonomy entry as ARCHIVED and removes it from public selection without breaking historical references. Permanent deletion is only allowed when no listings or subtypes reference it.
+              Archiving hides it from new listings and keeps old ones working. It can be deleted only when no listing or type uses it.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">

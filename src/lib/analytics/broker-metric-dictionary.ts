@@ -420,13 +420,13 @@ export function buildDeterministicBrokerInsights(input: {
     insights.push({
       id: "overdue-followups",
       tone: "warning",
-      title: "Overdue follow-ups need immediate attention",
+      title: "Some follow-ups are overdue",
       metricBadge: `${input.crmSummary.overdueFollowUps} overdue`,
-      detail: `You currently have ${input.crmSummary.overdueFollowUps} pending CRM follow-up reminder${
+      detail: `${input.crmSummary.overdueFollowUps} planned follow-up${
         input.crmSummary.overdueFollowUps === 1 ? "" : "s"
-      } past their scheduled IST time.`,
+      } passed the planned time without being marked as done.`,
       actionLabel: "Open Follow-Ups",
-      actionHref: "/dashboard/broker/leads",
+      actionHref: "/dashboard/broker/follow-ups",
     });
   }
 
@@ -440,11 +440,11 @@ export function buildDeterministicBrokerInsights(input: {
         pct > 0
           ? "Listing views increased in the second half of this period"
           : pct < 0
-            ? "Listing views softened in the second half of this period"
+            ? "Listing views went down in the second half of this period"
             : "Listing views remained steady across this period",
       metricBadge: `${pct > 0 ? "+" : ""}${pct}%`,
       detail: `Recorded ${halfComp.secondHalfViews.toLocaleString("en-IN")} views in the last ${halfComp.halfDays} days vs ${halfComp.firstHalfViews.toLocaleString("en-IN")} views in the preceding ${halfComp.halfDays} days.`,
-      actionLabel: "Review Inventory",
+      actionLabel: "Open my properties",
       actionHref: "/dashboard/broker/properties",
     });
   }
@@ -457,10 +457,10 @@ export function buildDeterministicBrokerInsights(input: {
     insights.push({
       id: "top-property",
       tone: "positive",
-      title: "Highest-viewed property in your portfolio",
+      title: "Your most viewed property",
       metricBadge: `${input.topProperty.viewsTotal.toLocaleString("en-IN")} views`,
-      detail: `"${input.topProperty.title}" leads with ${input.topProperty.enquiryCount} cumulative enquiries${
-        ratio !== null ? ` (${ratio}% enquiry/view ratio)` : ""
+      detail: `"${input.topProperty.title}" has ${input.topProperty.enquiryCount} ${input.topProperty.enquiryCount === 1 ? "enquiry" : "enquiries"} so far${
+        ratio !== null ? ` (${ratio}% of its views)` : ""
       }.`,
       actionLabel: "Property Analytics",
       actionHref: `/dashboard/broker/properties/${input.topProperty.id}/analytics`,
@@ -478,10 +478,10 @@ export function buildDeterministicBrokerInsights(input: {
     insights.push({
       id: "top-lead-source",
       tone: "neutral",
-      title: `Primary lead channel (${input.rangeDays}d window)`,
+      title: "Where most leads come from",
       metricBadge: `${share}% share`,
-      detail: `${formatLeadSourceLabel(input.topSource.source)} accounted for ${input.topSource.count} of ${input.crmSummary.totalLeads} recorded leads in the last ${input.rangeDays} days.`,
-      actionLabel: "Inspect Lead CRM",
+      detail: `${formatLeadSourceLabel(input.topSource.source)}: ${input.topSource.count} of ${input.crmSummary.totalLeads} recorded leads in the last ${input.rangeDays} days.`,
+      actionLabel: "Open leads",
       actionHref: "/dashboard/broker/leads",
     });
   }

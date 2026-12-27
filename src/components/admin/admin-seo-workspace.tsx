@@ -439,8 +439,8 @@ export function AdminSeoWorkspace({
 
   return (
     <AdminShell
-      title="Technical SEO & Discovery Governance"
-      description="Manage dynamic metadata templates, canonical indexability rules, XML sitemaps, JSON-LD structured data, location SEO overrides, and safe redirects."
+      title="SEO & Search Visibility"
+      description="Page titles and descriptions, sitemaps, search visibility, location pages and redirects."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <CmsStatusPill
@@ -544,7 +544,7 @@ export function AdminSeoWorkspace({
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground">
-                      External Search Console Telemetry Status
+                      Google Search Console status
                     </span>
                     <Badge variant={audit.gscStatus.connected ? "success" : "secondary"}>
                       {audit.gscStatus.connected ? "GSC Connected" : "Internal Audit Mode"}
@@ -561,7 +561,7 @@ export function AdminSeoWorkspace({
             </Card>
 
             {/* Real Database SEO Metrics */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               <AdminMetricCard
                 label="Published CMS Pages"
                 value={audit.summary.publishedCmsPagesCount}
@@ -579,7 +579,7 @@ export function AdminSeoWorkspace({
               <AdminMetricCard
                 label="Location & Category SEO"
                 value={audit.summary.locationSeoPublishedCount}
-                supportingText="Published city & category discovery overrides"
+                supportingText="Published city and category pages"
                 icon={<MapPin className="h-4 w-4" aria-hidden="true" />}
                 tone="slate"
               />
@@ -635,7 +635,7 @@ export function AdminSeoWorkspace({
                   Live JSON-LD Structured Data Validation
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Verifies schema.org syntax, required properties, and strict anti-fabrication rules across public page types.
+                  Checks that the structured data on public pages is valid and complete.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -719,7 +719,7 @@ export function AdminSeoWorkspace({
                     Global SEO Configuration & Indexing Policy
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Draft v{version} · Published v{publishedVersion} — Controls canonical domain, brand identity, robots indexing, and demo separation.
+                    Draft v{version} · Published v{publishedVersion} — Website domain, brand details and which pages search engines may list.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
@@ -759,7 +759,7 @@ export function AdminSeoWorkspace({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="seo-canonical-domain">Canonical Domain</Label>
+                  <Label htmlFor="seo-canonical-domain">Website domain</Label>
                   <Input
                     id="seo-canonical-domain"
                     value={config.canonicalDomain}
@@ -910,7 +910,7 @@ export function AdminSeoWorkspace({
                       Dynamic Property, Category, City & Locality SEO Templates
                     </CardTitle>
                     <CardDescription className="text-xs">
-                      Controlled variable interpolation — operational values (price, BHK, locality, city) are resolved strictly from the database.
+                      Price, BHK, locality and city are filled in from the real listing.
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1051,7 +1051,7 @@ export function AdminSeoWorkspace({
                   Edit City, Locality or Category SEO
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Controls custom H1 headings, editorial introductions, meta tags, and indexability for canonical discovery pages.
+                  Headings, introductions, search titles and visibility for city and locality pages.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -1075,7 +1075,7 @@ export function AdminSeoWorkspace({
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="loc-slug">Canonical Slug</Label>
+                    <Label htmlFor="loc-slug">Page address (slug)</Label>
                     <Input
                       id="loc-slug"
                       value={locSlug}
@@ -1396,7 +1396,7 @@ export function AdminSeoWorkspace({
         open={confirmPublishOpen}
         onOpenChange={setConfirmPublishOpen}
         title="Publish Live SEO Configuration?"
-        description="Publishing updates global meta templates, canonical indexing rules, and immediately revalidates public marketplace caches."
+        description="Publishing changes the search titles and rules on the live website straight away."
         scopeSummary={`Canonical domain: ${config.canonicalDomain} · Public indexing: ${config.allowSearchIndexing ? "Enabled" : "Disabled"} · Demo sitemap exclusion: ${config.excludeDemoPropertiesFromSitemap ? "Active" : "Off"}`}
         confirmLabel="Confirm & Publish SEO"
         busy={busy}

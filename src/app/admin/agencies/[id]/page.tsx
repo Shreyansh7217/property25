@@ -32,8 +32,8 @@ export default async function AdminAgencyDetailPage({ params }: PageProps) {
     return (
       <AdminShell
         title={detail.agency.name}
-        eyebrow="Agency Governance"
-        description="Inspect corporate RERA credentials, team memberships, assigned property inventory, verification controls, and audit trail."
+        eyebrow="Agencies"
+        description="Company details, RERA, team members, listings, verification and history."
       >
         <AdminAgencyDetailInspector initialDetail={detail} />
       </AdminShell>

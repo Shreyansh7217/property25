@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils/cn";
 import type {
   NotificationPreferenceUpdateInput,
   NotificationsCmsConfigInput,
@@ -32,6 +33,10 @@ interface Props {
   };
   cmsConfig: NotificationsCmsConfigInput;
   onSelectSection?: (section: AccountSettingsSectionKey) => void;
+  /** Shows only what applies to this account type. Settings that are left out keep their stored value. */
+  workspace?: "BUYER" | "OWNER";
+  /** Phone channels that this installation can really send on. */
+  phoneChannels?: { sms: boolean; whatsapp: boolean };
 }
 
 type BoolPrefKey = keyof {
@@ -110,11 +115,72 @@ const MATRIX_ROWS: MatrixRow[] = [
   },
 ];
 
+const ENQUIRY_ROW = {
+  inAppKey: "inAppEnquiriesLeads",
+  emailKey: "emailEnquiries",
+  smsKey: "smsEnquiriesLeads",
+  whatsappKey: "whatsappEnquiriesLeads",
+} as const;
+const VISIT_ROW = {
+  inAppKey: "inAppSiteVisits",
+  emailKey: "emailSiteVisits",
+  smsKey: "smsSiteVisits",
+  whatsappKey: "whatsappSiteVisits",
+} as const;
+const SUPPORT_ROW = {
+  title: "Support tickets",
+  description: "Replies and status changes on tickets you opened.",
+  inAppKey: "inAppSupport",
+  emailKey: "emailSupport",
+} as const;
+
+/** Rows per account type, limited to events the platform sends to that account type. */
+const WORKSPACE_ROWS: Record<"BUYER" | "OWNER", MatrixRow[]> = {
+  BUYER: [
+    { title: "Enquiries", description: "Updates on enquiries you sent.", ...ENQUIRY_ROW, smsKey: undefined },
+    { title: "Site visits", description: "Visits confirmed, moved or cancelled.", ...VISIT_ROW },
+    {
+      title: "Saved-search alerts",
+      description: "New listings that match a saved search. How often is set on each search.",
+      inAppKey: "inAppSavedSearches",
+      emailKey: "emailSavedSearches",
+    },
+    SUPPORT_ROW,
+  ],
+  OWNER: [
+    {
+      title: "Your listings",
+      description: "Review results, publishing, expiry and renewal.",
+      inAppKey: "inAppProperties",
+      emailKey: "emailProperties",
+      smsKey: "smsProperties",
+      whatsappKey: "whatsappProperties",
+    },
+    { title: "Buyer enquiries", description: "New enquiries and callback requests on your listings.", ...ENQUIRY_ROW },
+    { title: "Site visits", description: "Visits requested, confirmed, moved or cancelled.", ...VISIT_ROW },
+    {
+      title: "Follow-ups",
+      description: "Reminders for follow-ups you scheduled.",
+      inAppKey: "inAppFollowUps",
+      emailKey: "emailFollowUps",
+      smsKey: "smsFollowUps",
+      whatsappKey: "whatsappFollowUps",
+    },
+    SUPPORT_ROW,
+  ],
+};
+
 export function NotificationPreferencesConsole({
   initialPreferences,
   cmsConfig,
   onSelectSection,
+  workspace,
+  phoneChannels = { sms: false, whatsapp: false },
 }: Props) {
+  const showSms = !workspace || phoneChannels.sms;
+  const showWhatsapp = !workspace || phoneChannels.whatsapp;
+  const columns = 2 + Number(showSms) + Number(showWhatsapp);
+  const gridColumns = { 2: "md:grid-cols-[minmax(0,1fr)_repeat(2,84px)]", 3: "md:grid-cols-[minmax(0,1fr)_repeat(3,84px)]", 4: "md:grid-cols-[minmax(0,1fr)_repeat(4,84px)]" }[columns];
   const [savedPrefs, setSavedPrefs] = React.useState(initialPreferences);
   const [prefs, setPrefs] = React.useState(initialPreferences);
   const [busy, setBusy] = React.useState(false);
@@ -213,7 +279,7 @@ export function NotificationPreferencesConsole({
     <AccountSettingsLayout
       activeSection="notifications"
       title="Notification & Communication Preferences"
-      description={cmsConfig.preferencesIntro}
+      description={workspace ? "Choose which updates you get and where. Security messages always reach you." : cmsConfig.preferencesIntro}
       onSelectSection={onSelectSection}
       headerAction={
         <Button asChild variant="outline" size="sm">
@@ -256,36 +322,42 @@ export function NotificationPreferencesConsole({
 
         {/* Responsive Category x Channel Matrix (Single accessible switch per channel — stacks cleanly on mobile, aligns into columns on desktop) */}
         <SettingsSection
-          eyebrow="Channel Controls"
-          title="Activity notifications by channel"
-          description="Choose how Property25 notifies you for each marketplace workflow across In-App, Email, SMS, and WhatsApp."
+          eyebrow={workspace ? undefined : "Channel Controls"}
+          title={workspace ? "Account activity" : "Activity notifications by channel"}
+          description={
+            workspace
+              ? showSms || showWhatsapp
+                ? "Choose where each update reaches you."
+                : "Choose where each update reaches you. SMS and WhatsApp messages are not available at the moment."
+              : "Choose how Property25 notifies you for each marketplace workflow across In-App, Email, SMS, and WhatsApp."
+          }
         >
           <div className="overflow-hidden rounded-xl border border-border">
             {/* Desktop Column Header */}
-            <div className="hidden grid-cols-[minmax(0,1fr)_repeat(4,84px)] items-center border-b border-border bg-warm/65 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:grid">
+            <div className={cn("hidden items-center border-b border-border bg-warm/65 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground md:grid", gridColumns)}>
               <span>Activity Category</span>
               <span className="text-center">In-App</span>
               <span className="text-center">Email</span>
-              <span className="text-center">SMS</span>
-              <span className="text-center">WhatsApp</span>
+              {showSms ? <span className="text-center">SMS</span> : null}
+              {showWhatsapp ? <span className="text-center">WhatsApp</span> : null}
             </div>
 
             <div className="divide-y divide-border bg-surface">
-              {MATRIX_ROWS.map((row) => {
+              {(workspace ? WORKSPACE_ROWS[workspace] : MATRIX_ROWS).map((row) => {
                 const channels: Array<{
                   label: string;
                   prefKey?: BoolPrefKey;
                 }> = [
                   { label: "In-App", prefKey: row.inAppKey },
                   { label: "Email", prefKey: row.emailKey },
-                  { label: "SMS", prefKey: row.smsKey },
-                  { label: "WhatsApp", prefKey: row.whatsappKey },
+                  ...(showSms ? [{ label: "SMS", prefKey: row.smsKey }] : []),
+                  ...(showWhatsapp ? [{ label: "WhatsApp", prefKey: row.whatsappKey }] : []),
                 ];
 
                 return (
                   <div
                     key={row.title}
-                    className="grid grid-cols-1 gap-3 px-4 py-4 transition-colors hover:bg-warm/25 md:grid-cols-[minmax(0,1fr)_repeat(4,84px)] md:items-center md:gap-0 md:px-5"
+                    className={cn("grid grid-cols-1 gap-3 px-4 py-4 transition-colors hover:bg-warm/25 md:items-center md:gap-0 md:px-5", gridColumns)}
                   >
                     <div className="min-w-0 md:pr-4">
                       <p className="text-sm font-semibold text-foreground">
@@ -333,6 +405,50 @@ export function NotificationPreferencesConsole({
         </SettingsSection>
 
         {/* Digest Frequency, Quiet Hours & Marketing Consent */}
+        {workspace ? (
+          <SettingsSection
+            title="Optional messages"
+            description="These never affect the account updates above."
+          >
+            <div className="divide-y divide-border">
+              {workspace === "BUYER" ? (
+                <div className="flex items-start justify-between gap-4 pb-4">
+                  <div className="space-y-0.5">
+                    <label htmlFor="pref-search-alerts" className="block cursor-pointer text-sm font-semibold text-foreground">
+                      Send saved-search alerts
+                    </label>
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      Turn this off to pause every alert. Each search keeps its own setting.
+                    </p>
+                  </div>
+                  <Switch
+                    id="pref-search-alerts"
+                    aria-label="Send saved-search alerts"
+                    checked={prefs.digestFrequency !== "OFF"}
+                    onCheckedChange={(checked) => {
+                      setPrefs((current) => ({ ...current, digestFrequency: checked ? "DAILY" : "OFF" }));
+                      if (feedback) setFeedback(null);
+                    }}
+                  />
+                </div>
+              ) : null}
+              <div className={cn("flex items-start justify-between gap-4", workspace === "BUYER" && "pt-4")}>
+                <div className="space-y-0.5">
+                  <label htmlFor="pref-marketing-optin" className="block cursor-pointer text-sm font-semibold text-foreground">
+                    Product news and offers
+                  </label>
+                  <p className="text-xs leading-5 text-muted-foreground">Off unless you turn it on.</p>
+                </div>
+                <Switch
+                  id="pref-marketing-optin"
+                  aria-label="Product news and offers"
+                  checked={Boolean(prefs.marketingOptIn)}
+                  onCheckedChange={(checked) => setBool("marketingOptIn", checked)}
+                />
+              </div>
+            </div>
+          </SettingsSection>
+        ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <SettingsSection
             eyebrow="Cadence & Locale"
@@ -474,6 +590,7 @@ export function NotificationPreferencesConsole({
             </div>
           </SettingsSection>
         </div>
+        )}
 
         {/* Save Bar */}
         <div className="rounded-2xl border border-border bg-surface p-5 shadow-subtle">

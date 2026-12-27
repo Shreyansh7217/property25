@@ -18,8 +18,8 @@ export default async function AdminSearchPageCmsRoute() {
   return (
     <AdminShell
       title="Search Page CMS"
-      eyebrow="Website & Merchandising"
-      description="Control public search headings, introductory text, curated architectural hero banner photography, empty-state messaging, CTAs, FAQs, and SEO templates for /properties."
+      eyebrow="Content Management"
+      description="Headings, intro text, banner, messages, FAQs and search details for the search page."
     >
       <SearchPageCmsEditor />
     </AdminShell>

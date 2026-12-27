@@ -125,7 +125,7 @@ export function BrokerSettingsConsole({
     {
       id: "security",
       label: "Security & Access",
-      description: "Password, sessions & KYC",
+      description: "Password, devices and verification",
       icon: ShieldCheck,
     },
   ];
@@ -133,7 +133,7 @@ export function BrokerSettingsConsole({
   return (
     <div className="space-y-6" data-testid="broker-settings-console">
       <DashboardPageHeader
-        eyebrow="Brokerage Preferences & Security"
+        eyebrow="Account"
         title="Broker Account Settings"
         description={settingsGuidance}
         badges={
@@ -221,7 +221,7 @@ export function BrokerSettingsConsole({
                   id="broker-security-heading"
                   className="font-display text-lg font-bold text-foreground"
                 >
-                  Account Security &amp; Access
+                  Sign-in and security
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   Manage your Property25 login credentials, review active sign-in
@@ -256,7 +256,7 @@ export function BrokerSettingsConsole({
                       <span>Active Sessions</span>
                     </div>
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      Inspect devices currently signed in to your broker account
+                      See the devices signed in to your account
                       and revoke sessions you no longer recognize.
                     </p>
                   </div>
@@ -300,7 +300,7 @@ export function BrokerSettingsConsole({
                       Email Alert Preferences
                     </h2>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                      Control which persisted email notifications Property25 sends
+                      Choose which emails Property25 sends
                       for your brokerage enquiries, moderation updates, and digests.
                     </p>
                   </div>
@@ -311,22 +311,22 @@ export function BrokerSettingsConsole({
                         [
                           "emailEnquiries",
                           "Buyer & Client Enquiries",
-                          "Receive email alerts when verified prospects enquire on your brokerage listings.",
+                          "When someone sends an enquiry on one of your listings.",
                         ],
                         [
                           "securityAlerts",
                           "Moderation, Assignment & Security Alerts",
-                          "Important alerts covering listing moderation decisions, agency invites, property assignments, and account security.",
+                          "When a listing is approved or needs changes, a property is assigned to you, or something happens with your account.",
                         ],
                         [
                           "emailSavedSearches",
                           "Market Digests",
-                          "Periodic summaries covering your saved marketplace searches and activity.",
+                          "A regular summary of your saved searches and activity.",
                         ],
                         [
                           "productUpdates",
                           "Property25 Product Announcements",
-                          "Occasional updates regarding new Property25 Broker & CRM enhancements.",
+                          "News about new tools for brokers, now and then.",
                         ],
                       ] as const
                     ).map(([key, title, desc]) => (

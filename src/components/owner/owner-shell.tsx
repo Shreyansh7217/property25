@@ -8,10 +8,12 @@ import {
   Bell,
   Building2,
   Calculator,
+  CalendarCheck2,
   ChevronDown,
   ChevronRight,
   CreditCard,
   ExternalLink,
+  FileText,
   Heart,
   Laptop,
   LayoutDashboard,
@@ -28,6 +30,7 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
+import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { NOTIFICATION_SYNC_EVENT } from "@/components/customer-account/customer-account-utils";
 import { RoleSwitcher } from "@/components/dashboard/role-switcher";
@@ -105,6 +108,10 @@ export function OwnerNavIcon({
       return <Building2 className={className} aria-hidden="true" />;
     case "post_property":
       return <PlusCircle className={className} aria-hidden="true" />;
+    case "drafts":
+      return <FileText className={className} aria-hidden="true" />;
+    case "visits":
+      return <CalendarCheck2 className={className} aria-hidden="true" />;
     case "enquiries":
       return <MessageSquareText className={className} aria-hidden="true" />;
     case "analytics":
@@ -894,7 +901,6 @@ export function OwnerDashboardShell({
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      aria-label={`${fullName}: Open owner account menu`}
                       aria-expanded={accountMenuOpen}
                       className="flex h-11 items-center gap-2 rounded-full border border-border bg-background/70 pl-1.5 pr-2.5 text-left transition-colors hover:border-primary/35 hover:bg-background sm:h-10"
                     >
@@ -904,7 +910,8 @@ export function OwnerDashboardShell({
                       >
                         {initials}
                       </span>
-                      <span className="hidden max-w-[130px] truncate text-xs font-semibold text-foreground md:inline">
+                      <span className="sr-only">{`${fullName}: Open owner account menu`}</span>
+                      <span aria-hidden="true" className="hidden max-w-[130px] truncate text-xs font-semibold text-foreground md:inline">
                         {fullName}
                       </span>
                       <ChevronDown
@@ -1060,6 +1067,7 @@ export function OwnerDashboardShell({
           onOpenChange={setUpcomingSheetOpen}
           onSelectFeature={(feature) => setActiveUpcomingFeature(feature)}
         />
+        <LazyToaster />
       </div>
     </TooltipProvider>
   );

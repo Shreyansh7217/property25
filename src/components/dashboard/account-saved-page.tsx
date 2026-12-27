@@ -7,14 +7,17 @@ import { listUserSavedProperties } from "@/modules/properties/saved-property-ser
 export async function AccountSavedPage({
   actor,
   purpose,
+  withSearches = true,
 }: {
   actor: Awaited<ReturnType<typeof getCurrentActor>>;
   purpose?: string;
+  /** Off where saved searches have a page of their own. */
+  withSearches?: boolean;
 }) {
   const dbReady = isDatabaseConfigured() && Boolean(actor.userId);
   const [result, savedSearches, unreadNotifications] = await Promise.all([
     listUserSavedProperties(actor),
-    dbReady && actor.userId
+    withSearches && dbReady && actor.userId
       ? prisma.savedSearch.findMany({
           where: { userId: actor.userId, isActive: true },
           orderBy: { updatedAt: "desc" },
@@ -41,7 +44,8 @@ export async function AccountSavedPage({
       key={result.items.map((item) => item.id).join(",")}
       initialItems={result.items}
       initialUnavailableItems={result.unavailableItems}
-      initialSavedSearches={savedSearches}
+      initialNotes={Object.fromEntries(Object.entries(result.savedMeta).map(([id, meta]) => [id, meta.notes]))}
+      initialSavedSearches={withSearches ? savedSearches : undefined}
       initialPurposeFilter={purpose === "rent" || purpose === "buy" ? purpose : "all"}
       unreadNotifications={unreadNotifications}
       dbStatus={result.dbStatus}

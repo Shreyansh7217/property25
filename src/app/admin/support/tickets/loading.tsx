@@ -5,8 +5,8 @@ export default function AdminSupportTicketsLoading() {
   return (
     <AdminShell
       title="Support Tickets"
-      eyebrow="Support & Trust Operations"
-      description="Loading customer support queue and conversation threads..."
+      eyebrow="Operations"
+      description="Loading support tickets..."
     >
       <AdminTableSkeleton rows={6} columns={5} showThumbnail={false} />
     </AdminShell>

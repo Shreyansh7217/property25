@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -22,6 +23,7 @@ import {
   Star,
   X,
   XCircle,
+  Play,
 } from "lucide-react";
 import { AdminFamilyStatusBadge } from "@/components/admin/admin-enterprise-primitives";
 import { Button } from "@/components/ui/button";
@@ -33,8 +35,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { showActiveTab } from "@/components/admin/show-active-tab";
 import { cn } from "@/lib/utils/cn";
 import { formatAreaSqft, formatIndianPrice } from "@/lib/utils/format";
+import { formatCodeWords } from "@/lib/property/listing-words";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export type PropertySubnavSection =
   | "all"
@@ -67,10 +72,11 @@ export function AdminPropertySubnav({
 }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="Property and location operations navigation"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
+      className="flex items-center justify-between gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center gap-1 sm:flex-wrap">
         {PROPERTY_SUBNAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isCurrent = item.id === active;
@@ -80,7 +86,7 @@ export function AdminPropertySubnav({
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isCurrent
                   ? "bg-burgundy-700 text-white shadow-subtle"
                   : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
@@ -107,8 +113,8 @@ export function AdminPropertySubnav({
 
       <Link
         href="/admin/support/tickets?category=REPORT_LISTING"
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-p25-neutral-200 bg-ivory-50 px-2.5 text-[11.5px] font-semibold text-slate-blue-700 transition-colors hover:border-burgundy-300 hover:text-burgundy-700"
-        title="Inspect user-submitted listing reports routed to the Support & Trust Desk"
+        className="inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-p25-neutral-200 bg-ivory-50 px-2.5 text-[11.5px] font-semibold text-slate-blue-700 transition-colors hover:border-burgundy-300 hover:text-burgundy-700"
+        title="Listings reported by users"
       >
         <Flag className="h-3.5 w-3.5 text-burgundy-700" aria-hidden="true" />
         <span>Listing Report Tickets</span>
@@ -197,10 +203,12 @@ export function PropertyThumbnail({
       )}
     >
       {hasValidImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={src!}
           alt={alt}
+          width={128}
+          height={80}
+          unoptimized={needsOriginalPhoto(src)}
           loading="lazy"
           onError={() => setFailed(true)}
           className="h-full w-full object-cover"
@@ -342,7 +350,7 @@ export function computePropertyCompleteness(input: PropertyCompletenessInput): {
     },
     {
       id: "description",
-      label: "Substantive listing description",
+      label: "Useful description",
       required: true,
       passed: descLen >= 40,
       detail: descLen >= 40 ? `${descLen} characters provided` : "Description under 40 characters",
@@ -370,7 +378,7 @@ export function computePropertyCompleteness(input: PropertyCompletenessInput): {
     },
     {
       id: "media",
-      label: "Property photography uploaded",
+      label: "Photos added",
       required: true,
       passed: hasMedia,
       detail: hasMedia ? `${mediaCount} media asset${mediaCount === 1 ? "" : "s"}` : "No photos uploaded yet",
@@ -472,7 +480,7 @@ export function PropertyCompletenessPanel({
       </ul>
 
       <p className="text-[10.5px] leading-relaxed text-slate-blue-700">
-        Completeness reflects structured listing data presence only and never implies legal title or ownership verification.
+        This only checks that details are filled in. It never implies legal title or ownership verification.
       </p>
     </div>
   );
@@ -605,6 +613,10 @@ export interface PropertyMediaModerationItem {
   floorPlanAreaSqft?: number | null;
 }
 
+function isVideoMedia(item: PropertyMediaModerationItem): boolean {
+  return item.mediaType.toUpperCase().includes("VIDEO") || /\.(mp4|webm|mov)(\?|$)/i.test(item.url);
+}
+
 export function PropertyMediaGalleryViewer({
   items,
   propertyTitle,
@@ -619,10 +631,15 @@ export function PropertyMediaGalleryViewer({
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [brokenIds, setBrokenIds] = React.useState<Record<string, boolean>>({});
+  const [zoomed, setZoomed] = React.useState(false);
 
   React.useEffect(() => {
     setSelectedIndex(0);
   }, [items.length]);
+
+  React.useEffect(() => {
+    setZoomed(false);
+  }, [selectedIndex, lightboxOpen]);
 
   if (items.length === 0) {
     return (
@@ -643,6 +660,7 @@ export function PropertyMediaGalleryViewer({
   const safeIdx = Math.min(selectedIndex, items.length - 1);
   const active = items[safeIdx]!;
   const isBroken = Boolean(brokenIds[active.id]);
+  const isVideo = isVideoMedia(active);
 
   const step = (delta: number) => {
     setSelectedIndex((prev) => (prev + delta + items.length) % items.length);
@@ -653,18 +671,28 @@ export function PropertyMediaGalleryViewer({
       {/* Main Preview Stage */}
       <div className="overflow-hidden rounded-xl border border-p25-neutral-200 bg-p25-neutral-900/5">
         <div className="relative aspect-[16/9] w-full bg-ivory-100">
-          {!isBroken ? (
+          {!isBroken && isVideo ? (
+            <video
+              key={active.id}
+              src={active.url}
+              controls
+              preload="metadata"
+              aria-label={active.altText || `${propertyTitle} video ${safeIdx + 1}`}
+              onError={() => setBrokenIds((prev) => ({ ...prev, [active.id]: true }))}
+              className="h-full w-full bg-p25-neutral-900 object-contain"
+            />
+          ) : !isBroken ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={active.url}
               alt={active.altText || `${propertyTitle} media ${safeIdx + 1}`}
               onError={() => setBrokenIds((prev) => ({ ...prev, [active.id]: true }))}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-blue-700">
               <FileWarning className="h-7 w-7 text-amber-600" aria-hidden="true" />
-              <p className="text-xs font-semibold">Image preview unavailable or broken asset URL</p>
+              <p className="text-xs font-semibold">This file could not be shown</p>
             </div>
           )}
 
@@ -676,7 +704,7 @@ export function PropertyMediaGalleryViewer({
               </span>
             ) : null}
             <span className="rounded-md bg-p25-neutral-900/80 px-2 py-0.5 text-[10.5px] font-semibold uppercase text-white">
-              {(active.mediaCategory || active.mediaType || "PHOTO").replaceAll("_", " ")}
+              {formatCodeWords(active.mediaCategory || active.mediaType || "PHOTO")}
             </span>
             {active.moderationStatus ? (
               <AdminFamilyStatusBadge status={active.moderationStatus} family="moderation" />
@@ -730,7 +758,7 @@ export function PropertyMediaGalleryViewer({
               {active.floorPlanTitle || active.caption || active.altText || `Asset #${safeIdx + 1}`}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-blue-700">
-              Type: {active.mediaType}
+              {active.mediaType === "IMAGE" ? "Photo" : formatCodeWords(active.mediaType)}
               {active.floorPlanAreaSqft ? ` · ${formatAreaSqft(active.floorPlanAreaSqft)}` : ""}
               {active.moderationNote ? ` · Note: ${active.moderationNote}` : ""}
             </p>
@@ -781,11 +809,18 @@ export function PropertyMediaGalleryViewer({
                   : "border-p25-neutral-200 hover:border-burgundy-300"
               )}
             >
-              {!brokenIds[item.id] ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+              {isVideoMedia(item) ? (
+                <span className="flex h-full w-full items-center justify-center bg-p25-neutral-900 text-white">
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">{item.altText || `Video ${idx + 1}`}</span>
+                </span>
+              ) : !brokenIds[item.id] ? (
+                <Image
                   src={item.url}
                   alt={item.altText || `Thumbnail ${idx + 1}`}
+                  width={96}
+                  height={72}
+                  unoptimized={needsOriginalPhoto(item.url)}
                   loading="lazy"
                   onError={() => setBrokenIds((prev) => ({ ...prev, [item.id]: true }))}
                   className="h-full w-full object-cover"
@@ -807,30 +842,66 @@ export function PropertyMediaGalleryViewer({
 
       {/* Fullscreen Lightbox Dialog */}
       <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
-        <DialogContent className="max-w-4xl border-p25-neutral-200 bg-surface p-4 sm:p-5">
+        <DialogContent
+          onKeyDown={(event) => {
+            if (items.length < 2 || event.target instanceof HTMLVideoElement) return;
+            if (event.key === "ArrowLeft") step(-1);
+            if (event.key === "ArrowRight") step(1);
+          }}
+          className="max-w-5xl border-p25-neutral-200 bg-surface p-4 sm:p-5"
+        >
           <DialogHeader>
             <DialogTitle className="font-display text-base font-bold text-p25-neutral-900">
               {propertyTitle} — Media {safeIdx + 1} of {items.length}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-blue-700">
-              {(active.mediaCategory || active.mediaType).replaceAll("_", " ")}
+              {formatCodeWords(active.mediaCategory || active.mediaType)}
               {active.caption ? ` · ${active.caption}` : ""}
             </DialogDescription>
           </DialogHeader>
-          <div className="relative flex max-h-[70vh] min-h-[280px] items-center justify-center overflow-hidden rounded-xl bg-p25-neutral-900/95">
-            {!isBroken ? (
+          <div
+            tabIndex={zoomed ? 0 : undefined}
+            role={zoomed ? "region" : undefined}
+            aria-label={zoomed ? "Enlarged photo, scroll to move around" : undefined}
+            className={cn(
+              "relative max-h-[70vh] min-h-[280px] rounded-xl bg-p25-neutral-900/95",
+              zoomed ? "overflow-auto" : "flex items-center justify-center overflow-hidden"
+            )}
+          >
+            {!isBroken && isVideo ? (
+              <video
+                key={active.id}
+                src={active.url}
+                controls
+                preload="metadata"
+                aria-label={active.altText || propertyTitle}
+                className="max-h-[68vh] max-w-full"
+              />
+            ) : !isBroken ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={active.url}
                 alt={active.altText || propertyTitle}
-                className="max-h-[68vh] max-w-full object-contain"
+                className={zoomed ? "w-[200%] max-w-none" : "max-h-[68vh] max-w-full object-contain"}
               />
             ) : (
-              <p className="text-xs text-white">Image asset could not be loaded.</p>
+              <p className="text-xs text-white">This file could not be shown.</p>
             )}
           </div>
           <DialogFooter className="flex items-center justify-between sm:justify-between">
             <div className="flex items-center gap-2">
+              {!isVideo && !isBroken ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-pressed={zoomed}
+                  onClick={() => setZoomed((prev) => !prev)}
+                  className="h-8 text-xs"
+                >
+                  {zoomed ? "Fit to screen" : "Zoom in"}
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 variant="outline"
@@ -983,8 +1054,8 @@ export function StructuredRejectionDialog({
             )}
           >
             {isReject
-              ? "Impact: The listing status will transition to REJECTED, remain hidden from public search, record this reason in moderation audit history, and create an in-app dashboard update for the submitter."
-              : "Impact: The listing status will transition to CHANGES_REQUESTED so the submitter can edit and resubmit it for moderation review. Prior review history is preserved."}
+              ? "The listing will be rejected and stay hidden from public search. Your reason is kept in the review history and shown to the person who submitted it."
+              : "The person who submitted it can edit the listing and send it for review again. Earlier review history is kept."}
           </div>
         </div>
 

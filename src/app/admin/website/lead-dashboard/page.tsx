@@ -21,8 +21,8 @@ export default async function AdminLeadDashboardCmsPage() {
     return (
       <AdminShell
         title="Broker Lead Dashboard & Pipeline CMS"
-        eyebrow="Website & Merchandising"
-        description="Manage Broker CRM workspace copy, follow-up timezone notices, and lead lifecycle stage guidance."
+        eyebrow="Content Management"
+        description="Text and stage guidance on the broker leads pages."
       >
         <FeatureLockedScreen featureKey="advanced_crm_modules" />
       </AdminShell>
@@ -32,8 +32,8 @@ export default async function AdminLeadDashboardCmsPage() {
   return (
     <AdminShell
       title="Broker Lead Dashboard & Pipeline CMS"
-      eyebrow="Website & Merchandising"
-      description="Manage Broker CRM workspace copy, follow-up timezone notices, and lead lifecycle stage guidance."
+      eyebrow="Content Management"
+      description="Text and stage guidance on the broker leads pages."
     >
       <CrmCmsEditor focus="lead-dashboard" />
     </AdminShell>

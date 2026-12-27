@@ -1,4 +1,5 @@
-import { assertRole, getCurrentActor } from "@/lib/auth/session";
+import { requireOwner } from "@/app/dashboard/owner/access";
+import { assertRole } from "@/lib/auth/session";
 import { requireListingCustomer } from "@/modules/listing-payments/service";
 export const dynamic = "force-dynamic";
 import { ListingCheckout } from "@/components/broker/listing-checkout";
@@ -13,7 +14,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ batch?: string; renew?: string }>;
 }) {
-  const actor = await getCurrentActor();
+  const actor = await requireOwner("/dashboard/owner/listing-checkout");
   assertRole(actor,["OWNER"]);
   await requireListingCustomer(actor);
   const { batch, renew } = await searchParams;

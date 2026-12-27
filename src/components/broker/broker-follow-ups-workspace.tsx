@@ -31,7 +31,6 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -143,7 +142,7 @@ export function FollowUpScheduleDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!leadId) {
-      setError("Select an authorized lead for this follow-up.");
+      setError("Choose a lead for this follow-up.");
       return;
     }
     if (!computedIso) {
@@ -175,7 +174,7 @@ export function FollowUpScheduleDialog({
             Schedule Follow-Up
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed">
-            Create a scheduled broker follow-up persisted in UTC with Asia/Kolkata (IST) semantics.
+            Pick a lead, a date and a time. You get an in-app reminder when it is due.
           </DialogDescription>
         </DialogHeader>
 
@@ -214,7 +213,7 @@ export function FollowUpScheduleDialog({
           {/* Quick IST Date/Time Shortcuts */}
           <div className="space-y-1.5">
             <span className="block text-[11px] font-semibold text-muted-foreground">
-              Quick IST Shortcuts (previewed below before saving)
+              Quick choices
             </span>
             <div className="flex flex-wrap gap-1.5">
               {presets.map((preset) => {
@@ -280,8 +279,7 @@ export function FollowUpScheduleDialog({
                 {computedIso ? `${formatIstShortDateTime(computedIso)} IST` : "Select valid date & time"}
               </p>
               <p className="mt-0.5">
-                Property25 automatically schedules an in-app broker reminder at due time (IST).
-                Scheduling never places a call or sends a message automatically.
+                Only you are reminded. The customer is not called or messaged.
               </p>
             </div>
           </div>
@@ -736,7 +734,7 @@ export function BrokerFollowUpsWorkspace({
             }
             className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-foreground"
           >
-            <option value="ALL">All Buckets</option>
+            <option value="ALL">All follow-ups</option>
             <option value="OVERDUE">Overdue ({overdueRows.length})</option>
             <option value="TODAY">Due Today ({todayRows.length})</option>
             <option value="UPCOMING">Upcoming ({upcomingRows.length})</option>
@@ -951,7 +949,7 @@ export function BrokerFollowUpsWorkspace({
                               size="compact"
                               variant="ghost"
                               onClick={() => onOpenLead(item.leadId)}
-                              aria-label={`Inspect ${item.contactName}`}
+                              aria-label={`Open lead ${item.contactName}`}
                               className="h-8 px-2 text-xs text-slate-blue-700"
                             >
                               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -977,20 +975,17 @@ export function BrokerFollowUpsWorkspace({
                 <h2 className={cn("font-display text-sm font-bold", group.tone)}>
                   {group.label} ({group.rows.length})
                 </h2>
-                <Badge variant="outline" className="bg-warm/60 text-[10px] font-semibold">
-                  Asia/Kolkata (IST)
-                </Badge>
               </div>
               <div className="divide-y divide-border text-xs">
                 {group.rows.length === 0 ? (
                   <p className="px-5 py-7 text-center text-muted-foreground">
-                    No follow-up tasks in this bucket.
+                    {group.key === "OVERDUE" ? "Nothing is overdue." : "Nothing here."}
                   </p>
                 ) : (
                   group.rows.map((item) => (
                     <div
                       key={item.id}
-                      className="flex flex-col justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-warm/40 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-2.5 px-5 py-3.5 transition-colors hover:bg-warm/40"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1014,8 +1009,7 @@ export function BrokerFollowUpsWorkspace({
                           {item.propertyTitle} {item.propertyRef ? `(${item.propertyRef})` : ""}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
-                          Owner: <span className="font-medium text-foreground">{item.assignedToName}</span>
-                          {item.status === "PENDING" ? " · Reminder scheduled" : ""}
+                          With <span className="font-medium text-foreground">{item.assignedToName}</span>
                         </p>
                         {item.note ? (
                           <p className="text-foreground">{item.note}</p>
@@ -1025,7 +1019,7 @@ export function BrokerFollowUpsWorkspace({
                         ) : null}
                       </div>
 
-                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <div className="-ml-0.5 flex flex-wrap items-center gap-1">
                         {!isViewerStaff && item.status === "PENDING" ? (
                           <>
                             <Button
@@ -1071,9 +1065,9 @@ export function BrokerFollowUpsWorkspace({
                           size="compact"
                           variant="ghost"
                           onClick={() => onOpenLead(item.leadId)}
-                          className={cn(isMobileViewport ? "h-11 px-3" : "h-8 px-2")}
+                          className={cn("ml-auto", isMobileViewport ? "h-11 px-3" : "h-8 px-2")}
                         >
-                          Open
+                          Open lead
                         </Button>
                       </div>
                     </div>
@@ -1115,7 +1109,7 @@ export function BrokerFollowUpsWorkspace({
                 <strong className="text-foreground">
                   {formatCrmTimestampIst(cancelTarget.dueAt, true)} IST
                 </strong>{" "}
-                and removes its pending reminder. The customer lead and activity log remain intact.
+                and removes its reminder. The lead and its history stay as they are.
               </>
             ) : null}
           </AlertDialogDescription>

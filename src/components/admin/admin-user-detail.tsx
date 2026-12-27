@@ -39,6 +39,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminUserDetailPayload {
   id: string;
@@ -355,7 +356,7 @@ export function AdminUserDetail({
           {/* Platform Roles & RBAC Matrix */}
           <AdminPanel
             title="Platform Roles & Access Control"
-            description="Broker and Builder roles require an approved business verification before assignment."
+            description="Broker and Builder roles need an approved business verification first."
             icon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
           >
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -392,7 +393,7 @@ export function AdminUserDetail({
                         className="h-4 w-4 rounded accent-burgundy-700"
                       />
                       <span className="truncate font-semibold text-p25-neutral-900">
-                        {roleName.replaceAll("_", " ")}
+                        {formatCodeWords(roleName)}
                       </span>
                     </span>
                     {businessUnapproved ? (
@@ -418,7 +419,7 @@ export function AdminUserDetail({
             ) : null}
             {isSelf ? (
               <p className="mt-3 text-xs text-slate-blue-700">
-                Self-role and self-status modifications are disabled for security governance.
+                You cannot change your own role or status.
               </p>
             ) : null}
           </AdminPanel>
@@ -426,7 +427,7 @@ export function AdminUserDetail({
           {/* Structured Business Verification Records */}
           <AdminPanel
             title="Business Verification Records"
-            description="Structured business registration review history (sensitive identity fields are never exposed raw)."
+            description="Business applications and decisions. Identity numbers are never shown in full."
             icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
             action={
               <Button asChild variant="outline" size="sm" className="h-8 text-xs">
@@ -438,7 +439,7 @@ export function AdminUserDetail({
               <AdminEmptyPanel
                 icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
                 title="No business verification submitted"
-                description="This account operates without a broker or builder verification record."
+                description="This account has not applied as a broker or builder."
               />
             ) : (
               <div className="space-y-4">
@@ -481,7 +482,7 @@ export function AdminUserDetail({
           {/* Associated Property Listings */}
           <AdminPanel
             title="Associated Property Listings"
-            description="Recent marketplace listings owned or managed by this account."
+            description="Latest listings from this account."
             icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
             action={
               <Button asChild variant="outline" size="sm" className="h-8 text-xs">
@@ -527,14 +528,14 @@ export function AdminUserDetail({
         <div className="min-w-0 space-y-6 xl:col-span-4">
           <AdminPanel
             title="Active Sessions"
-            description="Current unrevoked sign-in sessions (token values are never exposed)."
+            description="Devices signed in to this account."
             icon={<Laptop className="h-4 w-4" aria-hidden="true" />}
           >
             {user.authSessions.length === 0 ? (
               <AdminEmptyPanel
                 icon={<Clock className="h-5 w-5" aria-hidden="true" />}
                 title="No active sessions"
-                description="This account has no currently active browser sessions."
+                description="This account is not signed in anywhere."
               />
             ) : (
               <ul className="divide-y divide-p25-neutral-100">
@@ -542,7 +543,7 @@ export function AdminUserDetail({
                   <li key={session.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded bg-ivory-100 px-2 py-0.5 text-[10.5px] font-bold text-burgundy-700">
-                        {session.activeRole.replaceAll("_", " ")}
+                        {formatCodeWords(session.activeRole)}
                       </span>
                       <span className="font-mono text-[11px] text-slate-blue-700">
                         {formatIstDateTime(session.lastSeenAt)}
@@ -558,8 +559,8 @@ export function AdminUserDetail({
           </AdminPanel>
 
           <AdminPanel
-            title="Administrative Activity Timeline"
-            description="Recorded status, role, and compliance audit entries for this user."
+            title="Admin activity"
+            description="Status, role and verification changes for this account."
             icon={<History className="h-4 w-4" aria-hidden="true" />}
           >
             <AdminAuditTimeline items={user.auditLogs ?? []} />
@@ -605,13 +606,13 @@ export function AdminUserDetail({
         }}
         title={
           pendingRoleChange?.assigned
-            ? `Grant ${pendingRoleChange.role.replaceAll("_", " ")} role?`
-            : `Revoke ${pendingRoleChange?.role.replaceAll("_", " ")} role?`
+            ? `Grant ${formatCodeWords(pendingRoleChange.role)} role?`
+            : `Revoke ${formatCodeWords(pendingRoleChange?.role)} role?`
         }
         description={
           pendingRoleChange?.assigned
-            ? `Assigning ${pendingRoleChange.role.replaceAll("_", " ")} updates this account's server-enforced RBAC permissions and logs an audit event.`
-            : `Revoking ${pendingRoleChange?.role.replaceAll("_", " ")} removes those permissions immediately and terminates sessions scoped to that role.`
+            ? `Assigning ${formatCodeWords(pendingRoleChange.role)} changes what this account can do. The change is recorded.`
+            : `Revoking ${formatCodeWords(pendingRoleChange?.role)} removes those permissions immediately and terminates sessions scoped to that role.`
         }
         confirmLabel={busy ? "Saving..." : pendingRoleChange?.assigned ? "Grant Role" : "Revoke Role"}
         destructive={!pendingRoleChange?.assigned}
@@ -624,7 +625,7 @@ export function AdminUserDetail({
             `/api/admin/users/${encodeURIComponent(user.id)}/roles`,
             "PUT",
             payload,
-            `Role ${payload.role.replaceAll("_", " ")} ${payload.assigned ? "granted" : "revoked"}.`
+            `Role ${formatCodeWords(payload.role)} ${payload.assigned ? "granted" : "revoked"}.`
           );
         }}
       />

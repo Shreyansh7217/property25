@@ -246,9 +246,9 @@ export function BrokerNotificationsConsole({
   return (
     <div className="space-y-5" data-testid="broker-notifications-console">
       <DashboardPageHeader
-        eyebrow="Operational Activity & Alerts"
+        eyebrow="Account"
         title="Notification Center"
-        description="Verified buyer enquiries, listing moderation decisions, agency assignments, and payment updates."
+        description="Enquiries, listing approvals, assignments and payments."
         badges={
           <Badge
             variant="outline"
@@ -413,8 +413,8 @@ export function BrokerNotificationsConsole({
           </h2>
           <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
             {readFilter === "UNREAD"
-              ? "You are completely caught up on brokerage enquiries, moderation alerts, and workspace updates."
-              : "Real buyer enquiries, listing approval updates, payment confirmations, and agency notices will appear here."}
+              ? "You have read everything."
+              : "New enquiries, listing approvals, payments and agency news will show here."}
           </p>
           {categoryFilter !== "ALL" || readFilter === "UNREAD" ? (
             <Button
@@ -485,7 +485,7 @@ export function BrokerNotificationsConsole({
                           <div className="flex flex-wrap items-center gap-2">
                             {isUnread ? (
                               <span
-                                aria-label="Unread notification"
+                                role="img" aria-label="Unread notification"
                                 className="h-2 w-2 rounded-full bg-primary"
                               />
                             ) : null}

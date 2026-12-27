@@ -149,7 +149,7 @@ describe("Prompt 13 CRM & Enquiry UI Component Tests", () => {
               siteVisits: [
                 {
                   id: "visit_1",
-                  scheduledAt: "2026-11-20T05:00:00Z",
+                  scheduledAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
                   requestedWindow: "Morning (10:00 AM – 12:30 PM IST)",
                   timezone: "Asia/Kolkata",
                   status: "REQUESTED",

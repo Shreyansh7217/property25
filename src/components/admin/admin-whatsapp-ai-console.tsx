@@ -6,6 +6,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { GroundedAiAssistantResult } from "@/modules/whatsapp-ai/ai-property-assistant";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminWhatsappOverviewDto {
   generatedAtIso: string;
@@ -136,7 +137,7 @@ export function AdminWhatsappAiConsole({
     <AdminShell
       title="WhatsApp CRM & AI Property Assistant"
       eyebrow="Communications & AI Desk"
-      description="Meta Cloud API readiness, October 2026 cost controls, grounded multilingual AI simulator, and versioned draft automation studio."
+      description="WhatsApp setup, cost limits, AI test area and draft automations."
     >
       <div className="space-y-6" data-testid="admin-whatsapp-ai-console">
         <div className="flex flex-wrap gap-2 border-b border-border pb-3">
@@ -183,7 +184,7 @@ export function AdminWhatsappAiConsole({
               <div className="rounded-2xl border border-border bg-surface p-4">
                 <p className="text-xs text-muted-foreground">Meta Cloud API Status</p>
                 <p className="mt-1.5 break-words text-sm font-bold text-foreground">
-                  {overview.environmentReadiness.metaAccountStatus.replaceAll("_", " ")}
+                  {formatCodeWords(overview.environmentReadiness.metaAccountStatus)}
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   Graph {overview.environmentReadiness.graphApiVersion}
@@ -192,7 +193,7 @@ export function AdminWhatsappAiConsole({
               <div className="rounded-2xl border border-border bg-surface p-4">
                 <p className="text-xs text-muted-foreground">AI Model Provider</p>
                 <p className="mt-1.5 break-words text-sm font-bold text-foreground">
-                  {overview.environmentReadiness.aiProviderStatus.replaceAll("_", " ")}
+                  {formatCodeWords(overview.environmentReadiness.aiProviderStatus)}
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   Meta Sec 4.7 narrow-domain policy active

@@ -14,8 +14,8 @@ export default async function AuditLogsPage() {
   return (
     <AdminShell
       title="Audit Logs"
-      eyebrow="Platform Compliance"
-      description="Immutable change history across CMS publications, taxonomy definitions, field configurations, and India location updates."
+      eyebrow="Administration"
+      description="Who changed what, and when. These records cannot be edited."
     >
       <AuditLogConsole />
     </AdminShell>

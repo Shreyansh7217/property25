@@ -8,7 +8,6 @@ import {
   Bell,
   Building2,
   CalendarClock,
-  CheckCircle2,
   Clock,
   Edit3,
   Flame,
@@ -17,20 +16,24 @@ import {
   MessageSquarePlus,
   StickyNote,
   UserCheck,
-  XCircle,
 } from "lucide-react";
 import { BrokerStatusBadge } from "@/components/broker/broker-dashboard-primitives";
+import {
+  VisitActionButtons,
+  type VisitRespondHandler,
+} from "@/components/broker/broker-visit-actions";
 import { Button } from "@/components/ui/button";
+import { VISIT_STATUS_LABELS, visitActionsFor } from "@/lib/broker/visit-actions";
 import {
   buildIstIsoTimestamp,
   formatCrmTimestampIst,
   formatIstDateHeading,
   formatIstTimeOnly,
   getIstDateKey,
-  parseIstDatetimeLocalToIso,
 } from "@/lib/crm/ist-calendar";
 import { cn } from "@/lib/utils/cn";
 import { VISIT_TIME_WINDOWS } from "@/validations/crm";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 /* ============================================================================
  * 1. CustomerActivityTimeline — Filterable, IST Date-Grouped Activity Feed
@@ -192,7 +195,12 @@ export function CustomerActivityTimeline({
           </p>
         </div>
       ) : (
-        <div className={cn("space-y-4 overflow-y-auto pr-1", maxHeightClass)}>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Lead history"
+          className={cn("space-y-4 overflow-y-auto pr-1", maxHeightClass)}
+        >
           {dateGroups.map((group) => (
             <div key={group.dateKey} className="space-y-2">
               <p className="sticky top-0 z-10 bg-surface/95 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
@@ -525,7 +533,7 @@ export function ProposeSiteVisitForm({
           onChange={(e) => setRequestedWindow(e.target.value)}
           className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground"
         >
-          <option value="">Optional IST window</option>
+          <option value="">Any time of day</option>
           {VISIT_TIME_WINDOWS.map((win) => (
             <option key={win} value={win}>
               {win}
@@ -539,7 +547,7 @@ export function ProposeSiteVisitForm({
         maxLength={500}
         value={agentNotes}
         onChange={(e) => setAgentNotes(e.target.value)}
-        placeholder="Site visit notes (defaults to Pending Confirmation unless buyer confirmed)"
+        placeholder="Note about the visit (optional)"
         className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-foreground"
       />
 
@@ -571,8 +579,8 @@ export function ProposeSiteVisitForm({
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-muted-foreground">
           {buyerConfirmed
-            ? "Creates CONFIRMED visit + 24h/2h IST reminders."
-            : "Creates PENDING CONFIRMATION proposal (never auto-confirmed)."}
+            ? "Saved as confirmed, with reminders 24 hours and 2 hours before."
+            : "Saved as a proposal. It is not confirmed until the buyer agrees."}
         </span>
         <Button
           type="submit"
@@ -610,20 +618,9 @@ export function SiteVisitCard({
   } | null;
   canEdit: boolean;
   busy?: boolean;
-  onRespond: (
-    visitId: string,
-    action: "CONFIRM" | "RESCHEDULE" | "DECLINE" | "COMPLETE" | "CANCEL" | "NO_SHOW",
-    extra?: { scheduledAt?: string; note?: string }
-  ) => Promise<void>;
+  onRespond: VisitRespondHandler;
 }) {
-  const [note, setNote] = React.useState("");
-  const [rescheduleLocal, setRescheduleLocal] = React.useState("");
-
-  const isTerminal =
-    visit.status === "CANCELLED" ||
-    visit.status === "DECLINED" ||
-    visit.status === "COMPLETED" ||
-    visit.status === "NO_SHOW";
+  const isTerminal = visitActionsFor(visit.status, visit.scheduledAt).primary.length === 0;
 
   return (
     <article
@@ -638,7 +635,7 @@ export function SiteVisitCard({
                 src={property.coverImageUrl}
                 alt={property.title}
                 fill
-                unoptimized
+                unoptimized={needsOriginalPhoto(property.coverImageUrl)}
                 sizes="64px"
                 className="object-cover"
               />
@@ -650,7 +647,10 @@ export function SiteVisitCard({
           </div>
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <BrokerStatusBadge status={visit.status} />
+              <BrokerStatusBadge
+                status={visit.status}
+                customLabel={VISIT_STATUS_LABELS[visit.status]}
+              />
               <span suppressHydrationWarning className="font-semibold text-foreground">
                 {formatCrmTimestampIst(visit.scheduledAt, true)} IST
               </span>
@@ -674,10 +674,10 @@ export function SiteVisitCard({
       ) : null}
 
       {visit.visitorNotes ? (
-        <p className="text-muted-foreground">Buyer note: {visit.visitorNotes}</p>
+        <p className="text-muted-foreground">Buyer said: {visit.visitorNotes}</p>
       ) : null}
       {visit.agentNotes ? (
-        <p className="text-foreground">Agent note: {visit.agentNotes}</p>
+        <p className="text-foreground">Your note to the buyer: {visit.agentNotes}</p>
       ) : null}
       {visit.outcomeNote ? (
         <p className="font-medium text-success">Outcome: {visit.outcomeNote}</p>
@@ -687,83 +687,14 @@ export function SiteVisitCard({
       ) : null}
 
       {canEdit && !isTerminal ? (
-        <div className="space-y-2.5 border-t border-border pt-3">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Coordination, outcome, or reschedule note"
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground"
-            />
-            <input
-              type="datetime-local"
-              value={rescheduleLocal}
-              onChange={(e) => setRescheduleLocal(e.target.value)}
-              aria-label="Reschedule visit date and time (IST)"
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {visit.status !== "CONFIRMED" ? (
-              <Button
-                type="button"
-                size="compact"
-                disabled={busy}
-                onClick={() => void onRespond(visit.id, "CONFIRM", { note })}
-                className="h-8 gap-1"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Confirm Visit
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              size="compact"
-              variant="outline"
-              disabled={busy || !rescheduleLocal}
-              onClick={() => {
-                const parsedIso = parseIstDatetimeLocalToIso(rescheduleLocal);
-                if (!parsedIso) return;
-                void onRespond(visit.id, "RESCHEDULE", { scheduledAt: parsedIso, note });
-              }}
-              className="h-8"
-            >
-              Reschedule
-            </Button>
-            <Button
-              type="button"
-              size="compact"
-              variant="outline"
-              disabled={busy}
-              onClick={() => void onRespond(visit.id, "COMPLETE", { note })}
-              className="h-8"
-            >
-              Mark Completed
-            </Button>
-            <Button
-              type="button"
-              size="compact"
-              variant="outline"
-              disabled={busy}
-              onClick={() => void onRespond(visit.id, "NO_SHOW", { note })}
-              className="h-8"
-            >
-              No-Show
-            </Button>
-            <Button
-              type="button"
-              size="compact"
-              variant="ghost"
-              disabled={busy}
-              onClick={() => void onRespond(visit.id, "DECLINE", { note })}
-              className="h-8 text-destructive"
-            >
-              <XCircle className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-              Decline
-            </Button>
-          </div>
+        <div className="border-t border-border pt-3">
+          <VisitActionButtons
+            visit={visit}
+            customerName={customerName}
+            propertyTitle={property?.title ?? null}
+            busy={busy}
+            onRespond={onRespond}
+          />
         </div>
       ) : null}
     </article>

@@ -21,8 +21,8 @@ export default async function AdminSupportTicketsPage() {
   return (
     <AdminShell
       title="Support Tickets"
-      eyebrow="Support & Trust Operations"
-      description="Review buyer, owner, and broker support tickets, listing reports, and resolution responses."
+      eyebrow="Operations"
+      description="Support tickets and listing reports from buyers, owners and brokers."
     >
       <AdminSupportTicketsConsole initialTickets={data.items} />
     </AdminShell>

@@ -15,8 +15,8 @@ export default async function AdminNotificationQueuePage() {
   return (
     <AdminShell
       title="Outbox Queue & Scheduled Reminders"
-      eyebrow="Background Processing"
-      description="Inspect pending outbox jobs, retry eligible failed deliveries, and review or cancel scheduled site visit and follow-up reminders."
+      eyebrow="Notifications"
+      description="Messages waiting to go out, failed ones you can retry, and scheduled reminders."
     >
       <AdminNotificationsWorkspace initialTab="QUEUE" />
     </AdminShell>

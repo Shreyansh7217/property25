@@ -32,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { showActiveTab } from "@/components/admin/show-active-tab";
 import { cn } from "@/lib/utils/cn";
 
 export type CmsSubnavSection =
@@ -74,10 +75,11 @@ export function AdminCmsSubnav({
 }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="Website CMS, content and SEO navigation"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
+      className="flex items-center justify-between gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center gap-1 sm:flex-wrap">
         {CMS_SUBNAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isCurrent = item.id === active;
@@ -87,7 +89,7 @@ export function AdminCmsSubnav({
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isCurrent
                   ? "bg-burgundy-700 text-white shadow-subtle"
                   : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
@@ -167,10 +169,11 @@ export function AdminCommsSupportSubnav({
 }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="Communications, support and analytics navigation"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
+      className="flex items-center justify-between gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center gap-1 sm:flex-wrap">
         {COMMS_SUPPORT_SUBNAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isCurrent = item.id === active;
@@ -180,7 +183,7 @@ export function AdminCommsSupportSubnav({
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isCurrent
                   ? "bg-burgundy-700 text-white shadow-subtle"
                   : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
@@ -608,7 +611,7 @@ const LOCKED_PLATFORM_OPS_CAPABILITIES: LockedCapabilityItem[] = [
     category: "Marketing & Growth",
     domain: "seo-marketing",
     description:
-      "Self-serve builder banner inventory, impression caps, and advertiser billing governance.",
+      "Banner ads for builders with limits and billing.",
   },
   {
     id: "automated-drip-campaigns",
@@ -686,7 +689,7 @@ const LOCKED_PLATFORM_OPS_CAPABILITIES: LockedCapabilityItem[] = [
 
 export function LockedPlatformOpsCapabilitiesCard({
   domain = "all",
-  title = "Planned Platform Capabilities (Locked · Coming Soon)",
+  title = "Planned, not available yet",
   description = "Modules below remain intentionally locked in Property25's Super Admin feature registry until backend services, consent workflows, and data pipelines are approved.",
 }: {
   domain?: LockedPlatformOpsDomain;

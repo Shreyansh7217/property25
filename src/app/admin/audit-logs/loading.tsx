@@ -5,8 +5,8 @@ export default function AdminAuditLogsLoading() {
   return (
     <AdminShell
       title="Audit Logs"
-      eyebrow="System Governance"
-      description="Loading immutable audit history..."
+      eyebrow="Administration"
+      description="Loading the audit log..."
     >
       <AdminTableSkeleton rows={8} columns={5} showThumbnail={false} />
     </AdminShell>

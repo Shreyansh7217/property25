@@ -28,8 +28,8 @@ export default async function AdminMediaSettingsPage() {
   return (
     <AdminShell
       title="Media Storage & Quotas"
-      eyebrow="Media Infrastructure"
-      description="Configure upload quotas, CDN image optimization widths, MIME rules, and orphan retention."
+      eyebrow="Settings"
+      description="Upload limits, image sizes, allowed file types and how long unused files are kept."
     >
       <div className="space-y-5">
         <AdminGovernanceSubnav active="media-settings" />

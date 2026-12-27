@@ -18,9 +18,9 @@ export default async function AdminBlogIndexPage() {
 
   return (
     <AdminShell
-      title="Editorial Content Studio"
-      eyebrow="Knowledge & Blog CMS"
-      description="Manage blog articles, property guides, help center articles, and shared FAQs."
+      title="Blog & Guides"
+      eyebrow="Blog & Guides"
+      description="Blog articles, property guides, help pages and shared FAQs."
     >
       <div className="space-y-5">
         <AdminCmsSubnav active="blog" />

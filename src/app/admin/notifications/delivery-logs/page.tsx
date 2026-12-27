@@ -15,8 +15,8 @@ export default async function AdminNotificationDeliveryLogsPage() {
   return (
     <AdminShell
       title="Notification Delivery Logs"
-      eyebrow="CRM & Communications"
-      description="Inspect privacy-masked external delivery outcomes, attempt counts, provider message references, and failure codes."
+      eyebrow="Notifications"
+      description="What happened to each email, SMS and WhatsApp message. Contact details are partly hidden."
     >
       <AdminNotificationsWorkspace initialTab="DELIVERY_LOGS" />
     </AdminShell>

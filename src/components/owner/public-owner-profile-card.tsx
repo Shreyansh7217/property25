@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { PublicOwnerProfileDto } from "@/modules/owner/service";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export function PublicOwnerProfileCard({ profile }: { profile: PublicOwnerProfileDto }) {
   return (
@@ -65,7 +66,7 @@ export function PublicOwnerProfileCard({ profile }: { profile: PublicOwnerProfil
                       src={item.coverImageUrl}
                       alt={item.title}
                       fill
-                      unoptimized
+                      unoptimized={needsOriginalPhoto(item.coverImageUrl)}
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover transition duration-300 group-hover:scale-105"
                     />

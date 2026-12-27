@@ -346,7 +346,7 @@ export function PropertyImageGallery({
                   aria-current={isActive || undefined}
                   aria-label={`Show photo ${slideIdx + 1} of ${media.length}`}
                   onClick={(event) => handleDotClick(event, slideIdx)}
-                  className="group/dot flex h-6 min-w-4 items-center justify-center px-1 focus-visible:outline-none"
+                  className="group/dot flex h-6 min-w-6 items-center justify-center px-1 focus-visible:outline-none"
                 >
                   <span
                     className={cn(

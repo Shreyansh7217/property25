@@ -16,9 +16,9 @@ export default async function Page() {
   ]);
   return (
     <AdminShell
-      title="Paid Listing Pricing & Orders"
-      eyebrow="Monetization Control Center · Listing Fees"
-      description="Inspect fixed Broker ₹25 / Owner ₹99 listing fee schedules, configure explicitly disclosed tax labels, monitor paid listing periods, and recover interrupted gateway orders."
+      title="Listing Pricing"
+      eyebrow="Finance"
+      description="Listing fees for owners and brokers, tax labels, paid listing periods and interrupted orders."
     >
       <ListingPricingEditor
         initial={{

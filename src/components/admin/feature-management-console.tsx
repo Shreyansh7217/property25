@@ -89,14 +89,14 @@ function renderStateBadge(state: FeatureState) {
       return (
         <Badge variant="accent" className="gap-1.5">
           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-          READY_TO_ENABLE
+          Ready to enable
         </Badge>
       );
     case "IN_DEVELOPMENT":
       return (
         <Badge variant="warning" className="gap-1.5">
           <Clock3 className="h-3 w-3" aria-hidden="true" />
-          IN_DEVELOPMENT
+          In development
         </Badge>
       );
     case "LOCKED":
@@ -118,7 +118,7 @@ function renderReadinessBadge(
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
         <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-        CORE_PROTECTED
+        Core
       </span>
     );
   }
@@ -126,7 +126,7 @@ function renderReadinessBadge(
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-        VERIFIED
+        Verified
       </span>
     );
   }
@@ -134,14 +134,14 @@ function renderReadinessBadge(
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-        READY_TO_ENABLE
+        Ready to enable
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
       <Clock3 className="h-3 w-3" aria-hidden="true" />
-      IN_DEVELOPMENT
+      In development
     </span>
   );
 }
@@ -470,32 +470,30 @@ export function FeatureManagementConsole({
               {overview.summary.total})
             </h2>
             <span className="text-xs text-muted-foreground">
-              Environment scope:{" "}
+              Environment:{" "}
               <strong className="text-foreground">
                 {overview.environment}
-              </strong>{" "}
-              (isolated from other deployment tiers)
+              </strong>
             </span>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+          <table role="table" className="p25-card-table w-full min-w-[900px] border-collapse text-left text-sm">
             <thead className="bg-surface-muted/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-4 py-3">Module Name & Feature Key</th>
-                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Module &amp; category</th>
                 <th className="px-4 py-3">Current Status</th>
                 <th className="px-4 py-3">Release Readiness</th>
                 <th className="px-4 py-3">Last Updated</th>
                 <th className="px-4 py-3 text-right">Enable / Disable Controls</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody role="rowgroup" className="divide-y divide-border">
               {filteredFeatures.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
+                <tr role="row">
+                  <td role="cell"
+                    colSpan={5}
                     className="px-4 py-10 text-center text-sm text-muted-foreground"
                   >
                     No platform modules match your current search or filter.
@@ -505,12 +503,12 @@ export function FeatureManagementConsole({
                 filteredFeatures.map((feature) => {
                   const Icon = ICON_MAP[feature.iconName] ?? Lock;
                   return (
-                    <tr
+                    <tr role="row"
                       key={feature.featureKey}
                       data-testid={`feature-row-${feature.featureKey}`}
                       className="align-top transition-colors hover:bg-surface-muted/30"
                     >
-                      <td className="max-w-md px-4 py-4">
+                      <td role="cell" className="max-w-md px-4 py-4">
                         <div className="flex items-start gap-3">
                           <div
                             className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
@@ -533,6 +531,7 @@ export function FeatureManagementConsole({
                                 />
                               ) : null}
                             </div>
+                            <p className="text-xs text-muted-foreground">{feature.categoryLabel}</p>
                             <code className="mt-0.5 inline-block rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-slate-600">
                               {feature.featureKey}
                             </code>
@@ -562,17 +561,11 @@ export function FeatureManagementConsole({
                         </div>
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-4">
-                        <span className="rounded-md bg-surface-muted px-2.5 py-1 text-xs font-semibold text-foreground">
-                          {feature.categoryLabel}
-                        </span>
-                      </td>
-
-                      <td className="whitespace-nowrap px-4 py-4">
+                      <td role="cell" data-label="Current Status" className="whitespace-nowrap px-4 py-4">
                         {renderStateBadge(feature.currentState)}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td role="cell" data-label="Release Readiness" className="px-4 py-4">
                         <div>
                           {renderReadinessBadge(
                             feature.effectiveReadiness,
@@ -584,7 +577,7 @@ export function FeatureManagementConsole({
                         </div>
                       </td>
 
-                      <td className="px-4 py-4 text-xs text-muted-foreground">
+                      <td role="cell" data-label="Last Updated" className="px-4 py-4 text-xs text-muted-foreground">
                         {feature.lastUpdatedAt ? (
                           <div>
                             <p className="font-semibold text-foreground">
@@ -606,7 +599,7 @@ export function FeatureManagementConsole({
                         )}
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-4 text-right">
+                      <td role="cell" className="whitespace-nowrap px-4 py-4 text-right">
                         {feature.isProtectedCore ? (
                           <div className="inline-flex flex-col items-end">
                             <span
@@ -730,7 +723,7 @@ export function FeatureManagementConsole({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+          <table role="table" className="p25-card-table w-full min-w-[760px] border-collapse text-left text-xs">
             <thead className="bg-surface-muted/50 uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5">Timestamp</th>
@@ -740,10 +733,10 @@ export function FeatureManagementConsole({
                 <th className="px-4 py-2.5">Audit Reason</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody role="rowgroup" className="divide-y divide-border">
               {overview.recentAuditLogs.length === 0 ? (
-                <tr>
-                  <td
+                <tr role="row">
+                  <td role="cell"
                     colSpan={5}
                     className="px-4 py-6 text-center text-muted-foreground"
                   >
@@ -753,8 +746,8 @@ export function FeatureManagementConsole({
                 </tr>
               ) : (
                 overview.recentAuditLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td
+                  <tr role="row" key={log.id}>
+                    <td role="cell"
                       suppressHydrationWarning
                       className="whitespace-nowrap px-4 py-3 text-muted-foreground"
                     >
@@ -762,10 +755,10 @@ export function FeatureManagementConsole({
                         timeZone: "Asia/Kolkata",
                       })}
                     </td>
-                    <td className="px-4 py-3 font-mono font-semibold text-foreground">
+                    <td role="cell" data-label="Feature Key" className="px-4 py-3 font-mono font-semibold text-foreground">
                       {log.featureKey}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3">
+                    <td role="cell" data-label="Transition" className="whitespace-nowrap px-4 py-3">
                       <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-slate-700">
                         {log.previousState ?? "DEFAULT"}
                       </span>{" "}
@@ -774,7 +767,7 @@ export function FeatureManagementConsole({
                         {log.newState}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Administrator" className="px-4 py-3">
                       {log.actor?.fullName ?? "Super Admin"}{" "}
                       {log.actor?.email ? (
                         <span className="text-muted-foreground">
@@ -782,7 +775,7 @@ export function FeatureManagementConsole({
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                    <td role="cell" data-label="Audit Reason" className="px-4 py-3 text-muted-foreground">
                       {log.reason ?? "—"}
                     </td>
                   </tr>
@@ -810,7 +803,7 @@ export function FeatureManagementConsole({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                  Feature Governance Confirmation
+                  Confirm the change
                 </p>
                 <h3
                   id="feature-action-modal-title"
@@ -879,7 +872,7 @@ export function FeatureManagementConsole({
                   rows={3}
                   value={auditReason}
                   onChange={(e) => setAuditReason(e.target.value)}
-                  placeholder="Document why this module state is being changed…"
+                  placeholder="Why is this module being changed?"
                   className="mt-1.5 w-full rounded-xl border border-input bg-surface p-3 text-sm font-normal text-foreground outline-none focus:border-accent"
                 />
               </label>

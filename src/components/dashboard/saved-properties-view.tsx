@@ -24,6 +24,8 @@ import { RecentlyViewedProperties } from "@/components/property/recently-viewed-
 import { SuggestedFromSaved } from "@/components/property/suggested-from-saved";
 import { ContinueBrowserSearchCard } from "@/components/search/recent-searches-card";
 import { SavedListToolbar, useSavedList } from "@/components/property/saved-list-controls";
+import { useInBuyerShell } from "@/components/buyer/buyer-shell-context";
+import { SavedPropertyNote } from "@/components/buyer/saved-property-note";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,8 @@ import { cn } from "@/lib/utils/cn";
 export interface SavedPropertiesViewProps {
   initialItems: PropertySummary[];
   initialUnavailableItems?: UnavailableSavedPropertyItem[];
+  /** Private notes by property id. Leave out where notes cannot be edited. */
+  initialNotes?: Record<string, string | null>;
   initialSavedSearches?: SavedSearchCardItem[];
   initialPurposeFilter?: "all" | "buy" | "rent";
   unreadNotifications?: number;
@@ -46,6 +50,7 @@ export interface SavedPropertiesViewProps {
 export function SavedPropertiesView({
   initialItems,
   initialUnavailableItems = [],
+  initialNotes,
   initialSavedSearches,
   initialPurposeFilter = "all",
   unreadNotifications,
@@ -61,6 +66,8 @@ export function SavedPropertiesView({
   const [error, setError] = React.useState("");
   const [recentlyRemoved, setRecentlyRemoved] = React.useState<PropertySummary | null>(null);
   const [restoring, setRestoring] = React.useState(false);
+  const [notes, setNotes] = React.useState(initialNotes ?? {});
+  const inBuyerShell = useInBuyerShell();
   const pendingRemovalsRef = React.useRef<Set<string>>(new Set());
 
   const handleRemoveFavorite = async (propertyId: string, nextSaved: boolean) => {
@@ -102,7 +109,7 @@ export function SavedPropertiesView({
       const res = await fetch("/api/account/saved-properties", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ propertyId: target.id }),
+        body: JSON.stringify({ propertyId: target.id, notes: notes[target.id] ?? null }),
       });
       if (!res.ok) {
         const body = (await res.json()) as { message?: string };
@@ -158,7 +165,7 @@ export function SavedPropertiesView({
           : "Saved Properties"
       }
       description="Your synced shortlist of active properties across desktop and mobile sessions."
-      badgeText={`${filteredAndSortedItems.length} Saved`}
+      badgeText={hasActiveFilters ? `${filteredAndSortedItems.length} of ${items.length}` : `${items.length} Saved`}
       unreadNotifications={unreadNotifications}
       onSelectSection={onSelectSection}
       headerAction={
@@ -223,10 +230,22 @@ export function SavedPropertiesView({
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {/* Active Saved Properties Grid / List */}
-      {filteredAndSortedItems.length === 0 ? (
+      {dbStatus !== "connected" && items.length === 0 ? (
+        // A failed read is not an empty list: never tell people their saved homes are gone.
         <EmptyState
           icon={Heart}
-          badge={dbStatus === "connected" ? "Synced Shortlist" : "Database Offline"}
+          title="Your saved properties could not be loaded"
+          description="Nothing has been removed from your list. Check your connection and try again in a moment."
+          actions={
+            <Button type="button" variant="primary" size="sm" onClick={() => window.location.reload()}>
+              Try again
+            </Button>
+          }
+        />
+      ) : filteredAndSortedItems.length === 0 ? (
+        <EmptyState
+          icon={Heart}
+          badge="Synced Shortlist"
           title={
             items.length > 0 && hasActiveFilters
               ? "No saved properties match these filters"
@@ -263,7 +282,7 @@ export function SavedPropertiesView({
                 </Button>
               )}
               <Button asChild variant="outline" size="sm">
-                <Link href="/my-enquiries">View My Enquiries</Link>
+                <Link href={inBuyerShell ? "/dashboard/buyer/enquiries" : "/my-enquiries"}>View My Enquiries</Link>
               </Button>
             </div>
           }
@@ -274,17 +293,27 @@ export function SavedPropertiesView({
             "gap-5",
             viewMode === "list"
               ? "flex flex-col"
-              : "grid grid-cols-1 md:grid-cols-2"
+              : cn("grid grid-cols-1 md:grid-cols-2", inBuyerShell && "xl:grid-cols-3")
           )}
         >
           {filteredAndSortedItems.map((property) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              variant={viewMode}
-              isSaved
-              onToggleSave={handleRemoveFavorite}
-            />
+            <div key={property.id} className="flex flex-col gap-2">
+              <PropertyCard
+                property={property}
+                variant={viewMode}
+                isSaved
+                onToggleSave={handleRemoveFavorite}
+                className="flex-1"
+              />
+              {initialNotes ? (
+                <SavedPropertyNote
+                  propertyId={property.id}
+                  title={property.title}
+                  note={notes[property.id] ?? null}
+                  onSaved={(note) => setNotes((current) => ({ ...current, [property.id]: note }))}
+                />
+              ) : null}
+            </div>
           ))}
         </div>
       )}
@@ -373,6 +402,8 @@ export function SavedPropertiesView({
       ) : null}
 
       <SuggestedFromSaved saved={items} />
+      {inBuyerShell ? null : (
+        <>
       <RecentlyViewedProperties />
 
       {/* Browser-local Recent Searches Continuation */}
@@ -381,6 +412,8 @@ export function SavedPropertiesView({
           purposeFilter === "rent" ? "/properties?purpose=rent" : "/properties"
         }
       />
+        </>
+      )}
     </CustomerAccountLayout>
   );
 }

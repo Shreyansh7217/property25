@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function BuyerEnquiriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ purpose?: string }>;
+  searchParams: Promise<{ purpose?: string; enquiry?: string }>;
 }) {
   const [buyerEnabled, tenantEnabled] = await Promise.all([
     isFeatureEnabledServer("buyer_dashboard"),
@@ -29,5 +29,6 @@ export default async function BuyerEnquiriesPage({
     redirect("/login?redirectTo=%2Fdashboard%2Fbuyer%2Fenquiries");
   }
 
-  return <BuyerEnquiriesPageContent actor={actor} purpose={(await searchParams).purpose} />;
+  const { purpose, enquiry } = await searchParams;
+  return <BuyerEnquiriesPageContent key={enquiry} actor={actor} purpose={purpose} focusEnquiryId={typeof enquiry === "string" ? enquiry : undefined} />;
 }

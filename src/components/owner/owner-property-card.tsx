@@ -33,8 +33,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils/cn";
+import { formatPaise, readableLabel } from "@/lib/owner/listing-state";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { LISTING_DAYS, LISTING_FEES } from "@/modules/listing-payments/rules";
 import type { ManagedPropertyRowDto } from "@/modules/properties/posting-service";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface OwnerPropertyCardProps {
   property: ManagedPropertyRowDto;
@@ -110,14 +113,23 @@ export function OwnerPropertyCard({
     property.purposeCode === "RENT" || property.purposeCode === "LEASE";
   const isSpotlight = variant === "spotlight";
   const isLivePublic = property.status === "ACTIVE";
+  const expiry = evaluateListingExpiry(property.expiresAt, property.status);
   const needsAttention =
     property.status === "CHANGES_REQUESTED" ||
     property.status === "REJECTED" ||
     property.mediaCount === 0;
-  const expiry = evaluateListingExpiry(property.expiresAt, property.status);
+  // Each status has one thing worth doing next.
+  const primary =
+    property.status === "DRAFT"
+      ? { label: "Continue Draft", href: `/dashboard/owner/properties/${property.id}/edit` }
+      : property.status === "PENDING_MODERATION"
+        ? { label: "View Review Status", href: `/dashboard/owner/properties/${property.id}` }
+        : property.status === "EXPIRED" || expiry.kind === "expired"
+          ? { label: `Renew for ${formatPaise(LISTING_FEES.OWNER.renewal)}`, href: `/dashboard/owner/listing-checkout?renew=${encodeURIComponent(property.id)}` }
+          : { label: "Manage Listing", href: `/dashboard/owner/properties/${property.id}` };
   const canRenew =
     property.status === "EXPIRED" ||
-    (property.status === "ACTIVE" && Boolean(property.expiresAt));
+    (["ACTIVE", "PAUSED", "UNDER_OFFER"].includes(property.status) && Boolean(property.expiresAt));
   const lifecycleActions = React.useMemo(
     () =>
       onLifecycleAction
@@ -152,7 +164,7 @@ export function OwnerPropertyCard({
             src={property.coverImageUrl}
             alt={property.title}
             fill
-            unoptimized
+            unoptimized={needsOriginalPhoto(property.coverImageUrl)}
             sizes={
               isSpotlight
                 ? "(max-width: 768px) 100vw, 42vw"
@@ -213,7 +225,7 @@ export function OwnerPropertyCard({
                 <span className="rounded-md bg-background px-2 py-0.5 font-semibold text-slate-blue-700">
                   {formatPurposeLabel(property.purposeCode)}
                 </span>
-                <span>{property.propertyTypeName}</span>
+                <span>{readableLabel(property.propertyTypeName)}</span>
                 {property.isVerified ? (
                   <span className="inline-flex items-center gap-1 font-medium text-slate-blue-700">
                     <CheckCircle2 className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
@@ -223,7 +235,7 @@ export function OwnerPropertyCard({
               </div>
               {property.updatedAt ? (
                 <span className="text-[11px] text-muted-foreground">
-                  Updated {formatUpdatedDate(property.updatedAt)}
+                  Ref {property.referenceCode} · Updated {formatUpdatedDate(property.updatedAt)}
                 </span>
               ) : null}
             </div>
@@ -249,7 +261,7 @@ export function OwnerPropertyCard({
             <p className="font-display text-[22px] font-bold tracking-tight text-foreground tabular-nums">
               {formattedPrice}
             </p>
-            <span className="text-xs text-muted-foreground">{property.categoryName}</span>
+            <span className="text-xs text-muted-foreground">{readableLabel(property.categoryName)}</span>
           </div>
 
           {/* Real Expiry Visibility Note (Only when actual expiresAt or EXPIRED exists) */}
@@ -265,7 +277,10 @@ export function OwnerPropertyCard({
               )}
             >
               <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="tabular-nums">{expiry.label}</span>
+              <span className="tabular-nums">
+                {property.publishedAt ? `Published ${formatUpdatedDate(property.publishedAt)} · ` : ""}
+                {expiry.label}
+              </span>
             </p>
           ) : null}
 
@@ -323,9 +338,7 @@ export function OwnerPropertyCard({
             size="sm"
             className="h-10 flex-1 bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary-hover sm:h-9"
           >
-            <Link href={`/dashboard/owner/properties/${property.id}`}>
-              Manage Listing
-            </Link>
+            <Link href={primary.href}>{primary.label}</Link>
           </Button>
 
           <Button
@@ -394,7 +407,9 @@ export function OwnerPropertyCard({
                   className="flex min-h-[38px] items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/5"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Renew 30 Days (₹149)</span>
+                  <span>
+                    Renew {LISTING_DAYS} Days ({formatPaise(LISTING_FEES.OWNER.renewal)})
+                  </span>
                 </Link>
               ) : null}
 

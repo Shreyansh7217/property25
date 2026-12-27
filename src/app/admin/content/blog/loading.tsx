@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 export default function BlogStudioLoading() {
   return (
     <AdminShell
-      title="Editorial Content Studio"
+      title="Blog & Guides"
       eyebrow="Blog, Guides & FAQs"
       description="Loading articles and guides..."
     >

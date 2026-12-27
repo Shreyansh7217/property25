@@ -19,8 +19,8 @@ export default async function AdminWebsitePagesIndexPage() {
   return (
     <AdminShell
       title="Website Page Builder"
-      eyebrow="Enterprise CMS"
-      description="Create, configure, preview, and publish structured corporate, marketing, and legal pages."
+      eyebrow="Content Management"
+      description="Company, marketing and legal pages. Edit, preview and publish them."
     >
       <div className="space-y-5">
         <AdminCmsSubnav active="pages" />

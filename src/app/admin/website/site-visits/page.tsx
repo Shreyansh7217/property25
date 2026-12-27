@@ -18,8 +18,8 @@ export default async function AdminSiteVisitsCmsPage() {
   return (
     <AdminShell
       title="Site Visits Messaging & Policy CMS"
-      eyebrow="Website & Merchandising"
-      description="Manage site visit instructions, confirmation notices, and cancellation guidance copy."
+      eyebrow="Content Management"
+      description="Site visit instructions, confirmation and cancellation text."
     >
       <CrmCmsEditor focus="site-visits" />
     </AdminShell>

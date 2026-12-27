@@ -50,6 +50,14 @@ export function shouldUseUnoptimizedImage(url: string | null | undefined): boole
 }
 
 /**
+ * For small previews in the dashboards. Photos behind sign-in must be requested by the browser itself,
+ * with its cookies; every other photo can be sent at the size it is shown.
+ */
+export function needsOriginalPhoto(url: string | null | undefined): boolean {
+  return shouldUseUnoptimizedImage(url) || url!.trim().startsWith("/images/properties/");
+}
+
+/**
  * Validates that a media or virtual tour URL uses a safe scheme (https: or site-relative /).
  * Blocks javascript:, data:, vbscript:, and protocol-relative // links.
  */
