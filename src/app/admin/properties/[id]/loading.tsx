@@ -6,7 +6,7 @@ export default function AdminPropertyDetailLoading() {
     <AdminShell
       title="Property Detail Inspector"
       eyebrow="Property Operations"
-      description="Loading property specifications, media assets, moderation controls, and audit trail..."
+      description="Loading the property..."
     >
       <div role="status" aria-busy="true" className="space-y-5">
         <Skeleton className="h-32 w-full rounded-2xl" />

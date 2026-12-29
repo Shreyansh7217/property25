@@ -32,7 +32,10 @@ export type BrokerFeatureCategory =
 export type BrokerSidebarGroupId =
   | "workspace"
   | "property-management"
+  | "lead-crm"
   | "business"
+  | "billing"
+  | "agency"
   | "property-marketing"
   | "lead-quality"
   | "communication"

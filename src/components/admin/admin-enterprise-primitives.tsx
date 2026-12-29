@@ -132,7 +132,7 @@ export function AdminMetricCard({
     <>
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-slate-blue-700">{label}</p>
+          <p className="text-xs font-semibold leading-snug text-slate-blue-700">{label}</p>
           {periodTag ? (
             <span className="mt-1 inline-flex rounded bg-ivory-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-blue-700">
               {periodTag}
@@ -142,7 +142,7 @@ export function AdminMetricCard({
         {icon ? (
           <span
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border",
+              "hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:flex",
               METRIC_ICON_STYLES[tone]
             )}
           >
@@ -151,13 +151,13 @@ export function AdminMetricCard({
         ) : null}
       </div>
 
-      <p className="mt-3 font-display text-[28px] font-bold leading-none tracking-tight text-p25-neutral-900 tabular-nums sm:text-[32px]">
+      <p className="mt-3 break-words font-display text-[22px] font-bold leading-none tracking-tight text-p25-neutral-900 tabular-nums sm:text-[28px]">
         {value}
       </p>
 
       {supportingText ? (
         <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-p25-neutral-100 pt-2.5 text-xs text-slate-blue-700">
-          <span className="truncate">{supportingText}</span>
+          <span className="min-w-0 leading-snug">{supportingText}</span>
           {href ? (
             <ArrowUpRight
               className="h-3.5 w-3.5 shrink-0 text-slate-blue-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-burgundy-700"
@@ -170,7 +170,7 @@ export function AdminMetricCard({
   );
 
   const classes = cn(
-    "group flex h-full flex-col justify-between rounded-xl border border-p25-neutral-200 bg-surface p-5 shadow-subtle transition-all duration-150",
+    "group flex h-full flex-col justify-between rounded-xl border border-p25-neutral-200 bg-surface p-3.5 shadow-subtle transition-[border-color,box-shadow] duration-150 sm:p-5",
     href && "hover:border-burgundy-300 hover:shadow-architectural focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     className
   );
@@ -223,8 +223,8 @@ export function AdminPanel({
         className
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-p25-neutral-200/80 px-5 py-4 sm:flex-nowrap">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-p25-neutral-200/80 px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
           {icon ? (
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-p25-neutral-200 bg-ivory-50 text-burgundy-700">
               {icon}
@@ -247,7 +247,7 @@ export function AdminPanel({
         {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
       </div>
 
-      <div className={cn("flex-1", !noPadding && "p-5")}>{children}</div>
+      <div className={cn("flex-1", !noPadding && "p-4 sm:p-5")}>{children}</div>
 
       {footer ? (
         <div className="border-t border-p25-neutral-200/80 bg-ivory-50/60 px-5 py-3 text-xs text-slate-blue-700">
@@ -442,7 +442,7 @@ export function AdminDataTable<T>({
         {emptyState ?? (
           <AdminEmptyPanel
             title="No matching records"
-            description="No records matched the current scope or filter criteria."
+            description="Try a different search or clear the filters."
           />
         )}
       </>
@@ -452,13 +452,33 @@ export function AdminDataTable<T>({
   const rowPadding = density === "compact" ? "px-3 py-2.5" : "px-4 py-3.5";
   const headerPadding = density === "compact" ? "h-10 px-3" : "h-11 px-4";
 
+  const canSort = Boolean(onSortChange) && columns.some((col) => col.sortable);
+
+  // On a phone each row becomes a card: first column on top, then label and value lines,
+  // and the header row shrinks to the columns that can be sorted.
+  // It is the same markup, so nothing is rendered twice and the roles keep it a table.
   return (
     <div className={cn("overflow-hidden", className)}>
       <div className="overflow-x-auto">
-        <table className={cn("w-full border-collapse text-left text-[13px]", minWidthClassName)}>
+        <table
+          role="table"
+          className={cn(
+            "w-full border-collapse text-left text-[13px] max-md:block max-md:!min-w-0",
+            minWidthClassName
+          )}
+        >
           {caption ? <caption className="sr-only">{caption}</caption> : null}
-          <thead className="border-b border-p25-neutral-200 bg-ivory-50/80 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700">
-            <tr>
+          <thead
+            role="rowgroup"
+            className={cn(
+              "border-b border-p25-neutral-200 bg-ivory-50/80 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-blue-700",
+              canSort ? "max-md:block" : "max-md:hidden"
+            )}
+          >
+            <tr
+              role="row"
+              className="max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-4 max-md:gap-y-1 max-md:px-4 max-md:py-2 max-md:before:content-['Sort:']"
+            >
               {columns.map((col) => {
                 const isSorted = sortKey === col.id;
                 const alignClass =
@@ -470,6 +490,7 @@ export function AdminDataTable<T>({
                 return (
                   <th
                     key={col.id}
+                    role="columnheader"
                     scope="col"
                     aria-sort={
                       isSorted
@@ -478,7 +499,14 @@ export function AdminDataTable<T>({
                           : "descending"
                         : undefined
                     }
-                    className={cn(headerPadding, alignClass, col.headerClassName)}
+                    className={cn(
+                      headerPadding,
+                      alignClass,
+                      col.headerClassName,
+                      col.sortable && onSortChange
+                        ? "max-md:flex max-md:h-8 max-md:w-auto max-md:items-center max-md:px-0"
+                        : "max-md:hidden"
+                    )}
                   >
                     {col.sortable && onSortChange ? (
                       <button
@@ -508,13 +536,15 @@ export function AdminDataTable<T>({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-p25-neutral-200/70">
+          <tbody role="rowgroup" className="divide-y divide-p25-neutral-200/70 max-md:block">
             {rows.map((row) => (
               <tr
                 key={getRowKey(row)}
-                className="transition-colors hover:bg-ivory-50/60"
+                role="row"
+                className="transition-colors hover:bg-ivory-50/60 max-md:block max-md:px-4 max-md:py-3"
               >
-                {columns.map((col) => {
+                {columns.map((col, colIndex) => {
+                  const isPlain = colIndex === 0 || /^(actions?|select)$/.test(col.id);
                   const alignClass =
                     col.align === "right"
                       ? "text-right tabular-nums"
@@ -524,7 +554,16 @@ export function AdminDataTable<T>({
                   return (
                     <td
                       key={col.id}
-                      className={cn(rowPadding, alignClass, col.cellClassName)}
+                      role="cell"
+                      data-label={isPlain ? undefined : col.header}
+                      className={cn(
+                        rowPadding,
+                        alignClass,
+                        col.cellClassName,
+                        isPlain
+                          ? "max-md:block max-md:px-0 max-md:py-1.5 max-md:text-left"
+                          : "max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1.5 max-md:text-right max-md:before:shrink-0 max-md:before:text-[11px] max-md:before:font-semibold max-md:before:text-slate-blue-700 max-md:before:content-[attr(data-label)]"
+                      )}
                     >
                       {col.render(row)}
                     </td>
@@ -716,7 +755,7 @@ export function AdminEmptyPanel({
 }
 
 export function AdminErrorPanel({
-  title = "Unable to retrieve operational data",
+  title = "This could not be loaded",
   message,
   onRetry,
   className,
@@ -800,7 +839,7 @@ export function AdminExecutiveSkeleton() {
       </div>
 
       {/* KPI Grid Skeleton */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, idx) => (
           <div
             key={idx}

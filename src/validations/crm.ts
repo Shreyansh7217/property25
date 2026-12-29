@@ -461,22 +461,22 @@ export const DEFAULT_CRM_PORTALS_CMS_CONFIG: CrmPortalsConfigPayload = {
   ownerEmptyTitle: "No Enquiries Received Yet",
   ownerEmptyDescription:
     "Submitted buyer or tenant enquiries on your published properties appear here automatically with contact preferences.",
-  brokerWelcomeHeading: "Brokerage Lead Pipeline & CRM",
+  brokerWelcomeHeading: "Enquiries & Leads",
   brokerCrmInstructions:
-    "Manage inbound buyer leads across Kanban or Table views, assign leads inside your agency, schedule follow-ups, and confirm site visits.",
+    "Everyone who enquired about your listings, and what to do next for each of them.",
   brokerEmptyDescription:
     "Genuine enquiries linked to your brokerage or assigned properties appear automatically. Switch filters or share live listings to receive leads.",
   followUpGuidance:
     "All follow-up times are shown in Indian Standard Time (IST).",
   siteVisitHeading: "Site Visit Requests & Coordination",
   siteVisitInstructions:
-    "Confirm, propose an alternative time, complete, or record no-shows honestly. Only confirmed visits appear confirmed to buyers.",
+    "A visit is confirmed only after both sides agree on the time.",
   siteVisitConfirmationTemplate:
     "Your site visit request has been confirmed by the advertiser representative. Please carry a valid photo ID if requested by society security.",
   siteVisitCancellationGuidance:
     "Cancelling a site visit immediately updates the buyer notification feed and records the reason on the lead activity stream.",
   statusExplanationCopy:
-    "Move leads progressively through New, Contacted, Qualified, Interested, Site Visit Coordinated, Negotiation, and Closed stages.",
+    "Move the lead to the stage it has really reached.",
   seoTitle: "Enquiry, Visit & CRM Portal Configuration | property25",
   seoDescription:
     "Manage editorial copy across Buyer Enquiries, Owner Enquiries, Site Visits, and Broker CRM.",

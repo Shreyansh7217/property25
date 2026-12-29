@@ -385,7 +385,7 @@ export function DynamicPropertyFieldsStep({
                   onCoreSpecChange("furnishingStatus", v === "NONE" ? "" : v)
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={isCommercial ? "Fit-out Condition" : "Furnishing Status"}>
                   <SelectValue placeholder="Select furnishing" />
                 </SelectTrigger>
                 <SelectContent>
@@ -493,7 +493,7 @@ export function DynamicPropertyFieldsStep({
                           onDynamicValueChange(field.key, v === "NONE" ? undefined : v)
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label={labelText}>
                           <SelectValue placeholder={field.placeholder || `Select ${field.label}`} />
                         </SelectTrigger>
                         <SelectContent>

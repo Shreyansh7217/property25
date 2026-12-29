@@ -18,7 +18,7 @@ export default async function AdminSiteVisitsPage() {
         initialData={overview}
         initialTab="visits"
         activeSubnav="visits"
-        title="Site Visit Operations & Verification"
+        title="Site Visits"
         description="Monitor requested, confirmed, rescheduled, and completed site visits across all live listings."
       />
     );

@@ -45,10 +45,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import { formatCrmTimestampIst } from "@/lib/crm/ist-calendar";
+import { formatListingWords, formatPurposeLabel } from "@/lib/property/listing-words";
 import { cn } from "@/lib/utils/cn";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { ManagedPropertyRowDto } from "@/modules/properties/posting-service";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export type BrokerInventoryProperty = ManagedPropertyRowDto & {
   paymentStatus: string | null;
@@ -97,6 +100,16 @@ export function formatPropertyPriceSummary(
     primary: isRecurring ? `${formatted.compactFormatted} / mo` : formatted.compactFormatted,
     accessibleFull: `${formatted.fullFormatted}${isRecurring ? " per month" : ""}`,
   };
+}
+
+/** "PG_COLIVING" and similar codes are for the system; people read words. */
+export { formatListingWords, formatPurposeLabel };
+
+/** Category and type, without repeating the same word twice. */
+export function formatListingKind(categoryName: string, propertyTypeName: string): string {
+  const category = formatListingWords(categoryName);
+  const type = formatListingWords(propertyTypeName);
+  return category.toLowerCase() === type.toLowerCase() ? type : `${type} · ${category}`;
 }
 
 export function formatPropertyListingStatusLabel(status: string): string {
@@ -200,7 +213,7 @@ export function PropertyIdentityCell({
             src={property.coverImageUrl}
             alt={property.title}
             fill
-            unoptimized
+            unoptimized={needsOriginalPhoto(property.coverImageUrl)}
             sizes="80px"
             className="object-cover"
           />
@@ -219,12 +232,12 @@ export function PropertyIdentityCell({
       </div>
 
       <div className="min-w-0 space-y-0.5">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-start gap-1.5">
           <Link
             href={`/dashboard/broker/properties/${property.id}`}
             onClick={(e) => e.stopPropagation()}
             title={property.title}
-            className="truncate text-[13px] font-semibold leading-snug text-foreground transition-colors hover:text-primary hover:underline"
+            className="line-clamp-2 text-[13px] font-semibold leading-snug text-foreground transition-colors hover:text-primary hover:underline"
           >
             {property.title}
           </Link>
@@ -240,7 +253,7 @@ export function PropertyIdentityCell({
         </div>
 
         <p className="truncate text-[11px] font-medium text-slate-blue-700">
-          {property.categoryName} · {property.propertyTypeName} · {property.purposeCode}
+          {formatListingKind(property.categoryName, property.propertyTypeName)}
         </p>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-muted-foreground">
@@ -261,14 +274,25 @@ export function PropertyIdentityCell({
 export function PropertyExpiryBadge({
   propertyId,
   expiresAt,
+  status = "ACTIVE",
   showRenewLink = true,
 }: {
   propertyId: string;
+  status?: string;
   expiresAt: string | null | undefined;
   showRenewLink?: boolean;
 }) {
   const info = classifyPropertyExpiry(expiresAt);
   if (!info || !expiresAt) return null;
+
+  const days = `${info.daysRemaining} ${info.daysRemaining === 1 ? "day" : "days"} left`;
+  // A paused listing still uses up its paid days, but it is not live.
+  const label =
+    info.state === "EXPIRED"
+      ? `Ended ${formatPropertyDateIst(expiresAt)}`
+      : status === "ACTIVE"
+        ? days
+        : `${days}, not live`;
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -285,7 +309,7 @@ export function PropertyExpiryBadge({
         )}
       >
         <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span>{info.label}</span>
+        <span>{label}</span>
       </span>
       {showRenewLink ? (
         <Link
@@ -293,7 +317,7 @@ export function PropertyExpiryBadge({
           onClick={(e) => e.stopPropagation()}
           className="whitespace-nowrap font-semibold text-primary underline-offset-2 hover:underline"
         >
-          Renew ₹49
+          Renew {BROKER_OFFER.renewalPrice}
         </Link>
       ) : null}
     </div>
@@ -312,37 +336,37 @@ const ACTION_COPY: Record<
     title: "Submit listing for moderation review?",
     confirmLabel: "Submit for Review",
     description:
-      "This sends the listing into Property25's moderation queue. Listings go live only after approval and applicable payment entitlement.",
+      "Property25 reviews the listing first. It goes live only after it is approved and its listing fee is paid.",
   },
   RESUBMIT: {
     title: "Resubmit listing for moderation review?",
     confirmLabel: "Resubmit Listing",
     description:
-      "Confirm you have addressed any moderation feedback. The listing will move back to Pending Review and will not auto-publish until approved.",
+      "Send it again after you have made the changes the reviewer asked for. It goes live only after it is approved.",
   },
   PAUSE: {
     title: "Pause public visibility?",
     confirmLabel: "Pause Listing",
     description:
-      "Paused listings are temporarily hidden from public property search while preserving all photos, enquiries, and analytics. You can resume live anytime while active.",
+      "Buyers will not see this listing until you resume it. Photos, enquiries and view counts are kept. The paid days keep running while it is paused.",
   },
   RESUME: {
     title: "Resume live public visibility?",
     confirmLabel: "Resume Live",
     description:
-      "This returns the listing to public marketplace discovery according to its active listing entitlement period.",
+      "Buyers can find this listing again for the paid days that are left.",
   },
   MARK_SOLD: {
     title: "Mark property as Sold?",
     confirmLabel: "Mark Sold",
     description:
-      "Removes the listing from active buyer discovery and records it as Sold. Existing enquiries and lead records remain intact in your CRM.",
+      "Buyers will no longer see this listing. Its enquiries and leads stay in your CRM.",
   },
   MARK_RENTED: {
     title: "Mark property as Rented?",
     confirmLabel: "Mark Rented",
     description:
-      "Removes the listing from active tenant discovery and records it as Rented. Existing enquiries and lead records remain intact in your CRM.",
+      "Tenants will no longer see this listing. Its enquiries and leads stay in your CRM.",
   },
   REOPEN_DRAFT: {
     title: "Reopen listing as Draft?",
@@ -353,7 +377,7 @@ const ACTION_COPY: Record<
     title: "Archive this property listing?",
     confirmLabel: "Archive Listing",
     description:
-      "Archiving removes the property from active inventory without permanently deleting associated customer leads or payment receipts.",
+      "The listing leaves your active inventory and buyers can no longer see it. Leads and payment receipts are kept.",
     destructive: true,
   },
 };
@@ -465,32 +489,32 @@ export function PropertyRowActionMenu({
         <DropdownMenuItem asChild>
           <Link href={`/dashboard/broker/properties/${property.id}`}>
             <Building2 className="mr-2 h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-            Manage Property Cockpit
+            Open property
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={`/dashboard/broker/properties/${property.id}/edit`}>
             <Edit3 className="mr-2 h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-            Edit Details &amp; Media
+            Edit details and photos
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={`/dashboard/broker/properties/${property.id}/preview`}>
             <Eye className="mr-2 h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-            Private Listing Preview
+            Preview
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={`/dashboard/broker/properties/${property.id}/analytics`}>
             <BarChart3 className="mr-2 h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-            Property Performance
+            Views and enquiries
           </Link>
         </DropdownMenuItem>
         {property.status === "ACTIVE" ? (
           <DropdownMenuItem asChild>
             <Link href={`/property/${property.slug}`} target="_blank">
               <ExternalLink className="mr-2 h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              View Live Public Listing
+              Open the public page
             </Link>
           </DropdownMenuItem>
         ) : null}
@@ -508,7 +532,7 @@ export function PropertyRowActionMenu({
           <DropdownMenuItem asChild>
             <Link href={`/dashboard/broker/listing-checkout?renew=${property.id}`}>
               <RefreshCw className="mr-2 h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              Renew Visibility (₹49)
+              Renew for {BROKER_OFFER.days} days ({BROKER_OFFER.renewalPrice})
             </Link>
           </DropdownMenuItem>
         ) : null}
@@ -595,14 +619,14 @@ export function ManagedPropertyGridCard({
             src={property.coverImageUrl}
             alt={property.title}
             fill
-            unoptimized
+            unoptimized={needsOriginalPhoto(property.coverImageUrl)}
             sizes="(max-width: 768px) 100vw, 420px"
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-slate-blue-700/55">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-muted-foreground">
             <Building2 className="h-7 w-7" aria-hidden="true" />
-            <span className="text-[11px] font-medium">No cover photograph</span>
+            <span className="text-[11px] font-medium">No photo yet</span>
           </div>
         )}
 
@@ -642,7 +666,7 @@ export function ManagedPropertyGridCard({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="truncate font-semibold text-primary">
-              {property.categoryName} · {property.propertyTypeName} · {property.purposeCode}
+              {formatListingKind(property.categoryName, property.propertyTypeName)}
             </span>
             <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
               {property.referenceCode}
@@ -670,12 +694,15 @@ export function ManagedPropertyGridCard({
             className="font-display text-xl font-bold tabular-nums text-foreground"
           >
             {price.primary}
+            <span className="ml-2 align-middle font-sans text-xs font-medium text-muted-foreground">
+              {formatPurposeLabel(property.purposeCode)}
+            </span>
           </p>
         </div>
 
         <div className="space-y-3">
           {/* Real Performance Micro-Metrics */}
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-warm/40 px-3 py-2 text-[11px]">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 rounded-xl border border-border bg-warm/40 px-3 py-2 text-[11px]">
             <div className="flex items-center gap-1 text-muted-foreground">
               <Eye className="h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
               <span className="font-semibold tabular-nums text-foreground">
@@ -688,7 +715,7 @@ export function ManagedPropertyGridCard({
               <span className="font-semibold tabular-nums text-foreground">
                 {property.enquiryCount.toLocaleString("en-IN")}
               </span>
-              <span className="hidden sm:inline">enq</span>
+              <span className="hidden sm:inline">enquiries</span>
             </div>
             <div className="flex items-center gap-1 text-muted-foreground">
               <Heart className="h-3.5 w-3.5 shrink-0 text-slate-blue-700" aria-hidden="true" />
@@ -701,7 +728,11 @@ export function ManagedPropertyGridCard({
 
           {/* Expiry or Moderation Reason Callout */}
           {property.expiresAt ? (
-            <PropertyExpiryBadge propertyId={property.id} expiresAt={property.expiresAt} />
+            <PropertyExpiryBadge
+              propertyId={property.id}
+              expiresAt={property.expiresAt}
+              status={property.status}
+            />
           ) : null}
 
           {property.moderationReason ? (
@@ -778,16 +809,16 @@ export function PropertyCompletenessChecklist({
 }) {
   const checks = [
     { label: "Cover photograph uploaded", met: mediaCount > 0, required: true },
-    { label: "Listing title provided", met: title.trim().length >= 8, required: true },
-    { label: "Asking price configured", met: price > 0, required: true },
-    { label: "Locality & city location set", met: Boolean(locality && city), required: true },
+    { label: "Listing title added", met: title.trim().length >= 8, required: true },
+    { label: "Asking price added", met: price > 0, required: true },
+    { label: "Locality and city added", met: Boolean(locality && city), required: true },
     {
-      label: "Property description (>= 30 chars)",
+      label: "Description of 30 characters or more",
       met: (description?.trim().length ?? 0) >= 30,
       required: true,
     },
     {
-      label: "Area specification recorded",
+      label: "Carpet area added",
       met: Boolean(carpetAreaSqft && carpetAreaSqft > 0),
       required: false,
     },
@@ -833,8 +864,7 @@ export function PropertyCompletenessChecklist({
         ))}
       </ul>
       <p className="border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
-        Completeness reflects documented listing fields only; publication always requires moderation
-        approval and applicable payment entitlement.
+        This only checks which fields are filled in. A listing goes live after payment and approval.
       </p>
     </div>
   );

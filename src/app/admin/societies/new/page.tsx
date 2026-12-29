@@ -35,8 +35,8 @@ export default async function AdminNewSocietyPage() {
   return (
     <AdminShell
       title="Create Housing Society"
-      eyebrow="Community Management"
-      description="Create a private draft residential society with canonical city/locality references and source attribution."
+      eyebrow="Societies"
+      description="Create a private draft with its city, locality and information source."
     >
       <AdminSocietyEditor mode="create" />
     </AdminShell>

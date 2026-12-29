@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { resolveActorPermissions, type PermissionCode } from "@/lib/auth/rbac";
 import { cn } from "@/lib/utils/cn";
 import type { PlatformRoleType } from "@/types";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export type SecurityCenterTab =
   | "OVERVIEW"
@@ -231,7 +232,7 @@ export function AdminSecurityCenterConsole({
         <div className="space-y-6">
           <section
             aria-label="Security overview metrics"
-            className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-4"
           >
             <AdminMetricCard
               label="Internal Staff Accounts"
@@ -248,7 +249,7 @@ export function AdminSecurityCenterConsole({
               tone="slate"
             />
             <AdminMetricCard
-              label="System RBAC Definitions"
+              label="Role permissions"
               value={`${PLATFORM_ROLE_CATALOG.length} / ${TOTAL_RBAC_PERMISSIONS_COUNT}`}
               supportingText="12 roles · 31 server permissions"
               icon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
@@ -300,7 +301,7 @@ export function AdminSecurityCenterConsole({
                     title: "Public Signup Isolation",
                     status: "ENFORCED",
                     detail:
-                      "Internal admin roles (SUPER_ADMIN, ADMIN, MODERATOR, SUPPORT_STAFF) are strictly excluded from public registration endpoints.",
+                      "Internal admin roles (Super Admin, Admin, Moderator, Support Staff) cannot be created from public sign-up.",
                   },
                   {
                     title: "Admin TOTP MFA Enforcement",
@@ -330,7 +331,7 @@ export function AdminSecurityCenterConsole({
               <div className="flex items-center justify-between gap-2 border-b border-p25-neutral-200 pb-3.5">
                 <div>
                   <h2 className="font-display text-base font-bold text-p25-neutral-900">
-                    Recent Governance Events
+                    Recent security events
                   </h2>
                   <p className="text-xs text-slate-blue-700">
                     Persisted access, role, and system configuration audit records.
@@ -350,7 +351,7 @@ export function AdminSecurityCenterConsole({
                 </div>
               ) : data.recentSecurityEvents.length === 0 ? (
                 <div className="mt-4 rounded-xl border border-dashed border-p25-neutral-200 p-6 text-center text-xs text-slate-blue-700">
-                  No recent role, user status, or governance audit records recorded yet.
+                  No recent role or account status changes.
                 </div>
               ) : (
                 <ul className="mt-3 divide-y divide-p25-neutral-200">
@@ -358,7 +359,8 @@ export function AdminSecurityCenterConsole({
                     <li key={ev.id} className="py-2.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <code className="truncate rounded bg-burgundy-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-burgundy-800">
-                          {ev.action}
+                          <span className="block font-sans">{formatCodeWords(ev.action)}</span>
+<span className="block font-mono text-[10.5px] font-normal opacity-80">{ev.action}</span>
                         </code>
                         <span className="shrink-0 whitespace-nowrap text-[11px] text-slate-blue-600">
                           {formatGovernanceIstDateTime(ev.createdAt)}
@@ -443,7 +445,7 @@ export function AdminSecurityCenterConsole({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+                <table role="table" className="p25-card-table w-full min-w-[820px] border-collapse text-left text-xs">
                   <thead className="border-b border-p25-neutral-200 bg-ivory-50/70 text-[11px] uppercase tracking-wider text-slate-blue-700">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Staff Identity</th>
@@ -454,15 +456,15 @@ export function AdminSecurityCenterConsole({
                       <th className="px-4 py-3 text-right font-semibold">Access</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-p25-neutral-200">
+                  <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                     {filteredStaff.map((member) => (
-                      <tr key={member.id} className="hover:bg-ivory-50/40">
-                        <td className="px-4 py-3">
+                      <tr role="row" key={member.id} className="hover:bg-ivory-50/40">
+                        <td role="cell" className="px-4 py-3">
                           <p className="font-semibold text-p25-neutral-900">{member.fullName}</p>
                           <p className="text-[11px] text-slate-blue-700">{member.email}</p>
                           <p className="font-mono text-[10px] text-slate-blue-600">{member.id}</p>
                         </td>
-                        <td className="px-4 py-3">
+                        <td role="cell" data-label="Assigned Roles" className="px-4 py-3">
                           <div className="flex flex-wrap gap-1">
                             {member.roles.map((r) => (
                               <span
@@ -479,7 +481,7 @@ export function AdminSecurityCenterConsole({
                             ))}
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td role="cell" data-label="Status" className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <GovernanceStatusBadge status={member.status} />
                             {member.emailVerified ? (
@@ -490,13 +492,13 @@ export function AdminSecurityCenterConsole({
                             ) : null}
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono font-semibold text-p25-neutral-900">
+                        <td role="cell" data-label="Sessions" className="px-4 py-3 font-mono font-semibold text-p25-neutral-900">
                           {member.activeSessionCount} active
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-blue-700">
+                        <td role="cell" data-label="Last Login (IST)" className="whitespace-nowrap px-4 py-3 text-slate-blue-700">
                           {formatGovernanceIstDateTime(member.lastLoginAt)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                        <td role="cell" data-label="Access" className="whitespace-nowrap px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <Button
                               type="button"
@@ -539,7 +541,7 @@ export function AdminSecurityCenterConsole({
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-sm font-bold text-p25-neutral-900">
-                  Authoritative Server RBAC Permission Audit Matrix
+                  What each role can do
                 </h2>
                 <GovernanceStatusBadge status="READ_ONLY" />
               </div>
@@ -783,7 +785,7 @@ export function AdminSecurityCenterConsole({
             <aside className="space-y-4 xl:col-span-3">
               <div className="rounded-2xl border border-p25-neutral-200 bg-surface p-4 shadow-subtle">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-blue-700">
-                  Role Governance Profile
+                  Role details
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-slate-blue-800">
                   {roleInfo.description}
@@ -793,7 +795,7 @@ export function AdminSecurityCenterConsole({
                   <div className="flex items-center justify-between gap-2">
                     <dt className="text-slate-blue-700">Tier</dt>
                     <dd className="font-mono text-[11px] font-bold text-p25-neutral-900">
-                      {roleInfo.tier.replaceAll("_", " ")}
+                      {formatCodeWords(roleInfo.tier)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -853,7 +855,7 @@ export function AdminSecurityCenterConsole({
                   Active Administrative Sessions ({data.activeAdminSessions.length})
                 </h2>
                 <p className="text-xs text-slate-blue-700">
-                  Opaque server-verified sessions for internal admin accounts. Raw session cookies and token digests are never displayed.
+                  Devices where staff accounts are signed in. Session secrets are never shown.
                 </p>
               </div>
               <Button asChild variant="outline" size="sm" className="h-8 text-xs">
@@ -867,7 +869,7 @@ export function AdminSecurityCenterConsole({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+                <table role="table" className="p25-card-table w-full min-w-[760px] border-collapse text-left text-xs">
                   <thead className="border-b border-p25-neutral-200 bg-ivory-50/70 text-[11px] uppercase tracking-wider text-slate-blue-700">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Administrator</th>
@@ -877,25 +879,25 @@ export function AdminSecurityCenterConsole({
                       <th className="px-4 py-3 font-semibold">Expires (IST)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-p25-neutral-200">
+                  <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                     {data.activeAdminSessions.map((sess) => (
-                      <tr key={sess.id} className="hover:bg-ivory-50/40">
-                        <td className="px-4 py-3">
+                      <tr role="row" key={sess.id} className="hover:bg-ivory-50/40">
+                        <td role="cell" className="px-4 py-3">
                           <p className="font-semibold text-p25-neutral-900">{sess.userName}</p>
                           <p className="text-[11px] text-slate-blue-700">{sess.userEmail}</p>
                         </td>
-                        <td className="px-4 py-3">
+                        <td role="cell" data-label="Active Role" className="px-4 py-3">
                           <span className="rounded-md border border-burgundy-200 bg-burgundy-50 px-2 py-0.5 font-mono text-[10px] font-bold text-burgundy-800">
                             {sess.activeRole ?? "ADMIN"}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-slate-blue-800">
+                        <td role="cell" data-label="Browser / Platform" className="px-4 py-3 text-slate-blue-800">
                           {parseUserAgentSummary(sess.userAgent)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-blue-700">
+                        <td role="cell" data-label="Last Seen (IST)" className="whitespace-nowrap px-4 py-3 text-slate-blue-700">
                           {formatGovernanceIstDateTime(sess.lastSeenAt)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-blue-700">
+                        <td role="cell" data-label="Expires (IST)" className="whitespace-nowrap px-4 py-3 text-slate-blue-700">
                           {formatGovernanceIstDateTime(sess.expiresAt)}
                         </td>
                       </tr>
@@ -945,7 +947,7 @@ export function AdminSecurityCenterConsole({
                 },
                 {
                   label: "Public Registration Privilege Isolation",
-                  value: "Internal admin roles strictly disallowed during customer signup",
+                  value: "Admin roles cannot be picked at sign-up",
                   status: "ENFORCED",
                 },
                 {

@@ -65,12 +65,15 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   buildIstIsoTimestamp,
+  getIstDateKey,
   getIstQuickFollowUpPresets,
   splitIsoToIstDateAndTime,
 } from "@/lib/crm/ist-calendar";
+import { ownerVisitDecisionProblem } from "@/lib/crm/visit-transitions";
 import { cn } from "@/lib/utils/cn";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { ListingStatusValue } from "@/validations/property";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface OwnerEnquiryDetailPanelProps {
   enquiry: OwnerEnquiryRecord;
@@ -376,7 +379,7 @@ export function OwnerEnquiryDetailPanel({
                   src={property.coverImageUrl}
                   alt={property.title}
                   fill
-                  unoptimized
+                  unoptimized={needsOriginalPhoto(property.coverImageUrl)}
                   sizes="108px"
                   className="object-cover"
                 />
@@ -663,17 +666,9 @@ export function OwnerEnquiryDetailPanel({
             {enquiry.siteVisits.map((visit) => {
               const vMeta = getSiteVisitStatusMeta(visit.status);
               const dateBlock = formatIstDateBlock(visit.scheduledAt);
-              const canConfirm =
-                visit.status === "REQUESTED" ||
-                visit.status === "PENDING_CONFIRMATION" ||
-                visit.status === "RESCHEDULE_REQUESTED";
-              const canComplete =
-                visit.status === "CONFIRMED" || visit.status === "RESCHEDULED";
-              const canModify =
-                visit.status !== "COMPLETED" &&
-                visit.status !== "CANCELLED" &&
-                visit.status !== "DECLINED" &&
-                visit.status !== "NO_SHOW";
+              const canConfirm = !ownerVisitDecisionProblem("CONFIRM", visit);
+              const canComplete = !ownerVisitDecisionProblem("COMPLETE", visit);
+              const canModify = !ownerVisitDecisionProblem("DECLINE", visit);
 
               return (
                 <div
@@ -926,6 +921,7 @@ export function OwnerEnquiryDetailPanel({
               <span className="font-medium text-muted-foreground">Date (IST)</span>
               <input
                 type="date"
+                min={getIstDateKey(new Date())}
                 value={followUpDate}
                 onChange={(e) => setFollowUpDate(e.target.value)}
                 aria-label="Follow-up date in IST"
@@ -958,7 +954,7 @@ export function OwnerEnquiryDetailPanel({
               type="button"
               size="sm"
               variant="outline"
-              disabled={actionBusy || !followUpIso}
+              disabled={actionBusy || !followUpIso || new Date(followUpIso).getTime() <= Date.now()}
               onClick={async () => {
                 if (!followUpIso) return;
                 const ok = await onRunAction(
@@ -1101,6 +1097,7 @@ export function OwnerEnquiryDetailPanel({
                 <span className="font-medium text-foreground">New date (IST)</span>
                 <input
                   type="date"
+                  min={getIstDateKey(new Date())}
                   value={rescheduleDate}
                   onChange={(e) => setRescheduleDate(e.target.value)}
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
@@ -1141,7 +1138,7 @@ export function OwnerEnquiryDetailPanel({
             </Button>
             <Button
               type="button"
-              disabled={actionBusy || !rescheduleIso || !rescheduleVisit}
+              disabled={actionBusy || !rescheduleIso || new Date(rescheduleIso).getTime() <= Date.now() || !rescheduleVisit}
               onClick={async () => {
                 if (!rescheduleVisit || !rescheduleIso) return;
                 const ok = await onRunAction(

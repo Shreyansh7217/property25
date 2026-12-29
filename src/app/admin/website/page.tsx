@@ -35,6 +35,7 @@ import {
 } from "@/lib/auth/session";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { listResolvedFeatures } from "@/modules/features/service";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export const dynamic = "force-dynamic";
 
@@ -224,7 +225,7 @@ export default async function WebsiteControlCenterPage() {
       meta: "Single-Offer Launch Popup",
     },
     {
-      title: "Feature Lock Governance",
+      title: "Feature Management",
       description:
         "Control active launch modules, inspect readiness dependencies, and maintain strict locks on roadmap portals.",
       href: "/admin/settings/features",
@@ -238,7 +239,7 @@ export default async function WebsiteControlCenterPage() {
     <AdminShell
       title="Website Management"
       eyebrow="Website Control Center"
-      description="Manage the content, appearance, media assets, navigation, and publishing of property25."
+      description="Everything visitors see: pages, text, images, menus and branding."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">
@@ -268,7 +269,7 @@ export default async function WebsiteControlCenterPage() {
         {/* Genuine Website CMS KPI Cards */}
         <section
           aria-label="Website publishing metrics"
-          className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
+          className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-3 2xl:grid-cols-6"
         >
           <AdminMetricCard
             label="Published Pages"
@@ -503,7 +504,7 @@ export default async function WebsiteControlCenterPage() {
                     <li key={log.id} className="px-4 py-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <code className="truncate rounded bg-accent-subtle px-1.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
-                          {log.action}
+                          {formatCodeWords(log.action)}
                         </code>
                         <span className="shrink-0 text-[11px] text-muted-foreground">
                           {formatShortDate(log.createdAt)}

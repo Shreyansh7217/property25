@@ -82,9 +82,9 @@ export function BrokerUpcomingFeaturesDirectory() {
       data-testid="broker-upcoming-features-directory"
     >
       <DashboardPageHeader
-        eyebrow="Property25 Broker Operating System · Product Preview"
+        eyebrow="Coming later"
         title="What's coming to Property25"
-        description="Discover the tools planned for your future broker workspace. Working CRM, inventory, payments, agency, and analytics modules remain active today; upcoming capabilities below are clearly marked as unavailable."
+        description="Tools we plan to add. They are not available yet and you are not charged for them."
         badges={
           <Badge
             variant="outline"
@@ -118,7 +118,7 @@ export function BrokerUpcomingFeaturesDirectory() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search planned capabilities..."
+              placeholder="Search planned tools"
               aria-label="Search upcoming broker features"
               className="h-10 pl-9 text-sm"
             />

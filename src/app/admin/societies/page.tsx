@@ -38,8 +38,8 @@ export default async function AdminSocietiesPage() {
   return (
     <AdminShell
       title="Housing Societies"
-      eyebrow="Community Management"
-      description="Create and verify residential communities, canonical locality associations, approved amenities, and safe property links."
+      eyebrow="Societies"
+      description="Residential societies with their locality, amenities and linked properties."
     >
       <AdminSocietiesConsole
         initialItems={data.items}

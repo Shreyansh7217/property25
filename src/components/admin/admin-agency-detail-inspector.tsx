@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { getAdminAgencyDetail } from "@/modules/broker/admin-service";
 import type { ListingStatusValue } from "@/validations/property";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 type AdminAgencyDetailDto = Awaited<ReturnType<typeof getAdminAgencyDetail>>;
 type InspectorTab = "overview" | "members" | "properties" | "verification" | "activity";
@@ -84,7 +85,7 @@ export function AdminAgencyDetailInspector({
         <Button asChild variant="ghost" size="sm" className="gap-1.5">
           <Link href="/admin/agencies">
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Real Estate Agencies</span>
+            <span>Back to Agencies</span>
           </Link>
         </Button>
 
@@ -98,7 +99,7 @@ export function AdminAgencyDetailInspector({
           }
           className="text-xs"
         >
-          Status: {detail.agency.status.replaceAll("_", " ")}
+          Status: {formatCodeWords(detail.agency.status)}
         </Badge>
       </div>
 
@@ -126,7 +127,7 @@ export function AdminAgencyDetailInspector({
             { id: "overview", label: "Overview", icon: Building2 },
             { id: "members", label: `Members (${detail.members.length})`, icon: Users },
             { id: "properties", label: `Properties (${detail.properties.length})`, icon: Building2 },
-            { id: "verification", label: "Verification & Governance", icon: ShieldCheck },
+            { id: "verification", label: "Verification", icon: ShieldCheck },
             { id: "activity", label: `Activity (${detail.auditLogs.length})`, icon: History },
           ] as const
         ).map((item) => {
@@ -371,7 +372,7 @@ export function AdminAgencyDetailInspector({
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-surface-muted/30 p-3 text-xs"
                 >
                   <div>
-                    <span className="font-mono font-semibold text-foreground">{log.action}</span>
+                    <span className="font-semibold text-foreground">{formatCodeWords(log.action)}</span>
                     <span className="ml-2 text-muted-foreground">by {log.actorName}</span>
                   </div>
                   <span className="text-muted-foreground">

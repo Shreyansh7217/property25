@@ -51,6 +51,11 @@ export default async function AdminPropertiesPage({
 
   const initialQuery = (pick(sp.q) ?? "").slice(0, 120);
 
+  const rawSort = pick(sp.sort);
+  const validSorts = new Set(["updated_desc", "created_desc", "price_desc", "price_asc", "status_asc"]);
+  const initialSort = rawSort && validSorts.has(rawSort) ? rawSort : "updated_desc";
+  const initialPage = Math.min(Math.max(1, Number.parseInt(pick(sp.page) ?? "1", 10) || 1), 1000);
+
   return (
     <AdminPropertiesConsole
       initialStatus={initialStatus}
@@ -59,6 +64,8 @@ export default async function AdminPropertiesPage({
       initialFeaturedOnly={initialFeaturedOnly}
       initialVerifiedOnly={initialVerifiedOnly}
       initialQuery={initialQuery}
+      initialSort={initialSort}
+      initialPage={initialPage}
     />
   );
 }

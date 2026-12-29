@@ -6,6 +6,7 @@ import {
   assertCanReadPrivateAsset,
   createPrivateMediaAccessToken,
 } from "@/modules/media/access-policy";
+import { formatCodeWords } from "@/lib/property/listing-words";
 export async function ListingDocumentationPanel({
   propertyId,
 }: {
@@ -43,7 +44,7 @@ export async function ListingDocumentationPanel({
         Broker ownership &amp; supporting documents
       </h2>
       <p className="text-sm">
-        Ownership type: {documentation.ownershipType.replaceAll("_", " ")}
+        Ownership type: {formatCodeWords(documentation.ownershipType)}
       </p>
       <p className="whitespace-pre-wrap text-sm text-muted-foreground">
         {documentation.verificationDetails}

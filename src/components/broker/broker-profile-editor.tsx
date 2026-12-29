@@ -185,7 +185,7 @@ export function BrokerProfileEditor({
       setFeedback({
         type: "success",
         text: body.complianceReReviewTriggered
-          ? "Broker profile saved. Because business registration credentials changed, verification review is required again."
+          ? "Broker profile saved. You changed your registration details, so verification review is required again."
           : "Broker profile saved.",
       });
       router.refresh();
@@ -227,7 +227,7 @@ export function BrokerProfileEditor({
     } catch {
       setFeedback({
         type: "error",
-        text: "Could not reach verification service. Please retry.",
+        text: "The request could not be sent. Check your connection and try again.",
       });
     } finally {
       setSubmittingVerification(false);
@@ -239,7 +239,7 @@ export function BrokerProfileEditor({
   return (
     <div className="space-y-6" data-testid="broker-profile-editor">
       <DashboardPageHeader
-        eyebrow="Channel Partner Identity & Compliance"
+        eyebrow="Account"
         title="Broker Profile & Verification"
         description={profileGuidance}
         badges={
@@ -318,7 +318,7 @@ export function BrokerProfileEditor({
           <div className="border-b border-border pb-4">
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
               <UserRound className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Personal &amp; Brokerage Identity</span>
+              <span>About you and your business</span>
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Account email ({initialProfile.email}) is managed under account
@@ -429,7 +429,7 @@ export function BrokerProfileEditor({
           <div className="border-b border-border pb-4">
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
               <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Markets &amp; RERA Registration</span>
+              <span>Areas you work in and RERA</span>
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Broker-supplied registration numbers are reviewed separately from
@@ -453,7 +453,7 @@ export function BrokerProfileEditor({
                 className="h-11 font-mono text-xs"
               />
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Modifying RERA credentials may trigger compliance re-verification.
+                If you change this, Property25 may need to check it again.
               </p>
             </div>
 
@@ -462,7 +462,7 @@ export function BrokerProfileEditor({
                 htmlFor="broker-operating-areas"
                 className="mb-1.5 block text-xs font-semibold text-foreground"
               >
-                Operating Micro-Markets (Comma-separated)
+                Areas you work in (separate with commas)
               </label>
               <Input
                 id="broker-operating-areas"
@@ -485,7 +485,7 @@ export function BrokerProfileEditor({
                 rows={3}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Summarize your specialization, residential/commercial focus, and primary localities."
+                placeholder="What do you deal in, and where?"
                 className="w-full rounded-lg border border-input bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>

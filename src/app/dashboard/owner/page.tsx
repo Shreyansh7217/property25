@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { OwnerEntitlementPanel } from "@/components/owner/owner-entitlement-panel";
 import { OwnerOverviewView } from "@/components/owner/owner-overview-view";
 import { AuthorizationError, getCurrentActor } from "@/lib/auth/session";
 import { isFeatureEnabledServer } from "@/modules/features/service";
 import { getOwnerDashboardOverview } from "@/modules/owner/service";
+import { getOwnerWorkspaceState } from "@/modules/owner/workspace-state";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +23,11 @@ export default async function OwnerDashboardPage() {
   }
 
   try {
-    const overview = await getOwnerDashboardOverview(actor);
-    return (
-      <OwnerOverviewView
-        initialOverview={overview}
-        planBanner={<OwnerEntitlementPanel actor={actor} />}
-      />
-    );
+    const [overview, workspace] = await Promise.all([
+      getOwnerDashboardOverview(actor),
+      actor.roles.includes("OWNER") ? getOwnerWorkspaceState(actor) : null,
+    ]);
+    return <OwnerOverviewView initialOverview={overview} workspace={workspace} />;
   } catch (error) {
     if (error instanceof AuthorizationError) {
       redirect("/dashboard");

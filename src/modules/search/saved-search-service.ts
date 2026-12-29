@@ -3,6 +3,7 @@ import { AuthorizationError, type AuthorizationActor } from "@/lib/auth/session"
 import { assertFutureModuleAvailable } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { SearchConflictError, SearchNotFoundError, SearchValidationError } from "@/modules/search/errors";
+import { savedSearchFilters, savedSearchUrl } from "@/lib/search/saved-search-url";
 import {
   savedSearchCreateSchema,
   savedSearchUpdateSchema,
@@ -25,6 +26,8 @@ export interface SavedSearchDto {
   alertFrequency: string;
   createdAt: string;
   updatedAt: string;
+  /** When an alert for this search last went out. */
+  lastNotifiedAt?: string | null;
 }
 
 function toJson(value: unknown): Prisma.InputJsonValue {
@@ -83,8 +86,8 @@ export async function listUserSavedSearches(
       row.filters && typeof row.filters === "object"
         ? (row.filters as Partial<AdvancedPropertySearchFilters>)
         : {};
-    const serializedQuery =
-      row.serializedQuery || serializeAdvancedSearchUrl(parsedFilters);
+    const serializedQuery = savedSearchUrl(row.serializedQuery, parsedFilters);
+    const isLegacy = Boolean(row.serializedQuery && serializedQuery !== row.serializedQuery);
 
     return {
       id: row.id,
@@ -95,10 +98,11 @@ export async function listUserSavedSearches(
       propertyTypeSlug: row.propertyTypeSlug,
       locationSlug: row.locationSlug,
       serializedQuery,
-      filters: parsedFilters,
+      filters: isLegacy ? savedSearchFilters(serializedQuery) : parsedFilters,
       alertFrequency: row.alertFrequency,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
+      lastNotifiedAt: row.lastNotifiedAt?.toISOString() ?? null,
     };
   });
 }

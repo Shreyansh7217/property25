@@ -4,6 +4,8 @@ export type OwnerNavIconName =
   | "overview"
   | "properties"
   | "post_property"
+  | "drafts"
+  | "visits"
   | "enquiries"
   | "analytics"
   | "payments"
@@ -24,7 +26,7 @@ export interface OwnerNavItem {
 }
 
 export interface OwnerNavSection {
-  id: "workspace" | "billing" | "account";
+  id: "workspace" | "activity" | "performance" | "billing" | "account";
   title: string;
   items: OwnerNavItem[];
 }
@@ -68,11 +70,29 @@ export function buildOwnerNavigationSections({
         ]
       : []),
     {
+      id: "owner-drafts",
+      href: "/dashboard/owner/drafts",
+      label: "Drafts",
+      icon: "drafts",
+    },
+  ];
+
+  const activityItems: OwnerNavItem[] = [
+    {
       id: "owner-enquiries",
       href: "/dashboard/owner/enquiries",
       label: "Buyer Enquiries",
       icon: "enquiries",
     },
+    {
+      id: "owner-visits",
+      href: "/dashboard/owner/visits",
+      label: "Site Visits",
+      icon: "visits",
+    },
+  ];
+
+  const performanceItems: OwnerNavItem[] = [
     {
       id: "owner-analytics",
       href: "/dashboard/owner/analytics",
@@ -129,6 +149,8 @@ export function buildOwnerNavigationSections({
 
   return [
     { id: "workspace", title: "Workspace", items: workspaceItems },
+    { id: "activity", title: "Buyer Activity", items: activityItems },
+    { id: "performance", title: "Performance", items: performanceItems },
     { id: "billing", title: "Listing Plan", items: billingItems },
     { id: "account", title: "Account", items: accountItems },
   ];
@@ -163,6 +185,17 @@ export interface OwnerBreadcrumbItem {
   label: string;
   href?: string;
 }
+
+/** Pages every account type shares. The longest path comes first. */
+const SHARED_PAGE_LABELS: ReadonlyArray<readonly [string, string]> = [
+  ["/dashboard/settings/notifications", "Notification Settings"],
+  ["/dashboard/settings", "Account Settings"],
+  ["/dashboard/notifications", "Notifications"],
+  ["/dashboard/profile", "Profile"],
+  ["/dashboard/sessions", "Active Sessions"],
+  ["/dashboard/billing", "Billing"],
+  ["/dashboard/support", "Help & Support"],
+];
 
 export function resolveOwnerBreadcrumbs(pathname: string): OwnerBreadcrumbItem[] {
   const root: OwnerBreadcrumbItem = {
@@ -208,6 +241,17 @@ export function resolveOwnerBreadcrumbs(pathname: string): OwnerBreadcrumbItem[]
       { label: "My Properties", href: "/dashboard/owner/properties" },
       { label: "Property Details" },
     ];
+  }
+
+  const shared = SHARED_PAGE_LABELS.find(([path]) => pathname === path || pathname.startsWith(`${path}/`));
+  if (shared) return [root, { label: shared[1] }];
+
+  if (pathname.startsWith("/dashboard/owner/drafts")) {
+    return [root, { label: "Drafts" }];
+  }
+
+  if (pathname.startsWith("/dashboard/owner/visits")) {
+    return [root, { label: "Site Visits" }];
   }
 
   if (pathname.startsWith("/dashboard/owner/enquiries")) {

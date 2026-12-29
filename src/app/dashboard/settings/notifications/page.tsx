@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { NotificationPreferencesConsole } from "@/components/notifications/notification-preferences-console";
 import { getCachedCurrentActor } from "@/lib/auth/session";
+import { getNotificationProvidersHealth } from "@/modules/notifications/providers";
 import {
   getNotificationsCmsConfig,
   getUserNotificationPreferences,
@@ -19,8 +20,15 @@ export default async function DashboardNotificationPreferencesPage() {
     getNotificationsCmsConfig(),
   ]);
 
+  const role = actor.activeRole;
+  const providers = getNotificationProvidersHealth();
   return (
     <NotificationPreferencesConsole
+      workspace={role === "BUYER" || role === "TENANT" ? "BUYER" : role === "OWNER" ? "OWNER" : undefined}
+      phoneChannels={{
+        sms: providers.sms.status === "CONFIGURED",
+        whatsapp: providers.whatsapp.status === "CONFIGURED",
+      }}
       initialPreferences={preferences}
       cmsConfig={cmsConfig}
     />

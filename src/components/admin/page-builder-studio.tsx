@@ -712,9 +712,9 @@ export function PageBuilderStudio({
     <div className="space-y-6">
       {/* Unified UI-07 Studio Action Bar */}
       <CmsEditorialActionBar
-        eyebrow="Enterprise CMS • Dynamic Page Builder"
+        eyebrow="Content Management"
         title="Website Pages & Visual Section Studio"
-        subtitle="Assemble corporate pages, role landing pages, and legal disclosures from validated section blocks with live responsive preview and revision history."
+        subtitle="Build company, landing and legal pages from ready sections, with preview and version history."
         status={saveStatus}
         draftVersion={version}
         publishedVersion={publishedVersion}

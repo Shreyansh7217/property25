@@ -106,9 +106,9 @@ export function AgencyProfileManager({
         type: "success",
         text: agency
           ? body.complianceReReviewTriggered
-            ? "Agency profile updated. Legal/RERA changes triggered re-verification review."
+            ? "Agency profile saved. You changed legal or RERA details, so Property25 will check them again."
             : "Agency profile saved."
-          : "Real estate agency established and submitted to platform verification queue.",
+          : "Agency created and sent to Property25 for verification.",
       });
       router.refresh();
     } finally {
@@ -121,12 +121,12 @@ export function AgencyProfileManager({
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow={agency ? "Agency Profile & Verification" : "Multi-Agent Brokerage Setup"}
+        eyebrow={agency ? "Agency" : "Agency"}
         title={agency ? agency.name : "Create Your Real Estate Agency"}
         description={
           agency
             ? `Role: ${agency.callerMembership.roleLabel} · ${agency.memberCount} members · ${agency.propertyCount} properties`
-            : "Operating as an agency allows you to invite licensed agents, share inventory safely, and assign properties."
+            : "With an agency you can invite agents, share listings with them and assign properties."
         }
         badges={
           agency ? (
@@ -171,14 +171,14 @@ export function AgencyProfileManager({
         <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/5 p-4 text-sm text-success">
           <ShieldCheck className="h-5 w-5 shrink-0" />
           <span>
-            Verified Real Estate Agency on Property25. Your agency may post and manage shared inventory.
+            Property25 has verified this agency. Your team can post and manage shared listings.
           </span>
         </div>
       ) : agency ? (
         <div className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-xs text-muted-foreground">
           <strong className="text-foreground">Verification Status: {agency.status.replaceAll("_", " ")}.</strong>{" "}
           {agency.verificationReason ||
-            "Administrators verify business contact details and RERA credentials before agency-wide public publication unlocks."}
+            "Property25 checks the business contact and RERA details first. Agency listings can go public after that."}
         </div>
       ) : null}
 
@@ -187,7 +187,7 @@ export function AgencyProfileManager({
           <CardHeader className="border-b border-border pb-4">
             <CardTitle className="flex items-center gap-2 font-display text-lg">
               {agency ? <Building2 className="h-4 w-4 text-primary" /> : <Briefcase className="h-4 w-4 text-primary" />}
-              <span>Business Identity &amp; Compliance Credentials</span>
+              <span>Business details</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
@@ -199,7 +199,7 @@ export function AgencyProfileManager({
             </div>
             <div>
               <label htmlFor="agency-profile-manager-registered-legal-entity-name" className="mb-1.5 block text-xs font-semibold text-foreground">
-                Registered Legal Entity Name
+                Registered business name
               </label>
               <Input id="agency-profile-manager-registered-legal-entity-name" disabled={readOnly} value={legalName} onChange={(e) => setLegalName(e.target.value)} />
             </div>
@@ -234,7 +234,7 @@ export function AgencyProfileManager({
             </div>
             <div>
               <label htmlFor="agency-profile-manager-agency-rera-registration-no" className="mb-1.5 block text-xs font-semibold text-foreground">
-                Agency RERA Registration No.
+                Agency RERA registration number
               </label>
               <Input id="agency-profile-manager-agency-rera-registration-no" disabled={readOnly} value={reraRegistrationNo} onChange={(e) => setReraRegistrationNo(e.target.value)} />
             </div>
@@ -266,7 +266,7 @@ export function AgencyProfileManager({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm text-foreground"
-                placeholder="Describe operating micro-markets, property segments, and client services..."
+                placeholder="Where do you work, and what do you help customers with?"
               />
             </div>
 

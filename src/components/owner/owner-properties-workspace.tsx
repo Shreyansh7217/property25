@@ -55,8 +55,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils/cn";
+import { readableLabel } from "@/lib/owner/listing-state";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { ManagedPropertyRowDto } from "@/modules/properties/posting-service";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface OwnerInventoryPayload {
   items: ManagedPropertyRowDto[];
@@ -73,6 +75,10 @@ export interface OwnerPropertiesWorkspaceProps {
   /** Optional initial state overrides for testing and dev preview */
   initialError?: string | null;
   initialViewMode?: "grid" | "list";
+  /** Filters carried in the address, so coming back from a listing keeps the same view. */
+  /** Shown above the list, for example when the owner's single slot is in use. */
+  notice?: React.ReactNode;
+  initialFilters?: { status?: string; q?: string; category?: string; sort?: string };
 }
 
 const STATUS_TABS = [
@@ -82,10 +88,16 @@ const STATUS_TABS = [
   { id: "CHANGES_REQUESTED", label: "Changes Needed" },
   { id: "DRAFT", label: "Drafts" },
   { id: "PAUSED", label: "Paused" },
+  { id: "EXPIRED", label: "Expired" },
+  { id: "REJECTED", label: "Not Approved" },
+  { id: "UNDER_OFFER", label: "Under Offer" },
   { id: "SOLD", label: "Sold" },
   { id: "RENTED", label: "Rented" },
   { id: "ARCHIVED", label: "Archived" },
 ] as const;
+
+/** The rest appear only when the owner has a property there, so the row stays short. */
+const ALWAYS_SHOWN = new Set<string>(["ALL", "ACTIVE", "PENDING_MODERATION", "DRAFT", "EXPIRED"]);
 
 const CATEGORY_OPTIONS = [
   { value: "ALL", label: "All Categories" },
@@ -118,14 +130,16 @@ export function OwnerPropertiesWorkspace({
   isVerificationPending = false,
   initialError = null,
   initialViewMode = "grid",
+  initialFilters = {},
+  notice = null,
 }: OwnerPropertiesWorkspaceProps) {
   const [data, setData] = React.useState<OwnerInventoryPayload>(initialData);
-  const [searchInput, setSearchInput] = React.useState("");
-  const [committedQuery, setCommittedQuery] = React.useState("");
-  const [status, setStatus] = React.useState<string>("ALL");
-  const [category, setCategory] = React.useState<string>("ALL");
+  const [searchInput, setSearchInput] = React.useState(initialFilters.q ?? "");
+  const [committedQuery, setCommittedQuery] = React.useState(initialFilters.q ?? "");
+  const [status, setStatus] = React.useState<string>(initialFilters.status ?? "ALL");
+  const [category, setCategory] = React.useState<string>(initialFilters.category ?? "ALL");
   const [city, setCity] = React.useState<string>("");
-  const [sort, setSort] = React.useState<string>("updated_desc");
+  const [sort, setSort] = React.useState<string>(initialFilters.sort ?? "updated_desc");
   const [viewMode, setViewMode] = React.useState<"grid" | "list">(initialViewMode);
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
@@ -171,6 +185,9 @@ export function OwnerPropertiesWorkspace({
         if (targetCategory !== "ALL") params.set("category", targetCategory);
         if (targetCity.trim()) params.set("city", targetCity.trim());
         if (targetSort) params.set("sort", targetSort);
+        const shown = new URLSearchParams(params);
+        if (targetSort === "updated_desc") shown.delete("sort");
+        window.history.replaceState(null, "", `${window.location.pathname}${shown.size ? `?${shown}` : ""}`);
         params.set("page", String(targetPage));
         params.set("pageSize", "12");
 
@@ -252,7 +269,7 @@ export function OwnerPropertiesWorkspace({
 
       setFeedback({
         type: "success",
-        text: `Updated "${property.title}" to ${String(body.status).replaceAll("_", " ")}.`,
+        text: `Updated "${property.title}" to ${readableLabel(String(body.status)).toLowerCase()}.`,
       });
       await fetchInventory({ page: data.page });
     } catch {
@@ -416,6 +433,8 @@ export function OwnerPropertiesWorkspace({
         </div>
       ) : null}
 
+      {notice}
+
       {/* Mutation Feedback Banner */}
       {feedback ? (
         <div
@@ -532,7 +551,7 @@ export function OwnerPropertiesWorkspace({
             aria-label="Filter properties by status"
             className="flex items-center gap-1.5 overflow-x-auto pb-1"
           >
-            {STATUS_TABS.map((tab) => {
+            {STATUS_TABS.filter((tab) => ALWAYS_SHOWN.has(tab.id) || (counts[tab.id] ?? 0) > 0 || status === tab.id).map((tab) => {
               const count =
                 tab.id === "ALL" ? totalPortfolioCount : (counts[tab.id] ?? 0);
               const active = status === tab.id;
@@ -921,7 +940,7 @@ export function OwnerPropertiesWorkspace({
                             src={item.coverImageUrl}
                             alt={item.title}
                             fill
-                            unoptimized
+                            unoptimized={needsOriginalPhoto(item.coverImageUrl)}
                             sizes="80px"
                             className="object-cover"
                           />
@@ -941,7 +960,7 @@ export function OwnerPropertiesWorkspace({
                             </Badge>
                           ) : null}
                           <span className="text-[11px] text-muted-foreground">
-                            {item.propertyTypeName} · Updated {formatUpdatedShort(item.updatedAt)}
+                            {readableLabel(item.propertyTypeName)} · Ref {item.referenceCode} · Updated {formatUpdatedShort(item.updatedAt)}
                           </span>
                         </div>
 

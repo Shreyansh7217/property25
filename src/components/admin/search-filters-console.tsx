@@ -301,8 +301,8 @@ export function SearchFiltersConsole({
   return (
     <AdminShell
       title="Search Filters & Presets"
-      eyebrow="Search & Discovery Studio"
-      description="Configure category- and subtype-specific search filters, ordering, quick-select INR brackets, Basic vs Advanced visibility, and quick search presets with Draft-to-Publish control."
+      eyebrow="Property Operations"
+      description="Search filters for each property type, their order, price ranges and quick searches."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {workspace?.hasUnpublishedDrafts || dirty ? (

@@ -142,8 +142,6 @@ export function OwnerSettingsConsole({
       settings.emailEnquiries !== savedSnapshot.emailEnquiries ||
       settings.emailSavedSearches !== savedSnapshot.emailSavedSearches ||
       settings.productUpdates !== savedSnapshot.productUpdates ||
-      settings.securityAlerts !== savedSnapshot.securityAlerts ||
-      settings.publicContactPreference !== savedSnapshot.publicContactPreference ||
       settings.showPublicProfile !== savedSnapshot.showPublicProfile,
     [savedSnapshot, settings]
   );
@@ -321,7 +319,7 @@ export function OwnerSettingsConsole({
             <form onSubmit={(e) => void savePreferences(e)} className="space-y-6">
               <OwnerSectionCard
                 title="Essential Property & Account Alerts"
-                description="Recommended alerts covering inbound buyer enquiries, moderation outcomes, and account security notices."
+                description="Emails about buyer enquiries and your account."
                 icon={<Bell className="h-4 w-4" aria-hidden="true" />}
               >
                 <div className="space-y-3">
@@ -331,13 +329,7 @@ export function OwnerSettingsConsole({
                         key: "emailEnquiries" as const,
                         title: "Buyer & Tenant Enquiries",
                         description:
-                          "Notify me by email and in-app when a prospective buyer or tenant submits an enquiry on my properties.",
-                      },
-                      {
-                        key: "securityAlerts" as const,
-                        title: "Moderation & Account Security Alerts",
-                        description:
-                          "Receive notices when a listing is approved, needs changes, expires, or when password/security changes occur.",
+                          "Email me when a buyer or tenant sends an enquiry on my property.",
                       },
                     ] as const
                   ).map((row) => (
@@ -366,12 +358,25 @@ export function OwnerSettingsConsole({
                       />
                     </div>
                   ))}
+                  <div className="rounded-xl border border-border bg-background/60 p-4">
+                    <p className="text-sm font-semibold text-foreground">Account security messages</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                      Always on. Password and sign-in messages cannot be turned off.
+                    </p>
+                  </div>
+                  <Link
+                    href="/dashboard/settings/notifications"
+                    className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    Choose channels for listings, enquiries, visits and follow-ups
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               </OwnerSectionCard>
 
               <OwnerSectionCard
                 title="Optional Digests & Product Updates"
-                description="Optional communications remain strictly opt-in and can be turned off anytime."
+                description="You can turn these off at any time."
                 icon={<Mail className="h-4 w-4" aria-hidden="true" />}
               >
                 <div className="space-y-3">
@@ -379,15 +384,15 @@ export function OwnerSettingsConsole({
                     [
                       {
                         key: "emailSavedSearches" as const,
-                        title: "Saved Search & Market Digests",
+                        title: "Saved Search Alerts",
                         description:
-                          "Receive periodic updates on your saved property searches across your selected cities.",
+                          "Email me new listings that match searches I saved.",
                       },
                       {
                         key: "productUpdates" as const,
                         title: "Property25 Feature Updates",
                         description:
-                          "Occasional announcements when new verified Owner Dashboard tools launch.",
+                          "News about new owner tools. Off unless you turn it on.",
                       },
                     ] as const
                   ).map((row) => (
@@ -478,39 +483,10 @@ export function OwnerSettingsConsole({
             <form onSubmit={(e) => void savePreferences(e)} className="space-y-6">
               <OwnerSectionCard
                 title="Listing Contact & Public Visibility"
-                description="Choose how prospective buyers reach you and whether your public owner listing page is active."
+                description="Choose whether buyers can open your public owner page. How buyers contact you is set on each listing."
                 icon={<Eye className="h-4 w-4" aria-hidden="true" />}
               >
                 <div className="space-y-5">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-contact-mode"
-                      className="block text-[13px] font-semibold text-foreground"
-                    >
-                      Default Listing Contact Mode
-                    </label>
-                    <select
-                      id="settings-contact-mode"
-                      value={settings.publicContactPreference}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          publicContactPreference: e.target
-                            .value as PublicContactPreferenceValue,
-                        }))
-                      }
-                      className="h-11 w-full rounded-xl border border-input bg-surface px-3.5 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15"
-                    >
-                      <option value="ENQUIRY_AND_PHONE">
-                        Platform Enquiry &amp; Callback Request
-                      </option>
-                      <option value="ENQUIRY_ONLY">
-                        Platform Enquiry Form Only (Most Private)
-                      </option>
-                      <option value="PHONE_ONLY">Verified Callback Preference</option>
-                    </select>
-                  </div>
-
                   <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-background/60 p-4">
                     <div className="space-y-0.5">
                       <label

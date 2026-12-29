@@ -25,9 +25,9 @@ export default async function AdminBrokersPage() {
 
   return (
     <AdminShell
-      title="Real Estate Brokers & Channel Partners"
-      eyebrow="Partner Governance"
-      description="Inspect registered brokers, review RERA and business verification submissions, check agency affiliations, and audit property inventory metrics."
+      title="Brokers"
+      eyebrow="User Management"
+      description="Broker accounts with their agency, RERA, verification and listings."
     >
       <AdminBrokersConsole initialData={initialData} />
     </AdminShell>

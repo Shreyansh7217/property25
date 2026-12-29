@@ -14,6 +14,8 @@ import { canReadRestrictedProperty } from "@/modules/accounts/phone";
 import { SavedPropertiesProvider, type SaveMode } from "@/components/property/saved-properties-context";
 import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { getCachedSavedPropertyIds } from "@/modules/properties/saved-property-service";
+import { BrowserHistoryGuard } from "@/components/buyer/browser-history-guard";
+import { browserHistoryKey } from "@/lib/account/browser-history-key";
 import { CompareProvider } from "@/components/compare/compare-context";
 import { FloatingCompareTray } from "@/components/compare/floating-compare-tray";
 import { WebVitalsReporter } from "@/components/monitoring/web-vitals-reporter";
@@ -190,6 +192,7 @@ export default async function PublicLayout({
   }));
   return (
     <CompareProvider>
+      {actor.userId ? <BrowserHistoryGuard accountKey={browserHistoryKey(actor.userId)} /> : null}
       <PropertyMediaAccessProvider access={mediaAccess}>
       <SavedPropertiesProvider mode={saveMode} initialIds={savedIds}>
       <PublicReadOnlyProvider enabled={waitlistMode}>

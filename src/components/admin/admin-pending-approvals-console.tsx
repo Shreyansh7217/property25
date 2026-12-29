@@ -44,6 +44,7 @@ import type {
   AdminPropertyRowDto,
 } from "@/modules/properties/admin-service";
 import type { ListingStatusValue } from "@/validations/property-admin";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 type ModerationQueueTab = "PENDING_MODERATION" | "CHANGES_REQUESTED" | "REJECTED";
 
@@ -318,7 +319,7 @@ export function AdminPendingApprovalsConsole({
       {/* 4 Moderation Queue KPI Cards */}
       <section
         aria-label="Property moderation queue summary"
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-4"
       >
         <button
           type="button"
@@ -328,7 +329,7 @@ export function AdminPendingApprovalsConsole({
           <AdminMetricCard
             label="Pending Approval"
             value={pendingCount.toLocaleString("en-IN")}
-            supportingText="New submissions awaiting review"
+            supportingText="Waiting for a decision"
             icon={<Clock className="h-4 w-4" aria-hidden="true" />}
             tone="warning"
             className={
@@ -347,7 +348,7 @@ export function AdminPendingApprovalsConsole({
           <AdminMetricCard
             label="Changes Requested"
             value={changesCount.toLocaleString("en-IN")}
-            supportingText="Awaiting submitter revisions"
+            supportingText="Waiting for the advertiser"
             icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
             tone={changesCount > 0 ? "warning" : "slate"}
             className={
@@ -361,7 +362,7 @@ export function AdminPendingApprovalsConsole({
         <AdminMetricCard
           label="Published Live"
           value={publishedCount.toLocaleString("en-IN")}
-          supportingText="Approved public inventory"
+          supportingText="Visible to buyers"
           icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
           tone="success"
           href="/admin/properties?status=ACTIVE"
@@ -375,7 +376,7 @@ export function AdminPendingApprovalsConsole({
           <AdminMetricCard
             label="Rejected Listings"
             value={rejectedCount.toLocaleString("en-IN")}
-            supportingText="Declined with recorded reason"
+            supportingText="Not approved"
             icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
             tone={rejectedCount > 0 ? "danger" : "slate"}
             className={
@@ -491,7 +492,7 @@ export function AdminPendingApprovalsConsole({
               ? "No pending property approvals"
               : `No listings in ${queueTab.replaceAll("_", " ").toLowerCase()}`
           }
-          description="Submitted property listings requiring moderation review appear here chronologically with real submission timestamps."
+          description="New listings appear here when they are submitted."
           action={
             <Button asChild variant="outline" size="sm">
               <Link href="/admin/properties">View All Properties</Link>
@@ -501,7 +502,7 @@ export function AdminPendingApprovalsConsole({
       ) : (
         <div className="grid gap-5 xl:grid-cols-12">
           {/* LEFT ZONE (3 cols): Scannable Moderation Queue */}
-          <div className="min-w-0 xl:col-span-3">
+          <div className="min-w-0 xl:col-span-3 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto">
             <AdminPanel
               title="Moderation Queue"
               badge={
@@ -576,7 +577,7 @@ export function AdminPendingApprovalsConsole({
                 title={detail.title}
                 description={`${detail.referenceCode} · Submitted ${formatAdminShortDate(
                   detail.createdAt
-                )} · ${detail.transactionType} · ${detail.propertyType.replaceAll("_", " ")}`}
+                )} · ${detail.transactionType} · ${formatCodeWords(detail.propertyType)}`}
                 icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
                 badge={<AdminFamilyStatusBadge status={detail.status} family="publication" />}
                 action={
@@ -628,7 +629,7 @@ export function AdminPendingApprovalsConsole({
                       </p>
                       <p className="mt-0.5 truncate text-slate-blue-700">
                         {detail.organization?.name ?? detail.owner.fullName} (
-                        {detail.owner.roles[0]?.replaceAll("_", " ") ?? "Owner"})
+                        {detail.owner.roles[0] ? formatCodeWords(detail.owner.roles[0]) : "Owner"})
                       </p>
                     </div>
                   </div>
@@ -667,11 +668,11 @@ export function AdminPendingApprovalsConsole({
           </div>
 
           {/* RIGHT ZONE (4 cols): Checklist, Warnings & Audited Decisions */}
-          <div className="min-w-0 space-y-4 xl:col-span-4">
+          <div className="min-w-0 space-y-4 xl:col-span-4 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto">
             {detail ? (
               <AdminPanel
                 title="Moderation Decision"
-                description="Human decisions only; every transition writes an audit record."
+                description="You decide. Every decision is recorded."
                 icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
               >
                 <div className="space-y-4">
@@ -711,7 +712,7 @@ export function AdminPendingApprovalsConsole({
                       maxLength={400}
                       value={approvalNote}
                       onChange={(e) => setApprovalNote(e.target.value)}
-                      placeholder="Optional note for the moderation audit log..."
+                      placeholder="Optional note for the record..."
                       className="w-full rounded-xl border border-p25-neutral-200 bg-surface px-3 py-2 text-xs text-p25-neutral-900 focus:border-burgundy-700 focus:outline-none focus:ring-2 focus:ring-ring/20"
                     />
                   </label>
@@ -785,8 +786,8 @@ export function AdminPendingApprovalsConsole({
                             className="rounded-lg border border-p25-neutral-200 bg-ivory-50/50 p-2.5 text-[11px]"
                           >
                             <p className="font-semibold text-p25-neutral-900">
-                              {entry.fromStatus ? `${entry.fromStatus} → ` : ""}
-                              {entry.toStatus}
+                              {entry.fromStatus ? `${formatCodeWords(entry.fromStatus)} → ` : ""}
+                              {formatCodeWords(entry.toStatus)}
                             </p>
                             <p className="mt-0.5 text-slate-blue-700">
                               {entry.actorEmail ?? "Admin"} · {formatAdminShortDate(entry.createdAt)}

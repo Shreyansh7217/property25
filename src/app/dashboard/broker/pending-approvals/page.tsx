@@ -6,7 +6,7 @@ export default async function Page() {
   return (
     <BrokerListingsWorkspace
       heading="Pending Approvals"
-      description="Track broker listings currently in Property25's moderation queue or awaiting requested revisions."
+      description="Listings that Property25 is checking now. They go live after approval."
       defaultStatus="PENDING_APPROVAL"
       initial={await brokerInventory(
         await getCurrentActor(),

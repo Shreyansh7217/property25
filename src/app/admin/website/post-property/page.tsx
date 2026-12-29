@@ -22,8 +22,8 @@ export default async function AdminPostPropertyCmsPage() {
   return (
     <AdminShell
       title="Post Property Page CMS"
-      eyebrow="Website & Merchandising"
-      description="Configure wizard step guidance, property-type editorial hints, upload instructions, completion messaging, FAQs, revision restore, and SEO for /post-property."
+      eyebrow="Content Management"
+      description="Step guidance, upload tips, messages, FAQs and search details for the Post Property page."
     >
       <PostPropertyCmsEditor />
     </AdminShell>

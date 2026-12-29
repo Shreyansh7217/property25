@@ -570,7 +570,7 @@ export function ListingPaymentDetail({
 
           {!paid ? (
             <Button asChild variant="ghost" className="h-10 gap-1.5 text-xs text-slate-blue-700">
-              <Link href={`${dashboardBase}/support`}>
+              <Link href={workspace === "owner" ? "/dashboard/support" : "/dashboard/broker/support"}>
                 <LifeBuoy className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Billing Support</span>
               </Link>

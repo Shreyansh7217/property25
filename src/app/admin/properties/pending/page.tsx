@@ -21,9 +21,9 @@ export default async function AdminPendingPropertiesPage() {
 
   return (
     <AdminShell
-      title="Property Approval & Moderation Queue"
-      eyebrow="Moderation Operations"
-      description="Inspect submitted residential, commercial, plot, and PG listings, review completeness and media compliance, and record audited approval, change-request, or rejection decisions."
+      title="Pending Approvals"
+      eyebrow="Property Operations"
+      description="Check submitted listings and approve them, ask for changes or reject them."
     >
       <AdminPendingApprovalsConsole />
     </AdminShell>

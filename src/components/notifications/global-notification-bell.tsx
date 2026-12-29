@@ -17,10 +17,10 @@ import {
   ShieldAlert,
   Users,
 } from "lucide-react";
+import { useNotificationHref } from "@/components/buyer/buyer-shell-context";
 import {
   dispatchNotificationCountSync,
   formatRelativeNotificationTime,
-  isSafeNotificationDestination,
   NOTIFICATION_SYNC_EVENT,
 } from "@/components/customer-account/customer-account-utils";
 import type { NotificationItemDto } from "@/modules/notifications/service";
@@ -72,6 +72,7 @@ export function GlobalNotificationBell({
   renderPopover,
 }: GlobalNotificationBellProps) {
   const publicHeader = Boolean(renderPopover);
+  const notificationHref = useNotificationHref();
   const hasServerInitialCount = initialUnreadCount !== undefined;
   const [open, setOpen] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState<number>(
@@ -289,11 +290,6 @@ export function GlobalNotificationBell({
     <button
       type="button"
       onClick={publicHeader ? undefined : () => void handleToggleOpen()}
-      aria-label={
-        unreadCount > 0
-          ? `Notifications (${unreadCount} unread)`
-          : "Notifications"
-      }
       aria-expanded={open}
       aria-haspopup="dialog"
       className={cn(
@@ -302,9 +298,12 @@ export function GlobalNotificationBell({
           "size-11 rounded-md border-transparent text-supporting hover:bg-secondary-subtle"
       )}
     >
+      <span className="sr-only">
+        {unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
+      </span>
       <Bell className="h-4 w-4" aria-hidden="true" />
       {unreadCount > 0 ? (
-        <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground shadow-subtle">
+        <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground shadow-subtle">
           {unreadCount > 99 ? "99+" : unreadCount}
         </span>
       ) : null}
@@ -371,9 +370,7 @@ export function GlobalNotificationBell({
         ) : (
           items.map((item) => {
             const isUnread = !item.readAt;
-            const safeUrl = isSafeNotificationDestination(item.actionUrl)
-              ? item.actionUrl
-              : null;
+            const safeUrl = notificationHref(item);
 
             return (
               <div

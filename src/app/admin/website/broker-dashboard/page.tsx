@@ -22,8 +22,8 @@ export default async function AdminBrokerDashboardCmsPage() {
   return (
     <AdminShell
       title="Broker & Agency Dashboard CMS"
-      eyebrow="Website & Merchandising"
-      description="Configure Broker & Agency Dashboard headlines, invitation/role copy, CRM placeholder guidance, module visibility toggles, and FAQs."
+      eyebrow="Content Management"
+      description="Text, visible sections and FAQs on the broker dashboard."
     >
       <BrokerDashboardCmsEditor />
     </AdminShell>

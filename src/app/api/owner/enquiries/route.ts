@@ -11,6 +11,10 @@ export async function GET(request: Request) {
     const result = await listOwnerEnquiriesEnhanced(await getCurrentActor(), {
       propertyId: url.searchParams.get("propertyId") ?? undefined,
       status: url.searchParams.get("status") ?? "ALL",
+      intent: url.searchParams.get("intent") ?? "ALL",
+      q: url.searchParams.get("q") ?? undefined,
+      sort: url.searchParams.get("sort") ?? "newest",
+      receivedWithinDays: url.searchParams.get("receivedWithinDays") ?? undefined,
       page: url.searchParams.get("page") ?? "1",
       pageSize: url.searchParams.get("pageSize") ?? "20",
     });

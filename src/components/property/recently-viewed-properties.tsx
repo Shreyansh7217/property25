@@ -12,10 +12,12 @@ import type { PropertySummary } from "@/types";
 export function RecentlyViewedProperties({
   excludeSlug,
   limit = 3,
+  columns = 3,
   className,
 }: {
   excludeSlug?: string;
   limit?: number;
+  columns?: 2 | 3;
   className?: string;
 }) {
   const holder = React.useRef<HTMLDivElement>(null);
@@ -77,7 +79,7 @@ export function RecentlyViewedProperties({
               Clear history
             </button>
           </div>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul className={columns === 2 ? "grid grid-cols-1 gap-4 md:grid-cols-2" : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"}>
             {items.map((item) => (
               <li key={item.id}>
                 <MapListingCard property={item} />

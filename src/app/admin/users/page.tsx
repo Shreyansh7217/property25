@@ -34,9 +34,9 @@ export default async function AdminUsersPage({
 
   return (
     <AdminShell
-      title="People & User Management"
-      eyebrow="People Management"
-      description="Inspect registered buyers, tenants, owners, brokers, builders, and staff accounts with server-enforced RBAC and audit traceability."
+      title="Users"
+      eyebrow="User Management"
+      description="Buyers, tenants, owners, brokers, builders and staff."
     >
       <AdminUsersConsole
         initialRole={sp.role ?? ""}

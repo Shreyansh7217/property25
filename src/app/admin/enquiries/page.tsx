@@ -52,7 +52,7 @@ export default async function AdminEnquiriesPage({
         initialQ={rawQ || ""}
         activeSubnav="enquiries"
         title="Platform Enquiries & Listing Requests"
-        description="Inspect inbound buyer enquiries, callbacks, and public property listing requests with masked contact protection and audit logging."
+        description="Buyer enquiries, callback requests and listing requests. Contact details stay hidden until you ask."
       />
     );
   } catch (error) {

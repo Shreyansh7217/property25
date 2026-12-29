@@ -432,7 +432,7 @@ export function CmsNavigationManager() {
   return (
     <div className="space-y-5">
       <CmsEditorialActionBar
-        eyebrow="Navigation & Menu Governance"
+        eyebrow="Content Management"
         title={placement === "HEADER" ? "Header Navigation Menu" : "Footer Link Columns"}
         subtitle="Manage public website menu labels, URLs, order, and visibility. Locked future modules cannot be exposed."
         status={saveStatus}

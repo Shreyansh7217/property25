@@ -289,7 +289,7 @@ export function AdminDevelopersConsole({
           <AdminMetricCard
             label="Published Projects"
             value={totalPublishedProjects.toLocaleString("en-IN")}
-            supportingText="Computed strictly from live records"
+            supportingText="From current records"
             icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
             tone="slate"
           />
@@ -335,7 +335,7 @@ export function AdminDevelopersConsole({
         ) : (
           <Card className="overflow-hidden border-border bg-surface shadow-subtle">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+              <table role="table" className="p25-card-table w-full min-w-[780px] border-collapse text-left text-sm">
                 <thead className="border-b border-border bg-section/60 text-[11px] uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Developer</th>
@@ -345,10 +345,10 @@ export function AdminDevelopersConsole({
                     <th className="px-4 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody role="rowgroup" className="divide-y divide-border">
                   {items.map((dev) => (
-                    <tr key={dev.id} className="hover:bg-section/40">
-                      <td className="px-4 py-3">
+                    <tr role="row" key={dev.id} className="hover:bg-section/40">
+                      <td role="cell" className="px-4 py-3">
                         <p className="font-semibold text-p25-neutral-900">{dev.name}</p>
                         {dev.legalName && dev.legalName !== dev.name ? (
                           <p className="text-xs text-slate-blue-700">Legal: {dev.legalName}</p>
@@ -358,7 +358,7 @@ export function AdminDevelopersConsole({
                           {dev.reraRegistrationNo ? ` · RERA: ${dev.reraRegistrationNo}` : ""}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-blue-700">
+                      <td role="cell" data-label="HQ & Cities" className="px-4 py-3 text-xs text-slate-blue-700">
                         <p className="font-medium text-p25-neutral-900">{dev.headquartersCity || "—"}</p>
                         {dev.operatingCities.length > 0 ? (
                           <p className="text-slate-blue-700">
@@ -366,15 +366,15 @@ export function AdminDevelopersConsole({
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-xs">
+                      <td role="cell" data-label="Projects" className="px-4 py-3 text-xs">
                         <p className="font-semibold text-p25-neutral-900 tabular-nums">
                           {dev.publishedProjectsCount} published / {dev.totalProjectsCount} total
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-label="Status" className="px-4 py-3">
                         <AdminFamilyStatusBadge status={dev.status} family="verification" />
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td role="cell" className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           {dev.status === "VERIFIED" && dev.publishedProjectsCount > 0 ? (
                             <Button asChild size="sm" variant="ghost" className="h-8 text-xs">
@@ -583,8 +583,8 @@ export function AdminDevelopersConsole({
   return (
     <AdminShell
       title="Builders & Developers"
-      eyebrow="People Management"
-      description="Manage verified real estate developer organizations, RERA registration identifiers where supplied, legal entity details, and live project associations."
+      eyebrow="User Management"
+      description="Builder companies with their RERA numbers, legal details and projects."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">

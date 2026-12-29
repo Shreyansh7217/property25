@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import type { PropertyPostingSettingsInput } from "@/validations/property-posting";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 const ALL_PURPOSES = ["BUY", "RENT", "LEASE"] as const;
 const ALL_ROLES = [
@@ -300,7 +301,7 @@ export function AdminPostingSettingsConsole({
                     }))
                   }
                 />
-                <span>Allow verified brokers to establish new Real Estate Agencies</span>
+                <span>Allow verified brokers to establish new Agencies</span>
               </label>
 
               <label className="flex cursor-pointer items-center gap-2.5 text-sm">
@@ -452,7 +453,7 @@ export function AdminPostingSettingsConsole({
                         }));
                       }}
                     >
-                      {role.replaceAll("_", " ")}
+                      {formatCodeWords(role)}
                     </Badge>
                   );
                 })}

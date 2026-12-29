@@ -16,6 +16,7 @@ import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { getPublishedPropertyDetailCmsConfig } from "@/modules/cms/service";
 import { getPublicPropertyDetailBySlug } from "@/modules/properties/detail-service";
 import { PropertyNotFoundError } from "@/modules/properties/errors";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,7 @@ export default async function AdminPropertyPreviewPage({ params }: PageProps) {
     <AdminShell
       title="Private Property Preview"
       eyebrow={`Ref ${propLookup.referenceCode} · Protected Admin Preview`}
-      description="Inspect exactly how this listing renders on property25 before or after publication. Preview pages are strictly excluded from public indexing."
+      description="How this listing looks to visitors. Search engines never see this preview."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">
@@ -115,7 +116,7 @@ export default async function AdminPropertyPreviewPage({ params }: PageProps) {
               Super Admin Preview Mode
             </span>
             <Badge variant={propLookup.status === "ACTIVE" ? "success" : "warning"}>
-              {propLookup.status.replaceAll("_", " ")}
+              {formatCodeWords(propLookup.status)}
             </Badge>
           </div>
           <span className="text-muted-foreground">

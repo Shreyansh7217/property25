@@ -21,8 +21,8 @@ export default async function AdminMediaLibraryPage() {
   return (
     <AdminShell
       title="Images & Videos"
-      eyebrow="Simple Media Manager"
-      description="Upload photos, walkthrough videos, or PDFs with 1 click, copy links, edit names, or delete unused files."
+      eyebrow="Media Library"
+      description="Upload photos, videos and PDFs, copy their links, rename them or remove unused files."
     >
       <div className="space-y-5">
         <AdminCmsSubnav active="media" />

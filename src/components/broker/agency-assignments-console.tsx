@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { ListingStatusValue } from "@/validations/property";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface AgencyAssignmentsData {
   agencyId: string;
@@ -136,15 +137,15 @@ export function AgencyAssignmentsConsole({
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow={`${data.agencyName} · Portfolio Operations`}
-        title="Property Assignments & Agent Routing"
-        description="Assign agency-managed properties to licensed agents without altering underlying legal property ownership."
+        eyebrow={`${data.agencyName}`}
+        title="Property assignments"
+        description="Choose which agent looks after each agency property. The owner of the property does not change."
         badges={
           <Badge
             variant="outline"
             className="border-border bg-warm/70 text-[11px] font-semibold tabular-nums text-foreground"
           >
-            {data.properties.length} scoped listings
+            {data.properties.length} listings
           </Badge>
         }
       />
@@ -156,7 +157,7 @@ export function AgencyAssignmentsConsole({
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search agency property title or Property25 reference..."
+              placeholder="Search title or Property25 reference"
               className="h-10 w-full rounded-lg border border-input bg-surface pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
@@ -197,7 +198,7 @@ export function AgencyAssignmentsConsole({
 
       {filtered.length === 0 ? (
         <Card className="border-border bg-surface p-8 text-center text-sm text-muted-foreground">
-          No agency properties match your current filter. Create or associate verified agency properties first.
+          No agency property matches. Try another search or filter.
         </Card>
       ) : (
         <div className="space-y-4">
@@ -218,7 +219,7 @@ export function AgencyAssignmentsConsole({
                           src={item.coverImageUrl}
                           alt={item.title}
                           fill
-                          unoptimized
+                          unoptimized={needsOriginalPhoto(item.coverImageUrl)}
                           sizes="96px"
                           className="object-cover"
                         />
@@ -261,7 +262,7 @@ export function AgencyAssignmentsConsole({
                         }
                         className="h-9 rounded-lg border border-input bg-surface px-2.5 text-xs"
                       >
-                        <option value="__UNASSIGNED__">— Unassigned —</option>
+                        <option value="__UNASSIGNED__">Nobody yet</option>
                         {data.eligibleAgents.map((agent) => (
                           <option key={agent.userId} value={agent.userId}>
                             {agent.fullName} ({agent.roleLabel})
@@ -302,7 +303,7 @@ export function AgencyAssignmentsConsole({
           <CardHeader className="border-b border-border pb-4">
             <CardTitle className="flex items-center gap-2 font-display text-lg">
               <History className="h-4 w-4 text-accent" />
-              <span>Recent Assignment Audit Log</span>
+              <span>Recent changes</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="divide-y divide-border p-0">

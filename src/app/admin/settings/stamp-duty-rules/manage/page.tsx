@@ -39,8 +39,8 @@ export default async function AdminStampDutyRulesManagePage() {
     return (
       <AdminShell
         title="Versioned Stamp Duty Rule Management"
-        eyebrow="Release Governance"
-        description="MongoDB-backed statutory rule management behind default-deny governance."
+        eyebrow="Finance"
+        description="State stamp duty and registration rules."
       >
         <AdminStampDutyRolloutLockedScreen />
       </AdminShell>
@@ -58,8 +58,8 @@ export default async function AdminStampDutyRulesManagePage() {
   return (
     <AdminShell
       title="Versioned Stamp Duty & Registration Rule Engine"
-      eyebrow="MongoDB Regulatory Engine"
-      description="Create draft state rules using safe non-executable declarative formulas, verify official citations, inspect immutable version history, and audit statutory parity."
+      eyebrow="Finance"
+      description="Draft state rules, add their official source and see earlier versions."
     >
       <AdminStampDutyRuleManager
         initialDbRules={dbData.items}

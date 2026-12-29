@@ -5,8 +5,8 @@ export default function AdminSubscriptionsLoading() {
   return (
     <AdminShell
       title="Subscription Management"
-      eyebrow="Monetization Control Center · Subscriptions"
-      description="Loading recurring subscriptions and entitlement snapshots..."
+      eyebrow="Finance"
+      description="Loading subscriptions..."
     >
       <AdminTableSkeleton rows={6} columns={5} />
     </AdminShell>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -93,6 +94,29 @@ export interface OwnerEnquirySummaryCounts {
   visitScheduledCount: number;
 }
 
+interface EnquiryListFilters {
+  intent: string;
+  sort: "newest" | "oldest";
+  q: string;
+  period: string;
+}
+
+const PERIOD_OPTIONS = [
+  { value: "ALL", label: "Any date" },
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+  { value: "90", label: "Last 90 days" },
+];
+
+/** Keeps the filters in the address, so opening a property and coming back does not lose them. */
+function rememberFilters(params: URLSearchParams) {
+  const shown = new URLSearchParams(params);
+  shown.delete("page");
+  shown.delete("pageSize");
+  const query = shown.toString();
+  window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+}
+
 export interface OwnerEnquiriesConsoleProps {
   initialData: {
     items: OwnerEnquiryWorkspaceItem[];
@@ -109,6 +133,15 @@ export interface OwnerEnquiriesConsoleProps {
   initialPropertyId?: string;
   /** Optional URL-driven preselected status filter (`?status=...`) */
   initialStatus?: string;
+  initialIntent?: string;
+  initialSort?: "newest" | "oldest";
+  initialSearch?: string;
+  /** Received within this many days, or "ALL". */
+  initialPeriod?: string;
+  /** Set when a link pointed at an enquiry this owner cannot open. */
+  linkedEnquiryMissing?: boolean;
+  /** Where the Site Visits tab goes. Without it the tab switches in place. */
+  visitsHref?: string;
   /** Optional workspace tab (`inbox` | `visits`) */
   initialTab?: "inbox" | "visits";
   /** Optional visits view mode (`agenda` | `calendar`) */
@@ -133,6 +166,12 @@ export function OwnerEnquiriesConsole({
   allowOwnerFollowUps = true,
   initialPropertyId = "ALL",
   initialStatus = "ALL",
+  initialIntent = "ALL",
+  initialSort = "newest",
+  initialSearch = "",
+  initialPeriod = "ALL",
+  linkedEnquiryMissing = false,
+  visitsHref,
   initialTab = "inbox",
   initialVisitsView = "agenda",
   initialEnquiryId = null,
@@ -141,14 +180,16 @@ export function OwnerEnquiriesConsole({
   initialLoading = false,
   initialNoSelection = false,
 }: OwnerEnquiriesConsoleProps) {
+  const router = useRouter();
   const [workspaceTab, setWorkspaceTab] = React.useState<"inbox" | "visits">(initialTab);
   const [data, setData] = React.useState(initialData);
   const [propertyId, setPropertyId] = React.useState(initialPropertyId || "ALL");
   const [status, setStatus] = React.useState(initialStatus || "ALL");
-  const [intentFilter, setIntentFilter] = React.useState<string>("ALL");
-  const [sortOrder, setSortOrder] = React.useState<"newest" | "oldest">("newest");
-  const [searchText, setSearchText] = React.useState("");
-  const [debouncedSearch, setDebouncedSearch] = React.useState("");
+  const [intentFilter, setIntentFilter] = React.useState<string>(initialIntent);
+  const [sortOrder, setSortOrder] = React.useState<"newest" | "oldest">(initialSort);
+  const [period, setPeriod] = React.useState<string>(initialPeriod);
+  const [searchText, setSearchText] = React.useState(initialSearch);
+  const [committedSearch, setCommittedSearch] = React.useState(initialSearch);
 
   const [selectedId, setSelectedId] = React.useState<string | null>(() => {
     if (initialNoSelection) return null;
@@ -180,13 +221,6 @@ export function OwnerEnquiriesConsole({
     setLoading(initialLoading);
   }, [initialLoading]);
 
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchText.trim().toLowerCase());
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [searchText]);
-
   const propertyMap = React.useMemo(() => {
     const map = new Map<string, OwnerEnquiryPropertyOption>();
     for (const prop of properties) {
@@ -201,7 +235,8 @@ export function OwnerEnquiriesConsole({
   const isMultiPage = data.totalPages > 1 || data.totalCount > data.items.length;
 
   const load = React.useCallback(
-    async (nextPage = 1, nextPropId = propertyId, nextStatus = status) => {
+    async (nextPage = 1, nextPropId = propertyId, nextStatus = status, changes: Partial<EnquiryListFilters> = {}) => {
+      const next: EnquiryListFilters = { intent: intentFilter, sort: sortOrder, q: committedSearch, period, ...changes };
       const seq = ++requestSeqRef.current;
       setLoading(true);
       setErrorMsg(null);
@@ -212,6 +247,11 @@ export function OwnerEnquiriesConsole({
         });
         if (nextPropId !== "ALL") params.set("propertyId", nextPropId);
         if (nextStatus !== "ALL") params.set("status", nextStatus);
+        if (next.intent !== "ALL") params.set("intent", next.intent);
+        if (next.sort !== "newest") params.set("sort", next.sort);
+        if (next.q) params.set("q", next.q);
+        if (next.period !== "ALL") params.set("receivedWithinDays", next.period);
+        rememberFilters(params);
         const res = await fetch(`/api/owner/enquiries?${params.toString()}`, {
           cache: "no-store",
         });
@@ -245,8 +285,24 @@ export function OwnerEnquiriesConsole({
         }
       }
     },
-    [data.pageSize, propertyId, status]
+    [committedSearch, data.pageSize, intentFilter, period, propertyId, sortOrder, status]
   );
+
+  // Search runs over every enquiry on the server, not only the page on screen.
+  React.useEffect(() => {
+    const next = searchText.trim();
+    if (next === committedSearch) return;
+    const timer = window.setTimeout(() => {
+      setCommittedSearch(next);
+      void load(1, propertyId, status, { q: next });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [committedSearch, load, propertyId, searchText, status]);
+
+  // A link to one enquiry opens it on small screens, where the detail sits in a sheet.
+  React.useEffect(() => {
+    if (initialEnquiryId && !linkedEnquiryMissing && window.innerWidth < 1280) setMobileDetailOpen(true);
+  }, [initialEnquiryId, linkedEnquiryMissing]);
 
   const runOwnerAction = React.useCallback(
     async (
@@ -266,11 +322,9 @@ export function OwnerEnquiriesConsole({
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
           setErrorMsg(
-            typeof json?.error === "string"
-              ? json.error
-              : typeof json?.message === "string"
-                ? json.message
-                : "Unable to complete this update right now. Please try again."
+            typeof json?.message === "string"
+              ? json.message
+              : "Unable to complete this update right now. Please try again."
           );
           return false;
         }
@@ -289,39 +343,7 @@ export function OwnerEnquiriesConsole({
     [data.page, load, propertyId, status]
   );
 
-  // Client-side refinement (explicitly scoped if multi-page; complete if single-page)
-  const visibleItems = React.useMemo(() => {
-    let list = [...data.items];
-
-    if (intentFilter !== "ALL") {
-      list = list.filter((item) => item.intent === intentFilter);
-    }
-
-    if (debouncedSearch) {
-      list = list.filter((item) => {
-        const prop = item.propertyId ? propertyMap.get(item.propertyId) : null;
-        const haystack = [
-          item.senderDisplayName,
-          item.propertyTitle,
-          item.propertyReferenceCode,
-          prop?.locality,
-          prop?.city,
-          item.message,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(debouncedSearch);
-      });
-    }
-
-    list.sort((a, b) => {
-      const diff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      return sortOrder === "newest" ? diff : -diff;
-    });
-
-    return list;
-  }, [data.items, debouncedSearch, intentFilter, propertyMap, sortOrder]);
+  const visibleItems = data.items;
 
   const selectedItem = React.useMemo(() => {
     if (!selectedId) return null;
@@ -378,17 +400,24 @@ export function OwnerEnquiriesConsole({
     propertyId !== "ALL" ||
     status !== "ALL" ||
     intentFilter !== "ALL" ||
-    debouncedSearch.length > 0 ||
+    period !== "ALL" ||
+    committedSearch.length > 0 ||
     sortOrder !== "newest";
+
+  function changePeriod(value: string) {
+    setPeriod(value);
+    void load(1, propertyId, status, { period: value });
+  }
 
   function clearAllFilters() {
     setPropertyId("ALL");
     setStatus("ALL");
     setIntentFilter("ALL");
+    setPeriod("ALL");
     setSearchText("");
-    setDebouncedSearch("");
+    setCommittedSearch("");
     setSortOrder("newest");
-    void load(1, "ALL", "ALL");
+    void load(1, "ALL", "ALL", { intent: "ALL", sort: "newest", q: "", period: "ALL" });
   }
 
   function handleSelectEnquiry(item: OwnerEnquiryWorkspaceItem) {
@@ -480,7 +509,7 @@ export function OwnerEnquiriesConsole({
               type="button"
               role="tab"
               aria-selected={workspaceTab === "visits"}
-              onClick={() => setWorkspaceTab("visits")}
+              onClick={() => (visitsHref ? router.push(visitsHref) : setWorkspaceTab("visits"))}
               className={cn(
                 "inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors",
                 workspaceTab === "visits"
@@ -529,6 +558,12 @@ export function OwnerEnquiriesConsole({
         </div>
       ) : null}
 
+      {linkedEnquiryMissing ? (
+        <p role="status" className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">
+          The enquiry you opened is no longer available, or it belongs to another account. Your other enquiries are below.
+        </p>
+      ) : null}
+
       {errorMsg ? (
         <div
           role="alert"
@@ -566,6 +601,7 @@ export function OwnerEnquiriesConsole({
             void load(1, nextProp, status);
           }}
           actionBusy={actionBusy}
+          actionError={errorMsg}
           onRunAction={runOwnerAction}
           onOpenEnquiry={(enqId) => {
             setSelectedId(enqId);
@@ -744,7 +780,10 @@ export function OwnerEnquiriesConsole({
                 <select
                   aria-label="Filter by enquiry type"
                   value={intentFilter}
-                  onChange={(e) => setIntentFilter(e.target.value)}
+                  onChange={(e) => {
+                    setIntentFilter(e.target.value);
+                    void load(1, propertyId, status, { intent: e.target.value });
+                  }}
                   className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="ALL">All enquiry types</option>
@@ -756,9 +795,24 @@ export function OwnerEnquiriesConsole({
                 </select>
 
                 <select
+                  aria-label="Filter by date received"
+                  value={period}
+                  onChange={(e) => changePeriod(e.target.value)}
+                  className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {PERIOD_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+
+                <select
                   aria-label="Sort enquiries"
                   value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
+                  onChange={(e) => {
+                    const sort = e.target.value as "newest" | "oldest";
+                    setSortOrder(sort);
+                    void load(1, propertyId, status, { sort });
+                  }}
                   className="h-10 rounded-xl border border-border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="newest">Newest first</option>
@@ -810,8 +864,8 @@ export function OwnerEnquiriesConsole({
               </div>
             </div>
 
-            {/* Honest Scope Note for Multi-Page Search + Active Filter Chips */}
-            {(isMultiPage && (debouncedSearch || intentFilter !== "ALL")) || hasActiveFilters ? (
+            {/* Active filters */}
+            {hasActiveFilters ? (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5 text-xs">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedPropertyOption ? (
@@ -855,7 +909,10 @@ export function OwnerEnquiriesConsole({
                       <button
                         type="button"
                         aria-label="Remove enquiry type filter"
-                        onClick={() => setIntentFilter("ALL")}
+                        onClick={() => {
+                          setIntentFilter("ALL");
+                          void load(1, propertyId, status, { intent: "ALL" });
+                        }}
                         className="rounded-full p-0.5 hover:bg-surface-muted"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
@@ -863,22 +920,19 @@ export function OwnerEnquiriesConsole({
                     </span>
                   ) : null}
 
-                  {debouncedSearch ? (
+                  {period !== "ALL" ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">
-                      <span>
-                        {isMultiPage
-                          ? `Current page match (${visibleItems.length} of ${data.items.length})`
-                          : `Search: "${searchText.trim()}"`}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Clear search"
-                        onClick={() => {
-                          setSearchText("");
-                          setDebouncedSearch("");
-                        }}
-                        className="rounded-full p-0.5 hover:bg-surface-muted"
-                      >
+                      <span>{PERIOD_OPTIONS.find((option) => option.value === period)?.label}</span>
+                      <button type="button" aria-label="Remove date filter" onClick={() => changePeriod("ALL")} className="rounded-full p-0.5 hover:bg-surface-muted">
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ) : null}
+
+                  {committedSearch ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">
+                      <span>Search: &ldquo;{committedSearch}&rdquo;</span>
+                      <button type="button" aria-label="Clear search" onClick={() => setSearchText("")} className="rounded-full p-0.5 hover:bg-surface-muted">
                         <X className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </span>
@@ -1290,7 +1344,10 @@ export function OwnerEnquiriesConsole({
               <span className="font-semibold text-foreground">Enquiry type</span>
               <select
                 value={intentFilter}
-                onChange={(e) => setIntentFilter(e.target.value)}
+                onChange={(e) => {
+                    setIntentFilter(e.target.value);
+                    void load(1, propertyId, status, { intent: e.target.value });
+                  }}
                 className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
               >
                 <option value="ALL">All enquiry types</option>
@@ -1303,10 +1360,27 @@ export function OwnerEnquiriesConsole({
             </label>
 
             <label className="block space-y-1.5 text-xs">
+              <span className="font-semibold text-foreground">Date received</span>
+              <select
+                value={period}
+                onChange={(e) => changePeriod(e.target.value)}
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
+              >
+                {PERIOD_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block space-y-1.5 text-xs">
               <span className="font-semibold text-foreground">Sort order</span>
               <select
                 value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
+                onChange={(e) => {
+                    const sort = e.target.value as "newest" | "oldest";
+                    setSortOrder(sort);
+                    void load(1, propertyId, status, { sort });
+                  }}
                 className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
               >
                 <option value="newest">Newest first</option>

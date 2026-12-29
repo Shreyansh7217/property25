@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { BuyerDashboard } from "@/components/buyer/buyer-dashboard";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { hasPermission } from "@/lib/auth/rbac";
 import { getCachedCurrentActor } from "@/lib/auth/session";
@@ -7,7 +8,7 @@ import { isAdminActor, isPublicLaunchMode } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { getOwnAccount } from "@/modules/auth/account-service";
 import {capturePotentialLead} from "@/modules/accounts/leads";
-import {getAccountDestination, listingAccountConflict} from "@/modules/auth/destination";
+import {getAccountDestination, isBuyerDashboardEnabled, listingAccountConflict} from "@/modules/auth/destination";
 import { isWhatsappAiModuleEnabled } from "@/modules/whatsapp-ai/rollout-gate";
 
 export const dynamic = "force-dynamic";
@@ -29,11 +30,20 @@ export default async function DashboardLayout({
     }
     notFound();
   }
-  if (!actor.isAuthenticated) redirect("/login?redirectTo=%2Fdashboard");
+  if (!actor.isAuthenticated) {
+    const asked = (await headers()).get("x-property25-path") ?? "/dashboard";
+    redirect(`/login?redirectTo=${encodeURIComponent(asked)}`);
+  }
   if (["BUYER","TENANT"].includes(actor.activeRole ?? "")) {
-    // Buyers have no dashboard; their saved list and enquiries are public-site pages.
-    const buyerPage = BUYER_PAGES[(await headers()).get("x-property25-path") ?? ""];
-    redirect(await getAccountDestination(actor, buyerPage ?? "/properties"));
+    const path = (await headers()).get("x-property25-path") ?? "/dashboard/buyer";
+    if (!(await isBuyerDashboardEnabled())) {
+      // Switched off by Super Admin: the saved list and enquiries stay available on the public site.
+      redirect(await getAccountDestination(actor, BUYER_PAGES[path] ?? "/properties"));
+    }
+    // Adds a missing phone number first, and keeps buyers out of the lister workspaces.
+    const destination = await getAccountDestination(actor, path);
+    if (destination !== path) redirect(destination);
+    return <BuyerDashboard actor={actor}>{children}</BuyerDashboard>;
   }
   if(actor.userId)await capturePotentialLead(actor.userId);
   const dbReady = isDatabaseConfigured() && Boolean(actor.userId);

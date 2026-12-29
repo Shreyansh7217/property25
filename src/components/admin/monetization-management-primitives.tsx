@@ -26,8 +26,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { showActiveTab } from "@/components/admin/show-active-tab";
 import { cn } from "@/lib/utils/cn";
 import type { RazorpayConfigStatus } from "@/modules/billing/razorpay-adapter";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export type MonetizationSubnavSection =
   | "payments"
@@ -68,10 +70,11 @@ export function AdminMonetizationSubnav({
 }) {
   return (
     <nav
+      ref={showActiveTab}
       aria-label="Monetization and billing navigation"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
+      className="flex items-center justify-between gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible rounded-xl border border-p25-neutral-200 bg-surface px-2.5 py-2 shadow-subtle"
     >
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center gap-1 sm:flex-wrap">
         {MONETIZATION_SUBNAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isCurrent = item.id === active;
@@ -81,7 +84,7 @@ export function AdminMonetizationSubnav({
               href={item.href}
               aria-current={isCurrent ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex shrink-0 h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isCurrent
                   ? "bg-burgundy-700 text-white shadow-subtle"
                   : "text-slate-blue-700 hover:bg-ivory-100 hover:text-p25-neutral-900"
@@ -215,7 +218,7 @@ export function PaymentStatusBadge({
       )}
     >
       <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dot)} aria-hidden="true" />
-      <span>{norm.replaceAll("_", " ")}</span>
+      <span>{formatCodeWords(norm)}</span>
     </span>
   );
 }
@@ -323,7 +326,7 @@ export function RevenueTrendChart({
           No captured payment collections recorded yet
         </p>
         <p className="mt-1 max-w-md text-[11.5px] text-slate-blue-700">
-          Daily captured collection bars appear automatically once server-verified Razorpay payments are recorded. Historical revenue is never fabricated.
+          Daily bars appear after the first confirmed payment.
         </p>
       </div>
     );
@@ -423,7 +426,7 @@ export function RevenueTrendChart({
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-p25-neutral-200">
-          <table className="w-full min-w-[400px] border-collapse text-left text-xs">
+          <table role="table" className="p25-card-table w-full min-w-[400px] border-collapse text-left text-xs">
             <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10px] uppercase tracking-wider text-slate-blue-700">
               <tr>
                 <th className="px-3 py-2 font-semibold">Date (IST)</th>
@@ -432,17 +435,17 @@ export function RevenueTrendChart({
                 <th className="px-3 py-2 text-right font-semibold">Refunded</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-p25-neutral-200 bg-surface">
+            <tbody role="rowgroup" className="divide-y divide-p25-neutral-200 bg-surface">
               {data.map((row) => (
-                <tr key={row.date}>
-                  <td className="px-3 py-2 font-mono text-p25-neutral-900">{row.date}</td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-blue-700">
+                <tr role="row" key={row.date}>
+                  <td role="cell" className="px-3 py-2 font-mono text-p25-neutral-900">{row.date}</td>
+                  <td role="cell" data-label="Txns" className="px-3 py-2 text-right tabular-nums text-slate-blue-700">
                     {row.count}
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-p25-neutral-900">
+                  <td role="cell" data-label="Gross Captured" className="px-3 py-2 text-right font-semibold tabular-nums text-p25-neutral-900">
                     {formatInrPaise(row.capturedPaise)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-amber-800">
+                  <td role="cell" data-label="Refunded" className="px-3 py-2 text-right tabular-nums text-amber-800">
                     {formatInrPaise(row.refundedPaise)}
                   </td>
                 </tr>
@@ -465,7 +468,7 @@ export function RevenueCategoryBreakdown({
   if (!rows || rows.length === 0 || totalGrossPaise <= 0) {
     return (
       <div className="rounded-xl border border-dashed border-p25-neutral-300 bg-ivory-50/50 p-6 text-center text-xs text-slate-blue-700">
-        No product-category collections recorded yet. Property sale prices are strictly excluded from platform collection metrics.
+        No payments recorded yet. Property prices are never counted here.
       </div>
     );
   }
@@ -547,7 +550,7 @@ export function RefundConfirmationDialog({
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed text-slate-blue-700">
             {isApprove
-              ? "Approving submits this refund to the verified payment gateway via idempotent API. Refund status remains pending until trusted provider confirmation."
+              ? "Approving sends the refund to the payment gateway. It stays pending until the gateway confirms it."
               : "Rejecting closes this refund request without returning funds and preserves all existing entitlements."}
           </DialogDescription>
         </DialogHeader>
@@ -600,7 +603,7 @@ export function RefundConfirmationDialog({
           <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] leading-relaxed text-amber-950">
             <strong>Audit &amp; Entitlement Consequence:</strong>{" "}
             {isApprove
-              ? "This action writes an immutable billing audit log entry. Upon provider confirmation, linked unconsumed entitlements are revoked and a credit note is generated."
+              ? "This is recorded in the audit log. Once the gateway confirms, unused listing slots are taken back and a credit note is made."
               : "This rejection decision is logged permanently in the billing audit trail."}
           </div>
         </div>

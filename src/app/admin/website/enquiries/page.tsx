@@ -18,8 +18,8 @@ export default async function AdminEnquiriesCmsPage() {
   return (
     <AdminShell
       title="Buyer & Owner Enquiries CMS"
-      eyebrow="Website & Merchandising"
-      description="Configure headings, status explanation copy, and empty states for Buyer Enquiries and Owner Enquiries consoles."
+      eyebrow="Content Management"
+      description="Headings, status text and empty messages on the enquiry pages."
     >
       <CrmCmsEditor focus="enquiries" />
     </AdminShell>

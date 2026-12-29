@@ -1462,17 +1462,17 @@ describe("Viewer phone requirement and direct property access",()=>{
   await expect(authenticateWithFirebaseGoogle({email:"viewer-without-phone@example.test",accountType:"BUYER",accountIntent:"VIEWER",termsAccepted:true,rememberMe:true})).rejects.toThrow("mobile number");
   expect(await prisma.user.findFirst({where:{email:"viewer-without-phone@example.test"}})).toBeNull();
  });
- it("preserves an existing verified number, rejects mismatches, and routes directly to properties",async()=>{
+ it("preserves an existing verified number, rejects mismatches, and opens the buyer dashboard",async()=>{
   const {getAccountDestination}=await import("@/modules/auth/destination");
   const first=await authenticateWithFirebaseGoogle({email:"phone-viewer@example.test",accountType:"BUYER",accountIntent:"VIEWER",phone:"9876543238",termsAccepted:true,rememberMe:true});
   const actor={userId:first.userId,isAuthenticated:true,roles:first.roles,activeRole:first.activeRole,organizations:[]};
-  expect(await getAccountDestination(actor)).toBe("/properties");
+  expect(await getAccountDestination(actor)).toBe("/dashboard/buyer");
   await expect(authenticateWithFirebaseGoogle({email:"phone-viewer@example.test",accountIntent:"VIEWER",rememberMe:true})).rejects.toThrow("mobile number");
   await expect(authenticateWithFirebaseGoogle({email:"phone-viewer@example.test",accountIntent:"VIEWER",phone:"9876543239",rememberMe:true})).rejects.toThrow("linked to this account");
   const verifiedAt=new Date();await prisma.user.update({where:{id:first.userId},data:{phoneVerifiedAt:verifiedAt}});
   await authenticateWithFirebaseGoogle({email:"phone-viewer@example.test",accountIntent:"VIEWER",phone:"9876543238",rememberMe:true});
   expect((await prisma.user.findUniqueOrThrow({where:{id:first.userId}})).phoneVerifiedAt).toEqual(verifiedAt);
-  expect(await getAccountDestination(actor)).toBe("/properties");
+  expect(await getAccountDestination(actor)).toBe("/dashboard/buyer");
  });
 });
 

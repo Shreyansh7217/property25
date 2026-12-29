@@ -1,4 +1,5 @@
-import { assertRole, getCurrentActor } from "@/lib/auth/session";
+import { requireOwner } from "@/app/dashboard/owner/access";
+import { assertRole } from "@/lib/auth/session";
 import { requireListingCustomer } from "@/modules/listing-payments/service";
 export const dynamic = "force-dynamic";
 import { ListingPaymentDetail } from "@/components/broker/listing-payment-detail";
@@ -8,7 +9,7 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const actor = await getCurrentActor();
+  const actor = await requireOwner("/dashboard/owner/payments");
   assertRole(actor,["OWNER"]);
   await requireListingCustomer(actor);
   const { id } = await params;

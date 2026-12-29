@@ -35,11 +35,15 @@ import {
 } from "@/components/broker/broker-follow-ups-workspace";
 import { getBrokerInitials } from "@/components/broker/broker-navigation-config";
 import { Badge } from "@/components/ui/badge";
+import type { VisitRespondHandler } from "@/components/broker/broker-visit-actions";
 import { Button } from "@/components/ui/button";
 import {
   buildIstIsoTimestamp,
   getIstQuickFollowUpPresets,
 } from "@/lib/crm/ist-calendar";
+import { VISIT_ACTION_COPY, submitVisitResponse } from "@/lib/broker/visit-actions";
+import { formatListingWords } from "@/components/broker/broker-property-primitives";
+import { formatAgencyRoleLabel, formatLeadPriorityLabel } from "@/lib/broker/lead-labels";
 import { cn } from "@/lib/utils/cn";
 import {
   ALLOWED_LEAD_STATUS_TRANSITIONS,
@@ -85,7 +89,9 @@ export function BrokerLeadDetailWorkspace({
     detail.preferredLocality ?? ""
   );
   const [timelineNote, setTimelineNote] = React.useState(detail.timelineNote ?? "");
-  const [financingStatus, setFinancingStatus] = React.useState(detail.financingStatus ?? "");
+  const [financingStatus, setFinancingStatus] = React.useState(
+    formatListingWords(detail.financingStatus ?? "")
+  );
 
   // Assignment form
   const [assignUserId, setAssignUserId] = React.useState(detail.assignedAgent?.id ?? "");
@@ -241,7 +247,11 @@ export function BrokerLeadDetailWorkspace({
         if (action === "RESCHEDULE") throw new Error(msg);
         return;
       }
-      await reloadDetail(`Follow-up updated (${action.toLowerCase()}).`);
+      await reloadDetail(action === "COMPLETE"
+          ? "Follow-up marked as done."
+          : action === "CANCEL"
+            ? "Follow-up cancelled."
+            : "Follow-up moved to the new time.");
     } finally {
       setBusy(false);
     }
@@ -272,8 +282,8 @@ export function BrokerLeadDetailWorkspace({
       }
       await reloadDetail(
         payload.buyerConfirmed
-          ? "Site visit recorded as confirmed (24h & 2h IST reminders scheduled)."
-          : "Site visit proposed (awaiting buyer confirmation)."
+          ? "Site visit saved as confirmed. Reminders are set for 24 hours and 2 hours before."
+          : "Site visit proposed. It is not confirmed until the buyer agrees."
       );
       return true;
     } catch {
@@ -284,34 +294,16 @@ export function BrokerLeadDetailWorkspace({
     }
   }
 
-  async function respondVisit(
-    visitId: string,
-    action: "CONFIRM" | "RESCHEDULE" | "DECLINE" | "COMPLETE" | "CANCEL" | "NO_SHOW",
-    extra?: { scheduledAt?: string; note?: string }
-  ) {
+  const respondVisit: VisitRespondHandler = async (visitId, action, extra) => {
     setBusy(true);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/broker/site-visits/${visitId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          ...(extra?.scheduledAt ? { scheduledAt: extra.scheduledAt } : {}),
-          agentNotes: extra?.note?.trim() || null,
-          outcomeNote: extra?.note?.trim() || null,
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setFeedback({ type: "error", text: json?.message ?? json?.error ?? "Site visit update failed." });
-        return;
-      }
-      await reloadDetail(`Site visit updated (${action}).`);
+      await submitVisitResponse(visitId, action, extra);
+      await reloadDetail(VISIT_ACTION_COPY[action].done);
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -331,7 +323,7 @@ export function BrokerLeadDetailWorkspace({
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to CRM Lead Pipeline</span>
+                <span>All leads</span>
               </Link>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground">
@@ -352,8 +344,6 @@ export function BrokerLeadDetailWorkspace({
                 </span>
                 <span aria-hidden="true">·</span>
                 <LeadSourceBadge source={detail.source} />
-                <span aria-hidden="true">·</span>
-                <span className="font-mono text-[11px]">v{detail.version}</span>
                 {detail.organization ? (
                   <>
                     <span aria-hidden="true">·</span>
@@ -384,7 +374,7 @@ export function BrokerLeadDetailWorkspace({
         >
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
           <span>
-            Read-only agency role: Buyer contact lines and CRM mutations are restricted.
+            You can read this lead but not change it. Contact details are hidden for your agency role.
           </span>
         </div>
       ) : null}
@@ -403,14 +393,14 @@ export function BrokerLeadDetailWorkspace({
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid items-start gap-5 lg:grid-cols-12">
         {/* Left Main Workspace (7 cols) */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="contents lg:col-span-7 lg:block lg:space-y-5">
           {/* Contact & Requirement Summary */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-1 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="font-display text-base font-bold text-foreground">
-                Buyer Contact &amp; Enquiry Details
+                Contact and enquiry
               </h2>
             </div>
             <div className="space-y-4 p-5 text-xs">
@@ -445,11 +435,11 @@ export function BrokerLeadDetailWorkspace({
           </section>
 
           {/* Site Visits Coordination */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-4 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                 <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Site Visits ({detail.siteVisits.length})</span>
+                <span>Site visits ({detail.siteVisits.length})</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">{cms.siteVisitInstructions}</p>
             </div>
@@ -479,11 +469,11 @@ export function BrokerLeadDetailWorkspace({
           </section>
 
           {/* Follow-Ups */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-3 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                 <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Follow-Up Schedule ({detail.followUps.length})</span>
+                <span>Follow-ups ({detail.followUps.length})</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">{cms.followUpGuidance}</p>
             </div>
@@ -563,7 +553,7 @@ export function BrokerLeadDetailWorkspace({
                           </span>
                         </div>
                         <span className="text-[11px] text-muted-foreground">
-                          Owner: {fu.assignedToName}
+                          With {fu.assignedToName}
                         </span>
                       </div>
                       {fu.note ? <p className="mt-1.5 text-muted-foreground">{fu.note}</p> : null}
@@ -579,7 +569,8 @@ export function BrokerLeadDetailWorkspace({
                             onChange={(e) =>
                               setOutcomeTexts((p) => ({ ...p, [fu.id]: e.target.value }))
                             }
-                            placeholder="Call outcome summary"
+                            aria-label="What happened (optional)"
+                            placeholder="What happened? (optional)"
                             className="h-8 flex-1 rounded-lg border border-border bg-surface px-2.5 text-xs"
                           />
                           <Button
@@ -636,11 +627,11 @@ export function BrokerLeadDetailWorkspace({
           </section>
 
           {/* Agency Internal Notes */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-5 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                 <MessageSquarePlus className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Internal Agency Notes ({detail.notes.length})</span>
+                <span>Private notes ({detail.notes.length})</span>
               </h2>
             </div>
             <div className="p-5">
@@ -656,12 +647,12 @@ export function BrokerLeadDetailWorkspace({
         </div>
 
         {/* Right Controls & Timeline Sidebar (5 cols) */}
-        <div className="space-y-6 lg:col-span-5">
+        <div className="contents lg:col-span-5 lg:block lg:space-y-5">
           {/* Status & Priority */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-2 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="font-display text-base font-bold text-foreground">
-                Pipeline Stage &amp; Priority
+                Stage and priority
               </h2>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 {cms.statusExplanationCopy}
@@ -669,7 +660,7 @@ export function BrokerLeadDetailWorkspace({
             </div>
             <div className="space-y-4 p-5 text-xs">
               <div>
-                <p className="mb-1.5 font-semibold text-foreground">Lead Priority</p>
+                <p className="mb-1.5 font-semibold text-foreground">Priority</p>
                 <div className="grid grid-cols-3 gap-2">
                   {LEAD_PRIORITIES.map((prio: LeadPriorityValue) => (
                     <Button
@@ -681,11 +672,11 @@ export function BrokerLeadDetailWorkspace({
                       onClick={() =>
                         void patchLead(
                           { action: "PRIORITY", priority: prio, expectedVersion: detail.version },
-                          `Priority set to ${prio}.`
+                          `Priority set to ${formatLeadPriorityLabel(prio)}.`
                         )
                       }
                     >
-                      {prio}
+                      {formatLeadPriorityLabel(prio)}
                     </Button>
                   ))}
                 </div>
@@ -697,11 +688,11 @@ export function BrokerLeadDetailWorkspace({
                     htmlFor="crm-status-transition"
                     className="block font-semibold text-foreground"
                   >
-                    Transition Lead Stage
+                    Move to stage
                   </label>
                   {allowedNextStatuses.length === 0 ? (
                     <p className="text-muted-foreground">
-                      This lead is in terminal stage ({formatLeadStageLabel(detail.status)}).
+                      This lead is closed ({formatLeadStageLabel(detail.status)}). Its stage can no longer change.
                     </p>
                   ) : (
                     <>
@@ -722,7 +713,8 @@ export function BrokerLeadDetailWorkspace({
                           type="text"
                           value={statusReason}
                           onChange={(e) => setStatusReason(e.target.value)}
-                          placeholder="Close / Not Interested / Spam reason (required)"
+                          aria-label="Reason for closing (required)"
+                          placeholder="Reason (required)"
                           className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-foreground"
                         />
                       ) : null}
@@ -754,7 +746,7 @@ export function BrokerLeadDetailWorkspace({
               {detail.canAssign ? (
                 <div className="space-y-2 border-t border-border pt-3.5">
                   <label htmlFor="crm-assign-agent" className="block font-semibold text-foreground">
-                    Assign Agency Member
+                    Assigned to
                   </label>
                   <select
                     id="crm-assign-agent"
@@ -762,10 +754,10 @@ export function BrokerLeadDetailWorkspace({
                     onChange={(e) => setAssignUserId(e.target.value)}
                     className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-foreground"
                   >
-                    <option value="">Unassigned (Agency Queue)</option>
+                    <option value="">Nobody yet</option>
                     {detail.eligibleAgents.map((m) => (
                       <option key={m.userId} value={m.userId}>
-                        {m.fullName} ({m.role})
+                        {m.fullName} ({formatAgencyRoleLabel(m.role)})
                       </option>
                     ))}
                   </select>
@@ -801,13 +793,13 @@ export function BrokerLeadDetailWorkspace({
           </section>
 
           {/* Buyer Qualification Card */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-6 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="font-display text-base font-bold text-foreground">
                 Customer Requirement Profile
               </h2>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Structured qualification criteria recorded during buyer conversations
+                What the customer told you they are looking for
               </p>
             </div>
             <div className="space-y-3 p-5 text-xs">
@@ -901,24 +893,28 @@ export function BrokerLeadDetailWorkspace({
                         budgetNote: budgetNote.trim() || null,
                         preferredLocality: preferredLocality.trim() || null,
                         timelineNote: timelineNote.trim() || null,
-                        financingStatus: financingStatus.trim() || null,
+                        // An untouched code such as SELF_FUNDED goes back exactly as it was stored.
+                        financingStatus:
+                          financingStatus === formatListingWords(detail.financingStatus ?? "")
+                            ? detail.financingStatus
+                            : financingStatus.trim() || null,
                       },
-                      "Qualification profile saved."
+                      "Customer requirements saved."
                     )
                   }
                 >
-                  Save Qualification
+                  Save requirements
                 </Button>
               ) : null}
             </div>
           </section>
 
           {/* Activity Timeline */}
-          <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle">
+          <section className="order-7 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-subtle lg:order-none">
             <div className="border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-foreground">
                 <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Lead Activity Timeline ({detail.activities.length})</span>
+                <span>History ({detail.activities.length})</span>
               </h2>
             </div>
             <div className="p-5">

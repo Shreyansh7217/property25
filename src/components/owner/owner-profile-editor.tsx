@@ -110,10 +110,16 @@ export function OwnerProfileEditor({ initialProfile }: OwnerProfileEditorProps) 
       form.ownershipType !== savedSnapshot.ownershipType ||
       form.bio !== savedSnapshot.bio ||
       form.publicIdentifier !== savedSnapshot.publicIdentifier ||
-      form.publicContactPreference !== savedSnapshot.publicContactPreference ||
       form.showPublicProfile !== savedSnapshot.showPublicProfile,
     [form, savedSnapshot]
   );
+
+  React.useEffect(() => {
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
 
   const phoneWillResetVerification =
     Boolean(initialProfile.phoneVerifiedAt) &&
@@ -429,7 +435,7 @@ export function OwnerProfileEditor({ initialProfile }: OwnerProfileEditorProps) 
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Used strictly for verified callback coordination; never published publicly.
+                  Never shown on your listings or public page.
                 </p>
               )}
             </div>
@@ -550,41 +556,6 @@ export function OwnerProfileEditor({ initialProfile }: OwnerProfileEditorProps) 
                   Lowercase letters, numbers, and hyphens only (4–50 characters).
                 </p>
               </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="owner-contact-preference"
-                  className="block text-[13px] font-semibold text-foreground"
-                >
-                  Default Buyer Contact Mode
-                </label>
-                <div className="relative">
-                  <select
-                    id="owner-contact-preference"
-                    value={form.publicContactPreference}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        publicContactPreference: e.target
-                          .value as PublicContactPreferenceValue,
-                      }))
-                    }
-                    className="h-11 w-full appearance-none rounded-xl border border-input bg-surface pl-3.5 pr-10 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15"
-                  >
-                    <option value="ENQUIRY_AND_PHONE">
-                      Platform Enquiry &amp; Callback Request
-                    </option>
-                    <option value="ENQUIRY_ONLY">
-                      Platform Enquiry Form Only (Most Private)
-                    </option>
-                    <option value="PHONE_ONLY">Verified Callback Preference</option>
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
             </div>
 
             <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-background/60 p-4">
@@ -638,7 +609,7 @@ export function OwnerProfileEditor({ initialProfile }: OwnerProfileEditorProps) 
             <div className="flex flex-col-reverse gap-2.5 border-t border-border/80 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-slate-blue-700" aria-hidden="true" />
-                <span>Changes are audit-logged and applied immediately after save.</span>
+                <span>Changes apply as soon as you save.</span>
               </div>
 
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">

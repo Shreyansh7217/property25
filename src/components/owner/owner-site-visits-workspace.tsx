@@ -52,7 +52,9 @@ import {
   getIstDateParts,
   splitIsoToIstDateAndTime,
 } from "@/lib/crm/ist-calendar";
+import { ownerVisitDecisionProblem } from "@/lib/crm/visit-transitions";
 import { cn } from "@/lib/utils/cn";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface OwnerSiteVisitsWorkspaceProps {
   visits: FlattenedOwnerSiteVisit[];
@@ -68,6 +70,8 @@ export interface OwnerSiteVisitsWorkspaceProps {
   onOpenEnquiry: (enquiryId: string) => void;
   initialViewMode?: "agenda" | "calendar";
   isPartialPageData?: boolean;
+  /** Why the last action failed. Shown inside the open dialog, where the owner is looking. */
+  actionError?: string | null;
 }
 
 type VisitFilterTab = "all" | "pending" | "upcoming" | "completed" | "cancelled";
@@ -82,6 +86,7 @@ export function OwnerSiteVisitsWorkspace({
   onOpenEnquiry,
   initialViewMode = "agenda",
   isPartialPageData = false,
+  actionError = null,
 }: OwnerSiteVisitsWorkspaceProps) {
   const [visitTab, setVisitTab] = React.useState<VisitFilterTab>("all");
   const [viewMode, setViewMode] = React.useState<"agenda" | "calendar">(initialViewMode);
@@ -132,8 +137,10 @@ export function OwnerSiteVisitsWorkspace({
   }, [visits, selectedPropertyId]);
 
   const counts = React.useMemo(() => {
+    const now = Date.now();
     let pending = 0;
     let todayConfirmed = 0;
+    let confirmed = 0;
     let upcomingConfirmed = 0;
     let completed = 0;
     let cancelled = 0;
@@ -143,7 +150,8 @@ export function OwnerSiteVisitsWorkspace({
         pending += 1;
       } else if (item.meta.bucket === "upcoming") {
         if (item.meta.isConfirmed) {
-          upcomingConfirmed += 1;
+          confirmed += 1;
+          if (new Date(item.visit.scheduledAt).getTime() > now) upcomingConfirmed += 1;
           if (item.dateKey === todayKey) {
             todayConfirmed += 1;
           }
@@ -158,6 +166,7 @@ export function OwnerSiteVisitsWorkspace({
       all: scopedVisits.length,
       pending,
       todayConfirmed,
+      confirmed,
       upcomingConfirmed,
       completed,
       cancelled,
@@ -169,10 +178,11 @@ export function OwnerSiteVisitsWorkspace({
     return scopedVisits.filter((v) => v.meta.bucket === visitTab);
   }, [scopedVisits, visitTab]);
 
-  const agendaGroups = React.useMemo(
-    () => groupVisitsChronologically(visibleVisits),
-    [visibleVisits]
-  );
+  // What is still ahead comes first, soonest at the top. Past days follow, most recent first.
+  const agendaGroups = React.useMemo(() => {
+    const groups = groupVisitsChronologically(visibleVisits);
+    return [...groups.filter((group) => group.key >= todayKey), ...groups.filter((group) => group.key < todayKey).reverse()];
+  }, [todayKey, visibleVisits]);
 
   const monthCells = React.useMemo(
     () => buildIstMonthGrid(calYear, calMonth),
@@ -199,6 +209,11 @@ export function OwnerSiteVisitsWorkspace({
     [rescheduleDate, rescheduleTime]
   );
 
+  const rescheduleInPast = Boolean(rescheduleIso) && new Date(rescheduleIso!).getTime() <= Date.now();
+  const dialogError = actionError ? (
+    <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">{actionError}</p>
+  ) : null;
+
   function openReschedule(entry: FlattenedOwnerSiteVisit) {
     const parts = splitIsoToIstDateAndTime(entry.visit.scheduledAt);
     setRescheduleEntry(entry);
@@ -224,17 +239,9 @@ export function OwnerSiteVisitsWorkspace({
   function renderVisitCard(entry: FlattenedOwnerSiteVisit) {
     const { visit, meta, enquiry, property } = entry;
     const dateBlock = formatIstDateBlock(visit.scheduledAt);
-    const canConfirm =
-      visit.status === "REQUESTED" ||
-      visit.status === "PENDING_CONFIRMATION" ||
-      visit.status === "RESCHEDULE_REQUESTED";
-    const canComplete =
-      visit.status === "CONFIRMED" || visit.status === "RESCHEDULED";
-    const canModify =
-      visit.status !== "COMPLETED" &&
-      visit.status !== "CANCELLED" &&
-      visit.status !== "DECLINED" &&
-      visit.status !== "NO_SHOW";
+    const canConfirm = !ownerVisitDecisionProblem("CONFIRM", visit);
+    const canComplete = !ownerVisitDecisionProblem("COMPLETE", visit);
+    const canModify = !ownerVisitDecisionProblem("DECLINE", visit);
 
     return (
       <article
@@ -272,7 +279,7 @@ export function OwnerSiteVisitsWorkspace({
                   src={property.coverImageUrl}
                   alt={property.title}
                   fill
-                  unoptimized
+                  unoptimized={needsOriginalPhoto(property.coverImageUrl)}
                   sizes="92px"
                   className="object-cover"
                 />
@@ -387,7 +394,7 @@ export function OwnerSiteVisitsWorkspace({
                   className="h-10 gap-1 rounded-xl px-2.5 text-xs font-medium text-destructive hover:bg-destructive/10 sm:h-9"
                 >
                   <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Decline</span>
+                  <span>{visit.status === "CONFIRMED" ? "Cancel visit" : "Decline"}</span>
                 </Button>
               </>
             ) : null}
@@ -480,7 +487,7 @@ export function OwnerSiteVisitsWorkspace({
             [
               { id: "all", label: "All Visits", count: counts.all },
               { id: "pending", label: "Pending Requests", count: counts.pending },
-              { id: "upcoming", label: "Upcoming", count: counts.upcomingConfirmed },
+              { id: "upcoming", label: "Confirmed", count: counts.confirmed },
               { id: "completed", label: "Completed", count: counts.completed },
               { id: "cancelled", label: "Cancelled & Declined", count: counts.cancelled },
             ] as const
@@ -864,6 +871,7 @@ export function OwnerSiteVisitsWorkspace({
               </div>
             </div>
           ) : null}
+          {dialogError}
 
           <DialogFooter>
             <Button
@@ -924,6 +932,7 @@ export function OwnerSiteVisitsWorkspace({
                 <span className="font-medium text-foreground">New date (IST)</span>
                 <input
                   type="date"
+                  min={todayKey}
                   value={rescheduleDate}
                   onChange={(e) => setRescheduleDate(e.target.value)}
                   className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
@@ -950,6 +959,10 @@ export function OwnerSiteVisitsWorkspace({
                 className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
               />
             </label>
+            {rescheduleInPast ? (
+              <p role="alert" className="text-xs text-destructive">That time has already passed. Choose a later one.</p>
+            ) : null}
+            {dialogError}
           </div>
 
           <DialogFooter>
@@ -963,7 +976,7 @@ export function OwnerSiteVisitsWorkspace({
             </Button>
             <Button
               type="button"
-              disabled={actionBusy || !rescheduleIso || !rescheduleEntry}
+              disabled={actionBusy || !rescheduleIso || rescheduleInPast || !rescheduleEntry}
               onClick={async () => {
                 if (!rescheduleEntry || !rescheduleIso) return;
                 const ok = await onRunAction(
@@ -997,7 +1010,7 @@ export function OwnerSiteVisitsWorkspace({
         <AlertDialogContent className="property25-theme property25-owner-shell max-w-[460px] rounded-2xl border border-border bg-surface p-6">
           <div className="space-y-2">
             <AlertDialogTitle className="font-display text-lg font-bold text-foreground">
-              Decline this site visit request?
+              {declineEntry?.visit.status === "CONFIRMED" ? "Cancel this confirmed visit?" : "Decline this site visit request?"}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs leading-relaxed text-muted-foreground">
               {declineEntry
@@ -1016,6 +1029,7 @@ export function OwnerSiteVisitsWorkspace({
               className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground"
             />
           </label>
+          {actionError ? <div className="mt-3">{dialogError}</div> : null}
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialogCancel className="rounded-xl">Keep Visit</AlertDialogCancel>
             <AlertDialogAction
@@ -1037,7 +1051,7 @@ export function OwnerSiteVisitsWorkspace({
               }}
               className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Confirm Decline
+              {declineEntry?.visit.status === "CONFIRMED" ? "Cancel visit" : "Confirm Decline"}
             </AlertDialogAction>
           </div>
         </AlertDialogContent>
@@ -1061,6 +1075,7 @@ export function OwnerSiteVisitsWorkspace({
                 : ""}
             </AlertDialogDescription>
           </div>
+          {actionError ? <div className="mt-3">{dialogError}</div> : null}
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
             <AlertDialogAction

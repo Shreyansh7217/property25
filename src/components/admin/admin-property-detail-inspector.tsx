@@ -40,6 +40,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatAreaSqft } from "@/lib/utils/format";
 import type { AdminPropertyInspectorDto } from "@/modules/properties/admin-detail-service";
 import type { ListingStatusValue } from "@/validations/property-admin";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminPropertyDetailInspectorProps {
   initialDetail: AdminPropertyInspectorDto;
@@ -191,7 +192,7 @@ export function AdminPropertyDetailInspector({
       await refreshInspector();
       setFeedback({
         type: "success",
-        text: `Listing status updated to ${targetStatus.replaceAll("_", " ")}.`,
+        text: `Listing status updated to ${formatCodeWords(targetStatus)}.`,
       });
     } catch {
       setFeedback({
@@ -321,7 +322,7 @@ export function AdminPropertyDetailInspector({
     <div data-testid="admin-property-detail-inspector" className="space-y-6">
       <AdminPropertySubnav active="all" />
 
-      {/* Top Enterprise Identity Header */}
+      {/* Top Sign-in Header */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-p25-neutral-200 bg-surface p-5 shadow-subtle lg:flex-row lg:items-start">
         <div className="flex min-w-0 items-start gap-4">
           <PropertyThumbnail
@@ -420,7 +421,7 @@ export function AdminPropertyDetailInspector({
           </TabsTrigger>
           <TabsTrigger value="specifications" className="gap-1.5">
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Specs &amp; Taxonomy ({detail.highlights.length})</span>
+            <span>Specifications ({detail.highlights.length})</span>
           </TabsTrigger>
           <TabsTrigger value="media" className="gap-1.5">
             <ImageIcon className="h-3.5 w-3.5" />
@@ -857,7 +858,7 @@ export function AdminPropertyDetailInspector({
                       {detail.allowedNextStatuses.length > 0 ? (
                         detail.allowedNextStatuses.map((statusOption) => (
                           <option key={statusOption} value={statusOption}>
-                            {statusOption.replaceAll("_", " ")}
+                            {formatCodeWords(statusOption)}
                           </option>
                         ))
                       ) : (
@@ -945,7 +946,7 @@ export function AdminPropertyDetailInspector({
                     <div key={item.id} className="py-2.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-foreground">
-                          {item.action} · {item.fromStatus ?? "—"} → {item.toStatus}
+                          {formatCodeWords(item.action)}: {formatCodeWords(item.fromStatus)} → {formatCodeWords(item.toStatus)}
                         </span>
                         <span className="text-muted-foreground">
                           {new Date(item.createdAt).toLocaleString("en-IN")} ·{" "}
@@ -980,7 +981,8 @@ export function AdminPropertyDetailInspector({
                     <div key={log.id} className="py-3 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge variant="outline" className="font-mono text-[10px]">
-                          {log.action}
+                          <span className="block font-sans">{formatCodeWords(log.action)}</span>
+<span className="block font-mono text-[10.5px] font-normal opacity-80">{log.action}</span>
                         </Badge>
                         <span className="text-muted-foreground">
                           {new Date(log.createdAt).toLocaleString("en-IN")} ·{" "}

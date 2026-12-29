@@ -14,6 +14,7 @@ import {
   redactSensitiveAuditFields,
 } from "@/components/admin/security-governance-primitives";
 import { Button } from "@/components/ui/button";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 type AuditRow = {
   id: string;
@@ -251,7 +252,7 @@ export function AuditLogConsole() {
       ) : (
         <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-subtle">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] border-collapse text-left text-xs">
+            <table role="table" className="p25-card-table w-full min-w-[880px] border-collapse text-left text-xs">
               <thead className="border-b border-border bg-section/60 text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Timestamp</th>
@@ -261,13 +262,13 @@ export function AuditLogConsole() {
                   <th className="px-4 py-3 text-right font-semibold">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody role="rowgroup" className="divide-y divide-border">
                 {rows.map((row) => (
-                  <tr key={row.id} className="align-middle transition-colors hover:bg-section/50">
-                    <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                  <tr role="row" key={row.id} className="align-middle transition-colors hover:bg-section/50">
+                    <td role="cell" className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                       {new Date(row.createdAt).toLocaleString("en-IN")}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Authorized Actor" className="px-4 py-3">
                       <span className="font-semibold text-primary">
                         {row.actor?.fullName ?? "System"}
                       </span>
@@ -277,12 +278,13 @@ export function AuditLogConsole() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3">
-                      <code className="rounded bg-burgundy-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-burgundy-800">
-                        {row.action}
-                      </code>
+                    <td role="cell" className="px-4 py-3">
+                      <div className="text-xs font-semibold text-p25-neutral-900">
+                        <span className="block font-sans">{formatCodeWords(row.action)}</span>
+<span className="block font-mono text-[10.5px] font-normal opacity-80">{row.action}</span>
+                      </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Entity" className="px-4 py-3">
                       <span className="font-semibold text-primary">{row.entityType}</span>
                       <span
                         className="mt-0.5 block max-w-52 truncate font-mono text-[11px] text-muted-foreground"
@@ -291,7 +293,7 @@ export function AuditLogConsole() {
                         {row.entityId}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <td role="cell" className="whitespace-nowrap px-4 py-3 text-right">
                       <Button
                         type="button"
                         size="sm"

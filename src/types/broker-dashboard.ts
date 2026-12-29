@@ -7,7 +7,11 @@ type RawBrokerDashboardOverview = Awaited<
   ReturnType<typeof getBrokerDashboardOverview>
 >;
 
-export type BrokerDashboardOverview = Omit<RawBrokerDashboardOverview, "summary"> & {
+export type BrokerDashboardOverview = Omit<
+  RawBrokerDashboardOverview,
+  "summary" | "statusCounts"
+> & {
+  statusCounts?: Record<string, number>;
   summary: Omit<
     RawBrokerDashboardOverview["summary"],
     "openFollowUps" | "scheduledSiteVisits" | "activePipelineLeads" | "rejectedListings"

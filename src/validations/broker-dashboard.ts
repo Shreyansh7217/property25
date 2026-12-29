@@ -277,15 +277,15 @@ export const DEFAULT_BROKER_DASHBOARD_CMS_CONFIG: BrokerDashboardConfigPayload =
   crmEmptyTitle: "No Enquiry Leads Recorded Yet",
   crmEmptyDescription:
     "Genuine enquiries linked to your brokerage or agency properties appear automatically. Full public property lead-capture forms arrive in Prompt 13.",
-  analyticsHeading: "Brokerage Performance & View Analytics",
+  analyticsHeading: "Business analytics",
   analyticsMetricsNote:
-    "Analytics strictly aggregate qualified public detail visits, recorded enquiries, and buyer favorites—excluding broker/admin previews and duplicate refreshes.",
+    "Views, enquiries and saves on your listings. Your own previews and repeat refreshes are not counted.",
   analyticsEmptyDescription:
-    "Publish properties and share approved listings to start observing genuine buyer interest over 7, 30, and 90 day intervals.",
+    "Numbers appear here after a listing is live and buyers open it.",
   profileGuidance:
-    "Changes to core business registration fields trigger business verification re-review to protect marketplace trust.",
+    "If you change your registration details, Property25 checks them again.",
   settingsGuidance:
-    "Control notification alerts, public callback preferences, and account security from one consolidated workspace.",
+    "Choose your alerts, what buyers can see and how you sign in.",
   verificationNoticeTitle: "Broker & Agency Verification Standards",
   verificationNoticeBody:
     "Submitting registration or RERA credentials begins administrative review. Official verified badges unlock only after explicit platform approval.",

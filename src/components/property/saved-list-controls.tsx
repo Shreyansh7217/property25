@@ -2,151 +2,124 @@
 
 import * as React from "react";
 import { ArrowUpDown, ChevronDown, LayoutGrid, List, Search } from "lucide-react";
+import {
+  classifyPropertyBucket,
+  filterSavedProperties,
+  NO_SAVED_FILTERS,
+  sortSavedProperties,
+  type PurposeFilter,
+  type SavedFilters,
+  type SavedSort,
+} from "@/lib/properties/saved-filter";
+import { formatIndianPrice } from "@/lib/utils/format";
 import type { PropertySummary } from "@/types";
 import { cn } from "@/lib/utils/cn";
 
-type PurposeFilter = "all" | "buy" | "rent";
-type SortOption = "recent" | "newest" | "price_asc" | "price_desc";
-type CategoryFilter = "all" | "residential" | "commercial" | "land";
+const FURNISHING_LABELS: Record<string, string> = {
+  UNFURNISHED: "Unfurnished",
+  SEMI_FURNISHED: "Semi-furnished",
+  FULLY_FURNISHED: "Fully furnished",
+};
+const POSSESSION_LABELS: Record<string, string> = {
+  READY_TO_MOVE: "Ready to move",
+  UNDER_CONSTRUCTION: "Under construction",
+  NEW_LAUNCH: "New launch",
+};
 
-function isRentalListing(property: PropertySummary): boolean {
-  return (
-    property.transactionType === "RENT" ||
-    property.transactionType === "PG" ||
-    property.listingPurposeCode === "RENT" ||
-    property.listingPurposeCode === "LEASE"
-  );
-}
-
-function classifyPropertyBucket(property: PropertySummary): Exclude<CategoryFilter, "all"> {
-  const raw = `${property.category ?? ""} ${property.categoryName ?? ""} ${property.propertyType ?? ""}`.toLowerCase();
-  if (/plot|land|farm|agricultural/.test(raw)) return "land";
-  if (/commercial|office|retail|shop|showroom|warehouse|industrial/.test(raw)) {
-    return "commercial";
-  }
-  return "residential";
-}
-
-function searchableText(item: PropertySummary): string {
-  return [
-    item.title,
-    item.referenceCode,
-    item.location?.locality,
-    item.location?.city,
-    item.propertyTypeName ?? item.propertyType,
-    item.bedrooms ? `${item.bedrooms} bhk` : "",
-  ]
-    .join(" ")
-    .toLowerCase();
+function distinct(values: Iterable<string | null | undefined>): string[] {
+  return [...new Set([...values].flatMap((value) => value?.trim() || []))];
 }
 
 /** Filters, sort and layout for a saved list. The device list and the account list both use it. */
 export function useSavedList(items: readonly PropertySummary[], initialPurpose: PurposeFilter = "all") {
-  const [purposeFilter, setPurposeFilter] = React.useState<PurposeFilter>(initialPurpose);
-  const [categoryFilter, setCategoryFilter] = React.useState<CategoryFilter>("all");
-  const [cityFilter, setCityFilter] = React.useState<string>("all");
-  const [query, setQuery] = React.useState("");
-  const [sortBy, setSortBy] = React.useState<SortOption>("recent");
+  const [filters, setFilters] = React.useState<SavedFilters>({ ...NO_SAVED_FILTERS, purpose: initialPurpose });
+  const [sortBy, setSortBy] = React.useState<SavedSort>("recent");
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid");
 
-  const availableCities = React.useMemo(() => {
-    const unique = new Set<string>();
-    for (const item of items) {
-      if (item.location?.city?.trim()) unique.add(item.location.city.trim());
-    }
-    return Array.from(unique).sort((a, b) => a.localeCompare(b));
-  }, [items]);
+  const setFilter = React.useCallback(
+    <K extends keyof SavedFilters>(key: K, value: SavedFilters[K]) =>
+      // A locality belongs to one city, so it goes when the city changes.
+      setFilters((current) => ({ ...current, ...(key === "city" ? { locality: "all" } : {}), [key]: value })),
+    []
+  );
 
-  const availableCategories = React.useMemo(() => {
-    const unique = new Set<Exclude<CategoryFilter, "all">>();
-    for (const item of items) {
-      unique.add(classifyPropertyBucket(item));
-    }
-    return unique;
-  }, [items]);
+  const options = React.useMemo(() => {
+    const inCity = filters.city === "all" ? items : items.filter((item) => item.location?.city?.trim() === filters.city);
+    return {
+      cities: distinct(items.map((item) => item.location?.city)).sort((x, y) => x.localeCompare(y)),
+      localities: distinct(inCity.map((item) => item.location?.locality)).sort((x, y) => x.localeCompare(y)),
+      bedrooms: distinct(items.map((item) => (item.bedrooms ? String(item.bedrooms) : null))).sort((x, y) => Number(x) - Number(y)),
+      furnishing: distinct(items.map((item) => item.furnishingStatus)),
+      possession: distinct(items.map((item) => item.possessionStatus)),
+      prices: distinct(items.map((item) => (item.price > 0 ? String(item.price) : null))).sort((x, y) => Number(x) - Number(y)),
+      categories: new Set(items.map(classifyPropertyBucket)),
+    };
+  }, [items, filters.city]);
 
-  const filteredAndSortedItems = React.useMemo(() => {
-    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const base = items.filter((item) => {
-      if (purposeFilter === "rent" && !isRentalListing(item)) return false;
-      if (purposeFilter === "buy" && isRentalListing(item)) return false;
-      if (categoryFilter !== "all" && classifyPropertyBucket(item) !== categoryFilter) {
-        return false;
-      }
-      if (cityFilter !== "all" && (item.location?.city ?? "").trim() !== cityFilter) {
-        return false;
-      }
-      return words.every((word) => searchableText(item).includes(word));
-    });
+  const visible = React.useMemo(() => sortSavedProperties(filterSavedProperties(items, filters), sortBy), [items, filters, sortBy]);
 
-    if (sortBy === "recent") return base;
-    if (sortBy === "newest") {
-      return [...base].sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
-    }
-    return [...base].sort((a, b) => {
-      const pa = typeof a.price === "number" && a.price > 0 ? a.price : null;
-      const pb = typeof b.price === "number" && b.price > 0 ? b.price : null;
-      if (pa === null && pb === null) return 0;
-      if (pa === null) return 1;
-      if (pb === null) return -1;
-      return sortBy === "price_asc" ? pa - pb : pb - pa;
-    });
-  }, [items, purposeFilter, categoryFilter, cityFilter, sortBy, query]);
-
-  const hasActiveFilters =
-    purposeFilter !== "all" || categoryFilter !== "all" || cityFilter !== "all" || query.trim() !== "";
-
-  function resetFilters() {
-    setPurposeFilter("all");
-    setCategoryFilter("all");
-    setCityFilter("all");
-    setQuery("");
-    setSortBy("recent");
-  }
+  const hasActiveFilters = (Object.keys(NO_SAVED_FILTERS) as Array<keyof SavedFilters>).some(
+    (key) => filters[key].trim() !== NO_SAVED_FILTERS[key]
+  );
 
   return {
     total: items.length,
-    visible: filteredAndSortedItems,
-    availableCities,
-    availableCategories,
-    purposeFilter,
-    setPurposeFilter,
-    categoryFilter,
-    setCategoryFilter,
-    cityFilter,
-    setCityFilter,
-    query,
-    setQuery,
+    visible,
+    options,
+    filters,
+    setFilter,
+    purposeFilter: filters.purpose,
+    setQuery: (query: string) => setFilter("query", query),
     sortBy,
     setSortBy,
     viewMode,
     setViewMode,
     hasActiveFilters,
-    resetFilters,
+    resetFilters: () => {
+      setFilters(NO_SAVED_FILTERS);
+      setSortBy("recent");
+    },
   };
 }
 
+function FilterSelect({
+  label,
+  any,
+  value,
+  onChange,
+  choices,
+}: {
+  label: string;
+  any: string;
+  value: string;
+  onChange: (value: string) => void;
+  choices: ReadonlyArray<{ value: string; label: string }>;
+}) {
+  // One choice filters nothing, unless it is already in use and must be possible to undo.
+  if (choices.length < 2 && (value === "all" || value === "")) return null;
+  return (
+    <div className="relative">
+      <select
+        aria-label={`Filter saved properties by ${label}`}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10 max-w-[200px] appearance-none truncate rounded-lg border border-border bg-surface pl-3 pr-8 text-sm font-medium text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+      >
+        <option value={label === "budget" ? "" : "all"}>{any}</option>
+        {choices.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+    </div>
+  );
+}
+
 export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedList> }) {
-  const {
-    total,
-    visible,
-    availableCities,
-    availableCategories,
-    purposeFilter,
-    setPurposeFilter,
-    categoryFilter,
-    setCategoryFilter,
-    cityFilter,
-    setCityFilter,
-    query,
-    setQuery,
-    sortBy,
-    setSortBy,
-    viewMode,
-    setViewMode,
-    hasActiveFilters,
-    resetFilters,
-  } = list;
+  const { total, visible, options, filters, setFilter, sortBy, setSortBy, viewMode, setViewMode, hasActiveFilters, resetFilters } = list;
+  const same = (value: string) => ({ value, label: value });
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 shadow-subtle sm:p-5">
@@ -162,8 +135,8 @@ export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedLis
                   type="search"
                   aria-label="Search saved properties"
                   placeholder="Search your saved list"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  value={filters.query}
+                  onChange={(e) => setFilter("query", e.target.value)}
                   className="h-10 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
@@ -183,11 +156,11 @@ export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedLis
                 <button
                   key={tab.value}
                   type="button"
-                  aria-pressed={purposeFilter === tab.value}
-                  onClick={() => setPurposeFilter(tab.value)}
+                  aria-pressed={filters.purpose === tab.value}
+                  onClick={() => setFilter("purpose", tab.value)}
                   className={cn(
                     "inline-flex h-8 items-center rounded-md px-3 text-xs font-semibold transition",
-                    purposeFilter === tab.value
+                    filters.purpose === tab.value
                       ? "bg-primary text-primary-foreground shadow-subtle"
                       : "text-muted-foreground hover:text-foreground"
                   )}
@@ -197,7 +170,7 @@ export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedLis
               ))}
             </div>
 
-            {availableCategories.size > 1 ? (
+            {options.categories.size > 1 ? (
               <div
                 role="group"
                 aria-label="Filter saved properties by category"
@@ -213,17 +186,17 @@ export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedLis
                 )
                   .filter(
                     (opt) =>
-                      opt.value === "all" || availableCategories.has(opt.value)
+                      opt.value === "all" || options.categories.has(opt.value)
                   )
                   .map((opt) => (
                     <button
                       key={opt.value}
                       type="button"
-                      aria-pressed={categoryFilter === opt.value}
-                      onClick={() => setCategoryFilter(opt.value)}
+                      aria-pressed={filters.category === opt.value}
+                      onClick={() => setFilter("category", opt.value)}
                       className={cn(
                         "inline-flex h-8 items-center rounded-lg border px-2.5 text-xs font-semibold transition",
-                        categoryFilter === opt.value
+                        filters.category === opt.value
                           ? "border-primary/30 bg-primary-subtle text-primary"
                           : "border-border bg-surface text-muted-foreground hover:bg-warm/50 hover:text-foreground"
                       )}
@@ -234,27 +207,30 @@ export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedLis
               </div>
             ) : null}
 
-            {availableCities.length > 1 ? (
-              <div className="relative">
-                <select
-                  aria-label="Filter saved properties by city"
-                  value={cityFilter}
-                  onChange={(e) => setCityFilter(e.target.value)}
-                  className="h-9 appearance-none rounded-lg border border-border bg-surface pl-3 pr-8 text-xs font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
-                >
-                  <option value="all">All cities</option>
-                  {availableCities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </div>
-            ) : null}
+            <FilterSelect label="city" any="All cities" value={filters.city} onChange={(v) => setFilter("city", v)} choices={options.cities.map(same)} />
+            <FilterSelect label="locality" any="All localities" value={filters.locality} onChange={(v) => setFilter("locality", v)} choices={options.localities.map(same)} />
+            <FilterSelect
+              label="budget"
+              any="Any budget"
+              value={filters.maxPrice}
+              onChange={(v) => setFilter("maxPrice", v)}
+              choices={options.prices.map((price) => ({ value: price, label: `Up to ${formatIndianPrice(Number(price)).compactFormatted}` }))}
+            />
+            <FilterSelect label="bedrooms" any="Any BHK" value={filters.bedrooms} onChange={(v) => setFilter("bedrooms", v)} choices={options.bedrooms.map((n) => ({ value: n, label: `${n} BHK` }))} />
+            <FilterSelect
+              label="furnishing"
+              any="Any furnishing"
+              value={filters.furnishing}
+              onChange={(v) => setFilter("furnishing", v)}
+              choices={options.furnishing.map((v) => ({ value: v, label: FURNISHING_LABELS[v] ?? v }))}
+            />
+            <FilterSelect
+              label="availability"
+              any="Any availability"
+              value={filters.possession}
+              onChange={(v) => setFilter("possession", v)}
+              choices={options.possession.map((v) => ({ value: v, label: POSSESSION_LABELS[v] ?? v }))}
+            />
 
             {hasActiveFilters ? (
               <button
@@ -277,10 +253,11 @@ export function SavedListToolbar({ list }: { list: ReturnType<typeof useSavedLis
                 <select
                   aria-label="Sort saved properties"
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  onChange={(e) => setSortBy(e.target.value as SavedSort)}
                   className="h-9 appearance-none rounded-lg border border-border bg-surface pl-8 pr-8 text-xs font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
                 >
                   <option value="recent">Recently saved</option>
+                  <option value="oldest">Oldest saved</option>
                   <option value="newest">Newest listings</option>
                   <option value="price_asc">Price: Low to High</option>
                   <option value="price_desc">Price: High to Low</option>

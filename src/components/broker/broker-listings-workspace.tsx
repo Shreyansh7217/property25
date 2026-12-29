@@ -45,6 +45,7 @@ import {
   formatPropertyDateIst,
   formatPropertyListingStatusLabel,
   formatPropertyPriceSummary,
+  formatPurposeLabel,
   type BrokerInventoryPayload,
   type BrokerInventoryProperty,
   type BrokerPropertyStatusCommand,
@@ -59,6 +60,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import { cn } from "@/lib/utils/cn";
 
 export type Inventory = BrokerInventoryPayload;
@@ -71,10 +73,22 @@ const PRIMARY_STATUS_TABS = [
   { value: "PUBLISHED", label: "Published", countKeys: ["ACTIVE"] },
   { value: "PENDING_APPROVAL", label: "Pending Review", countKeys: ["PENDING_MODERATION"] },
   { value: "DRAFT", label: "Draft", countKeys: ["DRAFT"] },
-  { value: "REJECTED", label: "Rejected", countKeys: ["REJECTED", "CHANGES_REQUESTED"] },
+  { value: "CHANGES_REQUESTED", label: "Needs changes", countKeys: ["CHANGES_REQUESTED"] },
+  { value: "REJECTED", label: "Rejected", countKeys: ["REJECTED"] },
   { value: "PAUSED", label: "Paused", countKeys: ["PAUSED"] },
   { value: "EXPIRED", label: "Expired", countKeys: ["EXPIRED"] },
 ] as const;
+
+const STATUS_COMMAND_DONE: Record<BrokerPropertyStatusCommand, string> = {
+  SUBMIT: "sent for review",
+  RESUBMIT: "sent for review again",
+  PAUSE: "paused",
+  RESUME: "live again",
+  MARK_SOLD: "marked as sold",
+  MARK_RENTED: "marked as rented",
+  REOPEN_DRAFT: "moved back to drafts",
+  ARCHIVE: "archived",
+};
 
 const ALL_STATUS_OPTIONS = [
   { value: "ALL", label: "All Listing Statuses" },
@@ -103,6 +117,10 @@ const SORT_OPTIONS = [
 
 type SortValue = (typeof SORT_OPTIONS)[number]["value"];
 
+function readSort(value: string | null | undefined): SortValue {
+  return SORT_OPTIONS.find((opt) => opt.value === value)?.value ?? "updated_desc";
+}
+
 interface OptionalPropertyColumns {
   location: boolean;
   performance: boolean;
@@ -112,7 +130,8 @@ interface OptionalPropertyColumns {
 const DEFAULT_COLUMNS: OptionalPropertyColumns = {
   location: true,
   performance: true,
-  updated: true,
+  // The end date matters more day to day; "Updated" can be switched on under Columns.
+  updated: false,
 };
 
 export interface BrokerListingsWorkspaceProps {
@@ -134,7 +153,7 @@ export interface BrokerListingsWorkspaceProps {
 export function BrokerListingsWorkspace({
   initial,
   heading = "My Properties",
-  description = "Manage your property inventory, approval tracking, listing visibility, and buyer enquiries.",
+  description = "See what is live, what needs your attention and when each listing ends.",
   defaultStatus,
   initialViewMode,
   onFetchInventory,
@@ -146,8 +165,8 @@ export function BrokerListingsWorkspace({
 
   const [data, setData] = React.useState<Inventory>(initial);
   const [status, setStatus] = React.useState(initialStatus);
-  const [q, setQ] = React.useState("");
-  const [sort, setSort] = React.useState<SortValue>("updated_desc");
+  const [q, setQ] = React.useState(() => (defaultStatus ? "" : params?.get("q") ?? ""));
+  const [sort, setSort] = React.useState<SortValue>(() => readSort(params?.get("sort")));
   const [viewMode, setViewMode] = React.useState<"table" | "grid">(initialViewMode ?? "table");
   const [visibleColumns, setVisibleColumns] =
     React.useState<OptionalPropertyColumns>(DEFAULT_COLUMNS);
@@ -276,6 +295,19 @@ export function BrokerListingsWorkspace({
         setData(payload);
         setStatus(nextStatus);
         setSort(nextSort);
+        if (!onFetchInventory) {
+          // Keep the view in the address bar so it is still there after opening a property.
+          const url = new URL(window.location.href);
+          const put = (key: string, value: string, fallback: string) =>
+            value && value !== fallback
+              ? url.searchParams.set(key, value)
+              : url.searchParams.delete(key);
+          if (!defaultStatus) put("status", nextStatus, "ALL");
+          put("q", nextQ.trim(), "");
+          put("sort", nextSort, "updated_desc");
+          put("page", String(nextPage), "1");
+          window.history.replaceState(window.history.state, "", url);
+        }
       } catch (err) {
         if ((err as Error)?.name === "AbortError" || seq !== reqSeqRef.current) return;
         setError(err instanceof Error ? err.message : "Network error loading properties.");
@@ -283,8 +315,31 @@ export function BrokerListingsWorkspace({
         if (seq === reqSeqRef.current) setBusy(false);
       }
     },
-    [status, q, sort, onFetchInventory]
+    [status, q, sort, onFetchInventory, defaultStatus]
   );
+
+  // Going back from a property can restore an older copy of this page than the address bar shows.
+  React.useEffect(() => {
+    if (onFetchInventory || !window.location.search) return;
+    const url = new URLSearchParams(window.location.search);
+    const wanted = {
+      status: defaultStatus ?? url.get("status") ?? "ALL",
+      q: url.get("q") ?? "",
+      sort: readSort(url.get("sort")),
+      page: Math.max(1, Number(url.get("page")) || 1),
+    };
+    if (
+      wanted.status === initialStatus &&
+      wanted.q === (params?.get("q") ?? "") &&
+      wanted.sort === readSort(params?.get("sort")) &&
+      wanted.page === initial.page
+    ) {
+      return;
+    }
+    setQ(wanted.q);
+    void loadInventory(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Debounced server search (skip initial mount)
   const searchMountedRef = React.useRef(false);
@@ -319,7 +374,7 @@ export function BrokerListingsWorkspace({
       await loadInventory({ page: data.page });
       setFeedback({
         type: "success",
-        text: `Updated "${property.title}" (${command.replaceAll("_", " ").toLowerCase()}).`,
+        text: `Updated "${property.title}": ${STATUS_COMMAND_DONE[command]}.`,
       });
       router.refresh();
     } catch (err) {
@@ -404,12 +459,12 @@ export function BrokerListingsWorkspace({
     <div className="space-y-4" data-testid="broker-listings-workspace">
       {/* 1. Compact Architectural Property Workspace Header */}
       <DashboardPageHeader
-        eyebrow="Broker Portfolio · Property Inventory"
+        eyebrow="Property management"
         title={heading}
         badges={
           <Badge variant="outline" className="bg-warm/70 text-[11px] font-semibold tabular-nums">
             {data.totalCount.toLocaleString("en-IN")} propert
-            {data.totalCount === 1 ? "y" : "ies"} in view
+            {data.totalCount === 1 ? "y" : "ies"}
           </Badge>
         }
         description={<p>{description}</p>}
@@ -418,7 +473,7 @@ export function BrokerListingsWorkspace({
             <Button asChild variant="outline" size="compact" className="h-10 gap-1.5 px-3 text-xs">
               <Link href="/dashboard/broker/listing-checkout">
                 <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>₹25 Listing Checkout</span>
+                <span>{BROKER_OFFER.newPrice} Listing Checkout</span>
               </Link>
             </Button>
             <Button asChild size="compact" className="h-10 gap-1.5 px-3.5 text-xs">
@@ -443,7 +498,7 @@ export function BrokerListingsWorkspace({
               <BusinessMetricCard
                 label="Total Inventory"
                 value={totalScopedProperties}
-                supportingText="Authorized broker scope"
+                supportingText="All statuses"
                 icon={<Building2 className="h-4 w-4" />}
                 tone="slate"
                 className={cn(status === "ALL" && "border-primary/40")}
@@ -458,7 +513,7 @@ export function BrokerListingsWorkspace({
               <BusinessMetricCard
                 label="Published Live"
                 value={publishedTotal}
-                supportingText="Visible to marketplace buyers"
+                supportingText="Buyers can see these now"
                 icon={<CheckCircle2 className="h-4 w-4" />}
                 tone="success"
                 className={cn(status === "PUBLISHED" && "border-success/50")}
@@ -473,7 +528,7 @@ export function BrokerListingsWorkspace({
               <BusinessMetricCard
                 label="Pending Review"
                 value={pendingReviewTotal}
-                supportingText="In moderation queue"
+                supportingText="Property25 is checking these"
                 icon={<Clock className="h-4 w-4" />}
                 tone={pendingReviewTotal > 0 ? "warning" : "slate"}
                 className={cn(status === "PENDING_APPROVAL" && "border-warning/50")}
@@ -488,7 +543,7 @@ export function BrokerListingsWorkspace({
               <BusinessMetricCard
                 label="Drafts & Revisions"
                 value={draftsAndActionTotal}
-                supportingText={`${statusCounts.DRAFT ?? 0} drafts · ${(statusCounts.REJECTED ?? 0) + (statusCounts.CHANGES_REQUESTED ?? 0)} need edits`}
+                supportingText={`${statusCounts.DRAFT ?? 0} ${statusCounts.DRAFT === 1 ? "draft" : "drafts"} · ${(statusCounts.REJECTED ?? 0) + (statusCounts.CHANGES_REQUESTED ?? 0)} to correct`}
                 icon={<FileText className="h-4 w-4" />}
                 tone="primary"
                 className={cn(
@@ -596,7 +651,7 @@ export function BrokerListingsWorkspace({
                     void loadInventory({ q: e.currentTarget.value, page: 1 });
                   }
                 }}
-                placeholder="Search property title or reference code…"
+                placeholder="Search by title or reference code"
                 aria-label="Search properties"
                 className="h-9 w-full rounded-lg border border-border bg-warm/40 pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-surface focus:outline-none"
               />
@@ -823,8 +878,8 @@ export function BrokerListingsWorkspace({
           </h2>
           <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
             {hasActiveFilters
-              ? "Adjust or reset your status filter, search query, or sort selection to view other brokerage listings."
-              : "Create your first residential, commercial, or land draft and publish in packs of 5+ listings at ₹25/listing for 30 days."}
+              ? "Try another search, or clear the filters to see all your properties."
+              : `Add a property and save it as a draft for free. Publishing costs ${BROKER_OFFER.newPrice} per listing for ${BROKER_OFFER.days} days, with at least ${BROKER_OFFER.minListings} listings in the first payment.`}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             {hasActiveFilters ? (
@@ -842,7 +897,7 @@ export function BrokerListingsWorkspace({
                 <Button asChild size="default" variant="outline" className="gap-1.5">
                   <Link href="/dashboard/broker/listing-checkout">
                     <Tag className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>₹25 Listing Checkout</span>
+                    <span>{BROKER_OFFER.newPrice} Listing Checkout</span>
                   </Link>
                 </Button>
               </>
@@ -859,10 +914,11 @@ export function BrokerListingsWorkspace({
                   <th className="px-4 py-2.5">Property</th>
                   {visibleColumns.location ? <th className="px-3 py-2.5">Location</th> : null}
                   <th className="px-3 py-2.5">Price</th>
-                  <th className="px-3 py-2.5">Status &amp; Entitlement</th>
+                  <th className="px-3 py-2.5">Status</th>
                   {visibleColumns.performance ? (
-                    <th className="px-3 py-2.5">Performance</th>
+                    <th className="px-3 py-2.5">Views &amp; Enquiries</th>
                   ) : null}
+                  <th className="px-3 py-2.5">Valid Until</th>
                   {visibleColumns.updated ? (
                     <th className="hidden px-3 py-2.5 xl:table-cell">Updated (IST)</th>
                   ) : null}
@@ -886,7 +942,7 @@ export function BrokerListingsWorkspace({
                       onClick={() => router.push(`/dashboard/broker/properties/${property.id}`)}
                       className="group cursor-pointer transition-colors duration-150 hover:bg-warm/45"
                     >
-                      <td className="max-w-[300px] px-4 py-3 align-top">
+                      <td className="min-w-[300px] max-w-[380px] px-4 py-3 align-top">
                         <PropertyIdentityCell property={property} />
                         {property.moderationReason ? (
                           <p className="mt-1.5 inline-flex items-start gap-1 rounded-md border border-warning/30 bg-warning/10 px-2 py-1 text-[10px] text-foreground">
@@ -894,7 +950,7 @@ export function BrokerListingsWorkspace({
                               className="mt-0.5 h-3 w-3 shrink-0 text-warning"
                               aria-hidden="true"
                             />
-                            <span className="line-clamp-1">{property.moderationReason}</span>
+                            <span className="line-clamp-2">{property.moderationReason}</span>
                           </p>
                         ) : null}
                       </td>
@@ -919,11 +975,11 @@ export function BrokerListingsWorkspace({
                           {price.primary}
                         </p>
                         <p className="mt-0.5 text-[10px] font-medium text-muted-foreground">
-                          {property.purposeCode}
+                          {formatPurposeLabel(property.purposeCode)}
                         </p>
                       </td>
 
-                      <td className="min-w-[172px] px-3 py-3 align-top">
+                      <td className="min-w-[156px] px-3 py-3 align-top">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <BrokerStatusBadge
                             status={property.status}
@@ -946,14 +1002,6 @@ export function BrokerListingsWorkspace({
                             </Badge>
                           ) : null}
                         </div>
-                        {property.expiresAt ? (
-                          <div className="mt-1.5">
-                            <PropertyExpiryBadge
-                              propertyId={property.id}
-                              expiresAt={property.expiresAt}
-                            />
-                          </div>
-                        ) : null}
                       </td>
 
                       {visibleColumns.performance ? (
@@ -961,21 +1009,27 @@ export function BrokerListingsWorkspace({
                           <div className="space-y-1 text-[11px]">
                             <p className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-foreground">
                               <Eye className="h-3.5 w-3.5 text-slate-blue-700" aria-hidden="true" />
-                              <span>{property.viewsTotal.toLocaleString("en-IN")} views</span>
-                              <span className="font-normal text-muted-foreground">
-                                ({property.uniqueViewsTotal} uniq)
+                              <span title={`${property.uniqueViewsTotal.toLocaleString("en-IN")} different visitors`}>
+                                {property.viewsTotal.toLocaleString("en-IN")}{" "}
+                                {property.viewsTotal === 1 ? "view" : "views"}
                               </span>
                             </p>
                             <div className="flex items-center gap-3 text-muted-foreground">
                               <Link
-                                href={`/dashboard/broker/leads`}
+                                href={`/dashboard/broker/leads?q=${encodeURIComponent(property.referenceCode)}`}
                                 onClick={(e) => e.stopPropagation()}
                                 className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                               >
                                 <MessageSquareText className="h-3 w-3" aria-hidden="true" />
-                                <span>{property.enquiryCount} enq</span>
+                                <span>
+                                  {property.enquiryCount}{" "}
+                                  {property.enquiryCount === 1 ? "enquiry" : "enquiries"}
+                                </span>
                               </Link>
-                              <span className="inline-flex items-center gap-1 tabular-nums">
+                              <span
+                                title={`Saved by ${property.favoriteCount} ${property.favoriteCount === 1 ? "buyer" : "buyers"}`}
+                                className="inline-flex items-center gap-1 tabular-nums"
+                              >
                                 <Heart className="h-3 w-3" aria-hidden="true" />
                                 <span>{property.favoriteCount}</span>
                               </span>
@@ -983,6 +1037,34 @@ export function BrokerListingsWorkspace({
                           </div>
                         </td>
                       ) : null}
+
+                      <td className="min-w-[130px] px-3 py-3 align-top text-[11px]">
+                        {property.expiresAt ? (
+                          <>
+                            {property.status !== "EXPIRED" ? (
+                              <p
+                                suppressHydrationWarning
+                                className="mb-1 font-medium tabular-nums text-foreground"
+                              >
+                                {formatPropertyDateIst(property.expiresAt)}
+                              </p>
+                            ) : null}
+                            <PropertyExpiryBadge
+                              propertyId={property.id}
+                              expiresAt={property.expiresAt}
+                              status={property.status}
+                            />
+                          </>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            {["SOLD", "RENTED", "ARCHIVED"].includes(property.status)
+                              ? "Closed"
+                              : ["ACTIVE", "PAUSED", "UNDER_OFFER", "EXPIRED"].includes(property.status)
+                                ? "No end date recorded"
+                                : "Not published yet"}
+                          </span>
+                        )}
+                      </td>
 
                       {visibleColumns.updated ? (
                         <td className="hidden whitespace-nowrap px-3 py-3 align-top text-[11px] tabular-nums text-muted-foreground xl:table-cell">
@@ -1047,7 +1129,7 @@ export function BrokerListingsWorkspace({
               </strong>{" "}
               properties
             </span>
-            <div className="flex items-center gap-2">
+            {data.totalPages > 1 ? <div className="flex items-center gap-2">
               <span className="tabular-nums text-muted-foreground">
                 Page {data.page} of {Math.max(1, data.totalPages)}
               </span>
@@ -1073,7 +1155,7 @@ export function BrokerListingsWorkspace({
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
-            </div>
+            </div> : null}
           </div>
         </div>
       ) : (
@@ -1105,7 +1187,7 @@ export function BrokerListingsWorkspace({
               <strong className="text-foreground">{rangeEnd}</strong> of{" "}
               <strong className="text-foreground">{data.totalCount}</strong> properties
             </span>
-            <div className="flex items-center gap-2">
+            {data.totalPages > 1 ? <div className="flex items-center gap-2">
               <Button
                 type="button"
                 size="compact"
@@ -1126,7 +1208,7 @@ export function BrokerListingsWorkspace({
               >
                 Next
               </Button>
-            </div>
+            </div> : null}
           </div>
         </div>
       )}
@@ -1143,7 +1225,7 @@ export function BrokerListingsWorkspace({
               Filter &amp; Sort Inventory
             </SheetTitle>
             <SheetDescription className="mt-0.5 text-xs">
-              Filter by lifecycle or payment status and sort across your entire broker inventory.
+              Choose which of your properties to show, and in what order.
             </SheetDescription>
           </div>
 

@@ -309,7 +309,7 @@ export function HomepageCategoryCmsEditor() {
               <span>Homepage Category Showcase</span>
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              Every card links to a canonical PropertyCategory or PropertyType record in the database. Disabled taxonomy items are automatically hidden from the public site.
+              Every card opens a real category or property type. Cards for hidden ones do not show on the website.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -408,7 +408,7 @@ export function HomepageCategoryCmsEditor() {
 
             <Select value={addTargetCode} onValueChange={setAddTargetCode}>
               <SelectTrigger className="h-10 flex-1">
-                <SelectValue placeholder="Choose real taxonomy record…" />
+                <SelectValue placeholder="Choose a category or type…" />
               </SelectTrigger>
               <SelectContent>
                 {(addTargetType === "CATEGORY" ? categories : types).map((item) => (
@@ -444,7 +444,7 @@ export function HomepageCategoryCmsEditor() {
                       </Badge>
                       {linked && linked.status !== "ACTIVE" ? (
                         <Badge variant="warning" className="text-[10px]">
-                          Linked taxonomy is {linked.status} (hidden publicly)
+                          This category is {linked.status.toLowerCase()}, so the card is hidden
                         </Badge>
                       ) : null}
                     </div>
@@ -630,7 +630,7 @@ export function HomepageLocationCmsEditor() {
     assetId: null,
     payload: {
       eyebrow: "India City & Region Directory",
-      description: "Select a canonical Indian metropolitan city or multi-city search corridor.",
+      description: "Pick a city or a search region.",
       cards: [],
     },
   });
@@ -818,7 +818,7 @@ export function HomepageLocationCmsEditor() {
               <span>Homepage Popular Cities & Regions CMS</span>
             </CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              Select canonical City or SearchRegion records and customize editorial imagery and supporting copy without creating duplicate locations.
+              Pick cities or search regions and set their picture and text.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -916,7 +916,7 @@ export function HomepageLocationCmsEditor() {
 
             <Select value={addTargetSlug} onValueChange={setAddTargetSlug}>
               <SelectTrigger className="h-10 flex-1">
-                <SelectValue placeholder="Choose canonical City or Search Region…" />
+                <SelectValue placeholder="Choose a city or search region…" />
               </SelectTrigger>
               <SelectContent>
                 {(addTargetType === "CITY" ? cities : regions).map((item) => (

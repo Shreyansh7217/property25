@@ -91,6 +91,7 @@ import type {
   ReconciliationDiscrepancy,
 } from "@/modules/billing/checkout-and-subscription";
 import type { RazorpayConfigStatus } from "@/modules/billing/razorpay-adapter";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export type AdminPaymentsTab =
   | "overview"
@@ -426,7 +427,7 @@ export function AdminPaymentsConsole({
       <div className="space-y-2.5 rounded-xl border border-p25-neutral-200 bg-surface p-3.5 shadow-subtle">
         <div
           role="tablist"
-          aria-label="Monetization control center tabs"
+          aria-label="Payment sections"
           className="flex flex-wrap items-center gap-1.5"
         >
           {(
@@ -489,8 +490,8 @@ export function AdminPaymentsConsole({
           />
 
           <section
-            aria-label="Factual financial summary metrics"
-            className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
+            aria-label="Payment summary"
+            className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-3 2xl:grid-cols-6"
           >
             <AdminMetricCard
               label="Gross Captured"
@@ -584,8 +585,8 @@ export function AdminPaymentsConsole({
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <AdminPanel
-              title="Daily Captured Collections vs. Refunds (IST)"
-              description="Server-verified INR collections plotted from actual paidAt and processed refund timestamps."
+              title="Payments received and refunds by day"
+              description="Confirmed payments and completed refunds in INR, by IST date."
               icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
               className="xl:col-span-2"
             >
@@ -593,8 +594,8 @@ export function AdminPaymentsConsole({
             </AdminPanel>
 
             <AdminPanel
-              title="Collections by Product Category"
-              description="Platform package collections grouped by billing model (excludes property listing prices)."
+              title="Payments by type"
+              description="What people paid Property25 for. Property prices are not included."
               icon={<Layers className="h-4 w-4" aria-hidden="true" />}
             >
               <RevenueCategoryBreakdown
@@ -607,7 +608,7 @@ export function AdminPaymentsConsole({
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <AdminPanel
               title="Recent Transactions"
-              description="Latest payment orders across subscriptions, paid listing packages, and featured promotions."
+              description="Latest payment orders, whatever their status."
               icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
               className="xl:col-span-2"
               noPadding
@@ -667,8 +668,8 @@ export function AdminPaymentsConsole({
             </AdminPanel>
 
             <AdminPanel
-              title="Payment Status & Operations Health"
-              description="Current transaction breakdown and quick links to live billing workflows."
+              title="Payments by status"
+              description="Number of transactions in each status."
               icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
             >
               <div className="space-y-3 text-xs">
@@ -727,7 +728,7 @@ export function AdminPaymentsConsole({
                 { id: "ALL", label: "All Transactions" },
                 { id: "PAID", label: "Successful (Paid)" },
                 { id: "PENDING_PAYMENT", label: "Pending Payment" },
-                { id: "AUTHORIZED", label: "Authorized (Uncaptured)" },
+                { id: "AUTHORIZED", label: "Authorised, not captured" },
                 { id: "FAILED", label: "Failed" },
                 { id: "REFUNDED", label: "Refunded" },
               ] as const
@@ -773,7 +774,7 @@ export function AdminPaymentsConsole({
                   <option value="ALL">All Statuses</option>
                   {PURCHASE_STATUS_OPTIONS.map((s) => (
                     <option key={s} value={s}>
-                      {s.replaceAll("_", " ")}
+                      {formatCodeWords(s)}
                     </option>
                   ))}
                 </select>
@@ -805,7 +806,7 @@ export function AdminPaymentsConsole({
                   <option value="ALL">All Account Roles</option>
                   {ACCOUNT_TYPE_OPTIONS.map((r) => (
                     <option key={r} value={r}>
-                      {r.replaceAll("_", " ")}
+                      {formatCodeWords(r)}
                     </option>
                   ))}
                 </select>
@@ -856,7 +857,7 @@ export function AdminPaymentsConsole({
             <AdminEmptyState
               icon={CreditCard}
               title="No payment transactions match these filters"
-              description="Clear filters or wait for server-verified checkout orders to populate the master transaction ledger."
+              description="Clear the filters, or check again after the next listing payment."
               primaryAction={
                 hasActiveFilters ? { label: "Clear Filters", onClick: clearFilters } : undefined
               }
@@ -888,7 +889,7 @@ export function AdminPaymentsConsole({
                             {formatInrPaise(p.totalAmountPaise)}
                           </span>
                           <span className="text-[11px] text-slate-blue-700">
-                            {p.accountType.replaceAll("_", " ")} ·{" "}
+                            {formatCodeWords(p.accountType)} ·{" "}
                             {formatBillingModelLabel(p.planSnapshot.billingModel)}
                           </span>
                         </div>
@@ -925,7 +926,7 @@ export function AdminPaymentsConsole({
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[980px] border-collapse text-left text-xs">
+                  <table role="table" className="p25-card-table w-full min-w-[980px] border-collapse text-left text-xs">
                     <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Transaction &amp; Product</th>
@@ -939,12 +940,12 @@ export function AdminPaymentsConsole({
                         <th className="px-4 py-3 text-right font-semibold">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-p25-neutral-200">
+                    <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                       {purchases.map((p) => {
                         const relatedInvoice = invoices.find((inv) => inv.purchaseId === p.id);
                         return (
-                          <tr key={p.id} className="align-top hover:bg-ivory-50/60">
-                            <td className="px-4 py-3.5">
+                          <tr role="row" key={p.id} className="align-top hover:bg-ivory-50/60">
+                            <td role="cell" className="px-4 py-3.5">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -962,27 +963,27 @@ export function AdminPaymentsConsole({
                                 {formatBillingModelLabel(p.planSnapshot.billingModel)}
                               </Badge>
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Account / Role" className="px-4 py-3.5">
                               <p className="font-semibold text-p25-neutral-900">
-                                {p.accountType.replaceAll("_", " ")}
+                                {formatCodeWords(p.accountType)}
                               </p>
                               <p className="mt-0.5 font-mono text-[11px] text-slate-blue-700">
                                 User: {p.purchaserUserId}
                               </p>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                            <td role="cell" data-label="Amount (INR)" className="whitespace-nowrap px-4 py-3.5 text-right">
                               <p className="font-display text-sm font-bold text-p25-neutral-900 tabular-nums">
                                 {formatInrPaise(p.totalAmountPaise)}
                               </p>
                               <p className="text-[10.5px] text-slate-blue-700">{p.currency}</p>
                             </td>
                             {showExtraColumns ? (
-                              <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[11px] text-slate-blue-700 tabular-nums">
+                              <td role="cell" data-label="Taxable / Tax" className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-[11px] text-slate-blue-700 tabular-nums">
                                 <p>{formatInrPaise(p.taxableAmountPaise)}</p>
                                 <p className="text-[10.5px]">Tax: {formatInrPaise(p.taxAmountPaise)}</p>
                               </td>
                             ) : null}
-                            <td className="px-4 py-3.5">
+                            <td role="cell" data-label="Status & Gateway Ref" className="px-4 py-3.5">
                               <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <PaymentStatusBadge status={p.status} />
@@ -1001,7 +1002,7 @@ export function AdminPaymentsConsole({
                                 ) : null}
                               </div>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 text-[11px] text-slate-blue-700">
+                            <td role="cell" data-label="Created (IST)" className="whitespace-nowrap px-4 py-3.5 text-[11px] text-slate-blue-700">
                               <p>{formatFinanceIstDateTime(p.createdAt)}</p>
                               {p.paidAt ? (
                                 <p className="mt-0.5 text-[10.5px] font-medium text-emerald-800">
@@ -1009,7 +1010,7 @@ export function AdminPaymentsConsole({
                                 </p>
                               ) : null}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                            <td role="cell" className="whitespace-nowrap px-4 py-3.5 text-right">
                               <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                                 {relatedInvoice ? (
                                   <a
@@ -1050,8 +1051,8 @@ export function AdminPaymentsConsole({
       {/* TAB 3: INVOICES REGISTRY */}
       {tab === "invoices" ? (
         <AdminPanel
-          title="Persisted Invoices & Draft Statements"
-          description="Actual generated billing documents. Non-GST draft statements are strictly separated from verified tax invoices."
+          title="Invoices & draft statements"
+          description="Billing documents that were created. A draft statement is not a tax invoice."
           icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
           noPadding
         >
@@ -1060,12 +1061,12 @@ export function AdminPaymentsConsole({
               <AdminEmptyState
                 icon={Receipt}
                 title="No invoices generated yet"
-                description="Invoice documents are created automatically upon server-verified payment capture."
+                description="A document is created after each confirmed payment."
               />
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] border-collapse text-left text-xs">
+              <table role="table" className="p25-card-table w-full min-w-[860px] border-collapse text-left text-xs">
                 <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Invoice Number</th>
@@ -1077,10 +1078,10 @@ export function AdminPaymentsConsole({
                     <th className="px-4 py-3 text-right font-semibold">Document</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-p25-neutral-200">
+                <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                   {invoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-ivory-50/60">
-                      <td className="px-4 py-3">
+                    <tr role="row" key={inv.id} className="hover:bg-ivory-50/60">
+                      <td role="cell" className="px-4 py-3">
                         <p className="font-mono font-semibold text-p25-neutral-900">
                           {inv.invoiceNumber}
                         </p>
@@ -1088,7 +1089,7 @@ export function AdminPaymentsConsole({
                           FY {inv.financialYear} · {formatFinanceIstDateTime(inv.issuedAt)}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-label="Customer & Purchase" className="px-4 py-3">
                         <p className="font-semibold text-p25-neutral-900">
                           {inv.buyerSnapshot?.name ?? "Account Holder"}
                         </p>
@@ -1096,7 +1097,7 @@ export function AdminPaymentsConsole({
                           Purchase: {inv.purchaseId}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-label="Document Class" className="px-4 py-3">
                         <Badge
                           variant={inv.isComplianceFinal ? "default" : "outline"}
                           className="text-[10px]"
@@ -1104,17 +1105,17 @@ export function AdminPaymentsConsole({
                           {inv.isComplianceFinal ? "Tax Invoice" : "Draft Statement (Non-Final)"}
                         </Badge>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[11px] tabular-nums text-slate-blue-700">
+                      <td role="cell" data-label="Taxable / GST" className="whitespace-nowrap px-4 py-3 text-right font-mono text-[11px] tabular-nums text-slate-blue-700">
                         <p>{formatInrPaise(inv.taxableAmountPaise)}</p>
                         <p className="text-[10.5px]">Tax: {formatInrPaise(inv.totalTaxPaise)}</p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-display text-sm font-bold tabular-nums text-p25-neutral-900">
+                      <td role="cell" data-label="Grand Total" className="whitespace-nowrap px-4 py-3 text-right font-display text-sm font-bold tabular-nums text-p25-neutral-900">
                         {formatInrPaise(inv.grandTotalPaise)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-label="Status" className="px-4 py-3">
                         <PaymentStatusBadge status={inv.status} />
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <td role="cell" data-label="Document" className="whitespace-nowrap px-4 py-3 text-right">
                         <a
                           href={`/api/billing/invoices/${inv.id}/pdf`}
                           target="_blank"
@@ -1137,8 +1138,8 @@ export function AdminPaymentsConsole({
       {/* TAB 4: REFUND OPERATIONS */}
       {tab === "refunds" ? (
         <AdminPanel
-          title="Controlled Refund Operations"
-          description="Every refund approval requires explicit confirmation, refundable balance verification, and immutable audit notes before gateway submission."
+          title="Refunds"
+          description="A refund needs your confirmation and a note, and cannot be more than the amount left to refund."
           icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
           noPadding
         >
@@ -1147,7 +1148,7 @@ export function AdminPaymentsConsole({
               <AdminEmptyState
                 icon={RotateCcw}
                 title="No refund requests recorded"
-                description="Submitted refund requests and provider-verified refund reversals will appear here."
+                description="Refund requests and completed refunds will appear here."
               />
             </div>
           ) : (
@@ -1221,8 +1222,8 @@ export function AdminPaymentsConsole({
       {tab === "entitlements" ? (
         <div className="space-y-5">
           <AdminPanel
-            title="Server-Verified Commercial Entitlements"
-            description="Active listing slots, featured credits, and capability grants provisioned solely from server-verified payment capture."
+            title="Listing slots & credits"
+            description="Listing slots and credits given after a confirmed payment."
             icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
             noPadding
           >
@@ -1232,7 +1233,7 @@ export function AdminPaymentsConsole({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                <table role="table" className="p25-card-table w-full min-w-[780px] border-collapse text-left text-xs">
                   <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                     <tr>
                       <th className="px-4 py-2.5 font-semibold">Entitlement Code</th>
@@ -1243,28 +1244,28 @@ export function AdminPaymentsConsole({
                       <th className="px-4 py-2.5 font-semibold">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-p25-neutral-200">
+                  <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                     {entitlements.map((e) => {
                       const remaining = Math.max(0, e.totalUnits - e.consumedUnits - e.reservedUnits);
                       return (
-                        <tr key={e.id} className="hover:bg-ivory-50/60">
-                          <td className="px-4 py-3 font-mono font-semibold text-p25-neutral-900">
+                        <tr role="row" key={e.id} className="hover:bg-ivory-50/60">
+                          <td role="cell" className="px-4 py-3 font-mono font-semibold text-p25-neutral-900">
                             {e.entitlementCode}
                           </td>
-                          <td className="px-4 py-3 text-p25-neutral-900">
-                            {e.capabilityType.replaceAll("_", " ")}
+                          <td role="cell" data-label="Capability" className="px-4 py-3 text-p25-neutral-900">
+                            {formatCodeWords(e.capabilityType)}
                           </td>
-                          <td className="px-4 py-3 font-mono text-[11px] text-slate-blue-700">
+                          <td role="cell" data-label="Source Purchase" className="px-4 py-3 font-mono text-[11px] text-slate-blue-700">
                             {e.purchaseId ?? "—"}
                           </td>
-                          <td className="px-4 py-3 text-right tabular-nums text-p25-neutral-900">
+                          <td role="cell" data-label="Usage / Quota" className="px-4 py-3 text-right tabular-nums text-p25-neutral-900">
                             <strong>{e.consumedUnits}</strong> / {e.totalUnits}{" "}
                             <span className="text-slate-blue-700">({remaining} left)</span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-blue-700">
+                          <td role="cell" data-label="Valid Until" className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-blue-700">
                             {formatFinanceIstDateTime(e.validUntil)}
                           </td>
-                          <td className="px-4 py-3">
+                          <td role="cell" data-label="Status" className="px-4 py-3">
                             <PaymentStatusBadge status={e.status} />
                           </td>
                         </tr>
@@ -1278,7 +1279,7 @@ export function AdminPaymentsConsole({
 
           <AdminPanel
             title="Featured & Promoted Listing Placements"
-            description="Sponsored placements retain mandatory transparency labels and never bypass property moderation approval."
+            description="Paid placements always carry a label and still need listing approval."
             icon={<Layers className="h-4 w-4" aria-hidden="true" />}
             noPadding
           >
@@ -1296,7 +1297,7 @@ export function AdminPaymentsConsole({
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-p25-neutral-900">
-                          {promo.promotionType.replaceAll("_", " ")}
+                          {formatCodeWords(promo.promotionType)}
                         </span>
                         <Badge variant="outline" className="text-[10px]">
                           Label: {promo.sponsoredLabel}
@@ -1321,8 +1322,8 @@ export function AdminPaymentsConsole({
       {tab === "reconciliation" ? (
         <div className="space-y-5">
           <AdminPanel
-            title="7-Class Financial Reconciliation Report"
-            description="Detects mismatches across purchases, entitlements, invoices, refunds, and webhook events without auto-overwriting financial records."
+            title="Payment checks"
+            description="Finds payments, invoices, refunds and slots that do not match. It never changes a record."
             icon={<Activity className="h-4 w-4" aria-hidden="true" />}
           >
             {discrepancies.length === 0 ? (
@@ -1341,7 +1342,7 @@ export function AdminPaymentsConsole({
                   >
                     <div className="flex flex-wrap items-center gap-2 font-semibold">
                       <AlertTriangle className="h-4 w-4 text-amber-700" aria-hidden="true" />
-                      <span>{d.type.replaceAll("_", " ")}</span>
+                      <span>{formatCodeWords(d.type)}</span>
                       <PaymentStatusBadge status={d.severity} />
                       <span className="font-mono text-[10.5px] text-amber-900">
                         {d.entityType}: {d.entityId}
@@ -1355,8 +1356,8 @@ export function AdminPaymentsConsole({
           </AdminPanel>
 
           <AdminPanel
-            title="Sanitized Payment Webhook & Activity Log"
-            description="Deduplicated, HMAC-verified Razorpay webhook deliveries. Confidential secrets and card data are never stored or displayed."
+            title="Gateway messages"
+            description="Messages received from Razorpay. Keys and card details are never shown."
             icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
             noPadding
           >
@@ -1406,8 +1407,8 @@ export function AdminPaymentsConsole({
       {/* TAB 7: SELLER IDENTITY & TAX POSTURE */}
       {tab === "accounting" ? (
         <AdminPanel
-          title="Seller Legal Identity & GST Invoice Posture"
-          description="Leave GSTIN blank if GST registration is pending — invoices automatically generate as clearly marked non-final drafts without fabricating statutory credentials."
+          title="Seller & GST details"
+          description="Leave the GSTIN empty if you do not have one yet. Documents are then marked as drafts, not tax invoices."
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
         >
           <form onSubmit={handleSaveAccounting} className="space-y-4">
@@ -1625,7 +1626,7 @@ export function AdminPaymentsConsole({
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-blue-700">
-                        Tax ({selectedPurchase.taxSnapshot.taxTreatment.replaceAll("_", " ")})
+                        Tax ({formatCodeWords(selectedPurchase.taxSnapshot.taxTreatment)})
                       </span>
                       <span className="tabular-nums text-p25-neutral-900">
                         {formatInrPaise(selectedPurchase.taxAmountPaise)}
@@ -1654,7 +1655,7 @@ export function AdminPaymentsConsole({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-p25-neutral-900">
-                          {ent.capabilityType.replaceAll("_", " ")}
+                          {formatCodeWords(ent.capabilityType)}
                         </span>
                         <PaymentStatusBadge status={ent.status} />
                       </div>
@@ -1761,9 +1762,9 @@ export function AdminPaymentsConsole({
 
   return (
     <AdminShell
-      title="Revenue, Payments & Financial Operations"
-      eyebrow="Monetization Control Center"
-      description="Monitor server-verified collections, transaction ledgers, invoices, controlled refunds, entitlements, reconciliation checks, and seller tax posture."
+      title="Payments"
+      eyebrow="Finance"
+      description="Listing payments, receipts, refunds and payment checks."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {purchases.length > 0 ? (

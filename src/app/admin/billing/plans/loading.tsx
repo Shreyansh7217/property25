@@ -5,8 +5,8 @@ export default function AdminBillingPlansLoading() {
   return (
     <AdminShell
       title="Membership Plans & Versioning"
-      eyebrow="Monetization Control Center · Catalog"
-      description="Loading versioned commercial plans and account eligibility rules..."
+      eyebrow="Finance"
+      description="Loading plans..."
     >
       <AdminTableSkeleton rows={6} columns={4} />
     </AdminShell>

@@ -35,6 +35,7 @@ import {
   projectTypeSupportsTowers,
   type ProjectTypeValue,
 } from "@/lib/projects/domain-validation";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 type EditorTab = "basics" | "rera" | "structure" | "media" | "publish";
 
@@ -441,7 +442,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
     <AdminShell
       title={isNew ? "Create Project Draft" : `Edit Project: ${bundle?.project.name ?? "..."}`}
       eyebrow="Project Studio"
-      description="Structured real estate project builder with developer governance, canonical India locations, RERA verification controls, towers, unit configurations, and media."
+      description="Project details, location, RERA, towers, units and media."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {dirty ? (
@@ -487,7 +488,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
             {(
               [
                 { id: "basics", label: "1. Basics & Location", icon: Building2 },
-                { id: "rera", label: "2. RERA Governance", icon: ShieldCheck, disabled: isNew },
+                { id: "rera", label: "2. RERA", icon: ShieldCheck, disabled: isNew },
                 { id: "structure", label: "3. Phases, Towers & Configs", icon: Layers, disabled: isNew },
                 { id: "media", label: "4. Gallery, Plans & Brochures", icon: ImageIcon, disabled: isNew },
                 { id: "publish", label: "5. Construction & Publish", icon: FileText, disabled: isNew },
@@ -531,7 +532,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="admin-project-editor-canonical-slug" className="font-semibold text-primary">Canonical Slug</label>
+                    <label htmlFor="admin-project-editor-canonical-slug" className="font-semibold text-primary">Page address (slug)</label>
                     <Input id="admin-project-editor-canonical-slug"
                       value={slug}
                       onChange={(e) => {
@@ -577,7 +578,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
                       <SelectContent>
                         {PROJECT_TYPES.map((pt) => (
                           <SelectItem key={pt} value={pt}>
-                            {pt.replaceAll("_", " ")}
+                            {formatCodeWords(pt)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -768,7 +769,7 @@ export function AdminProjectEditor({ projectId }: { projectId?: string }) {
           {tab === "rera" && bundle ? (
             <Card className="border-border bg-surface shadow-subtle">
               <CardHeader>
-                <CardTitle className="text-base">RERA Registrations &amp; Verification Governance</CardTitle>
+                <CardTitle className="text-base">RERA registration and verification</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-xs">
                 <p className="text-muted-foreground">

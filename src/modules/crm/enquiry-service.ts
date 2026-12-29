@@ -9,6 +9,8 @@ import {
   type OutboxEnqueueInput,
 } from "@/modules/crm/notifications-outbox";
 import { getCrmPlatformSettings } from "@/modules/crm/settings-service";
+import { ownerVisitDecisionProblem, parseProposedVisitTime } from "@/lib/crm/visit-transitions";
+import { cancelObsoleteScheduledReminders, scheduleSiteVisitReminders } from "@/modules/notifications/scheduler";
 import { protectedPhotoUrl } from "@/lib/property/listing-media";
 import { createUserNotification } from "@/modules/notifications/service";
 import {
@@ -26,6 +28,14 @@ import {
   type SiteVisitStatusValue,
 } from "@/validations/crm";
 import { ownerEnquiryListQuerySchema } from "@/validations/owner-dashboard";
+
+/** What the buyer reads when the owner answers a visit request. */
+const VISIT_NOTICE: Partial<Record<SiteVisitStatusValue, { title: string; body: string }>> = {
+  CONFIRMED: { title: "Site visit confirmed", body: "the owner confirmed your visit." },
+  RESCHEDULED: { title: "New visit time proposed", body: "the owner suggested another time. It is not confirmed yet." },
+  DECLINED: { title: "Site visit declined", body: "the owner cannot offer this visit." },
+  COMPLETED: { title: "Site visit completed", body: "the owner marked your visit as completed." },
+};
 
 function safeHashRateLimit(scope: string, identifier: string): string {
   try {
@@ -905,7 +915,10 @@ export async function revealAuthorizedContactInfo(
   };
 }
 
-export async function listBuyerEnquiriesAndVisits(actor: AuthorizationActor | null) {
+export async function listBuyerEnquiriesAndVisits(
+  actor: AuthorizationActor | null,
+  { take = 50 }: { take?: number } = {}
+) {
   if (!actor || !actor.isAuthenticated || !actor.userId) {
     throw new AuthorizationError("Sign in to inspect your submitted enquiries.", 401, "UNAUTHENTICATED");
   }
@@ -916,7 +929,7 @@ export async function listBuyerEnquiriesAndVisits(actor: AuthorizationActor | nu
   const rows = await prisma.enquiry.findMany({
     where: { senderId: actor.userId },
     orderBy: [{ createdAt: "desc" }],
-    take: 50,
+    take,
     include: {
       property: {
         select: {
@@ -1082,6 +1095,13 @@ export async function cancelBuyerSiteVisit(
       },
     });
 
+    await cancelObsoleteScheduledReminders({
+      relatedEntityType: "SiteVisit",
+      relatedEntityId: visit.id,
+      reason: "Site visit cancelled by the buyer",
+      tx,
+    });
+
     if (visit.leadId) {
       await tx.leadActivity.create({
         data: {
@@ -1130,10 +1150,7 @@ export async function cancelBuyerSiteVisit(
   return { cancelled: true, status: "CANCELLED" as const };
 }
 
-export async function listOwnerEnquiriesEnhanced(
-  actor: AuthorizationActor | null,
-  rawQuery?: unknown
-) {
+async function assertEnquiryRecipient(actor: AuthorizationActor | null) {
   if (!actor || !actor.isAuthenticated || !actor.userId) {
     throw new AuthorizationError("Please sign in to inspect enquiries.", 401, "UNAUTHENTICATED");
   }
@@ -1150,89 +1167,145 @@ export async function listOwnerEnquiriesEnhanced(
       "FORBIDDEN"
     );
   }
+  return actor.userId;
+}
+
+const receivedBy = (userId: string): Prisma.EnquiryWhereInput => ({
+  OR: [
+    { recipientUserId: userId },
+    { property: { OR: [{ ownerId: userId }, { listedById: userId }], deletedAt: null } },
+  ],
+});
+
+const OWNER_ENQUIRY_INCLUDE = {
+  property: { select: { id: true, title: true, slug: true, referenceCode: true } },
+  sender: { select: { fullName: true } },
+  lead: { select: { id: true, status: true, nextFollowUpAt: true } },
+  siteVisits: {
+    orderBy: [{ createdAt: "desc" }],
+    take: 3,
+    select: {
+      id: true,
+      scheduledAt: true,
+      requestedWindow: true,
+      timezone: true,
+      status: true,
+      agentNotes: true,
+    },
+  },
+} satisfies Prisma.EnquiryInclude;
+
+function toOwnerEnquiryItem(row: Prisma.EnquiryGetPayload<{ include: typeof OWNER_ENQUIRY_INCLUDE }>) {
+  return {
+    id: row.id,
+    leadId: row.lead?.id ?? null,
+    propertyId: row.property?.id ?? row.propertyId ?? null,
+    propertyTitle: row.property?.title ?? null,
+    propertySlug: row.property?.slug ?? null,
+    propertyReferenceCode: row.property?.referenceCode ?? null,
+    senderDisplayName: row.sender?.fullName ?? row.guestName ?? "Interested Home Seeker",
+    senderEmail: row.guestEmail,
+    senderPhone: row.guestPhone,
+    preferredContactMethod: row.preferredContactMethod,
+    preferredCallbackTime: row.preferredCallbackTime,
+    message: row.message ?? "",
+    intent: row.intent,
+    status: row.status,
+    source: row.source,
+    nextFollowUpAt: row.lead?.nextFollowUpAt?.toISOString() ?? null,
+    respondedAt: row.respondedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    siteVisits: row.siteVisits.map((v) => ({
+      id: v.id,
+      scheduledAt: v.scheduledAt.toISOString(),
+      requestedWindow: v.requestedWindow,
+      timezone: v.timezone,
+      status: v.status,
+      agentNotes: v.agentNotes,
+    })),
+  };
+}
+
+export async function listOwnerEnquiriesEnhanced(
+  actor: AuthorizationActor | null,
+  rawQuery?: unknown
+) {
+  const userId = await assertEnquiryRecipient(actor);
   const query = ownerEnquiryListQuerySchema.parse(rawQuery ?? {});
 
   if (!isDatabaseConfigured()) {
     return { items: [], totalCount: 0, page: query.page, pageSize: query.pageSize, totalPages: 0 };
   }
 
+  const text = query.q ? { contains: query.q, mode: "insensitive" as const } : null;
+  // Kept as separate AND entries: a second OR beside the first would replace the ownership check.
   const where: Prisma.EnquiryWhereInput = {
-    OR: [
-      { recipientUserId: actor.userId },
-      { property: { OR: [{ ownerId: actor.userId }, { listedById: actor.userId }], deletedAt: null } },
+    AND: [
+      receivedBy(userId),
+      ...(text
+        ? [
+            {
+              OR: [
+                { message: text },
+                { guestName: text },
+                { sender: { fullName: text } },
+                { property: { title: text } },
+                { property: { referenceCode: text } },
+              ],
+            },
+          ]
+        : []),
     ],
+    ...(query.enquiryId ? { id: query.enquiryId } : {}),
     ...(query.propertyId ? { propertyId: query.propertyId } : {}),
     ...(query.status !== "ALL" ? { status: query.status } : {}),
+    ...(query.intent !== "ALL" ? { intent: query.intent } : {}),
+    ...(query.receivedWithinDays
+      ? { createdAt: { gte: new Date(Date.now() - query.receivedWithinDays * 86_400_000) } }
+      : {}),
   };
 
-  const skip = (query.page - 1) * query.pageSize;
   const [rows, totalCount] = await Promise.all([
     prisma.enquiry.findMany({
       where,
-      orderBy: [{ createdAt: "desc" }],
-      skip,
+      orderBy: [{ createdAt: query.sort === "oldest" ? "asc" : "desc" }],
+      skip: (query.page - 1) * query.pageSize,
       take: query.pageSize,
-      include: {
-        property: { select: { id: true, title: true, slug: true, referenceCode: true } },
-        sender: { select: { fullName: true } },
-        lead: {
-          select: {
-            id: true,
-            status: true,
-            nextFollowUpAt: true,
-          },
-        },
-        siteVisits: {
-          orderBy: [{ createdAt: "desc" }],
-          take: 3,
-          select: {
-            id: true,
-            scheduledAt: true,
-            requestedWindow: true,
-            timezone: true,
-            status: true,
-            agentNotes: true,
-          },
-        },
-      },
+      include: OWNER_ENQUIRY_INCLUDE,
     }),
     prisma.enquiry.count({ where }),
   ]);
 
   return {
-    items: rows.map((row) => ({
-      id: row.id,
-      leadId: row.lead?.id ?? null,
-      propertyId: row.property?.id ?? row.propertyId ?? null,
-      propertyTitle: row.property?.title ?? null,
-      propertySlug: row.property?.slug ?? null,
-      propertyReferenceCode: row.property?.referenceCode ?? null,
-      senderDisplayName: row.sender?.fullName ?? row.guestName ?? "Interested Home Seeker",
-      senderEmail: row.guestEmail,
-      senderPhone: row.guestPhone,
-      preferredContactMethod: row.preferredContactMethod,
-      preferredCallbackTime: row.preferredCallbackTime,
-      message: row.message ?? "",
-      intent: row.intent,
-      status: row.status,
-      source: row.source,
-      nextFollowUpAt: row.lead?.nextFollowUpAt?.toISOString() ?? null,
-      respondedAt: row.respondedAt?.toISOString() ?? null,
-      createdAt: row.createdAt.toISOString(),
-      siteVisits: row.siteVisits.map((v) => ({
-        id: v.id,
-        scheduledAt: v.scheduledAt.toISOString(),
-        requestedWindow: v.requestedWindow,
-        timezone: v.timezone,
-        status: v.status,
-        agentNotes: v.agentNotes,
-      })),
-    })),
+    items: rows.map(toOwnerEnquiryItem),
     totalCount,
     page: query.page,
     pageSize: query.pageSize,
     totalPages: Math.ceil(totalCount / query.pageSize),
   };
+}
+
+/** How many enquiries stand at each status, over all of them and not just the page on screen. */
+export async function countOwnerEnquiriesByStatus(actor: AuthorizationActor | null) {
+  const userId = await assertEnquiryRecipient(actor);
+  if (!isDatabaseConfigured()) return { total: 0, byStatus: {} as Record<string, number> };
+  const groups = await prisma.enquiry.groupBy({ by: ["status"], where: receivedBy(userId), _count: { _all: true } });
+  const byStatus: Record<string, number> = {};
+  for (const group of groups) byStatus[group.status] = group._count._all;
+  return { total: Object.values(byStatus).reduce((sum, count) => sum + count, 0), byStatus };
+}
+
+/** Every enquiry that has a site visit, so the visit calendar is never missing the ones on a later page. */
+export async function listOwnerEnquiriesWithVisits(actor: AuthorizationActor | null) {
+  const userId = await assertEnquiryRecipient(actor);
+  if (!isDatabaseConfigured()) return [];
+  const rows = await prisma.enquiry.findMany({
+    where: { AND: [receivedBy(userId), { siteVisits: { some: {} } }] },
+    orderBy: [{ createdAt: "desc" }],
+    take: 300,
+    include: { ...OWNER_ENQUIRY_INCLUDE, siteVisits: { ...OWNER_ENQUIRY_INCLUDE.siteVisits, take: 20 } },
+  });
+  return rows.map(toOwnerEnquiryItem);
 }
 
 export async function executeOwnerEnquiryAction(
@@ -1333,6 +1406,9 @@ export async function executeOwnerEnquiryAction(
       if (Number.isNaN(dueDate.getTime())) {
         throw new PropertyValidationError("Invalid follow-up date format.");
       }
+      if (dueDate <= now) throw new PropertyValidationError("Choose a follow-up time in the future.");
+      // Without a lead there is nothing to attach the reminder to, and it must not look saved.
+      if (!leadId) throw new PropertyConflictError("A follow-up cannot be scheduled for this enquiry.");
 
       if (leadId) {
         await tx.leadFollowUp.create({
@@ -1374,6 +1450,13 @@ export async function executeOwnerEnquiryAction(
         throw new PropertyNotFoundError("Site visit request was not found for this enquiry.");
       }
 
+      const problem = ownerVisitDecisionProblem(input.visitDecision, visit, now);
+      if (problem) throw new PropertyConflictError(problem);
+      const proposedAt = parseProposedVisitTime(input.proposedAt, now);
+      if (input.visitDecision === "RESCHEDULE_REQUEST" && !proposedAt) {
+        throw new PropertyValidationError("Choose a new date and time in the future.");
+      }
+
       const nextStatusMap: Record<NonNullable<typeof input.visitDecision>, SiteVisitStatusValue> = {
         CONFIRM: "CONFIRMED",
         RESCHEDULE_REQUEST: "RESCHEDULED",
@@ -1382,12 +1465,11 @@ export async function executeOwnerEnquiryAction(
       };
       const nextVisitStatus = nextStatusMap[input.visitDecision];
       const nextScheduledAt =
-        input.visitDecision === "RESCHEDULE_REQUEST" && input.proposedAt
-          ? new Date(input.proposedAt)
-          : visit.scheduledAt;
+        input.visitDecision === "RESCHEDULE_REQUEST" && proposedAt ? proposedAt : visit.scheduledAt;
 
-      await tx.siteVisit.update({
-        where: { id: visit.id },
+      // The buyer may have cancelled while the owner was deciding, so the status must still be the one read.
+      const claimed = await tx.siteVisit.updateMany({
+        where: { id: visit.id, status: visit.status },
         data: {
           status: nextVisitStatus,
           scheduledAt: nextScheduledAt,
@@ -1397,6 +1479,27 @@ export async function executeOwnerEnquiryAction(
           ...(nextVisitStatus === "COMPLETED" ? { completedAt: now } : {}),
         },
       });
+      if (claimed.count !== 1) {
+        throw new PropertyConflictError("This visit was just changed. Refresh to see its current status.");
+      }
+
+      if (nextVisitStatus === "CONFIRMED") {
+        await scheduleSiteVisitReminders({
+          siteVisitId: visit.id,
+          visitorUserId: enquiry.senderId,
+          assignedAgentId: actor.userId!,
+          propertyTitle: enquiry.property?.title ?? "Property visit",
+          scheduledAt: nextScheduledAt,
+          tx,
+        });
+      } else {
+        await cancelObsoleteScheduledReminders({
+          relatedEntityType: "SiteVisit",
+          relatedEntityId: visit.id,
+          reason: `Site visit marked ${nextVisitStatus}`,
+          tx,
+        });
+      }
 
       if (nextVisitStatus === "CONFIRMED" || nextVisitStatus === "COMPLETED") {
         const nextEnqStatus = nextVisitStatus === "COMPLETED" ? "SITE_VISIT_COMPLETED" : "SITE_VISIT_SCHEDULED";
@@ -1439,8 +1542,8 @@ export async function executeOwnerEnquiryAction(
         await createUserNotification({
           userId: enquiry.senderId,
           type: "SITE_VISIT_UPDATE",
-          title: `Site Visit ${nextVisitStatus.replaceAll("_", " ")}`,
-          body: `The owner updated your site visit for "${enquiry.property?.title ?? "your enquiry"}" to ${nextVisitStatus}.`,
+          title: VISIT_NOTICE[nextVisitStatus]?.title ?? "Site visit updated",
+          body: `${enquiry.property?.title ?? "Your enquiry"}: ${VISIT_NOTICE[nextVisitStatus]?.body ?? "the owner updated your visit."}`,
           actionUrl: "/dashboard/buyer/enquiries",
           metadata: { siteVisitId: visit.id, status: nextVisitStatus },
           tx,

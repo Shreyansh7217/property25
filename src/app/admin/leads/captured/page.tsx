@@ -12,8 +12,8 @@ export default async function Page() {
   return (
     <AdminShell
       title="Potential User Leads"
-      eyebrow="Central CRM · Captured Prospects"
-      description="Inspect registered users, launch waitlist consent records, property browsing interest, and explicit staff lead qualification."
+      eyebrow="Operations"
+      description="Registered users and sign-ups who may become customers, with the properties they looked at."
     >
       <ProspectWorkspace
         canManage={hasPermission(actor, "admin:manage_users")}

@@ -53,6 +53,7 @@ import {
   LeadStatusDistributionChart,
   LockedCrmCapabilitiesCard,
   formatCrmIstDateTime,
+  formatCrmVisitTime,
   formatResponseSpeed,
   type CrmSubnavSection,
 } from "@/components/admin/crm-management-primitives";
@@ -61,6 +62,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useIsMobileViewport } from "@/hooks/use-mobile-viewport";
+import { useAdminUrlFilters } from "@/components/admin/use-admin-url-filters";
 import { cn } from "@/lib/utils/cn";
 import type { listAdminCrmOverview } from "@/modules/crm/admin-service";
 import {
@@ -68,6 +70,7 @@ import {
   SITE_VISIT_STATUSES,
   type LeadStatusValue,
 } from "@/validations/crm";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 type RawOverview = Awaited<ReturnType<typeof listAdminCrmOverview>>;
 type RawEnquiryItem = RawOverview["enquiries"]["items"][number];
@@ -207,6 +210,34 @@ export function AdminCrmWorkspace({
 
   const isMobileViewport = useIsMobileViewport(767);
 
+  useAdminUrlFilters(
+    {
+      tab: activeSubnav === "leads" && tab !== "enquiries" ? tab : null,
+      q: q.trim(),
+      status: status === "ALL" ? null : status,
+      category: activeSubnav === "enquiries" && category !== "ALL" ? category : null,
+      assignment: assignment === "ALL" ? null : assignment,
+      dateRange: activeSubnav === "leads" && dateRange !== "ALL" ? dateRange : null,
+    },
+    !skipShell,
+    (saved) => {
+      const restored = {
+        q: saved.q ?? "",
+        status: saved.status ?? "ALL",
+        category: (saved.category ?? "ALL") as EnquiryCategoryFilter,
+        assignment: (saved.assignment ?? "ALL") as AssignmentFilter,
+        dateRange: (saved.dateRange ?? "ALL") as DateRangeFilter,
+      };
+      if (saved.tab) setTab(saved.tab as AdminCrmWorkspaceTab);
+      setQ(restored.q);
+      setStatus(restored.status);
+      setCategory(restored.category);
+      setAssignment(restored.assignment);
+      setDateRange(restored.dateRange);
+      void reload(restored);
+    }
+  );
+
   const selectedEnquiry: EnquiryItem | null = React.useMemo(
     () => data.enquiries.items.find((item) => item.id === selectedEnquiryId) ?? null,
     [data.enquiries.items, selectedEnquiryId]
@@ -229,6 +260,8 @@ export function AdminCrmWorkspace({
     });
   }
 
+  const reloadIdRef = React.useRef(0);
+
   async function reload(overrides?: {
     q?: string;
     status?: string;
@@ -238,6 +271,7 @@ export function AdminCrmWorkspace({
     visitStatus?: string;
     outboxStatus?: string;
   }) {
+    const requestId = ++reloadIdRef.current;
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -259,19 +293,24 @@ export function AdminCrmWorkspace({
       if (nextOutbox !== "ALL") params.set("outboxStatus", nextOutbox);
 
       const res = await fetch(`/api/admin/crm?${params.toString()}`, { cache: "no-store" });
+      // A newer filter or search has already replaced this request.
+      if (requestId !== reloadIdRef.current) return;
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
         setErrorMsg(errBody?.message ?? "Could not load enquiry records.");
         return;
       }
       const nextData = await res.json();
+      if (requestId !== reloadIdRef.current) return;
       if (nextData && nextData.enquiries && Array.isArray(nextData.enquiries.items)) {
         setData(nextData);
       }
     } catch {
-      setErrorMsg("Network error while refreshing enquiries.");
+      if (requestId === reloadIdRef.current) {
+        setErrorMsg("Could not refresh the enquiries. Check your connection and try again.");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === reloadIdRef.current) setLoading(false);
     }
   }
 
@@ -291,7 +330,7 @@ export function AdminCrmWorkspace({
         return;
       }
       setRevealedContacts((prev) => ({ ...prev, [enquiryId]: json }));
-      setFeedback("Contact reveal recorded in immutable audit logs.");
+      setFeedback("Contact shown. This was recorded in the audit log.");
     } finally {
       setLoading(false);
     }
@@ -326,7 +365,7 @@ export function AdminCrmWorkspace({
         return;
       }
       if (closeDrawerOnSuccess) setSelectedEnquiryId(null);
-      setFeedback(`Enquiry updated (Status: ${String(json.status).replaceAll("_", " ")}).`);
+      setFeedback(`Enquiry updated (Status: ${formatCodeWords(String(json.status))}).`);
       await reload();
     } catch {
       setErrorMsg("Network error while updating lead stage.");
@@ -704,7 +743,7 @@ export function AdminCrmWorkspace({
         <div className="flex items-start gap-2 border-t border-p25-neutral-100 pt-2.5 text-[11.5px] text-slate-blue-700 sm:items-center">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-burgundy-700 sm:mt-0" aria-hidden="true" />
           <span>
-            Contact details are masked by default. Super Admin contact reveals and reassignments are written to immutable audit logs.
+            Contact details are hidden until you ask to see them. Every reveal and reassignment is recorded.
           </span>
         </div>
       </div>
@@ -823,7 +862,7 @@ export function AdminCrmWorkspace({
                   <option value="ALL">All Statuses</option>
                   {LEAD_PIPELINE_STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {s === "CLOSED_WON" ? "Resolved / Won" : s.replaceAll("_", " ")}
+                      {s === "CLOSED_WON" ? "Resolved / Won" : formatCodeWords(s)}
                     </option>
                   ))}
                 </select>
@@ -870,7 +909,7 @@ export function AdminCrmWorkspace({
                 <option value="ALL">All Visit Statuses</option>
                 {SITE_VISIT_STATUSES.map((s) => (
                   <option key={s} value={s}>
-                    {s.replaceAll("_", " ")}
+                    {formatCodeWords(s)}
                   </option>
                 ))}
               </select>
@@ -946,7 +985,7 @@ export function AdminCrmWorkspace({
           <AdminEmptyState
             icon={MessageSquare}
             title="No leads or enquiries match the current filters"
-            description="Adjust your search query or clear active filters to inspect all inbound buyer enquiries, callbacks, and listing requests."
+            description="Try another search or clear the filters."
             primaryAction={
               hasActiveFilters
                 ? { label: "Clear Filters", onClick: clearFilters }
@@ -1059,21 +1098,21 @@ export function AdminCrmWorkspace({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1040px] border-collapse text-left text-xs">
+                <table role="table" className="p25-card-table w-full min-w-[1040px] border-collapse text-left text-xs">
                   <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                     <tr>
-                      <th className="px-4 py-3 font-semibold">Lead &amp; Masked Contact</th>
-                      <th className="px-4 py-3 font-semibold">Property &amp; Requirement</th>
+                      <th className="w-[215px] px-4 py-3 font-semibold">Contact</th>
+                      <th className="min-w-[280px] px-4 py-3 font-semibold">Property &amp; message</th>
                       {showExtraColumns ? (
                         <th className="px-4 py-3 font-semibold">Source &amp; Budget</th>
                       ) : null}
-                      <th className="px-4 py-3 font-semibold">Assigned Representative</th>
+                      <th className="px-4 py-3 font-semibold">Assigned to</th>
                       <th className="px-4 py-3 font-semibold">Status &amp; Follow-up</th>
                       <th className="px-4 py-3 font-semibold">Received (IST)</th>
                       <th className="px-4 py-3 text-right font-semibold">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-p25-neutral-200">
+                  <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                     {data.enquiries.items.map((row) => {
                       const revealed = revealedContacts[row.id];
                       const isListingReq = row.source === "LISTING_REQUEST";
@@ -1082,11 +1121,11 @@ export function AdminCrmWorkspace({
                       const emailText = revealed ? revealed.guestEmail : row.maskedEmail;
 
                       return (
-                        <tr
+                        <tr role="row"
                           key={row.id}
                           className="align-top transition-colors hover:bg-ivory-50/60"
                         >
-                          <td className="px-4 py-3.5">
+                          <td role="cell" className="px-4 py-3.5">
                             <button
                               type="button"
                               onClick={() => openEnquiryDrawer(row)}
@@ -1107,7 +1146,7 @@ export function AdminCrmWorkspace({
                             ) : null}
                           </td>
 
-                          <td className="max-w-sm px-4 py-3.5">
+                          <td role="cell" data-label="Property & message" className="max-w-sm px-4 py-3.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {row.propertyId ? (
                                 <Link
@@ -1131,7 +1170,7 @@ export function AdminCrmWorkspace({
                                 </Badge>
                               ) : (
                                 <Badge variant="secondary" className="text-[10px]">
-                                  {row.intent.replaceAll("_", " ")}
+                                  {formatCodeWords(row.intent)}
                                 </Badge>
                               )}
                             </div>
@@ -1154,16 +1193,19 @@ export function AdminCrmWorkspace({
                               </p>
                             ) : null}
                             {row.adminNote ? (
-                              <p className="mt-1.5 rounded-lg border border-p25-neutral-200 bg-ivory-50 px-2.5 py-1 text-[11px] text-p25-neutral-900">
+                              <p
+                                title={row.adminNote}
+                                className="mt-1.5 line-clamp-1 rounded-lg border border-p25-neutral-200 bg-ivory-50 px-2.5 py-1 text-[11px] text-p25-neutral-900"
+                              >
                                 <strong className="text-burgundy-700">Note:</strong> {row.adminNote}
                               </p>
                             ) : null}
                           </td>
 
                           {showExtraColumns ? (
-                            <td className="px-4 py-3.5 text-[11px] text-slate-blue-700">
+                            <td role="cell" data-label="Source & Budget" className="px-4 py-3.5 text-[11px] text-slate-blue-700">
                               <p className="font-semibold text-p25-neutral-900">
-                                {row.source.replaceAll("_", " ")}
+                                {formatCodeWords(row.source)}
                               </p>
                               <p className="mt-0.5">
                                 {row.budgetNote ||
@@ -1179,7 +1221,7 @@ export function AdminCrmWorkspace({
                             </td>
                           ) : null}
 
-                          <td className="px-4 py-3.5">
+                          <td role="cell" data-label="Assigned to" className="px-4 py-3.5">
                             <div className="space-y-1">
                               {row.assignedAgentName ? (
                                 <p className="inline-flex items-center gap-1.5 font-semibold text-p25-neutral-900">
@@ -1211,7 +1253,7 @@ export function AdminCrmWorkspace({
                             </div>
                           </td>
 
-                          <td className="px-4 py-3.5">
+                          <td role="cell" data-label="Status & Follow-up" className="px-4 py-3.5">
                             <div className="space-y-1.5">
                               <AdminFamilyStatusBadge status={row.status} family="lead" />
                               {row.nextFollowUpAt ? (
@@ -1222,7 +1264,7 @@ export function AdminCrmWorkspace({
                             </div>
                           </td>
 
-                          <td className="whitespace-nowrap px-4 py-3.5 text-slate-blue-700">
+                          <td role="cell" data-label="Received (IST)" className="whitespace-nowrap px-4 py-3.5 text-slate-blue-700">
                             <p>{formatCrmIstDateTime(row.createdAt)}</p>
                             {row.respondedAt ? (
                               <p className="mt-0.5 text-[10.5px] font-medium text-emerald-800">
@@ -1231,7 +1273,7 @@ export function AdminCrmWorkspace({
                             ) : null}
                           </td>
 
-                          <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                          <td role="cell" className="whitespace-nowrap px-4 py-3.5 text-right">
                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                               {data.canRevealSensitiveContacts && !revealed ? (
                                 <Button
@@ -1285,7 +1327,7 @@ export function AdminCrmWorkspace({
         /* TAB 2: LEAD PIPELINE KANBAN BOARD */
         <AdminPanel
           title="Central Lead Pipeline Board"
-          description="Move leads across real Property25 CRM lifecycle stages. Stage updates persist immediately and synchronize with assigned broker and owner dashboards."
+          description="Change a lead's stage. The assigned broker or owner sees it too."
           icon={<Kanban className="h-4 w-4" aria-hidden="true" />}
           badge={
             <Badge variant="outline" className="text-[10.5px]">
@@ -1358,7 +1400,7 @@ export function AdminCrmWorkspace({
 
           <AdminPanel
             title="Scheduled Follow-up Operations"
-            description="Persisted CRM follow-up reminders and scheduled callback timestamps tracked in India Standard Time (IST)."
+            description="Follow-ups and callbacks by date. All times are in IST."
             icon={<CalendarClock className="h-4 w-4" aria-hidden="true" />}
             noPadding
           >
@@ -1367,12 +1409,12 @@ export function AdminCrmWorkspace({
                 <AdminEmptyState
                   icon={CalendarClock}
                   title="No follow-ups scheduled yet"
-                  description="Open any lead in the Leads & Enquiries tab and set a Next Follow-Up Date & Time to populate the schedule."
+                  description="Open a lead and set its next follow-up. It will show here."
                 />
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                <table role="table" className="p25-card-table w-full min-w-[780px] border-collapse text-left text-xs">
                   <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                     <tr>
                       <th className="px-4 py-2.5 font-semibold">Lead &amp; Property</th>
@@ -1383,20 +1425,20 @@ export function AdminCrmWorkspace({
                       <th className="px-4 py-2.5 text-right font-semibold">Inspect</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-p25-neutral-200">
+                  <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                     {combinedFollowUpRows.map((fu) => {
                       const matchingEnq = fu.enquiryId
                         ? data.enquiries.items.find((e) => e.id === fu.enquiryId)
                         : null;
                       return (
-                        <tr key={fu.id} className="hover:bg-ivory-50/60">
-                          <td className="px-4 py-3">
+                        <tr role="row" key={fu.id} className="hover:bg-ivory-50/60">
+                          <td role="cell" className="px-4 py-3">
                             <p className="font-semibold text-p25-neutral-900">{fu.buyerName}</p>
                             <p className="mt-0.5 text-[11px] text-slate-blue-700">
                               {fu.propertyTitle}
                             </p>
                           </td>
-                          <td className="px-4 py-3">
+                          <td role="cell" data-label="Type & Status" className="px-4 py-3">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <Badge variant="outline" className="text-[10px]">
                                 {fu.type}
@@ -1404,16 +1446,16 @@ export function AdminCrmWorkspace({
                               <AdminFamilyStatusBadge status={fu.status} family="lead" />
                             </div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 font-medium text-p25-neutral-900">
+                          <td role="cell" data-label="Due Date (IST)" className="whitespace-nowrap px-4 py-3 font-medium text-p25-neutral-900">
                             {formatCrmIstDateTime(fu.dueAt)}
                           </td>
-                          <td className="px-4 py-3 text-slate-blue-700">
+                          <td role="cell" data-label="Assigned Rep" className="px-4 py-3 text-slate-blue-700">
                             {fu.assignedToName ?? "Unassigned"}
                           </td>
-                          <td className="max-w-xs px-4 py-3 text-slate-blue-700">
+                          <td role="cell" data-label="Note" className="max-w-xs px-4 py-3 text-slate-blue-700">
                             <span className="line-clamp-2">{fu.note ?? "—"}</span>
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td role="cell" className="px-4 py-3 text-right">
                             {matchingEnq ? (
                               <Button
                                 type="button"
@@ -1441,7 +1483,7 @@ export function AdminCrmWorkspace({
         /* TAB 4: SITE VISITS */
         <AdminPanel
           title="Platform Site Visits"
-          description="Monitor requested, confirmed, rescheduled, and completed site visits across active residential and commercial listings."
+          description="A requested visit is not confirmed until the advertiser accepts it."
           icon={<CalendarClock className="h-4 w-4" aria-hidden="true" />}
           noPadding
         >
@@ -1450,7 +1492,7 @@ export function AdminCrmWorkspace({
               <AdminEmptyState
                 icon={CalendarClock}
                 title="No site visits recorded yet"
-                description="Scheduled property site visits submitted by buyers and tenants will appear here."
+                description="Visits requested by buyers and tenants will appear here."
               />
             </div>
           ) : (
@@ -1464,8 +1506,7 @@ export function AdminCrmWorkspace({
                     <p className="font-semibold text-p25-neutral-900">{v.propertyTitle}</p>
                     <p className="mt-0.5 text-[11px] text-slate-blue-700">
                       {v.propertyRef ? <span className="font-mono">{v.propertyRef} · </span> : null}
-                      {formatCrmIstDateTime(v.scheduledAt)} IST
-                      {v.requestedWindow ? ` (${v.requestedWindow})` : ""}
+                      {formatCrmVisitTime(v.scheduledAt, v.requestedWindow, v.status)}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1492,7 +1533,7 @@ export function AdminCrmWorkspace({
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <AdminPanel
               title="Pipeline Status Distribution"
-              description="Current count of persisted CRM leads grouped by operational lifecycle stage."
+              description="How many leads are in each stage now."
               icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
             >
               <LeadStatusDistributionChart
@@ -1503,7 +1544,7 @@ export function AdminCrmWorkspace({
 
             <AdminPanel
               title="Lead Source Performance"
-              description="Inbound lead acquisition channels derived directly from persisted enquiry sources."
+              description="Where enquiries came from."
               icon={<Users className="h-4 w-4" aria-hidden="true" />}
             >
               <LeadSourceBreakdownTable rows={analytics?.sourceBreakdown ?? []} />
@@ -1513,7 +1554,7 @@ export function AdminCrmWorkspace({
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <AdminPanel
               title="Broker Lead Distribution Workload"
-              description="Actual assigned, contacted, and converted lead volume per active broker or staff representative."
+              description="Assigned, contacted and converted leads for each person."
               icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
               className="xl:col-span-2"
               noPadding
@@ -1523,12 +1564,12 @@ export function AdminCrmWorkspace({
                   <AdminEmptyState
                     icon={UserCheck}
                     title="No broker lead assignments yet"
-                    description="Assign leads from the Leads & Enquiries tab to monitor real broker distribution and follow-through."
+                    description="Assign leads to see how they are shared out."
                   />
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                  <table role="table" className="p25-card-table w-full min-w-[540px] border-collapse text-left text-xs">
                     <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                       <tr>
                         <th className="px-4 py-2.5 font-semibold">Representative</th>
@@ -1539,30 +1580,30 @@ export function AdminCrmWorkspace({
                         <th className="px-4 py-2.5 text-right font-semibold">Conv. Share</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-p25-neutral-200">
+                    <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                       {(analytics?.brokerDistribution ?? []).map((b) => {
                         const conv =
                           b.assignedCount > 0
                             ? `${((b.convertedCount / b.assignedCount) * 100).toFixed(1)}%`
                             : "—";
                         return (
-                          <tr key={b.agentId} className="hover:bg-ivory-50/60">
-                            <td className="px-4 py-3 font-semibold text-p25-neutral-900">
+                          <tr role="row" key={b.agentId} className="hover:bg-ivory-50/60">
+                            <td role="cell" className="px-4 py-3 font-semibold text-p25-neutral-900">
                               {b.agentName}
                             </td>
-                            <td className="px-4 py-3 text-slate-blue-700">
+                            <td role="cell" data-label="Agency" className="px-4 py-3 text-slate-blue-700">
                               {b.agencyName ?? "Independent / Direct"}
                             </td>
-                            <td className="px-4 py-3 text-right font-semibold tabular-nums text-p25-neutral-900">
+                            <td role="cell" data-label="Assigned" className="px-4 py-3 text-right font-semibold tabular-nums text-p25-neutral-900">
                               {b.assignedCount.toLocaleString("en-IN")}
                             </td>
-                            <td className="px-4 py-3 text-right tabular-nums text-slate-blue-700">
+                            <td role="cell" data-label="Contacted" className="px-4 py-3 text-right tabular-nums text-slate-blue-700">
                               {b.contactedCount.toLocaleString("en-IN")}
                             </td>
-                            <td className="px-4 py-3 text-right font-semibold tabular-nums text-emerald-800">
+                            <td role="cell" data-label="Converted" className="px-4 py-3 text-right font-semibold tabular-nums text-emerald-800">
                               {b.convertedCount.toLocaleString("en-IN")}
                             </td>
-                            <td className="px-4 py-3 text-right font-mono tabular-nums text-p25-neutral-900">
+                            <td role="cell" data-label="Conv. Share" className="px-4 py-3 text-right font-mono tabular-nums text-p25-neutral-900">
                               {conv}
                             </td>
                           </tr>
@@ -1576,7 +1617,7 @@ export function AdminCrmWorkspace({
 
             <AdminPanel
               title="Assignment Audit History"
-              description="Recent persisted lead assignment and reassignment actions."
+              description="Latest assignments and reassignments."
               icon={<History className="h-4 w-4" aria-hidden="true" />}
               noPadding
             >
@@ -1622,7 +1663,7 @@ export function AdminCrmWorkspace({
         /* TAB 6: DURABLE NOTIFICATION OUTBOX */
         <AdminPanel
           title="Durable Notification Outbox"
-          description="Operational delivery log for email and WhatsApp enquiry notifications with safe manual retry controls."
+          description="Email and WhatsApp messages about enquiries, and whether they were delivered."
           icon={<BellRing className="h-4 w-4" aria-hidden="true" />}
           noPadding
         >
@@ -1631,7 +1672,7 @@ export function AdminCrmWorkspace({
               <AdminEmptyState
                 icon={BellRing}
                 title="No outbox events queued"
-                description="Enquiry and workflow notification deliveries will appear here."
+                description="Messages about enquiries will appear here."
               />
             </div>
           ) : (
@@ -1694,7 +1735,7 @@ export function AdminCrmWorkspace({
               <Badge variant="outline" className="text-[10px]">
                 {selectedEnquiry.source === "LISTING_REQUEST"
                   ? "Listing Request"
-                  : selectedEnquiry.intent.replaceAll("_", " ")}
+                  : formatCodeWords(selectedEnquiry.intent)}
               </Badge>
             </>
           ) : null
@@ -1991,7 +2032,7 @@ export function AdminCrmWorkspace({
                     <option key={s} value={s}>
                       {s === "CLOSED_WON"
                         ? "Resolved (Closed Won)"
-                        : s.replaceAll("_", " ")}
+                        : formatCodeWords(s)}
                     </option>
                   ))}
                 </select>
@@ -2013,14 +2054,14 @@ export function AdminCrmWorkspace({
               <AdminFormField
                 label="Internal Admin Note"
                 htmlFor="drawer-enquiry-note"
-                description="Visible only to authorized administrators."
+                description="Only admins can see this."
               >
                 <textarea
                   id="drawer-enquiry-note"
                   rows={3}
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
-                  placeholder="Record verification findings, callback outcome, or next steps..."
+                  placeholder="What was discussed, or what to do next..."
                   className="w-full rounded-lg border border-p25-neutral-200 bg-surface p-3 text-sm text-p25-neutral-900 placeholder:text-slate-blue-600 focus:border-burgundy-700 focus:outline-none"
                 />
               </AdminFormField>
@@ -2069,7 +2110,7 @@ export function AdminCrmWorkspace({
   return (
     <AdminShell
       title={title}
-      eyebrow="Central CRM · Leads & Enquiries"
+      eyebrow="Operations"
       description={description}
       actions={
         (tab === "enquiries" || tab === "pipeline") && data.enquiries.items.length > 0 ? (

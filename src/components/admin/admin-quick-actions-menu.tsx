@@ -89,7 +89,7 @@ const ADMIN_QUICK_ACTIONS: readonly QuickActionEntry[] = [
   {
     id: "qa-features",
     label: "Feature Governance",
-    description: "Inspect active & locked platform flags",
+    description: "See which modules are on or locked",
     href: "/admin/settings/features",
     icon: Lock,
     requiredPermission: "admin:manage_system_settings",

@@ -15,8 +15,8 @@ export default async function AdminNotificationsPage() {
   return (
     <AdminShell
       title="Notification & Communication Engine"
-      eyebrow="CRM & Communications"
-      description="Monitor in-app notifications, email/SMS/WhatsApp delivery health, scheduled reminders, outbox queue jobs, and communication templates."
+      eyebrow="Notifications"
+      description="In-app alerts, email, SMS and WhatsApp delivery, reminders and templates."
     >
       <AdminNotificationsWorkspace initialTab="OVERVIEW" />
     </AdminShell>

@@ -40,6 +40,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils/cn";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminBrokerRowDto {
   id: string;
@@ -190,7 +191,7 @@ export function AdminBrokersConsole({
       }
       setFeedback({
         type: "success",
-        text: `Broker verification updated to ${decision.replaceAll("_", " ")} for ${broker.fullName}.`,
+        text: `Broker verification updated to ${formatCodeWords(decision)} for ${broker.fullName}.`,
       });
       setDecisionTarget(null);
       setDecisionReason("");
@@ -210,14 +211,14 @@ export function AdminBrokersConsole({
   if (verificationStatus !== "ALL") {
     activeChips.push({
       id: "verif",
-      label: `Verification: ${verificationStatus.replaceAll("_", " ")}`,
+      label: `Verification: ${formatCodeWords(verificationStatus)}`,
       onRemove: () => setVerificationStatus("ALL"),
     });
   }
   if (accountStatus !== "ALL") {
     activeChips.push({
       id: "acct",
-      label: `Account: ${accountStatus.replaceAll("_", " ")}`,
+      label: `Account: ${formatCodeWords(accountStatus)}`,
       onRemove: () => setAccountStatus("ALL"),
     });
   }
@@ -235,12 +236,11 @@ export function AdminBrokersConsole({
   const columns: AdminDataTableColumn<AdminBrokerRowDto>[] = [
     {
       id: "broker",
-      header: "Broker Identity",
+      header: "Broker",
       render: (row) => (
         <UserIdentityCell
           fullName={row.fullName}
           secondaryText={`${row.email} · ${maskPhoneSummary(row.phone)}`}
-          idText={row.id}
         />
       ),
     },
@@ -343,40 +343,40 @@ export function AdminBrokersConsole({
 
       <section
         aria-label="Broker overview metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5"
       >
         <AdminMetricCard
           label="Total Brokers"
           value={data.totalCount.toLocaleString("en-IN")}
-          supportingText="Matching directory query"
+          supportingText="Matching your search"
           icon={<Users className="h-4 w-4" aria-hidden="true" />}
           tone="brand"
         />
         <AdminMetricCard
           label="Verified Brokers"
           value={verifiedCount.toLocaleString("en-IN")}
-          supportingText="Approved on current view"
+          supportingText="On this page"
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
           tone="success"
         />
         <AdminMetricCard
           label="Pending Review"
           value={pendingCount.toLocaleString("en-IN")}
-          supportingText="Awaiting verification decision"
+          supportingText="On this page"
           icon={<Clock className="h-4 w-4" aria-hidden="true" />}
           tone={pendingCount > 0 ? "warning" : "slate"}
         />
         <AdminMetricCard
           label="Active Accounts"
           value={activeAccounts.toLocaleString("en-IN")}
-          supportingText="Enabled broker sign-ins"
+          supportingText="On this page"
           icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
           tone="slate"
         />
         <AdminMetricCard
           label="With Live Listings"
           value={withLiveListings.toLocaleString("en-IN")}
-          supportingText="Active public inventory"
+          supportingText="Live now"
           icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
           tone="slate"
         />
@@ -456,7 +456,7 @@ export function AdminBrokersConsole({
 
       <AdminPanel
         title="Brokers & Channel Partners Directory"
-        description="Review agency affiliations, RERA submissions, active listing inventory, and verification compliance. Private broker CRM data stays strictly isolated."
+        description="Agency, RERA, listings and verification. A broker's private lead notes are not shown here."
         icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
         noPadding
       >

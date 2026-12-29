@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
@@ -33,6 +32,7 @@ import {
   AdminPeopleSubnav,
   AdminUserQuickDrawer,
   formatIstShortDate,
+  formatRoleLabel,
   maskPhoneSummary,
   RoleBadgeList,
   UserIdentityCell,
@@ -44,7 +44,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useAdminUrlFilters } from "@/components/admin/use-admin-url-filters";
 import { cn } from "@/lib/utils/cn";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface AdminUserListRow {
   id: string;
@@ -126,7 +128,6 @@ export function AdminUsersConsole({
   preloadedDrawerUsers?: Record<string, QuickDrawerUserPayload>;
   disableUrlSync?: boolean;
 } = {}) {
-  const router = useRouter();
   const [users, setUsers] = React.useState<AdminUserListRow[]>(initialData?.users ?? []);
   const [summary, setSummary] = React.useState<AdminUsersSummaryCounts | null>(
     initialData?.summary ?? null
@@ -168,16 +169,17 @@ export function AdminUsersConsole({
   }, [query]);
 
   // Sync URL query params for clean back-navigation preservation
-  React.useEffect(() => {
-    if (disableUrlSync) return;
-    const params = new URLSearchParams();
-    if (debouncedQuery) params.set("query", debouncedQuery);
-    if (status) params.set("status", status);
-    if (role) params.set("role", role);
-    if (verificationStatus) params.set("verificationStatus", verificationStatus);
-    const qs = params.toString();
-    router.replace(qs ? `/admin/users?${qs}` : "/admin/users", { scroll: false });
-  }, [debouncedQuery, disableUrlSync, role, router, status, verificationStatus]);
+  useAdminUrlFilters(
+    { query: debouncedQuery, status, role, verificationStatus },
+    !disableUrlSync,
+    (saved) => {
+      setQuery(saved.query ?? "");
+      setDebouncedQuery(saved.query ?? "");
+      setStatus(saved.status ?? "");
+      setRole(saved.role ?? "");
+      setVerificationStatus(saved.verificationStatus ?? "");
+    }
+  );
 
   const abortRef = React.useRef<AbortController | null>(null);
   const skipFirstFetchRef = React.useRef(Boolean(initialData));
@@ -311,21 +313,21 @@ export function AdminUsersConsole({
   if (role) {
     activeChips.push({
       id: "role",
-      label: `Role: ${role.replaceAll("_", " ")}`,
+      label: `Role: ${formatCodeWords(role)}`,
       onRemove: () => setRole(""),
     });
   }
   if (status) {
     activeChips.push({
       id: "status",
-      label: `Status: ${status.replaceAll("_", " ")}`,
+      label: `Status: ${formatCodeWords(status)}`,
       onRemove: () => setStatus(""),
     });
   }
   if (verificationStatus) {
     activeChips.push({
       id: "verification",
-      label: `Verification: ${verificationStatus.replaceAll("_", " ")}`,
+      label: `Verification: ${formatCodeWords(verificationStatus)}`,
       onRemove: () => setVerificationStatus(""),
     });
   }
@@ -351,20 +353,19 @@ export function AdminUsersConsole({
   const columns: AdminDataTableColumn<AdminUserListRow>[] = [
     {
       id: "fullName",
-      header: "Account Identity",
+      header: "Account",
       sortable: true,
       render: (row) => (
         <UserIdentityCell
           fullName={row.fullName}
           secondaryText={`${row.email} · ${maskPhoneSummary(row.phone)}`}
-          idText={row.id}
           emailVerified={Boolean(row.emailVerifiedAt)}
         />
       ),
     },
     {
       id: "roles",
-      header: "Platform Roles",
+      header: "Roles",
       render: (row) => (
         <RoleBadgeList
           roles={row.roleAssignments
@@ -388,7 +389,7 @@ export function AdminUsersConsole({
       : []),
     {
       id: "status",
-      header: "Account Status",
+      header: "Status",
       sortable: true,
       render: (row) => (
         <div className="space-y-1">
@@ -401,14 +402,14 @@ export function AdminUsersConsole({
     },
     {
       id: "verification",
-      header: "Business Review",
+      header: "Business Verification",
       render: (row) =>
         row.businessVerification.length > 0 ? (
           <div className="space-y-1">
             {row.businessVerification.slice(0, 2).map((ver) => (
               <div key={ver.type} className="flex items-center gap-1.5">
-                <span className="text-[10.5px] font-bold uppercase text-slate-blue-700">
-                  {ver.type}:
+                <span className="text-[11px] font-semibold text-slate-blue-700">
+                  {formatRoleLabel(ver.type)}
                 </span>
                 <AdminFamilyStatusBadge status={ver.status} family="verification" />
               </div>
@@ -551,7 +552,7 @@ export function AdminUsersConsole({
       {/* Interactive Overview KPI Strip (Real Server Counts — Clickable to Filter) */}
       <section
         aria-label="Account overview metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5"
       >
         <button
           type="button"
@@ -561,7 +562,7 @@ export function AdminUsersConsole({
           <AdminMetricCard
             label="Total Accounts"
             value={summary ? summary.totalAccounts.toLocaleString("en-IN") : total.toLocaleString("en-IN")}
-            supportingText="All non-deleted accounts"
+            supportingText="All accounts"
             icon={<Users className="h-4 w-4" aria-hidden="true" />}
             tone="brand"
             className={!status ? "border-burgundy-300 ring-1 ring-burgundy-700/15" : undefined}
@@ -576,7 +577,7 @@ export function AdminUsersConsole({
           <AdminMetricCard
             label="Active Accounts"
             value={summary ? summary.activeAccounts.toLocaleString("en-IN") : "—"}
-            supportingText="Click to filter active"
+            supportingText="Can sign in"
             icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
             tone="success"
             className={
@@ -595,7 +596,7 @@ export function AdminUsersConsole({
           <AdminMetricCard
             label="Pending Verification"
             value={summary ? summary.pendingVerificationAccounts.toLocaleString("en-IN") : "—"}
-            supportingText="Awaiting email verification"
+            supportingText="Email not confirmed yet"
             icon={<Clock className="h-4 w-4" aria-hidden="true" />}
             tone="warning"
             className={
@@ -609,7 +610,7 @@ export function AdminUsersConsole({
         <AdminMetricCard
           label="New (Last 30 Days)"
           value={summary ? summary.newlyRegistered30d.toLocaleString("en-IN") : "—"}
-          supportingText="Recent account signups"
+          supportingText="New sign-ups"
           icon={<UserPlus className="h-4 w-4" aria-hidden="true" />}
           tone="slate"
         />
@@ -622,7 +623,7 @@ export function AdminUsersConsole({
           <AdminMetricCard
             label="Suspended"
             value={summary ? summary.suspendedAccounts.toLocaleString("en-IN") : "—"}
-            supportingText="Click to inspect suspended"
+            supportingText="Cannot sign in"
             icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
             tone="danger"
             className={
@@ -714,7 +715,7 @@ export function AdminUsersConsole({
               <option value="">All roles</option>
               {ALL_ROLES.map((r) => (
                 <option key={r} value={r}>
-                  {r.replaceAll("_", " ")}
+                  {formatRoleLabel(r)}
                 </option>
               ))}
             </select>
@@ -783,7 +784,7 @@ export function AdminUsersConsole({
               ? "Tenants Directory"
               : "Account Directory"
         }
-        description="Account status and business verification status remain strictly independent. Inspect any account without losing your filter context."
+        description="Account status and business verification are separate checks."
         icon={<Users className="h-4 w-4" aria-hidden="true" />}
         noPadding
       >
@@ -813,7 +814,7 @@ export function AdminUsersConsole({
                 <AdminEmptyPanel
                   icon={<Users className="h-5 w-5" aria-hidden="true" />}
                   title="No matching accounts"
-                  description="No user records matched your current search or role/status filters."
+                  description="No account matches your search or filters."
                   action={
                     activeChips.length > 0 ? (
                       <Button type="button" variant="outline" size="sm" onClick={clearAllFilters}>

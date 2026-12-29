@@ -218,7 +218,7 @@ export function ProspectWorkspace({
 
       <AdminPanel
         title="Potential User Leads Directory"
-        description="Registered users, property browsing interest, and launch waitlist registrations. Lead qualification is always an explicit staff decision."
+        description="Registered users and sign-ups, with the properties they looked at. Staff decide who becomes a lead."
         icon={<UsersRound className="h-4 w-4" aria-hidden="true" />}
         noPadding
         action={
@@ -347,7 +347,7 @@ export function ProspectWorkspace({
         ) : null}
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+          <table role="table" className="p25-card-table w-full min-w-[780px] border-collapse text-left text-xs">
             <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
               <tr>
                 <th className="px-4 py-3 font-semibold">Lead Identity</th>
@@ -357,17 +357,17 @@ export function ProspectWorkspace({
                 <th className="px-4 py-3 text-right font-semibold">Inspect</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-p25-neutral-200">
+            <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
               {data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-xs text-slate-blue-700">
+                <tr role="row">
+                  <td role="cell" colSpan={5} className="px-4 py-10 text-center text-xs text-slate-blue-700">
                     No potential user leads match the current search filters.
                   </td>
                 </tr>
               ) : (
                 data.items.map((l) => (
-                  <tr key={l._id} className="transition-colors hover:bg-ivory-50/60">
-                    <td className="px-4 py-3">
+                  <tr role="row" key={l._id} className="transition-colors hover:bg-ivory-50/60">
+                    <td role="cell" className="px-4 py-3">
                       <button
                         type="button"
                         onClick={() => void open(l._id)}
@@ -380,19 +380,19 @@ export function ProspectWorkspace({
                         />
                       </button>
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Account Type" className="px-4 py-3">
                       <Badge variant="outline" className="text-[10.5px]">
                         {l.accountType === "WAITLIST" ? "Launch waitlist" : l.accountType || "USER"}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Qualification Status" className="px-4 py-3">
                       <AdminFamilyStatusBadge status={l.status} family="lead" />
                     </td>
-                    <td className="px-4 py-3 font-medium text-p25-neutral-900">
+                    <td role="cell" data-label="Property Interest" className="px-4 py-3 font-medium text-p25-neutral-900">
                       {l.viewedPropertyIds.length}{" "}
                       {l.viewedPropertyIds.length === 1 ? "property" : "properties"}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td role="cell" className="px-4 py-3 text-right">
                       <Button
                         type="button"
                         size="sm"

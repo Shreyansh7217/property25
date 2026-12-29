@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatIndianPrice } from "@/lib/utils/format";
 import type { PublicAgencyProfileDto } from "@/modules/agency/service";
 import type { getPublicBrokerProfile } from "@/modules/broker/service";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 type PublicBrokerProfileDto = NonNullable<
   Awaited<ReturnType<typeof getPublicBrokerProfile>>
@@ -39,7 +40,7 @@ function ListingShowcaseGrid({
                     src={item.coverImageUrl}
                     alt={item.title}
                     fill
-                    unoptimized
+                    unoptimized={needsOriginalPhoto(item.coverImageUrl)}
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover transition duration-300 group-hover:scale-105"
                   />

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -51,6 +52,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminUrlFilters } from "@/components/admin/use-admin-url-filters";
 import { cn } from "@/lib/utils/cn";
 import { useIsMobileViewport } from "@/hooks/use-mobile-viewport";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -75,6 +77,8 @@ import type {
   AdminPropertyRowDto,
 } from "@/modules/properties/admin-service";
 import type { ListingStatusValue } from "@/validations/property-admin";
+import { formatCodeWords, formatListingWords, formatPurposeLabel } from "@/lib/property/listing-words";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 interface PropertyDetailPayload {
   property: {
@@ -138,6 +142,8 @@ export function AdminPropertiesConsole({
   initialFeaturedOnly = "ALL",
   initialVerifiedOnly = "ALL",
   initialQuery = "",
+  initialSort = "updated_desc",
+  initialPage = 1,
   initialData,
   preloadedQuickView,
   skipShell = false,
@@ -148,6 +154,8 @@ export function AdminPropertiesConsole({
   initialFeaturedOnly?: string;
   initialVerifiedOnly?: string;
   initialQuery?: string;
+  initialSort?: string;
+  initialPage?: number;
   initialData?: AdminPropertyListResult;
   preloadedQuickView?: Record<string, PropertyDetailPayload>;
   skipShell?: boolean;
@@ -170,8 +178,8 @@ export function AdminPropertiesConsole({
   const [transactionType, setTransactionType] = React.useState(initialTransactionType);
   const [featuredOnly, setFeaturedOnly] = React.useState(initialFeaturedOnly);
   const [verifiedOnly, setVerifiedOnly] = React.useState(initialVerifiedOnly);
-  const [sort, setSort] = React.useState("updated_desc");
-  const [page, setPage] = React.useState(initialData?.page ?? 1);
+  const [sort, setSort] = React.useState(initialSort);
+  const [page, setPage] = React.useState(initialData?.page ?? initialPage);
   const isMobileViewport = useIsMobileViewport(767);
   const [loading, setLoading] = React.useState(!initialData);
   const [error, setError] = React.useState("");
@@ -260,7 +268,8 @@ export function AdminPropertiesConsole({
         if (err instanceof Error && err.name === "AbortError") return;
         setError(err instanceof Error ? err.message : "Failed to load property inventory.");
       } finally {
-        setLoading(false);
+        // A cancelled request must not switch off the loader of the one that replaced it.
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [page, status, category, transactionType, featuredOnly, verifiedOnly, sort, debouncedQ]
@@ -275,6 +284,31 @@ export function AdminPropertiesConsole({
     void loadList(page, controller.signal);
     return () => controller.abort();
   }, [loadList, page]);
+
+  useAdminUrlFilters(
+    {
+      q: debouncedQ,
+      status: status === "ALL" ? null : status,
+      category: category === "ALL" ? null : category,
+      transactionType: transactionType === "ALL" ? null : transactionType,
+      featured: featuredOnly === "ALL" ? null : featuredOnly,
+      verified: verifiedOnly === "ALL" ? null : verifiedOnly,
+      sort: sort === "updated_desc" ? null : sort,
+      page: page > 1 ? String(page) : null,
+    },
+    !skipShell,
+    (saved) => {
+      setQ(saved.q ?? "");
+      setDebouncedQ(saved.q ?? "");
+      setStatus(saved.status ?? "ALL");
+      setCategory(saved.category ?? "ALL");
+      setTransactionType(saved.transactionType ?? "ALL");
+      setFeaturedOnly(saved.featured ?? "ALL");
+      setVerifiedOnly(saved.verified ?? "ALL");
+      setSort(saved.sort ?? "updated_desc");
+      setPage(Number(saved.page ?? 1));
+    }
+  );
 
   const fetchPropertyDetail = async (id: string): Promise<PropertyDetailPayload> => {
     if (preloadedQuickView?.[id]) {
@@ -350,7 +384,7 @@ export function AdminPropertiesConsole({
       const body = await res.json();
       if (!res.ok) throw new Error(body.message ?? "Could not update property status.");
       setNotice(
-        `Updated "${reviewDetail.property.title}" to ${String(body.status).replaceAll("_", " ")} and recorded an audit entry.`
+        `Updated "${reviewDetail.property.title}" to ${formatCodeWords(String(body.status))} and recorded an audit entry.`
       );
       setReviewOpen(false);
       setQuickViewOpen(false);
@@ -487,7 +521,7 @@ export function AdminPropertiesConsole({
   if (status !== "ALL") {
     activeFilterChips.push({
       id: "status",
-      label: `Status: ${status.replaceAll("_", " ")}`,
+      label: `Status: ${formatCodeWords(status)}`,
       onRemove: () => {
         setStatus("ALL");
         setPage(1);
@@ -497,7 +531,7 @@ export function AdminPropertiesConsole({
   if (category !== "ALL") {
     activeFilterChips.push({
       id: "category",
-      label: `Category: ${category.replaceAll("_", " ")}`,
+      label: `Category: ${formatCodeWords(category)}`,
       onRemove: () => {
         setCategory("ALL");
         setPage(1);
@@ -517,7 +551,7 @@ export function AdminPropertiesConsole({
   if (featuredOnly === "true") {
     activeFilterChips.push({
       id: "featured",
-      label: "Editorial Featured Only",
+      label: "Featured only",
       onRemove: () => {
         setFeaturedOnly("ALL");
         setPage(1);
@@ -527,7 +561,7 @@ export function AdminPropertiesConsole({
   if (verifiedOnly === "true") {
     activeFilterChips.push({
       id: "verified",
-      label: "Platform Verified Only",
+      label: "Verified only",
       onRemove: () => {
         setVerifiedOnly("ALL");
         setPage(1);
@@ -583,7 +617,7 @@ export function AdminPropertiesConsole({
       {/* 6 Honest Backend-Sourced Property Inventory KPI Cards (Zero Double Counting) */}
       <section
         aria-label="Property inventory overview"
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6"
+        className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-3 2xl:grid-cols-6"
       >
         <button
           type="button"
@@ -597,7 +631,7 @@ export function AdminPropertiesConsole({
           <AdminMetricCard
             label="Total Properties"
             value={totalInventoryAll.toLocaleString("en-IN")}
-            supportingText="All non-deleted inventory"
+            supportingText="All listings"
             icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
             tone="brand"
             className={
@@ -619,7 +653,7 @@ export function AdminPropertiesConsole({
           <AdminMetricCard
             label="Published Live"
             value={liveCount.toLocaleString("en-IN")}
-            supportingText="Visible on public search"
+            supportingText="Visible to buyers"
             icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
             tone="success"
             className={
@@ -661,7 +695,7 @@ export function AdminPropertiesConsole({
           <AdminMetricCard
             label="Changes Requested"
             value={changesRequestedCount.toLocaleString("en-IN")}
-            supportingText="Returned to submitter"
+            supportingText="Sent back to the advertiser"
             icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
             tone={changesRequestedCount > 0 ? "warning" : "slate"}
             className={
@@ -683,7 +717,7 @@ export function AdminPropertiesConsole({
           <AdminMetricCard
             label="Drafts"
             value={draftCount.toLocaleString("en-IN")}
-            supportingText="Unpublished work in progress"
+            supportingText="Not submitted yet"
             icon={<FileEdit className="h-4 w-4" aria-hidden="true" />}
             tone="slate"
             className={
@@ -703,7 +737,7 @@ export function AdminPropertiesConsole({
           <AdminMetricCard
             label="Rejected"
             value={rejectedCount.toLocaleString("en-IN")}
-            supportingText="Declined in moderation"
+            supportingText="Not approved"
             icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
             tone={rejectedCount > 0 ? "danger" : "slate"}
             className={
@@ -1029,7 +1063,7 @@ export function AdminPropertiesConsole({
                 {selectedIds.length} selected
               </Badge>
               <span className="text-muted-foreground">
-                Every bulk change is validated per record and audit-logged.
+                Each listing is checked separately and every change is recorded.
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1152,10 +1186,12 @@ export function AdminPropertiesConsole({
                         className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-section"
                       >
                         {item.primaryImageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <Image
                             src={item.primaryImageUrl}
                             alt={item.title}
+                            width={64}
+                            height={56}
+                            unoptimized={needsOriginalPhoto(item.primaryImageUrl)}
                             className="h-full w-full object-cover"
                             loading="lazy"
                           />
@@ -1276,7 +1312,7 @@ export function AdminPropertiesConsole({
                           <button
                             type="button"
                             onClick={() => void openQuickView(item)}
-                            aria-label={`Quick view ${item.title}`}
+                            aria-label={`Quick view ${item.title}${item.mediaCount ? `, photos: ${item.mediaCount}` : ""}`}
                             className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <PropertyThumbnail
@@ -1290,7 +1326,7 @@ export function AdminPropertiesConsole({
                             <button
                               type="button"
                               onClick={() => void openQuickView(item)}
-                              className="max-w-[180px] truncate text-left text-sm font-semibold text-p25-neutral-900 transition-colors hover:text-burgundy-700"
+                              className="line-clamp-2 max-w-[260px] text-left text-[13px] font-semibold leading-snug text-p25-neutral-900 transition-colors hover:text-burgundy-700"
                             >
                               {item.title}
                             </button>
@@ -1304,10 +1340,10 @@ export function AdminPropertiesConsole({
 
                       <td className={`${cellPad} text-xs`}>
                         <p className="font-semibold text-p25-neutral-900">
-                          {item.propertyType.replaceAll("_", " ")}
+                          {formatListingWords(item.propertyType)}
                         </p>
                         <p className="text-slate-blue-700">
-                          {item.transactionType} · {item.category.replaceAll("_", " ")}
+                          {formatPurposeLabel(item.transactionType)} · {formatListingWords(item.category)}
                         </p>
                       </td>
 
@@ -1328,7 +1364,7 @@ export function AdminPropertiesConsole({
                             {item.organizationName ?? item.ownerName}
                           </p>
                           <p className="text-[11px] text-slate-blue-700">
-                            {item.ownerRoles?.[0]?.replaceAll("_", " ") ?? "Account"}
+                            {item.ownerRoles?.[0] ? formatCodeWords(item.ownerRoles[0]) : "Account"}
                           </p>
                         </td>
                       ) : null}
@@ -1543,11 +1579,11 @@ export function AdminPropertiesConsole({
                       Classification
                     </p>
                     <p className="mt-1 text-sm font-semibold text-p25-neutral-900">
-                      {quickViewDetail.property.propertyType.replaceAll("_", " ")}
+                      {formatCodeWords(quickViewDetail.property.propertyType)}
                     </p>
                     <p className="text-[11px] text-slate-blue-700">
                       {quickViewDetail.property.transactionType} ·{" "}
-                      {quickViewDetail.property.category.replaceAll("_", " ")}
+                      {formatCodeWords(quickViewDetail.property.category)}
                     </p>
                   </div>
                 </div>
@@ -1666,7 +1702,8 @@ export function AdminPropertiesConsole({
                       className="flex items-center justify-between gap-2 py-2.5 text-xs first:pt-1 last:pb-0"
                     >
                       <code className="truncate font-mono text-[11px] text-burgundy-700">
-                        {log.action}
+                        <span className="block font-sans">{formatCodeWords(log.action)}</span>
+<span className="block font-mono text-[10.5px] font-normal opacity-80">{log.action}</span>
                       </code>
                       <span className="shrink-0 text-[11px] text-slate-blue-700">
                         {log.actorName} · {formatShortDate(log.createdAt)}
@@ -1677,7 +1714,7 @@ export function AdminPropertiesConsole({
               </div>
             ) : (
               <p className="rounded-xl border border-dashed border-p25-neutral-300 bg-ivory-50/50 p-4 text-xs text-slate-blue-700">
-                No administrative audit events recorded for this property yet.
+                No admin changes recorded for this property yet.
               </p>
             )}
           </div>
@@ -1690,7 +1727,7 @@ export function AdminPropertiesConsole({
           <DialogHeader>
             <DialogTitle>Update Listing Status &amp; Publication</DialogTitle>
             <DialogDescription>
-              Apply authorized status transitions, update verification badges against evidence, and record an audit trail entry.
+              Change the status or badges. The change is recorded.
             </DialogDescription>
           </DialogHeader>
 
@@ -1747,11 +1784,11 @@ export function AdminPropertiesConsole({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={reviewDetail.property.status}>
-                        {reviewDetail.property.status.replaceAll("_", " ")} (Current)
+                        {formatCodeWords(reviewDetail.property.status)} (Current)
                       </SelectItem>
                       {reviewDetail.allowedTransitions.map((st) => (
                         <SelectItem key={st} value={st}>
-                          {st.replaceAll("_", " ")}
+                          {formatCodeWords(st)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1836,7 +1873,7 @@ export function AdminPropertiesConsole({
                   ? "Selected live listings will transition to PAUSED and will be hidden from public search immediately."
                   : bulkModalAction === "ARCHIVE"
                     ? "Archived listings are removed from public discovery and require an audit reason."
-                    : "Selected properties will receive the Verified badge with an immutable audit entry."}
+                    : "Selected properties will receive the Verified badge and the change is recorded."}
             </DialogDescription>
           </DialogHeader>
 

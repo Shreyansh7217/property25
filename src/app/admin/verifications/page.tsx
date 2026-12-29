@@ -27,8 +27,8 @@ export default async function AdminVerificationsPage() {
     return (
       <AdminShell
         title="Centralized Verification Center"
-        eyebrow="Verification Operations"
-        description="Review submitted broker and builder registration applications, inspect structured business details, and record auditable compliance decisions."
+        eyebrow="User Management"
+        description="Check broker and builder applications and record your decision."
       >
         <FeatureLockedScreen featureKey="broker_agency_dashboard" />
       </AdminShell>
@@ -40,8 +40,8 @@ export default async function AdminVerificationsPage() {
   return (
     <AdminShell
       title="Centralized Verification Center"
-      eyebrow="Verification Operations"
-      description="Review submitted broker and builder registration applications, inspect structured business details, and record auditable compliance decisions."
+      eyebrow="User Management"
+      description="Check broker and builder applications and record your decision."
     >
       <BusinessVerificationConsole initialItems={items} />
     </AdminShell>

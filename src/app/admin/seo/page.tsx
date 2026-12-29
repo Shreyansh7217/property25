@@ -12,7 +12,7 @@ export default async function AdminSeoOverviewPage() {
     (!hasPermission(actor, "admin:access_dashboard") &&
       !hasPermission(actor, "admin:manage_cms_content"))
   ) {
-    return <AdminAccessNotice area="Technical SEO & Discovery Governance" />;
+    return <AdminAccessNotice area="SEO & Search Visibility" />;
   }
 
   return <AdminSeoWorkspace initialTab="OVERVIEW" />;

@@ -15,8 +15,8 @@ export default async function AdminNotificationTemplatesPage() {
   return (
     <AdminShell
       title="Notification & Email Template Studio"
-      eyebrow="Communication Templates"
-      description="Manage versioned Email, SMS (DLT), and WhatsApp templates with a strict variable registry, live preview, revision history, and authorized test dispatch."
+      eyebrow="Notifications"
+      description="Email, SMS (DLT) and WhatsApp templates with preview and version history."
     >
       <AdminNotificationsWorkspace initialTab="TEMPLATES" />
     </AdminShell>

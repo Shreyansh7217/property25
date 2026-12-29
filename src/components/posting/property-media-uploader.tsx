@@ -703,7 +703,7 @@ export function PropertyMediaUploader({
                         )
                       }
                     >
-                      <SelectTrigger className="h-8 text-xs">
+                      <SelectTrigger aria-label="Photo category" className="h-8 text-xs">
                         <SelectValue placeholder="Photo Category" />
                       </SelectTrigger>
                       <SelectContent>

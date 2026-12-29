@@ -24,9 +24,9 @@ export default async function AdminOwnersPage() {
   if (!(await isFeatureEnabledServer("owner_dashboard"))) {
     return (
       <AdminShell
-        title="Property Owners & Landlords"
-        eyebrow="User Operations"
-        description="Inspect verified owner accounts, live vs pending vs draft property counts, public advertiser handles, and suspension controls."
+        title="Owners"
+        eyebrow="User Management"
+        description="Owner accounts with their live, pending and draft listings."
       >
         <FeatureLockedScreen featureKey="owner_dashboard" />
       </AdminShell>
@@ -35,9 +35,9 @@ export default async function AdminOwnersPage() {
 
   return (
     <AdminShell
-      title="Property Owners & Landlords"
-      eyebrow="User Operations"
-      description="Inspect verified owner accounts, live vs pending vs draft property counts, public advertiser handles, and suspension controls."
+      title="Owners"
+      eyebrow="User Management"
+      description="Owner accounts with their live, pending and draft listings."
     >
       <AdminOwnersConsole />
     </AdminShell>

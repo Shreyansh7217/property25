@@ -441,6 +441,41 @@ function generateListingIdentifiers(title: string, locality: string, city: strin
   return { slug, referenceCode };
 }
 
+/** Swapping one photo for another counts as a change, even though the number of files stays the same. */
+export function hasListingMediaChanged(
+  published: Array<{ url: string }>,
+  next: Array<{ url: string }>
+): boolean {
+  if (published.length !== next.length) return true;
+  const approved = new Set(published.map((item) => item.url));
+  return next.some((item) => !approved.has(item.url));
+}
+
+export function hasListingLocationChanged(
+  published: {
+    city: string;
+    locality: string;
+    cityRefId: string | null;
+    localityRefId: string | null;
+    subLocalityRefId: string | null;
+  },
+  next: {
+    cityId: string;
+    cityName: string;
+    localityId: string;
+    localityName: string;
+    subLocalityId: string | null;
+  }
+): boolean {
+  const cityChanged = published.cityRefId
+    ? published.cityRefId !== next.cityId
+    : published.city !== next.cityName;
+  const localityChanged = published.localityRefId
+    ? published.localityRefId !== next.localityId
+    : published.locality !== next.localityName;
+  return cityChanged || localityChanged || (published.subLocalityRefId ?? null) !== next.subLocalityId;
+}
+
 export async function saveOrSubmitPropertyListing(
   actor: AuthorizationActor,
   rawInput: unknown
@@ -908,7 +943,27 @@ export async function saveOrSubmitPropertyListing(
   let statusReason: string | null = null;
   let queuePendingRevision = false;
 
-  const wasPublished = existingRow?.status === "ACTIVE";
+  // Paused and expired listings return to the site without another review, so their edits need one too.
+  const wasPublished =
+    existingRow?.status === "ACTIVE" ||
+    (Boolean(existingRow?.publishedAt) &&
+      ["PAUSED", "UNDER_OFFER", "EXPIRED"].includes(existingRow!.status));
+  const publishedLocation =
+    wasPublished && existingRow
+      ? await prisma.location.findUnique({
+          where: { id: existingRow.locationId },
+          select: { city: true, locality: true, cityRefId: true, localityRefId: true, subLocalityRefId: true },
+        })
+      : null;
+  const locationChanged = publishedLocation
+    ? hasListingLocationChanged(publishedLocation, {
+        cityId: cityRow.id,
+        cityName: cityRow.name,
+        localityId: localityRow.id,
+        localityName: localityRow.name,
+        subLocalityId: validatedSubLocalityId,
+      })
+    : false;
   const criticalChanged =
     Boolean(wasPublished) &&
     Boolean(existingRow) &&
@@ -918,12 +973,13 @@ export async function saveOrSubmitPropertyListing(
       existingRow!.listingPurposeCode !== parsed.listingPurposeCode ||
       existingRow!.bedrooms !== (parsed.bedrooms ?? null) ||
       existingRow!.description !== fallbackDescription ||
-      normalizedMedia.length !== existingRow!.media.length);
+      locationChanged ||
+      hasListingMediaChanged(existingRow!.media, normalizedMedia));
 
   if (wasPublished && criticalChanged && settings.reReviewOnCriticalEdit && !isModerator) {
     // Preserve live published listing online while queuing revision for moderation approval
     queuePendingRevision = true;
-    nextStatus = "ACTIVE";
+    nextStatus = existingRow!.status as ListingStatus;
     statusReason = "Critical edit to live listing saved as pending moderation revision";
   } else if (parsed.mode === "SUBMIT") {
     if ((settings.requireModeration || actor.roles.includes("BROKER") || actor.roles.includes("AGENCY_ADMIN") || actor.roles.includes("OWNER")) && !isModerator) {
@@ -1107,7 +1163,10 @@ export async function saveOrSubmitPropertyListing(
         userId: existingRow.ownerId,
         type: "LISTING_MODERATION",
         title: "Listing Revision Queued for Moderation",
-        body: `Your edits to "${existingRow.title}" were saved for moderation review while your live listing remains published.`,
+        body:
+          existingRow.status === "ACTIVE"
+            ? `Your edits to "${existingRow.title}" were saved for moderation review while your live listing remains published.`
+            : `Your edits to "${existingRow.title}" were saved for moderation review. The approved version stays unchanged until then.`,
         actionUrl: `/dashboard/owner/properties/${propertyId}`,
         metadata: { propertyId, referenceCode },
         tx,

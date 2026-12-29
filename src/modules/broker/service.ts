@@ -102,6 +102,8 @@ async function buildBrokerPropertyScopeWhere(
 
 export interface BrokerLeadItemDto {
   id: string;
+  /** CRM lead record behind this enquiry; the lead page is addressed by this id, not by the enquiry id. */
+  leadId?: string | null;
   propertyId: string | null;
   propertyTitle: string | null;
   propertySlug: string | null;
@@ -284,6 +286,8 @@ export async function listBrokerLeads(
     agency && isAgencyManagerRole(agency.callerMembership.role) && agency.status !== "SUSPENDED"
   );
 
+  const isViewerStaff = agency?.callerMembership.role === "STAFF";
+
   const scopeOr: Prisma.EnquiryWhereInput[] = [
     { recipientUserId: user.id },
     { property: { OR: [{ ownerId: user.id }, { listedById: user.id }], deletedAt: null } },
@@ -314,6 +318,7 @@ export async function listBrokerLeads(
       include: {
         property: { select: { id: true, title: true, slug: true, referenceCode: true } },
         sender: { select: { fullName: true, email: true, phone: true } },
+        lead: { select: { id: true } },
         assignments: {
           where: { isActive: true },
           take: 1,
@@ -332,6 +337,7 @@ export async function listBrokerLeads(
   return {
     items: rows.map((row) => ({
       id: row.id,
+      leadId: row.lead?.id ?? null,
       propertyId: row.property?.id ?? row.propertyId ?? null,
       propertyTitle: row.property?.title ?? null,
       propertySlug: row.property?.slug ?? null,
@@ -339,7 +345,8 @@ export async function listBrokerLeads(
       organizationId: row.organizationId ?? null,
       senderDisplayName:
         row.sender?.fullName ?? row.guestName ?? "Home Seeker",
-      senderContactSummary:
+      // Read-only agency viewers never receive buyer contact details, here or in the CRM list.
+      senderContactSummary: isViewerStaff ? null :
         row.guestPhone ?? row.sender?.phone ?? row.guestEmail ?? row.sender?.email ?? null,
       message: row.message ?? "",
       intent: row.intent,
@@ -561,6 +568,7 @@ export async function getBrokerDashboardOverview(
 
   return {
     mode: agency ? ("AGENCY" as const) : ("INDEPENDENT" as const),
+    statusCounts: sc,
     summary: {
       totalListings,
       publishedListings: sc.ACTIVE ?? 0,
@@ -609,6 +617,60 @@ export async function getBrokerDashboardOverview(
     cmsFaqs: cms.faqs,
   };
 }
+
+/** Listings whose paid visibility period has ended or ends within `withinDays`, latest end date first. */
+export async function listBrokerExpiringListings(
+  actor: AuthorizationActor | null,
+  withinDays = 7
+) {
+  await requireVerifiedBrokerOrOnboardingUser(actor);
+  if (!isDatabaseConfigured()) return [];
+  const agency = await getBrokerAgencyContext(actor);
+  const scopeWhere = await buildBrokerPropertyScopeWhere(
+    actor as AuthorizationActor & { userId: string },
+    agency?.id,
+    agency?.callerMembership.role
+  );
+  const rows = await prisma.property.findMany({
+    where: {
+      AND: [
+        scopeWhere,
+        { status: { in: ["ACTIVE", "PAUSED", "UNDER_OFFER", "EXPIRED"] } },
+        { expiresAt: { lte: new Date(Date.now() + withinDays * 86_400_000) } },
+      ],
+    },
+    orderBy: { expiresAt: "desc" },
+    take: 20,
+    select: {
+      id: true,
+      title: true,
+      referenceCode: true,
+      status: true,
+      expiresAt: true,
+      location: { select: { city: true, locality: true } },
+      media: {
+        where: { mediaType: { in: ["IMAGE", "SITE_PLAN"] } },
+        orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+        take: 1,
+        select: { url: true },
+      },
+    },
+  });
+  return rows
+    .filter((row) => row.expiresAt)
+    .map((row) => ({
+      id: row.id,
+      title: row.title,
+      referenceCode: row.referenceCode,
+      status: row.status as string,
+      expiresAt: row.expiresAt!.toISOString(),
+      city: row.location?.city ?? "",
+      locality: row.location?.locality ?? "",
+      coverImageUrl: row.media[0]?.url ?? null,
+    }));
+}
+
+export type BrokerExpiringListing = Awaited<ReturnType<typeof listBrokerExpiringListings>>[number];
 
 export async function getBrokerPropertyDetail(
   actor: AuthorizationActor | null,

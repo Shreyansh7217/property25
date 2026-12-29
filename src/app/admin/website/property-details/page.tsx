@@ -22,8 +22,8 @@ export default async function AdminPropertyDetailsCmsPage() {
   return (
     <AdminShell
       title="Property Details Page CMS"
-      eyebrow="Website & Merchandising"
-      description="Control property detail layout variants, section visibility & ordering, headings, advertiser CTA copy, compliance notices, FAQs, revision restore, and dynamic SEO templates for /property/[slug]."
+      eyebrow="Content Management"
+      description="Layout, sections, headings, buttons, notices, FAQs and search details for the property page."
     >
       <PropertyDetailCmsEditor />
     </AdminShell>

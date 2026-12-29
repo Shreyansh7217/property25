@@ -178,7 +178,7 @@ export function AdminRentalsConsole({
             Recent Tenancies ({overview.recentTenancies.length})
           </h2>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-xs">
+            <table role="table" className="p25-card-table w-full min-w-[560px] text-left text-xs">
               <thead>
                 <tr className="border-b border-border text-muted-foreground">
                   <th className="py-2 pr-3 font-semibold">Property</th>
@@ -188,27 +188,27 @@ export function AdminRentalsConsole({
                   <th className="py-2 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody role="rowgroup" className="divide-y divide-border/60">
                 {overview.recentTenancies.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-4 text-center text-muted-foreground">
+                  <tr role="row">
+                    <td role="cell" colSpan={5} className="py-4 text-center text-muted-foreground">
                       No tenancies recorded yet.
                     </td>
                   </tr>
                 ) : (
                   overview.recentTenancies.map((t) => (
-                    <tr key={t.tenancyId}>
-                      <td className="py-2.5 pr-3 font-medium text-foreground">
+                    <tr role="row" key={t.tenancyId}>
+                      <td role="cell" className="py-2.5 pr-3 font-medium text-foreground">
                         {t.propertyTitleSnapshot}
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td role="cell" data-label="Jurisdiction" className="py-2.5 pr-3">
                         {t.jurisdictionCity}, {t.jurisdictionState}
                       </td>
-                      <td className="py-2.5 pr-3">{fmtInr(t.monthlyRentInr)}</td>
-                      <td className="py-2.5 pr-3">
+                      <td role="cell" data-label="Monthly Rent" className="py-2.5 pr-3">{fmtInr(t.monthlyRentInr)}</td>
+                      <td role="cell" data-label="Term (Canonical IST Date)" className="py-2.5 pr-3">
                         {t.leaseStartDate} → {t.leaseEndDate}
                       </td>
-                      <td className="py-2.5">
+                      <td role="cell" data-label="Status" className="py-2.5">
                         <Badge variant="outline">{t.status}</Badge>
                       </td>
                     </tr>

@@ -502,8 +502,8 @@ export function FieldConfigurationsConsole({
   return (
     <AdminShell
       title="Dynamic Property Field Configurations"
-      eyebrow="Property Schema Studio"
-      description="Configure subtype-specific attributes, validation bounds, listing purpose scoping, and declarative conditional visibility."
+      eyebrow="Property Operations"
+      description="Fields shown for each property type, their limits and when they appear."
       actions={
         <>
           <Button
@@ -620,19 +620,19 @@ export function FieldConfigurationsConsole({
           {/* CENTER: Assigned Fields List */}
           <Card className="min-w-0">
             <CardHeader className="border-b border-border pb-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-3">
                 <div>
                   <CardTitle className="text-base">
                     2. {selectedTypeDetail?.name ?? "Property Type"} Fields
                   </CardTitle>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Schema v{selectedTypeDetail?.schemaVersion ?? 1} · {mappings.length} mapped attributes
+                    {mappings.length} {mappings.length === 1 ? "field" : "fields"} · version {selectedTypeDetail?.schemaVersion ?? 1}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Select value={addFieldId} onValueChange={setAddFieldId}>
-                    <SelectTrigger aria-label="Add field definition" className="h-9 w-52 text-xs">
+                    <SelectTrigger aria-label="Add field definition" className="h-9 min-w-0 flex-1 text-xs">
                       <SelectValue placeholder="Add existing field…" />
                     </SelectTrigger>
                     <SelectContent>

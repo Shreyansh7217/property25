@@ -291,6 +291,23 @@ describe("BE-07 Phase 47 — Buyer, Tenant & Owner Account Ecosystem Unit Suite"
     expect(JSON.stringify(res.unavailableItems)).not.toContain("DELETED LISTING TITLE");
   });
 
+  it("keeps the rest of the saved list when one listing has lost its advertiser record", async () => {
+    const row = (id: string, owner: unknown) => ({
+      propertyId: id,
+      createdAt: new Date("2026-11-20T10:00:00Z"),
+      notes: null,
+      property: { id, slug: id, title: "ORPHAN TITLE", price: 1, status: "ACTIVE", deletedAt: null, owner },
+    });
+    mockPrisma.savedProperty.findMany.mockResolvedValueOnce([
+      row("prop_orphan", null),
+      row("prop_blocked", { roles: ["OWNER"], status: "SUSPENDED", deletedAt: null }),
+    ]);
+    const res = await listUserSavedProperties(BUYER_A);
+    expect(res.dbStatus).toBe("connected");
+    expect(res.unavailableItems.map((item) => item.propertyId)).toEqual(["prop_orphan", "prop_blocked"]);
+    expect(JSON.stringify(res)).not.toContain("ORPHAN TITLE");
+  });
+
   it("7. prevents cross-account Saved Search rename/update (IDOR rejection)", async () => {
     mockPrisma.savedSearch.findFirst.mockResolvedValueOnce(null);
     await expect(

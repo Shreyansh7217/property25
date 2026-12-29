@@ -30,6 +30,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { toast } from "@/hooks/use-toast";
 import type { SavedSearchDto } from "@/modules/search/saved-search-service";
 import type { AdvancedPropertySearchFilters } from "@/validations/search-config";
 
@@ -112,6 +113,13 @@ export function SavedSearchesControl({
       setSaveOpen(false);
       setName("");
       setNotice(`Saved "${body.name}" to your account.`);
+      toast({
+        title: "Search saved",
+        description:
+          alertFrequency === "OFF"
+            ? `“${body.name}” is in your saved searches. Alerts are off.`
+            : `“${body.name}” is in your saved searches. New matches are sent ${alertFrequency === "DAILY" ? "daily" : "weekly"}.`,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save search.");
     } finally {

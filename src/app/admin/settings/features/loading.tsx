@@ -5,8 +5,8 @@ export default function FeatureManagementLoading() {
   return (
     <AdminShell
       title="Feature Management"
-      eyebrow="Module Governance"
-      description="Loading feature lock registry..."
+      eyebrow="Administration"
+      description="Loading features..."
     >
       <AdminTableSkeleton rows={8} columns={5} showThumbnail={false} />
     </AdminShell>

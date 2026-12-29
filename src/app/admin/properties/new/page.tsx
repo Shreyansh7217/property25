@@ -65,8 +65,8 @@ export default async function AdminNewPropertyPage() {
   return (
     <AdminShell
       title="Add Property Listing"
-      eyebrow="Property Taxonomy & Inventory"
-      description="Create an authorized residential, commercial, PG, or plot listing, attach photos and brochures, save a draft, or publish directly to the live property25 marketplace."
+      eyebrow="Property Operations"
+      description="Add a residential, commercial, PG or plot listing. Save it as a draft or publish it."
     >
       <PropertyPostingWizard
         categories={categoriesRes.items}

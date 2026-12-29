@@ -25,7 +25,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
     <AdminShell
       title={user.fullName}
       eyebrow="User Account Record"
-      description="Inspect identity verification status, business review history, active sessions, and RBAC assignments."
+      description="Profile, verification, signed-in devices, roles and activity."
       actions={
         <Button asChild variant="outline" size="sm">
           <Link href="/admin/users">

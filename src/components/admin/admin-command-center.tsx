@@ -97,7 +97,7 @@ const ADMIN_STATIC_COMMANDS: readonly StaticCommandOption[] = [
     id: "nav-categories",
     group: "NAVIGATION",
     title: "Property Categories & Field Schemas",
-    subtitle: "Manage taxonomy categories, types, and dynamic fields",
+    subtitle: "Categories, property types and their fields",
     href: "/admin/properties/categories",
     keywords: "categories taxonomy fields property types",
     requiredFeatureKey: "admin_category_management",
@@ -143,7 +143,7 @@ const ADMIN_STATIC_COMMANDS: readonly StaticCommandOption[] = [
     id: "nav-seo",
     group: "NAVIGATION",
     title: "SEO & Location Metadata",
-    subtitle: "Manage canonical settings, redirects, and location SEO",
+    subtitle: "Search titles, redirects and location pages",
     href: "/admin/seo",
     keywords: "seo sitemap redirects meta canonical",
     requiredFeatureKey: "admin_seo_and_metadata",
@@ -153,7 +153,7 @@ const ADMIN_STATIC_COMMANDS: readonly StaticCommandOption[] = [
     id: "nav-audit-logs",
     group: "NAVIGATION",
     title: "Audit Logs & Admin Accountability",
-    subtitle: "Review recorded admin mutations and moderation events",
+    subtitle: "Changes made by the admin team",
     href: "/admin/audit-logs",
     keywords: "audit logs history security trail",
     requiredFeatureKey: "admin_contact_and_essential_settings",
@@ -171,7 +171,7 @@ const ADMIN_STATIC_COMMANDS: readonly StaticCommandOption[] = [
   {
     id: "nav-stamp-duty",
     group: "NAVIGATION",
-    title: "Statutory Stamp Duty Rule Registry",
+    title: "Stamp Duty Rules",
     subtitle: "Review verified Indian state stamp duty rules and citations",
     href: "/admin/settings/stamp-duty-rules",
     keywords: "stamp duty registration rules governance",
@@ -493,12 +493,11 @@ export function AdminCommandCenter({
         type="button"
         onClick={() => setOpen(true)}
         data-testid="admin-command-trigger"
-        aria-label="Search admin (Command+K)"
         className="inline-flex h-9 items-center gap-2 rounded-lg border border-p25-neutral-200 bg-ivory-50/70 px-2.5 text-xs font-medium text-slate-blue-700 transition-colors hover:border-burgundy-300 hover:bg-surface hover:text-p25-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-burgundy-700" aria-hidden="true" />
-        <span className="hidden md:inline">Search admin...</span>
-        <kbd className="hidden items-center gap-0.5 rounded border border-p25-neutral-200 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-blue-700 sm:inline-flex">
+        <span className="sr-only md:not-sr-only">Search admin...</span>
+        <kbd aria-hidden="true" className="hidden items-center gap-0.5 rounded border border-p25-neutral-200 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-blue-700 sm:inline-flex">
           <Command className="h-2.5 w-2.5" aria-hidden="true" />
           <span>K</span>
         </kbd>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { AccountMenu } from "@/components/navigation/account-menu";
@@ -26,12 +27,18 @@ import {
 } from "lucide-react";
 import { RoleSwitcher } from "@/components/dashboard/role-switcher";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
-import { BrokerDashboardShell } from "@/components/broker/broker-shell";
-import { OwnerDashboardShell } from "@/components/owner/owner-shell";
 import { GlobalNotificationBell } from "@/components/notifications/global-notification-bell";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils/cn";
 import type { PlatformRoleType } from "@/types";
+
+// Each account type downloads its own frame only.
+const BrokerDashboardShell = dynamic(() =>
+  import("@/components/broker/broker-shell").then((module) => module.BrokerDashboardShell)
+);
+const OwnerDashboardShell = dynamic(() =>
+  import("@/components/owner/owner-shell").then((module) => module.OwnerDashboardShell)
+);
 
 export interface DashboardFrameProps {
   children: React.ReactNode;
@@ -81,9 +88,12 @@ export function DashboardFrame({
   whatsappInboxEnabled = false,
 }: DashboardFrameProps) {
   const pathname = usePathname();
-  const inOwnerPortal = pathname.startsWith("/dashboard/owner");
   const inBrokerPortal = pathname.startsWith("/dashboard/broker");
   const inBuilderPortal = pathname.startsWith("/dashboard/builder");
+  // Support and account pages are shared, but an owner keeps the owner sidebar on them.
+  const inOwnerPortal =
+    pathname.startsWith("/dashboard/owner") ||
+    (activeRole === "OWNER" && !inBrokerPortal && !inBuilderPortal);
 
   const ownerNav = [
     {href:"/dashboard/owner",label:"Overview",icon:LayoutDashboard,exact:true},

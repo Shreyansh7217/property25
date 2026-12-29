@@ -46,7 +46,7 @@ export function AdminStampDutyRolloutLockedScreen() {
       </div>
 
       <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
-        property25 Release Governance · Regulatory Rule Engine
+        Stamp duty rules
       </p>
       <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-primary">
         MongoDB Stamp Duty Rule Management Is Locked
@@ -516,7 +516,7 @@ export function AdminStampDutyRuleManager({
             </div>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-subtle">
-              <table className="min-w-full divide-y divide-border text-left text-xs">
+              <table role="table" className="p25-card-table min-w-full divide-y divide-border text-left text-xs">
                 <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-semibold text-primary">Rule Code / Scope</th>
@@ -526,10 +526,10 @@ export function AdminStampDutyRuleManager({
                     <th className="px-4 py-3 font-semibold text-primary">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/70">
+                <tbody role="rowgroup" className="divide-y divide-border/70">
                   {filteredDbRules.map((rule) => (
-                    <tr key={rule.id}>
-                      <td className="px-4 py-3">
+                    <tr role="row" key={rule.id}>
+                      <td role="cell" className="px-4 py-3">
                         <p className="font-mono font-semibold text-primary">
                           {rule.ruleCode} <span className="text-muted-foreground">v{rule.version}</span>
                         </p>
@@ -537,20 +537,20 @@ export function AdminStampDutyRuleManager({
                           {rule.stateName} ({rule.stateCode}) · {rule.subJurisdictionLabel}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-label="Charge Type" className="px-4 py-3">
                         <Badge variant="outline" className="text-[10px]">
                           {rule.chargeType}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 font-mono text-[11px]">
+                      <td role="cell" data-label="Effective Window" className="px-4 py-3 font-mono text-[11px]">
                         {rule.effectiveFrom} → {rule.effectiveTo ?? "Present"}
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" data-label="Review / Publication" className="px-4 py-3">
                         <span className="font-semibold text-primary">{rule.reviewStatus}</span>
                         <span className="mx-1 text-muted-foreground">/</span>
                         <span className="text-muted-foreground">{rule.publicationStatus}</span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td role="cell" className="px-4 py-3">
                         <div className="flex flex-wrap gap-2">
                           <Button
                             type="button"
@@ -703,7 +703,7 @@ export function AdminStampDutyRuleManager({
       {activeTab === "baseline" ? (
         <div className="space-y-6">
           <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-subtle">
-            <table className="min-w-full divide-y divide-border text-left text-xs">
+            <table role="table" className="p25-card-table min-w-full divide-y divide-border text-left text-xs">
               <thead className="bg-section text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-semibold text-primary">Rule Code</th>
@@ -713,24 +713,24 @@ export function AdminStampDutyRuleManager({
                   <th className="px-4 py-3 font-semibold text-primary">Official Source</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/70">
+              <tbody role="rowgroup" className="divide-y divide-border/70">
                 {verifiedBaselineRules.map((rule) => (
-                  <tr key={rule.id}>
-                    <td className="px-4 py-3 font-mono font-semibold text-primary">
+                  <tr role="row" key={rule.id}>
+                    <td role="cell" className="px-4 py-3 font-mono font-semibold text-primary">
                       {rule.ruleCode}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Jurisdiction" className="px-4 py-3">
                       {rule.stateName} ({rule.stateCode}) · {rule.subJurisdictionLabel}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Charge Type" className="px-4 py-3">
                       <Badge variant="outline" className="text-[10px]">
                         {rule.chargeType}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px]">
+                    <td role="cell" data-label="Effective Window" className="px-4 py-3 font-mono text-[11px]">
                       {rule.effectiveFrom} → {rule.effectiveTo ?? "Present"}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Official Source" className="px-4 py-3">
                       <a
                         href={rule.officialSourceUrl}
                         target="_blank"
@@ -753,7 +753,7 @@ export function AdminStampDutyRuleManager({
                 Independent Statutory Equivalence Report ({parityReport.passedCases}/{parityReport.totalCases} Exact Parity)
               </h3>
             </div>
-            <table className="min-w-full divide-y divide-border text-left text-xs">
+            <table role="table" className="p25-card-table min-w-full divide-y divide-border text-left text-xs">
               <thead className="bg-section/60 text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold text-primary">Case ID</th>
@@ -764,21 +764,21 @@ export function AdminStampDutyRuleManager({
                   <th className="px-4 py-2.5 font-semibold text-primary">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/70">
+              <tbody role="rowgroup" className="divide-y divide-border/70">
                 {parityReport.results.map((row) => (
-                  <tr key={row.id}>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-primary">
+                  <tr role="row" key={row.id}>
+                    <td role="cell" className="px-4 py-2.5 font-mono text-[11px] text-primary">
                       {row.id}
                     </td>
-                    <td className="px-4 py-2.5 font-semibold">{row.stateCode}</td>
-                    <td className="px-4 py-2.5 font-mono">{formatInr(row.expectedTotalInr)}</td>
-                    <td className="px-4 py-2.5 font-mono">
+                    <td role="cell" data-label="State" className="px-4 py-2.5 font-semibold">{row.stateCode}</td>
+                    <td role="cell" data-label="Independent Expected" className="px-4 py-2.5 font-mono">{formatInr(row.expectedTotalInr)}</td>
+                    <td role="cell" data-label="Static Engine" className="px-4 py-2.5 font-mono">
                       {row.staticTotalInr !== null ? formatInr(row.staticTotalInr) : "Error"}
                     </td>
-                    <td className="px-4 py-2.5 font-mono">
+                    <td role="cell" data-label="Versioned Engine" className="px-4 py-2.5 font-mono">
                       {row.versionedTotalInr !== null ? formatInr(row.versionedTotalInr) : "Error"}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td role="cell" data-label="Status" className="px-4 py-2.5">
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                         {row.exactParity ? "EXACT PARITY" : "MISMATCH"}
                       </span>

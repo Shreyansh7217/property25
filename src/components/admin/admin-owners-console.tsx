@@ -34,6 +34,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import type { AdminOwnerRowDto } from "@/modules/owner/admin-service";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export function AdminOwnersConsole({
   initialData,
@@ -183,7 +184,7 @@ export function AdminOwnersConsole({
   if (status !== "ALL") {
     activeChips.push({
       id: "status",
-      label: `Status: ${status.replaceAll("_", " ")}`,
+      label: `Status: ${formatCodeWords(status)}`,
       onRemove: () => setStatus("ALL"),
     });
   }
@@ -302,33 +303,33 @@ export function AdminOwnersConsole({
 
       <section
         aria-label="Property owner overview metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5"
       >
         <AdminMetricCard
           label="Total Owners"
           value={totalCount.toLocaleString("en-IN")}
-          supportingText="Matching owner records"
+          supportingText="Matching your search"
           icon={<Home className="h-4 w-4" aria-hidden="true" />}
           tone="brand"
         />
         <AdminMetricCard
           label="Active Owners"
           value={activeOwnersCount.toLocaleString("en-IN")}
-          supportingText="Active on current page"
+          supportingText="On this page"
           icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
           tone="success"
         />
         <AdminMetricCard
           label="Suspended"
           value={suspendedOwnersCount.toLocaleString("en-IN")}
-          supportingText="Suspended owner accounts"
+          supportingText="On this page"
           icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
           tone={suspendedOwnersCount > 0 ? "danger" : "slate"}
         />
         <AdminMetricCard
           label="Live Listings"
           value={liveListingsSum.toLocaleString("en-IN")}
-          supportingText="Active public inventory"
+          supportingText="Live now"
           icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
           tone="slate"
         />
@@ -399,8 +400,8 @@ export function AdminOwnersConsole({
       />
 
       <AdminPanel
-        title="Property Owners & Landlords"
-        description="Inspect individual homeowner accounts, public listing handles, inventory counts, and suspension controls."
+        title="Owners"
+        description="Owner accounts with their listings and status."
         icon={<Home className="h-4 w-4" aria-hidden="true" />}
         noPadding
       >

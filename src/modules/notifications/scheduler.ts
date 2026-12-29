@@ -1,3 +1,4 @@
+import { savedSearchUrl } from "@/lib/search/saved-search-url";
 import type { Prisma } from "@/lib/db/types";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { dispatchNotificationEvent } from "@/modules/notifications/service";
@@ -381,7 +382,11 @@ export async function evaluateSavedSearchAlerts(limit = 20): Promise<{
       continue;
     }
 
-    const saved = new URL(search.serializedQuery || "/properties", "https://property25.local");
+    const searchUrl = savedSearchUrl(
+      search.serializedQuery,
+      (search.filters ?? {}) as Parameters<typeof savedSearchUrl>[1]
+    );
+    const saved = new URL(searchUrl, "https://property25.local");
     const { filters, hasFatalError } = parseAdvancedSearchUrl(Object.fromEntries(saved.searchParams));
     if (hasFatalError) continue;
     const result = await executeAdvancedPropertySearch(
@@ -432,7 +437,7 @@ export async function evaluateSavedSearchAlerts(limit = 20): Promise<{
       entityType: "SavedSearch",
       entityId: search.id,
       idempotencyKey: `saved-search:${search.id}:${matchingProps.map((p) => p.id).sort().join(",")}`,
-      actionUrl: search.serializedQuery || "/search?intent=buy",
+      actionUrl: searchUrl,
       variables: {
         savedSearchName: search.name,
         matchCount: matchingProps.length,

@@ -621,6 +621,48 @@ export async function updateAdminPropertyMetadata(
   return metadataResult;
 }
 
+const REVISION_TEXT_FIELDS = [
+  "transactionType",
+  "category",
+  "propertyType",
+  "categoryDefinitionId",
+  "propertyTypeDefinitionId",
+  "listingPurposeCode",
+  "possessionStatus",
+  "contactPreference",
+  "advertiserDisplayName",
+] as const;
+const REVISION_OPTIONAL_TEXT_FIELDS = [
+  "priceFrequency",
+  "furnishingStatus",
+  "facing",
+  "societyName",
+  "privateAddress",
+] as const;
+const REVISION_NUMBER_FIELDS = ["coveredParkingCount", "openParkingCount", "fieldSchemaVersion"] as const;
+
+/** The rest of what the advertiser changed. Without these an approved edit would silently lose them. */
+export function pickRevisionFields(candidate: Record<string, unknown>): Prisma.PropertyUpdateInput {
+  const picked: Record<string, unknown> = {};
+  for (const key of REVISION_TEXT_FIELDS) {
+    if (typeof candidate[key] === "string") picked[key] = candidate[key];
+  }
+  for (const key of REVISION_OPTIONAL_TEXT_FIELDS) {
+    if (candidate[key] === null || typeof candidate[key] === "string") picked[key] = candidate[key];
+  }
+  for (const key of REVISION_NUMBER_FIELDS) {
+    if (typeof candidate[key] === "number") picked[key] = candidate[key];
+  }
+  if (candidate.propertyAgeYears === null || typeof candidate.propertyAgeYears === "number") {
+    picked.propertyAgeYears = candidate.propertyAgeYears;
+  }
+  if (candidate.availableFrom === null) picked.availableFrom = null;
+  if (typeof candidate.availableFrom === "string" && !Number.isNaN(Date.parse(candidate.availableFrom))) {
+    picked.availableFrom = new Date(candidate.availableFrom);
+  }
+  return picked as Prisma.PropertyUpdateInput;
+}
+
 export async function decideAdminPropertyRevision(
   actor: AuthorizationActor,
   id: string,
@@ -718,6 +760,7 @@ export async function decideAdminPropertyRevision(
             ? { totalFloors: candidate.totalFloors as number | null }
             : {}),
           ...(typeof candidate.locationId === "string" ? { locationId: candidate.locationId } : {}),
+          ...pickRevisionFields(candidate),
           ...(typeof candidate.publicLocationSummary === "string"
             ? { publicLocationSummary: candidate.publicLocationSummary }
             : {}),

@@ -39,6 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatIndianPrice } from "@/lib/utils/format";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 export interface ProjectRowItem {
   id: string;
@@ -157,7 +158,7 @@ export function AdminProjectsConsole({
 
       <section
         aria-label="Project directory overview"
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4"
       >
         <button
           type="button"
@@ -288,7 +289,7 @@ export function AdminProjectsConsole({
       ) : (
         <Card className="overflow-hidden border-p25-neutral-200 bg-surface shadow-subtle">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] border-collapse text-left text-sm">
+            <table role="table" className="p25-card-table w-full min-w-[880px] border-collapse text-left text-sm">
               <thead className="border-b border-p25-neutral-200 bg-ivory-50/80 text-[11px] uppercase tracking-wider text-slate-blue-700">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Project &amp; Developer</th>
@@ -299,10 +300,10 @@ export function AdminProjectsConsole({
                   <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-p25-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                 {items.map((p) => (
-                  <tr key={p.id} className="transition-colors hover:bg-ivory-50/60">
-                    <td className="px-4 py-3">
+                  <tr role="row" key={p.id} className="transition-colors hover:bg-ivory-50/60">
+                    <td role="cell" className="px-4 py-3">
                       <button
                         type="button"
                         onClick={() => setDrawerProject(p)}
@@ -331,24 +332,24 @@ export function AdminProjectsConsole({
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs">
+                    <td role="cell" data-label="Location & Type" className="px-4 py-3 text-xs">
                       <p className="font-semibold text-p25-neutral-900">
                         {p.locality}, {p.city}
                       </p>
                       <p className="mt-0.5 text-slate-blue-700">
-                        {p.projectType.replaceAll("_", " ")} · {p.possessionStatus.replaceAll("_", " ")}
+                        {formatCodeWords(p.projectType)} · {formatCodeWords(p.possessionStatus)}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-blue-700 tabular-nums">
+                    <td role="cell" data-label="Structure" className="px-4 py-3 text-xs text-slate-blue-700 tabular-nums">
                       {p.phasesCount} phases · {p.towersCount} towers · {p.configurationsCount} configs
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs font-bold text-p25-neutral-900 tabular-nums">
+                    <td role="cell" data-label="Price Range" className="whitespace-nowrap px-4 py-3 text-xs font-bold text-p25-neutral-900 tabular-nums">
                       {formatProjectPriceRange(p.priceRangeMin, p.priceRangeMax)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td role="cell" data-label="Status" className="px-4 py-3">
                       <AdminFamilyStatusBadge status={p.status} family="project" />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <td role="cell" className="whitespace-nowrap px-4 py-3 text-right">
                       <div className="inline-flex flex-nowrap items-center gap-1.5">
                         <Button
                           type="button"
@@ -483,7 +484,7 @@ export function AdminProjectsConsole({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-blue-700">Possession Stage</span>
                 <span className="font-semibold text-p25-neutral-900">
-                  {drawerProject.possessionStatus.replaceAll("_", " ")}
+                  {formatCodeWords(drawerProject.possessionStatus)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -517,7 +518,7 @@ export function AdminProjectsConsole({
     <AdminShell
       title="Real Estate Projects"
       eyebrow="Project Management"
-      description="Create and govern real estate projects, developers, phases, towers, unit configurations, RERA disclosures, floor plans, and brochures."
+      description="Projects with their builder, RERA, towers, units, floor plans and brochures."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">

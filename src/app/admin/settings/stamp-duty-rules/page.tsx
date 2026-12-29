@@ -39,9 +39,9 @@ export default async function AdminStampDutyRulesPage() {
 
   return (
     <AdminShell
-      title="Statutory Stamp Duty Rule Registry"
-      eyebrow="Financial Calculator Governance"
-      description="Review source-verified Indian state stamp duty and registration rules powering public estimators. Unverified jurisdictions remain strictly disabled for official calculations until verified against State Registration Department gazettes."
+      title="Stamp Duty Rules"
+      eyebrow="Finance"
+      description="State stamp duty and registration rules used by the public calculator. A state stays off until its official source is checked."
     >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-section/70 px-4 py-3 text-xs">

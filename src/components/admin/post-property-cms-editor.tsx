@@ -21,6 +21,7 @@ import {
   DEFAULT_POST_PROPERTY_CMS_CONFIG,
   type PostPropertyConfigPayload,
 } from "@/validations/property-posting";
+import { formatCodeWords } from "@/lib/property/listing-words";
 
 type PostPropertyConfigSection = Extract<
   CmsSectionInput,
@@ -476,7 +477,7 @@ export function PostPropertyCmsEditor() {
                 {HINT_KEYS.map((hintKey) => (
                   <div key={hintKey}>
                     <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                      {hintKey.replaceAll("_", " ")}
+                      {formatCodeWords(hintKey)}
                     </label>
                     <textarea
                       rows={2}

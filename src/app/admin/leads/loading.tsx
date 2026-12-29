@@ -5,8 +5,8 @@ export default function AdminLeadsLoading() {
   return (
     <AdminShell
       title="Central CRM & Lead Management"
-      eyebrow="Central CRM · Leads & Enquiries"
-      description="Loading platform leads, broker assignment queues, and CRM analytics..."
+      eyebrow="Operations"
+      description="Loading leads..."
     >
       <AdminTableSkeleton rows={8} columns={6} />
     </AdminShell>

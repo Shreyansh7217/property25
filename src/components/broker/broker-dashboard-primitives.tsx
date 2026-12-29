@@ -12,11 +12,11 @@ import {
   Loader2,
   RefreshCw,
   Search,
-  Sparkles,
   Tag,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import { cn } from "@/lib/utils/cn";
 import type { DailyAnalyticsPoint } from "@/modules/properties/analytics-service";
 
@@ -149,7 +149,7 @@ export function BusinessMetricCard({
           {formattedValue}
         </p>
         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="truncate">{supportingText}</span>
+          <span className="line-clamp-2 min-w-0">{supportingText}</span>
           {href ? (
             <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-primary transition-transform group-hover:translate-x-0.5">
               {actionLabel ? <span>{actionLabel}</span> : null}
@@ -275,6 +275,53 @@ const STATUS_MAP: Record<string, BadgeStyleSpec> = {
   },
   SPAM: {
     label: "Spam",
+    classes: "border-destructive/25 bg-destructive/10 text-destructive",
+    dotClass: "bg-destructive",
+  },
+
+  // Site visit and follow-up statuses
+  REQUESTED: {
+    label: "Requested",
+    classes: "border-warning/30 bg-warning/10 text-warning",
+    dotClass: "bg-warning",
+  },
+  PENDING_CONFIRMATION: {
+    label: "Not confirmed yet",
+    classes: "border-warning/30 bg-warning/10 text-warning",
+    dotClass: "bg-warning",
+  },
+  RESCHEDULE_REQUESTED: {
+    label: "New time requested",
+    classes: "border-warning/30 bg-warning/10 text-warning",
+    dotClass: "bg-warning",
+  },
+  CONFIRMED: {
+    label: "Confirmed",
+    classes: "border-success/25 bg-success/10 text-success",
+    dotClass: "bg-success",
+  },
+  RESCHEDULED: {
+    label: "Rescheduled",
+    classes: "border-border bg-secondary-subtle text-slate-blue-700",
+    dotClass: "bg-slate-blue-700",
+  },
+  COMPLETED: {
+    label: "Completed",
+    classes: "border-border bg-surface-muted text-foreground",
+    dotClass: "bg-success",
+  },
+  CANCELLED: {
+    label: "Cancelled",
+    classes: "border-border bg-surface-muted text-muted-foreground",
+    dotClass: "bg-muted-foreground",
+  },
+  DECLINED: {
+    label: "Declined",
+    classes: "border-border bg-surface-muted text-muted-foreground",
+    dotClass: "bg-muted-foreground",
+  },
+  NO_SHOW: {
+    label: "No-show",
     classes: "border-destructive/25 bg-destructive/10 text-destructive",
     dotClass: "bg-destructive",
   },
@@ -427,7 +474,7 @@ function formatShortChartDate(isoDate: string): string {
 
 export function BrokerPortfolioChart({
   initialAnalytics,
-  subtitle = "Listing views and unique visitors across your authorized inventory",
+  subtitle = "Daily views and unique visitors on all your listings",
   fullReportHref = "/dashboard/broker/analytics",
   onRangeFetch,
   className,
@@ -710,7 +757,7 @@ export function BrokerPortfolioChart({
               </span>
             ) : hasAnyTraffic ? (
               <span className="text-[11px] text-muted-foreground">
-                Hover or focus chart points to inspect daily counts
+                Point at or tap a day to see its numbers
               </span>
             ) : null}
           </div>
@@ -896,6 +943,8 @@ export interface PortfolioStatusDistributionProps {
   changesRequestedListings: number;
   draftListings: number;
   rejectedListings: number;
+  /** Full count per status; adds paused, expired and closed listings so the bar covers everything. */
+  otherCounts?: Record<string, number>;
   className?: string;
 }
 
@@ -906,6 +955,7 @@ export function PortfolioStatusDistribution({
   changesRequestedListings,
   draftListings,
   rejectedListings,
+  otherCounts,
   className,
 }: PortfolioStatusDistributionProps) {
   const segments = [
@@ -915,7 +965,7 @@ export function PortfolioStatusDistribution({
       count: publishedListings,
       barClass: "bg-success",
       dotClass: "bg-success",
-      href: "/dashboard/broker/properties",
+      href: "/dashboard/broker/properties?status=ACTIVE",
     },
     {
       id: "pending",
@@ -931,7 +981,7 @@ export function PortfolioStatusDistribution({
       count: changesRequestedListings,
       barClass: "bg-primary",
       dotClass: "bg-primary",
-      href: "/dashboard/broker/pending-approvals",
+      href: "/dashboard/broker/properties?status=CHANGES_REQUESTED",
     },
     {
       id: "draft",
@@ -939,7 +989,7 @@ export function PortfolioStatusDistribution({
       count: draftListings,
       barClass: "bg-slate-blue-700/70",
       dotClass: "bg-slate-blue-700/70",
-      href: "/dashboard/broker/properties",
+      href: "/dashboard/broker/properties?status=DRAFT",
     },
     {
       id: "rejected",
@@ -947,8 +997,29 @@ export function PortfolioStatusDistribution({
       count: rejectedListings,
       barClass: "bg-destructive",
       dotClass: "bg-destructive",
-      href: "/dashboard/broker/pending-approvals",
+      href: "/dashboard/broker/properties?status=REJECTED",
     },
+    ...(otherCounts
+      ? (
+          [
+            { status: "PAUSED", label: "Paused", tone: "bg-slate-blue-700/40" },
+            { status: "EXPIRED", label: "Expired", tone: "bg-destructive/60" },
+            { status: "UNDER_OFFER", label: "Under offer", tone: "bg-warning/60" },
+            { status: "SOLD", label: "Sold", tone: "bg-success/50" },
+            { status: "RENTED", label: "Rented", tone: "bg-success/40" },
+            { status: "ARCHIVED", label: "Archived", tone: "bg-muted-foreground/50" },
+          ] as const
+        )
+          .filter((entry) => (otherCounts[entry.status] ?? 0) > 0)
+          .map((entry) => ({
+            id: entry.status.toLowerCase(),
+            label: entry.label,
+            count: otherCounts[entry.status] ?? 0,
+            barClass: entry.tone,
+            dotClass: entry.tone,
+            href: `/dashboard/broker/properties?status=${entry.status}`,
+          }))
+      : []),
   ];
 
   const sumCount = segments.reduce((acc, seg) => acc + seg.count, 0);
@@ -965,11 +1036,11 @@ export function PortfolioStatusDistribution({
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-sm font-bold text-foreground">
-            Inventory Status Mix
+            Listings by status
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Real-time distribution across {totalListings.toLocaleString("en-IN")} listing
-            {totalListings === 1 ? "" : "s"}
+            {totalListings.toLocaleString("en-IN")} listing
+            {totalListings === 1 ? "" : "s"} in total
           </p>
         </div>
         <Link
@@ -982,7 +1053,7 @@ export function PortfolioStatusDistribution({
 
       {denominator === 0 ? (
         <p className="mt-4 rounded-xl border border-dashed border-border bg-warm/40 px-3.5 py-4 text-center text-xs text-muted-foreground">
-          Add your first property to track live, pending, and draft inventory counts here.
+          Add your first property to see live, in-review and draft counts here.
         </p>
       ) : (
         <>
@@ -1085,27 +1156,19 @@ export function BrokerOfferSummaryCard({
               Broker Listing Pack
             </span>
             <h2 className="mt-2 font-display text-base font-bold text-foreground">
-              ₹25 per New Listing
+              {BROKER_OFFER.newPrice} per New Listing
             </h2>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Publish batches of <strong>5+ properties</strong> for ₹25 each (minimum ₹125)
-              with 30-day live visibility. Renewals are ₹49 per listing.
+              Pay for {BROKER_OFFER.minListings} or more new listings together (minimum{" "}
+              {BROKER_OFFER.minBatchPrice} per payment). Each stays live for {BROKER_OFFER.days} days
+              after approval. Renewal is {BROKER_OFFER.renewalPrice} per listing.
             </p>
           </div>
-          <span className="shrink-0 rounded-xl border border-primary/20 bg-surface px-2.5 py-1.5 text-right font-display shadow-subtle">
-            <span className="block text-lg font-extrabold leading-none tabular-nums text-primary">
-              ₹25
-            </span>
-            <span className="mt-0.5 block text-[10px] font-semibold text-muted-foreground">
-              / 30 days
-            </span>
-          </span>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button asChild size="compact" className="h-8 gap-1.5 px-3 text-xs">
             <Link href="/dashboard/broker/listing-checkout">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Open Listing Checkout</span>
             </Link>
           </Button>
@@ -1138,8 +1201,7 @@ export function BrokerOfferSummaryCard({
 
         {recentPayments.length === 0 ? (
           <div className="mt-3 rounded-xl border border-dashed border-border bg-warm/40 px-3.5 py-4 text-xs text-muted-foreground">
-            No listing batch payments recorded yet. Draft listings are submitted for
-            moderation after checkout confirmation.
+            No payments yet. Drafts go for review after you pay for them.
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
@@ -1178,8 +1240,7 @@ export function BrokerOfferSummaryCard({
             aria-hidden="true"
           />
           <span>
-            Payment unlocks batch submission; all broker listings remain subject to
-            Property25 moderation approval before going live.
+            Payment sends your listings for review. They go live only after approval.
           </span>
         </p>
       </div>

@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils/cn";
  * - Mobile: dedicated compact collapsible tray positioned safely above detail sticky CTA bars.
  * - The only compare tray on the site; hidden on `/compare` itself.
  */
-export function FloatingCompareTray() {
+export function FloatingCompareTray({ aboveBottomNav = false }: { aboveBottomNav?: boolean } = {}) {
   const pathname = usePathname();
   const ctx = useCompareOptional();
   const [mobileExpanded, setMobileExpanded] = React.useState(false);
@@ -62,7 +62,7 @@ export function FloatingCompareTray() {
           aria-live="assertive"
           className={cn(
             "fixed left-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-950 shadow-elevated",
-            items.length > 0 ? "bottom-24 sm:bottom-24" : "bottom-5"
+            items.length > 0 ? (aboveBottomNav ? "bottom-40 lg:bottom-24" : "bottom-24 sm:bottom-24") : aboveBottomNav ? "bottom-20 lg:bottom-5" : "bottom-5"
           )}
         >
           <span className="flex items-center gap-2">
@@ -85,7 +85,10 @@ export function FloatingCompareTray() {
           {/* DESKTOP TRAY */}
           <aside
             aria-label="Selected properties for comparison"
-            className="fixed inset-x-4 bottom-4 z-40 mx-auto hidden max-w-[1200px] rounded-2xl border border-border bg-surface/95 px-4 py-3 text-primary shadow-modal backdrop-blur-sm sm:block"
+            className={cn(
+              "fixed inset-x-4 z-40 mx-auto hidden max-w-[1200px] rounded-2xl border border-border bg-surface/95 px-4 py-3 text-primary shadow-modal backdrop-blur-sm sm:block",
+              aboveBottomNav ? "bottom-20 lg:bottom-4" : "bottom-4"
+            )}
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -186,7 +189,7 @@ export function FloatingCompareTray() {
             aria-label="Mobile property comparison tray"
             className={cn(
               "fixed inset-x-3 z-40 rounded-2xl border border-border bg-surface/95 text-primary shadow-modal backdrop-blur-sm sm:hidden",
-              isDetailWithStickyBar ? "bottom-[72px]" : "bottom-3"
+              isDetailWithStickyBar || aboveBottomNav ? "bottom-[72px]" : "bottom-3"
             )}
           >
             {mobileExpanded ? (

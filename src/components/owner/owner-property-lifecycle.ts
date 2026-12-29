@@ -1,3 +1,5 @@
+import { formatPaise, readableLabel } from "@/lib/owner/listing-state";
+import { LISTING_DAYS, LISTING_FEES } from "@/modules/listing-payments/rules";
 import type { ListingStatusValue } from "@/validations/property";
 
 export type OwnerLifecycleAction =
@@ -218,7 +220,7 @@ export function buildApprovalStages(status: ListingStatusValue): ApprovalStageIt
     { id: "decision", label: "Lifecycle Updated", state: "completed", caption: "History preserved" },
     {
       id: "live",
-      label: status.replaceAll("_", " "),
+      label: readableLabel(status),
       state: "current",
       caption: "Hidden from public search",
     },
@@ -235,7 +237,7 @@ export function evaluateListingExpiry(
         kind: "expired",
         formattedDate: null,
         daysRemaining: 0,
-        label: "Listing period expired — renew for ₹149 (30 days)",
+        label: `Listing period ended. Renew for ${formatPaise(LISTING_FEES.OWNER.renewal)} (${LISTING_DAYS} days)`,
       };
     }
     return { kind: "none", formattedDate: null, daysRemaining: null, label: "" };
@@ -250,6 +252,7 @@ export function evaluateListingExpiry(
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
   }).format(new Date(expiryMs));
 
   const diffDays = Math.ceil((expiryMs - Date.now()) / (1000 * 60 * 60 * 24));

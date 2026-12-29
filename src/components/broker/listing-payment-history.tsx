@@ -41,6 +41,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { BROKER_OFFER } from "@/lib/broker/listing-offer";
 import { cn } from "@/lib/utils/cn";
 
 export interface ListingPaymentHistoryOrder {
@@ -89,6 +90,7 @@ const STATUS_TABS = [
 ] as const;
 
 export function ListingPaymentHistory({
+  renewalPanel,
   workspace = "broker",
   initial,
   expiringProperties = [],
@@ -96,6 +98,8 @@ export function ListingPaymentHistory({
 }: {
   workspace?: "broker" | "owner";
   initial: ListingPaymentHistoryPayload;
+  /** Broker listings that end soon, shown above the payments table */
+  renewalPanel?: React.ReactNode;
   /** Optional owner active/paused/expired listings for honest 30-day renewal management */
   expiringProperties?: OwnerRenewableListingSummary[];
   /** Optional loader override for isolated tests & dev showroom */
@@ -199,7 +203,7 @@ export function ListingPaymentHistory({
         eyebrow={
           workspace === "owner"
             ? "Self Owner Account · Billing"
-            : "Broker Business · Commercial Center"
+            : "Billing"
         }
         title={
           workspace === "owner"
@@ -219,7 +223,7 @@ export function ListingPaymentHistory({
           <p>
             {workspace === "owner"
               ? "Review your 30-day listing payments (₹99 new listing, ₹149 renewal), renew expiring listings, and download verified payment acknowledgements."
-              : "Track your Razorpay listing batches, 30-day renewals, payment acknowledgements, and commercial submission status."}
+              : "Every payment you made for new listings and renewals, with its current status and receipt."}
           </p>
         }
         actions={
@@ -241,7 +245,7 @@ export function ListingPaymentHistory({
                 <span>
                   {workspace === "owner"
                     ? "New Listing Checkout"
-                    : "₹25 Listing Checkout"}
+                    : `${BROKER_OFFER.newPrice} Listing Checkout`}
                 </span>
               </Link>
             </Button>
@@ -252,7 +256,7 @@ export function ListingPaymentHistory({
       {/* 2. Honest Commercial Summary & Pricing Explainer */}
       <section
         aria-label="Billing summary and pricing"
-        className="grid items-start gap-4 xl:grid-cols-12"
+        className={cn("grid items-start gap-4 xl:grid-cols-12", workspace === "owner" && "grid-cols-1")}
       >
         <div
           className={cn(
@@ -269,7 +273,7 @@ export function ListingPaymentHistory({
                   ? `Filtered by ${getPaymentStatusMeta(status).shortLabel}`
                   : workspace === "owner"
                     ? "Authoritative owner ledger"
-                    : "Authoritative broker ledger"
+                    : "All your listing payments"
               }
               icon={<Receipt className="h-4 w-4" />}
               tone="slate"
@@ -304,27 +308,27 @@ export function ListingPaymentHistory({
             <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 text-xs shadow-subtle sm:grid-cols-2">
               <div className="space-y-1">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                  New Listing Batches · ₹25.00 / Listing
+                  New listings · {BROKER_OFFER.newPriceExact} each
                 </p>
                 <p className="leading-relaxed text-muted-foreground">
-                  Pay for 5 to 100 saved drafts per Razorpay order (minimum{" "}
-                  <strong className="text-foreground">₹125.00</strong>). Each
-                  approved listing stays live for 30 days.
+                  Pay for {BROKER_OFFER.minListings} to 100 saved drafts at a time (from{" "}
+                  <strong className="text-foreground">{BROKER_OFFER.minBatchPriceExact}</strong>).
+                  Each approved listing stays live for {BROKER_OFFER.days} days.
                 </p>
               </div>
               <div className="space-y-1 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-blue-700">
-                  30-Day Renewals · ₹49.00 / Listing
+                  Renewals · {BROKER_OFFER.renewalPriceExact} each
                 </p>
                 <p className="leading-relaxed text-muted-foreground">
-                  Renew 1 to 100 active or expired properties separately via{" "}
+                  Add {BROKER_OFFER.days} days to a live or ended listing from{" "}
                   <Link
                     href={`${dashboardBase}/properties`}
                     className="font-semibold text-primary underline underline-offset-2"
                   >
                     My Properties
-                  </Link>{" "}
-                  without recreating drafts.
+                  </Link>
+                  . Photos and enquiries stay as they are.
                 </p>
               </div>
             </div>
@@ -427,7 +431,7 @@ export function ListingPaymentHistory({
                     </Link>
                   </div>
 
-                  <div className="mt-3.5 grid gap-3 md:grid-cols-2">
+                  <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
                     {expiringProperties.slice(0, 6).map((prop) => {
                       const isExpired = prop.status === "EXPIRED";
                       return (
@@ -504,6 +508,8 @@ export function ListingPaymentHistory({
           </div>
         ) : null}
       </section>
+
+      {workspace === "broker" ? renewalPanel : null}
 
       {/* 3. Status Filter Tabs */}
       <div className="overflow-x-auto rounded-2xl border border-border bg-surface px-3 pt-1 shadow-subtle">
@@ -587,7 +593,7 @@ export function ListingPaymentHistory({
               ? "Switch back to All Transactions to inspect other recorded Razorpay orders and acknowledgements."
               : workspace === "owner"
                 ? "Create a property draft and proceed to checkout (₹99.00 for 30 days) to record your first listing payment."
-                : "Completed and attempted Razorpay listing batch payments (₹25.00/listing, min 5) and ₹49.00 renewals will appear here."}
+                : "Your payments for new listings and renewals will show here."}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             {status ? (
@@ -605,7 +611,7 @@ export function ListingPaymentHistory({
                   <span>
                     {workspace === "owner"
                       ? "Start Listing Checkout"
-                      : "Start ₹25 Listing Checkout"}
+                      : `Start ${BROKER_OFFER.newPrice} Listing Checkout`}
                   </span>
                 </Link>
               </Button>

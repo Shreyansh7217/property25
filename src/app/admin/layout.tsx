@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AdminFeatureProvider } from "@/components/admin/admin-feature-context";
+import { AdminLayoutFrame } from "@/components/admin/admin-layout-frame";
 import { resolveActorPermissions } from "@/lib/auth/rbac";
 import { getCurrentActor } from "@/lib/auth/session";
+import { isAdminActor } from "@/lib/config/launch-mode";
 import { isDatabaseConfigured, prisma } from "@/lib/db/client";
 import { listResolvedFeatures } from "@/modules/features/service";
 
@@ -68,7 +70,7 @@ export default async function AdminLayout({
         permissions: actorPermissions,
       }}
     >
-      {children}
+      {isAdminActor(actor) ? <AdminLayoutFrame>{children}</AdminLayoutFrame> : children}
     </AdminFeatureProvider>
   );
 }

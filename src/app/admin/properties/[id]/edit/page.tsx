@@ -115,7 +115,7 @@ export default async function AdminEditPropertyPage({ params }: PageProps) {
     <AdminShell
       title={`Edit Property: ${draft.title}`}
       eyebrow={`Property Inventory · Ref ${draft.referenceCode}`}
-      description="Update classification, city/locality, pricing, specifications, amenities, photo gallery, floor plans, or publication state."
+      description="Update the type, location, price, details, amenities, photos, floor plans or status."
       actions={
         <Button asChild variant="outline" size="sm" className="gap-1.5">
           <Link href={`/admin/properties/${id}`}>

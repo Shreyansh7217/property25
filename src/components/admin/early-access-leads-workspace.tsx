@@ -459,7 +459,7 @@ export function EarlyAccessLeadsWorkspace({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1080px] border-collapse text-left text-xs">
+            <table role="table" className="p25-card-table w-full min-w-[1080px] border-collapse text-left text-xs">
               <thead className="border-b border-p25-neutral-200 bg-ivory-50 text-[10.5px] uppercase tracking-wider text-slate-blue-700">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Registrant &amp; Mobile</th>
@@ -471,13 +471,13 @@ export function EarlyAccessLeadsWorkspace({
                   <th className="px-4 py-3 font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-p25-neutral-200">
+              <tbody role="rowgroup" className="divide-y divide-p25-neutral-200">
                 {data.items.map((lead) => {
                   const digits = lead.phone.replace(/\D/g, "");
                   const isBusy = busyLeadId === lead._id;
                   return (
-                    <tr key={lead._id} className="align-top transition-colors hover:bg-ivory-50/60">
-                      <td className="px-4 py-3.5">
+                    <tr role="row" key={lead._id} className="align-top transition-colors hover:bg-ivory-50/60">
+                      <td role="cell" className="px-4 py-3.5">
                         <LeadIdentityCell buyerName={lead.name} contactSubtitle={lead.phone} />
                         <div className="mt-2 flex gap-3 pl-11 text-[11px]">
                           <a
@@ -497,17 +497,17 @@ export function EarlyAccessLeadsWorkspace({
                           </a>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 font-semibold text-p25-neutral-900">
+                      <td role="cell" data-label="Portfolio Size" className="px-4 py-3.5 font-semibold text-p25-neutral-900">
                         {lead.propertiesCount}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td role="cell" data-label="Profession & City" className="px-4 py-3.5">
                         <p className="font-medium text-p25-neutral-900">{lead.profession || "—"}</p>
                         <p className="mt-0.5 text-[11px] text-slate-blue-700">{lead.city || "—"}</p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-[11px] text-slate-blue-700">
+                      <td role="cell" data-label="Registered (IST)" className="whitespace-nowrap px-4 py-3.5 text-[11px] text-slate-blue-700">
                         {displayDate(lead.registeredAt)}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td role="cell" data-label="Consent Audit" className="px-4 py-3.5">
                         <span
                           className={
                             lead.consentStatus
@@ -523,7 +523,7 @@ export function EarlyAccessLeadsWorkspace({
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td role="cell" data-label="Lead Status" className="px-4 py-3.5">
                         <select
                           value={lead.leadStatus}
                           disabled={!canManage || isBusy}
@@ -549,7 +549,7 @@ export function EarlyAccessLeadsWorkspace({
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td role="cell" className="px-4 py-3.5">
                         {canManage ? (
                           <div className="space-y-1.5">
                             {lead.leadStatus === "NEW" ? (
@@ -699,8 +699,8 @@ export function EarlyAccessLeadsWorkspace({
                   );
                 })}
                 {data.items.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-xs text-slate-blue-700">
+                  <tr role="row">
+                    <td role="cell" colSpan={7} className="px-4 py-12 text-center text-xs text-slate-blue-700">
                       No early access registrations match these filters.
                     </td>
                   </tr>

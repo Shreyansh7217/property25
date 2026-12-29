@@ -75,19 +75,19 @@ const SETTINGS_NAV_ITEMS: Array<{
   {
     id: "GENERAL",
     label: "General & Branding",
-    description: "Brand identity, approved palette & public URL",
+    description: "Name, colours and website address",
     icon: Palette,
   },
   {
     id: "REGISTRATION",
     label: "Registration & Access",
-    description: "Public signup roles & verification gates",
+    description: "Who can sign up and what they must verify",
     icon: UserCheck,
   },
   {
     id: "LISTINGS_MEDIA",
     label: "Listings & Media",
-    description: "Posting rules, moderation & upload quotas",
+    description: "Posting, review and upload limits",
     icon: Building2,
   },
   {
@@ -105,7 +105,7 @@ const SETTINGS_NAV_ITEMS: Array<{
   {
     id: "MAINTENANCE_BACKUPS",
     label: "Maintenance & Backups",
-    description: "Operational freeze & backup governance",
+    description: "Maintenance and backups",
     icon: Wrench,
   },
 ];
@@ -177,7 +177,7 @@ export function AdminGlobalSettingsConsole({
         </aside>
 
         {/* Main Settings Workspace */}
-        <main className="space-y-5 lg:col-span-9">
+        <div className="space-y-5 lg:col-span-9">
           {section === "GENERAL" ? (
             <section className="space-y-5 rounded-2xl border border-p25-neutral-200 bg-surface p-6 shadow-subtle">
               <div className="flex flex-col items-start justify-between gap-3 border-b border-p25-neutral-200 pb-4 sm:flex-row">
@@ -186,7 +186,7 @@ export function AdminGlobalSettingsConsole({
                     General &amp; Brand Identity
                   </span>
                   <h2 className="mt-1 font-display text-lg font-bold text-p25-neutral-900">
-                    Platform Identity &amp; Approved Design Governance
+                    Brand and contact details
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-blue-700">
                     Core marketplace branding, logos, and site copy are managed via versioned CMS snapshots without unrestricted custom CSS or scripts.
@@ -314,7 +314,7 @@ export function AdminGlobalSettingsConsole({
                 >
                   <Link href="/admin/security?tab=ROLES_MATRIX">
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Inspect Authoritative RBAC Matrix</span>
+                    <span>See what each role can do</span>
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="sm" className="text-xs">
@@ -332,10 +332,10 @@ export function AdminGlobalSettingsConsole({
                     Property Listing &amp; Media Policies
                   </span>
                   <h2 className="mt-1 font-display text-lg font-bold text-p25-neutral-900">
-                    Active Upload Limits &amp; Moderation Governance
+                    Upload limits and listing review
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-blue-700">
-                    Live values persisted in the database via the property posting and media settings services.
+                    Current values from the posting and media settings.
                   </p>
                 </div>
                 <GovernanceStatusBadge status="ACTIVE" />
@@ -537,10 +537,10 @@ export function AdminGlobalSettingsConsole({
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-p25-neutral-200 pb-4">
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-burgundy-700">
-                      Operational Governance
+                      Maintenance
                     </span>
                     <h2 className="mt-1 font-display text-lg font-bold text-p25-neutral-900">
-                      Maintenance Windows &amp; Database Backup Governance
+                      Maintenance and backups
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-blue-700">
                       Honest infrastructure posture: neither a runtime maintenance switch nor automated in-app database backups are implemented yet.
@@ -585,7 +585,7 @@ export function AdminGlobalSettingsConsole({
               <LockedSecurityGovernanceCard domain="settings-system" />
             </div>
           ) : null}
-        </main>
+        </div>
       </div>
     </div>
   );

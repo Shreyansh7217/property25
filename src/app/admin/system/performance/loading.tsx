@@ -6,7 +6,7 @@ export default function AdminSystemPerformanceLoading() {
     <AdminShell
       title="System Performance, Core Web Vitals & Observability"
       eyebrow="System Health"
-      description="Collecting live database latency, Core Web Vitals, and background queue diagnostics..."
+      description="Checking system performance..."
     >
       <AdminTableSkeleton rows={6} columns={4} showThumbnail={false} />
     </AdminShell>

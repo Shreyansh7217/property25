@@ -44,8 +44,8 @@ export default async function AdminPropertyDetailPage({ params }: PageProps) {
   return (
     <AdminShell
       title="Property Detail Inspector"
-      eyebrow="Property Taxonomy & Inventory"
-      description="Inspect listing specifications, taxonomy schema attributes, categorized media, owner/agency attribution, status moderation, and audit history."
+      eyebrow="Property Operations"
+      description="Listing details, photos, who posted it, its status and its history."
     >
       <AdminPropertyDetailInspector initialDetail={detail} />
       <ListingDocumentationPanel propertyId={id} />

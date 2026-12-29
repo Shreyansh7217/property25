@@ -55,6 +55,16 @@ export interface AgencyTeamData {
   }>;
 }
 
+const INVITATION_EMAIL_LABELS: Record<string, string> = {
+  SENT: "Email sent",
+  DELIVERED: "Email delivered",
+  PENDING: "Email being sent",
+  QUEUED: "Email being sent",
+  FAILED: "Email failed",
+  DEV_CAPTURE: "Email not sent",
+  DEV_CAPTURED: "Email not sent",
+};
+
 export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData }) {
   const router = useRouter();
   const [team, setTeam] = React.useState(initialTeam);
@@ -188,9 +198,9 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow={`${team.agencyName} · Multi-Agent Access`}
+        eyebrow={`${team.agencyName}`}
         title="Team Members & Invitations"
-        description="Manage real estate agents, managers, viewers, and cryptographic pending invitations."
+        description="See who is in your agency, change what they can do and invite new people."
         badges={
           <Badge
             variant="outline"
@@ -240,7 +250,7 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
                 placeholder="agent@agency.in"
               />
               <select
-                aria-label="Select intended agency role"
+                aria-label="Role in the agency"
                 value={intendedRole}
                 onChange={(e) => setIntendedRole(e.target.value as AgencyInvitableRoleValue)}
                 className="h-10 rounded-lg border border-input bg-surface px-3 text-sm text-foreground"
@@ -299,7 +309,7 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
                   <th className="px-4 py-3">Member</th>
                   <th className="px-4 py-3">Agency Role</th>
                   <th className="px-4 py-3">Membership</th>
-                  <th className="px-4 py-3">Assigned Units</th>
+                  <th className="px-4 py-3">Assigned properties</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -398,7 +408,7 @@ export function AgencyTeamConsole({ initialTeam }: { initialTeam: AgencyTeamData
                     <span className="font-semibold text-foreground">{inv.inviteeEmail}</span>
                     <Badge variant="outline">{inv.intendedRoleLabel}</Badge>
                     <Badge variant={inv.isExpired ? "destructive" : "secondary"}>
-                      {inv.isExpired ? "Expired" : `Email: ${inv.deliveryStatus.replaceAll("_", " ")}`}
+                      {inv.isExpired ? "Expired" : INVITATION_EMAIL_LABELS[inv.deliveryStatus.toUpperCase()] ?? "Invited"}
                     </Badge>
                   </div>
                   <p className="mt-1 text-muted-foreground">

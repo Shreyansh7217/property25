@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft, Home, LockKeyhole, ShieldAlert } from "lucide-react";
+import { AdminNoticeWrapper } from "@/components/admin/admin-notice-wrapper";
 
 export function AdminAccessNotice({ area }: { area: string }) {
   return (
-    <main className="min-h-screen bg-ivory-50 px-5 py-16 text-p25-neutral-900">
+    <AdminNoticeWrapper>
       <div className="mx-auto max-w-2xl rounded-2xl border border-p25-neutral-200 bg-surface p-8 shadow-card sm:p-10">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-burgundy-200 bg-burgundy-50 text-burgundy-700">
           <LockKeyhole className="h-6 w-6" aria-hidden="true" />
@@ -21,8 +22,7 @@ export function AdminAccessNotice({ area }: { area: string }) {
         <div className="mt-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-6 text-amber-950">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <p>
-            Administrative permissions are verified on the server on every request and consequential
-            changes are recorded in the immutable audit log.
+            Permissions are checked on the server for every request, and important changes are recorded in the audit log.
           </p>
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -42,6 +42,6 @@ export function AdminAccessNotice({ area }: { area: string }) {
           </Link>
         </div>
       </div>
-    </main>
+    </AdminNoticeWrapper>
   );
 }

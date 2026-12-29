@@ -59,7 +59,8 @@ function getIstDayBoundsUtc(reference = new Date()): { start: Date; end: Date } 
   return { start: startUtc, end: endUtc };
 }
 
-async function resolveBrokerScopeWhere(actor: AuthorizationActor | null): Promise<{
+/** Tenant scope shared by every broker CRM read: own, assigned and (for managers) agency leads. */
+export async function resolveBrokerScopeWhere(actor: AuthorizationActor | null): Promise<{
   user: Awaited<ReturnType<typeof requireVerifiedBrokerOrOnboardingUser>>;
   agency: Awaited<ReturnType<typeof getBrokerAgencyContext>>;
   canManageAgency: boolean;

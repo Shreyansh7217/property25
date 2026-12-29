@@ -68,7 +68,7 @@ export default async function AdminLeadsPage({
         initialQ={rawQ || ""}
         activeSubnav="leads"
         title="Central CRM & Lead Management"
-        description="Oversee all inbound leads, broker assignment queues, pipeline stages, follow-ups, conversion intelligence, and notification delivery across Property25."
+        description="Every lead with its stage, assigned broker and next follow-up."
       />
     );
   } catch (error) {

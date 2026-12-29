@@ -48,6 +48,7 @@ import type {
 } from "@/modules/properties/analytics-service";
 import type { ManagedPropertyRowDto } from "@/modules/properties/posting-service";
 import type { ListingStatusValue } from "@/validations/property";
+import { needsOriginalPhoto } from "@/lib/media/media-utils";
 
 export interface OwnerPerformanceWorkspaceProps {
   initialOverview: OwnerAnalyticsOverviewResult;
@@ -456,7 +457,7 @@ export function OwnerPerformanceWorkspace({
                       src={selectedProperty.coverImageUrl}
                       alt={selectedProperty.title}
                       fill
-                      unoptimized
+                      unoptimized={needsOriginalPhoto(selectedProperty.coverImageUrl)}
                       sizes="96px"
                       className="object-cover"
                     />
@@ -782,7 +783,7 @@ export function OwnerPerformanceWorkspace({
                                     src={prop.coverImageUrl}
                                     alt={prop.title}
                                     fill
-                                    unoptimized
+                                    unoptimized={needsOriginalPhoto(prop.coverImageUrl)}
                                     sizes="64px"
                                     className="object-cover"
                                   />

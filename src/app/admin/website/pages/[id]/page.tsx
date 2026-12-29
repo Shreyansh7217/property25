@@ -23,8 +23,8 @@ export default async function AdminWebsitePageEditorPage({
   return (
     <AdminShell
       title="Edit Website Page"
-      eyebrow="Enterprise CMS"
-      description="Modify dynamic page sections, preview draft revisions, and publish updates."
+      eyebrow="Content Management"
+      description="Edit page sections, preview the draft and publish."
     >
       <PageBuilderStudio initialPageId={id} />
     </AdminShell>

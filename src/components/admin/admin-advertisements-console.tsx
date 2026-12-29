@@ -165,8 +165,8 @@ export function AdminAdvertisementsConsole({
   return (
     <AdminShell
       title="Advertisement Management"
-      eyebrow="Commercial Sponsorships"
-      description="Manage contextual-only ad slots, validated non-script creatives, review gates, and deduplicated reporting. Never serves ads on locked public pages."
+      eyebrow="Finance"
+      description="Ad slots, ad creatives, their review and their reports."
     >
       <div className="space-y-6">
         {notice ? (
